@@ -17,6 +17,7 @@ import { Route as EventsRouteImport } from './routes/events'
 import { Route as KioskRouteImport } from './routes/kiosk'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as PresentRouteImport } from './routes/present'
+import { Route as PresentAntiguaRouteImport } from './routes/present-antigua'
 import { Route as RecordRouteImport } from './routes/record'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as VaultRouteImport } from './routes/vault'
@@ -243,6 +244,11 @@ const McpRoute = McpRouteImport.update({
 const PresentRoute = PresentRouteImport.update({
   id: '/present',
   path: '/present',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PresentAntiguaRoute = PresentAntiguaRouteImport.update({
+  id: '/present-antigua',
+  path: '/present-antigua',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecordRoute = RecordRouteImport.update({
@@ -1338,6 +1344,7 @@ export interface FileRoutesByFullPath {
   '/kiosk': typeof KioskRouteWithChildren
   '/mcp': typeof McpRoute
   '/present': typeof PresentRoute
+  '/present-antigua': typeof PresentAntiguaRoute
   '/record': typeof RecordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/vault': typeof VaultRoute
@@ -1533,6 +1540,7 @@ export interface FileRoutesByTo {
   '/business-case': typeof BusinessCaseRoute
   '/mcp': typeof McpRoute
   '/present': typeof PresentRoute
+  '/present-antigua': typeof PresentAntiguaRoute
   '/record': typeof RecordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/vault': typeof VaultRoute
@@ -1723,6 +1731,7 @@ export interface FileRoutesById {
   '/kiosk': typeof KioskRouteWithChildren
   '/mcp': typeof McpRoute
   '/present': typeof PresentRoute
+  '/present-antigua': typeof PresentAntiguaRoute
   '/record': typeof RecordRoute
   '/reset-password': typeof ResetPasswordRoute
   '/vault': typeof VaultRoute
@@ -1922,6 +1931,7 @@ export interface FileRouteTypes {
     | '/kiosk'
     | '/mcp'
     | '/present'
+    | '/present-antigua'
     | '/record'
     | '/reset-password'
     | '/vault'
@@ -2117,6 +2127,7 @@ export interface FileRouteTypes {
     | '/business-case'
     | '/mcp'
     | '/present'
+    | '/present-antigua'
     | '/record'
     | '/reset-password'
     | '/vault'
@@ -2306,6 +2317,7 @@ export interface FileRouteTypes {
     | '/kiosk'
     | '/mcp'
     | '/present'
+    | '/present-antigua'
     | '/record'
     | '/reset-password'
     | '/vault'
@@ -2505,6 +2517,7 @@ export interface RootRouteChildren {
   KioskRoute: typeof KioskRouteWithChildren
   McpRoute: typeof McpRoute
   PresentRoute: typeof PresentRoute
+  PresentAntiguaRoute: typeof PresentAntiguaRoute
   RecordRoute: typeof RecordRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   VaultRoute: typeof VaultRoute
@@ -2598,6 +2611,13 @@ declare module '@tanstack/react-router' {
       path: '/present'
       fullPath: '/present'
       preLoaderRoute: typeof PresentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/present-antigua': {
+      id: '/present-antigua'
+      path: '/present-antigua'
+      fullPath: '/present-antigua'
+      preLoaderRoute: typeof PresentAntiguaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/record': {
@@ -4567,6 +4587,7 @@ const rootRouteChildren: RootRouteChildren = {
   KioskRoute: KioskRouteWithChildren,
   McpRoute: McpRoute,
   PresentRoute: PresentRoute,
+  PresentAntiguaRoute: PresentAntiguaRoute,
   RecordRoute: RecordRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   VaultRoute: VaultRoute,

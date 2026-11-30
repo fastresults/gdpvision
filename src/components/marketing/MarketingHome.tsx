@@ -163,17 +163,18 @@ export function MarketingHome() {
         <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-[1.15fr_1fr] md:gap-16 md:px-10 md:py-16">
           <div className="min-w-0">
             <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-500">
-              GDPVision · A national decision system under government control
+              GDPVision · Under government control
             </div>
             <div className="mt-6 h-px w-16 bg-gold-500" aria-hidden />
             <h1 className="mt-6 font-serif text-[42px] leading-[1.08] tracking-tight text-ink-950 sm:mt-8 sm:text-[56px] sm:leading-[1.05] md:text-[88px]">
-              Sovereign Intelligence for Emerging Economies
+              The Economic Development Engine
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-700 sm:mt-6 md:text-[17px]">
-              GDPVision gives Presidents, Prime Ministers and Cabinets one trusted picture of the
-              country’s data. Rehearse means comparing credible choices before committing, then
-              following the chosen course through delivery. Each country operates in a separate,
-              government-controlled environment.
+              GDPVision turns a country’s data into economic progress. It brings every ministry’s
+              figures into one trusted record, tests policy and investment choices against GDP,
+              jobs and the budget before money is committed, and follows each decision through
+              delivery. Each country runs its own engine, in an environment its government
+              controls.
             </p>
 
             <div
@@ -195,7 +196,7 @@ export function MarketingHome() {
                 </p>
                 <div className="mt-5 max-w-xl border-t border-gold-500 pt-4">
                   <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-gold-500">
-                    How GDPVision prepares the decision
+                    How the engine prepares the decision
                   </div>
                   <p className="mt-3 text-[17px] leading-relaxed text-ink-950 md:text-[21px]">
                     {current.response}
@@ -294,8 +295,8 @@ export function MarketingHome() {
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <SectionHeader
             eyebrow="Ten connected workspaces. One national purpose."
-            title="Govern with confidence. Turn national priorities into economic progress."
-            lede="GDPVision’s ten Chambers are connected digital workspaces for the work of government—from understanding the economy to shaping policy, attracting investment and delivering results. Each brings your country’s data and decision tools together, helping Cabinet and ministries act as one, direct resources where they matter and build the conditions for lasting GDP growth—with government in control."
+            title="Ten Chambers. One engine."
+            lede="Each Chamber is a working part of the engine—from understanding the economy to shaping policy, attracting investment and delivering results. Together they bring your country’s data and decision tools into one place, helping Cabinet and ministries build the conditions for lasting GDP growth—with government in control."
           />
           <div className="relative mt-10 overflow-hidden border border-charcoal bg-charcoal px-5 py-6 shadow-sm sm:px-8 sm:py-8">
             <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gold-500" />
@@ -305,7 +306,7 @@ export function MarketingHome() {
                   Country value estimate
                 </p>
                 <h3 className="mt-3 max-w-2xl font-serif text-[27px] leading-tight text-paper-0 sm:text-[34px]">
-                  See what each Chamber could deliver in your country.
+                  See what the engine could deliver in your country.
                 </h3>
                 <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink-300 sm:text-[15px]">
                   Choose a country to update all ten year-three estimates below. Public records are
@@ -392,8 +393,8 @@ export function MarketingHome() {
             <div className="contents lg:order-2 lg:block">
             <div className="order-1">
             <SectionHeader
-              eyebrow="Second Brain 2.0 · One trusted national record"
-              title="Give Cabinet one trusted view of the data."
+              eyebrow="Second Brain 2.0 · What powers the engine"
+              title="Every decision runs on one trusted national record."
               lede="At GDPVision’s core is Second Brain 2.0: a connected national data library. It brings public sources and authorised government records together so Cabinet can shape policy, assess investment and guide delivery with greater confidence. Important claims keep their source, date and confidence grade."
             />
             </div>
@@ -436,7 +437,7 @@ export function MarketingHome() {
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
             <SectionHeader
-              eyebrow="From question to accountable delivery"
+              eyebrow="How the engine works"
               title="Move every decision from trusted data to accountable delivery."
               lede="Most systems report what has already happened. GDPVision helps government move a live decision from the data placed before Cabinet to the result a ministry must deliver."
             />
@@ -463,7 +464,7 @@ export function MarketingHome() {
       <section id="engagement" className="border-b border-line-200">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-28">
           <SectionHeader
-            eyebrow="The first engagement"
+            eyebrow="Start the engine"
             title="Start with one urgent decision. Build a capability government keeps."
             lede="The engagement starts with a decision already demanding Cabinet attention. We prepare the data, test credible choices, identify what must improve, and establish a method government can continue to use."
           />
@@ -511,7 +512,7 @@ export function MarketingHome() {
           <div className="min-w-0">
             <SectionHeader
               eyebrow="Counsel between engagements"
-              title="Give national leaders a sourced answer when they need it."
+              title="The engine, on call between Cabinet sessions."
               lede="The Counsel gives a President, Prime Minister, or authorised adviser a concise answer drawn from the national data record. It is designed for questions asked between meetings and keeps the source behind every important claim."
             />
           <div className="mt-8 grid gap-6 border-t border-line-200 pt-6 sm:grid-cols-3">
@@ -550,7 +551,7 @@ export function MarketingHome() {
           <div>
             <SectionHeader
               eyebrow="Sovereignty"
-              title="National data remains under national control."
+              title="Your engine, your rules."
               lede="Government decides where its information stays, who may see it, and what may leave. Those rules are built into both the system and the engagement."
             />
             <SovereignCustodySeal />
@@ -602,7 +603,7 @@ export function MarketingHome() {
             <div className="min-w-0">
               <SectionHeader
                 eyebrow="Experience and proof"
-                title="Proven regional experience supports a system government can verify."
+                title="Engines already running."
                 lede="OPEN Interactive brings experience in Caribbean investment, national digital infrastructure, and work with heads of government. GDPVision turns that experience into a working national decision system whose claims can be checked at source."
               />
             </div>
@@ -668,7 +669,7 @@ export function MarketingHome() {
             <div>
               <SectionHeader
                 eyebrow="A confidential first conversation"
-                title="Bring one national decision. Leave with a clear next step."
+                title="Start your country’s economic development engine."
                 lede="Bring one priority decision. We will prepare a country-specific view of the supporting data, the gaps that could change the answer, and a practical route forward."
               />
               <div className="mt-10 flex items-start justify-between gap-8">

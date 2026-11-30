@@ -9,9 +9,9 @@ const MarketingHome = lazy(() =>
 );
 
 const SITE_URL = "https://gdpvision.com";
-const TITLE = "GDPVision — test national economic decisions before committing";
+const TITLE = "GDPVision — The Economic Development Engine";
 const DESCRIPTION =
-  "A government-controlled decision system for Presidents, Prime Ministers and Cabinets: bring national data together, test choices before committing, and follow decisions through delivery.";
+  "GDPVision turns a country’s data into economic progress: one trusted national record, tested policy and investment choices, and accountable delivery under government control.";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { gate?: "wrong" } =>

@@ -12,7 +12,8 @@ function sessionConfig() {
     password: process.env["SESSION_SECRET"]!,
     name: "gdpv-home-gate",
     // No maxAge: browser-session cookie, so each new visit is locked again.
-    cookie: { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/" },
+    // sameSite: "none" + secure allows the session cookie inside the preview iframe as well as the live site.
+    cookie: { httpOnly: true, secure: true, sameSite: "none" as const, path: "/" },
   };
 }
 

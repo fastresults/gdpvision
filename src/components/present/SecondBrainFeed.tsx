@@ -15,7 +15,8 @@ const H = 720;
 const CX = W / 2;
 const CY = H / 2;
 const BRAIN_R = 170;
-const WALL_X = 930;
+// The sovereign boundary sits on the Second Brain's left side.
+const WALL_X = CX - BRAIN_R - 60;
 
 const PUBLIC = [...MEASURING_BODIES.map((b) => b.short), "ECCB", "National statistics offices"];
 
@@ -52,7 +53,7 @@ export function SecondBrainFeed({ className }: { className?: string }) {
   const privY = (i: number) => 150 + (i * (H - 300)) / (PRIVATE.length - 1);
   const brainLeft = CX - BRAIN_R - 10;
   const brainRight = CX + BRAIN_R + 10;
-  const vaultX = WALL_X + 50;
+  const vaultX = 980;
   const privX = 1180;
   const vaultY = CY - 120;
   const vaultW = 130;

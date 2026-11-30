@@ -3,9 +3,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { PresentDeck } from "@/components/present/PresentDeck";
 
 const SITE_URL = "https://gdpvision.com";
-const TITLE = "GDPVision — the live briefing";
+const TITLE = "GDPVision — The Economic Growth & Development Engine";
 const DESCRIPTION =
-  "A walk through GDPVision for a room: what it is, why we built it, how the Second Brain is fed, the ten chambers one at a time, and the GDP event series.";
+  "Live briefing on GDPVision, the Economic Growth & Development Engine: trusted data aligned with global agencies, four working engines, ten Chambers, and sector investment summits.";
 const VIEWER_ORIGINS = [
   "https://atg.gdpvision.com",
   "https://gdp-event.gdpvision.com",

@@ -9,6 +9,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
 import { CHAMBERS, type Chamber } from "@/lib/chambers";
+import { CHAMBER_ENGINE_MAP, ENGINE_PILLARS } from "@/components/marketing/engine-pillars";
 import { GDP_EVENTS, type GdpEvent } from "@/lib/present/events";
 import { DEMO_COUNTRY, chamberDemo } from "@/lib/present/chambers";
 import { Wordmark } from "@/components/marketing/Wordmark";
@@ -375,6 +376,7 @@ function ChamberStep({ c }: { c: Chamber }) {
               <ChamberGlyph index={c.index} accentVar={c.accentVar} size={36} />
               <div className={MICRO} style={{ color: `var(${c.accentVar})` }}>
                 Chamber {c.index} of 10
+                {CHAMBER_ENGINE_MAP[c.index] ? ` · ${CHAMBER_ENGINE_MAP[c.index]}` : ""}
               </div>
             </div>
           </Reveal>
@@ -537,9 +539,15 @@ function PresentDeckContent() {
               GDPVision
             </h1>
           </Reveal>
+          <Reveal delay={240}>
+            <p className="mt-4 font-display text-[clamp(1.5rem,2.6vw,2.4rem)] leading-tight text-ink-900">
+              The Economic Growth &amp; Development Engine.
+            </p>
+          </Reveal>
           <Reveal delay={260}>
-            <p className={cn(LEDE, "mt-8 max-w-3xl text-[clamp(1.3rem,2vw,1.9rem)]")}>
-              A decision system for governments that don't have the floor yet.
+            <p className={cn(LEDE, "mt-6 max-w-3xl text-[clamp(1.15rem,1.8vw,1.6rem)]")}>
+              Trusted national data, aligned to the world’s measuring bodies, turned into decisions,
+              growth and investment — under government control.
             </p>
           </Reveal>
           <Reveal delay={400}>
@@ -557,50 +565,37 @@ function PresentDeckContent() {
         </Step>
 
         {/* 02 What */}
-        <Step id="what" label="What it is">
+        <Step id="what" label="Four engines">
           <Reveal>
-            <div className={MICRO}>01 · The case for GDPVision</div>
+            <div className={MICRO}>01 · Four engines on one foundation</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5 max-w-6xl")}>
-              Turn fragmented national data into decisions government can defend and deliver.
+              Four working engines, built on one trusted national foundation.
             </h2>
           </Reveal>
-          <div className="relative mt-14 grid gap-10 md:grid-cols-3 md:gap-8">
+          <div className="relative mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
             <div
               className="absolute left-3 top-0 bottom-0 w-px bg-line-200 md:left-0 md:right-0 md:top-3 md:h-px md:w-auto"
               aria-hidden
             />
-            {[
-              [
-                "01",
-                "Know what is true",
-                "Bring public records and protected government data into one trusted national picture.",
-                "Every figure carries its source, method, confidence and date.",
-              ],
-              [
-                "02",
-                "Choose before committing",
-                "Compare credible options, consequences and trade-offs before Cabinet commits.",
-                "Test public money, political capital and implementation capacity in a government-controlled space.",
-              ],
-              [
-                "03",
-                "Deliver what was decided",
-                "Turn the chosen course into named ownership, milestones and an enduring record.",
-                "Carry decisions through delivery and across elections.",
-              ],
-            ].map(([n, h, lead, proof], i) => (
-              <Reveal key={h} delay={300 + i * 140} className="relative pl-10 md:pl-0 md:pt-8">
+            {ENGINE_PILLARS.map((pillar, i) => (
+              <Reveal
+                key={pillar.id}
+                delay={260 + i * 120}
+                className="relative pl-10 md:pl-0 md:pt-8"
+              >
                 <div className="absolute left-0 top-0 flex h-6 w-6 items-center justify-center rounded-full border border-ink-950 bg-paper-0 font-mono text-[9px] text-ink-950 md:left-0">
-                  {n}
+                  {pillar.number}
                 </div>
                 <div>
-                  <div className="font-display text-3xl text-ink-950">{h}</div>
-                  <p className={cn(LEDE, "mt-4 font-medium text-ink-950")}>{lead}</p>
-                  <p className="mt-3 text-[clamp(1rem,1.25vw,1.15rem)] leading-relaxed text-ink-500">
-                    {proof}
-                  </p>
+                  <div className="font-display text-2xl text-ink-950">{pillar.title}</div>
+                  <p className={cn(LEDE, "mt-3 font-medium text-ink-950")}>{pillar.promise}</p>
+                  <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-ink-500">
+                    {pillar.bullets.map((b) => (
+                      <li key={b}>· {b}</li>
+                    ))}
+                  </ul>
                 </div>
               </Reveal>
             ))}
@@ -608,34 +603,33 @@ function PresentDeckContent() {
         </Step>
 
         {/* 03 Why */}
-        <Step id="why" label="Why we built it" tone="tint">
+        <Step id="why" label="The foundation" tone="tint">
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
             <div>
               <Reveal>
-                <div className={MICRO}>02 · Why we built it</div>
+                <div className={MICRO}>02 · The foundation</div>
               </Reveal>
               <Reveal delay={100}>
                 <h2 className={cn(H2, "mt-5")}>
-                  Start where developing nations are. <i>Build the floor.</i>
+                  Growth starts with data <i>the world trusts.</i>
                 </h2>
               </Reveal>
               <Reveal delay={260}>
                 <p className={cn(LEDE, "mt-8")}>
-                  Developed countries can measure their economies in real time because they spent
-                  ninety years building what sits underneath: national accounts, monthly surveys, a
-                  legal duty to report, small revisions.
+                  Aligned with the IMF, World Bank, UN and the global measuring bodies investors and
+                  lenders already rely on.
                 </p>
               </Reveal>
               <Reveal delay={380}>
                 <p className={cn(LEDE, "mt-5")}>
-                  Most developing countries have none of that. Output comes out once a year, a year
-                  late. There's no deliberate framework and no decision tool. That's where GDPVision
-                  starts.
+                  Every figure carries its source, method, confidence and date — giving Cabinet and
+                  international partners one shared, verifiable record.
                 </p>
               </Reveal>
               <Reveal delay={500}>
                 <p className={cn(LEDE, "mt-5 text-ink-500")}>
-                  Real-time measurement is the long-term aspiration. The floor comes first.
+                  Governance is built in: the government owns the record, sets the permissions, and
+                  decides what stays internal and what goes to investors.
                 </p>
               </Reveal>
             </div>
@@ -675,21 +669,14 @@ function PresentDeckContent() {
               </Reveal>
               <Reveal delay={260}>
                 <p className={cn(LEDE, "mt-8")}>
-                  OPEN Interactive has been headquartered in St. Kitts &amp; Nevis since 2014 and
-                  has worked with Caribbean governments on sector-by-sector GDP development for
-                  twelve years. The region is the natural pilot.
+                  Piloted across the Caribbean with Antigua &amp; Barbuda as the live demonstration
+                  country.
                 </p>
               </Reveal>
               <Reveal delay={380}>
                 <p className={cn(LEDE, "mt-5")}>
-                  Antigua &amp; Barbuda is the demonstration country today. Each nation gets its own
-                  isolated, government-owned instance.
-                </p>
-              </Reveal>
-              <Reveal delay={500}>
-                <p className={cn(LEDE, "mt-5 text-ink-500")}>
-                  The same ladder applies to developing countries everywhere. East Africa is the
-                  next conversation.
+                  Every nation gets its own isolated, government-owned instance — ready to scale to
+                  emerging economies globally.
                 </p>
               </Reveal>
             </div>
@@ -722,16 +709,14 @@ function PresentDeckContent() {
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.6rem)]")}>
-              At GDPVision’s core is Second Brain 2.0.
+              One trusted national record.
             </h2>
           </Reveal>
           <Reveal delay={240}>
             <p className={cn(LEDE, "mt-4 max-w-4xl text-[clamp(1rem,1.3vw,1.2rem)]")}>
-              An advanced sovereign intelligence layer that connects live global sources with
-              protected national records. It organises data across the ten Chambers, carries the
-              source, method, confidence and date of every figure, and keeps sensitive data under
-              government control—so Cabinet can work from trusted data that is current, explainable and
-              ready for decision.
+              Second Brain 2.0 joins live global agency data with protected national records,
+              organises them across ten Chambers, and keeps every figure current, explainable and
+              under government control.
             </p>
           </Reveal>
           <div className="mx-auto mt-4 max-w-[1000px]">
@@ -757,12 +742,12 @@ function PresentDeckContent() {
             <div className={MICRO}>07 · The chambers</div>
           </Reveal>
           <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-5")}>Ten chambers. One record.</h2>
+            <h2 className={cn(H2, "mt-5")}>Ten Chambers. One engine.</h2>
           </Reveal>
           <Reveal delay={240}>
             <p className={cn(LEDE, "mt-5 max-w-4xl")}>
-              Each chamber is a workspace for one job a government has to do. They all read from,
-              and write to, the same national record. The next ten steps open each one live, for{" "}
+              Each Chamber powers one part of the engine, reading from and writing to the same
+              trusted national record. The next ten steps open each one live for{" "}
               {DEMO_COUNTRY === "ATG" ? "Antigua & Barbuda" : DEMO_COUNTRY}.
             </p>
           </Reveal>
@@ -779,6 +764,11 @@ function PresentDeckContent() {
                     </div>
                     <ChamberGlyph index={c.index} accentVar={c.accentVar} size={52} />
                   </div>
+                  {CHAMBER_ENGINE_MAP[c.index] ? (
+                    <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                      {CHAMBER_ENGINE_MAP[c.index]}
+                    </div>
+                  ) : null}
                   <div className="mt-4 text-lg leading-snug text-ink-950">
                     {c.title.replace(/^The /, "")}
                   </div>
@@ -795,19 +785,59 @@ function PresentDeckContent() {
 
         <EgovStep />
 
+        {/* Investment readiness */}
+        <Step id="investment" label="Investment readiness">
+          <Reveal>
+            <div className={MICRO}>08 · Foreign direct investment</div>
+          </Reveal>
+          <Reveal delay={100}>
+            <h2 className={cn(H2, "mt-5 max-w-5xl")}>
+              A country investors can underwrite.
+            </h2>
+          </Reveal>
+          <Reveal delay={240}>
+            <p className={cn(LEDE, "mt-5 max-w-4xl")}>
+              When national data is current, governed and aligned to global standards, investors
+              spend less time questioning the numbers and more time evaluating real projects.
+            </p>
+          </Reveal>
+          <div className="mt-12 grid gap-6 md:grid-cols-3">
+            {[
+              [
+                "Caribbean benchmarking indices",
+                "Comparable scores across macroeconomic strength, human capital, governance and capital readiness.",
+              ],
+              [
+                "National capital-flow map",
+                "Clear visibility into how public revenue, private capital and sector investment move through the economy.",
+              ],
+              [
+                "Investor-ready data rooms (Vault)",
+                "Governed, permissioned rooms where ministers share verified sector briefs directly with qualified investors.",
+              ],
+            ].map(([title, body], i) => (
+              <Reveal key={title} delay={340 + i * 120}>
+                <div className="h-full rounded-xl border border-line-200 bg-paper-0 p-6">
+                  <div className="font-display text-2xl text-ink-950">{title}</div>
+                  <p className="mt-3 text-base leading-relaxed text-ink-700">{body}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </Step>
+
         {/* 17 Events overview */}
         <Step id="events" label="The GDP events" tone="tint">
           <Reveal>
             <div className={MICRO}>09 · The GDP events</div>
           </Reveal>
           <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-5")}>One summit per sector. The room the framework gets.</h2>
+            <h2 className={cn(H2, "mt-5")}>Where each sector meets its investors.</h2>
           </Reveal>
           <Reveal delay={240}>
             <p className={cn(LEDE, "mt-5 max-w-4xl")}>
-              The summit series maps one-to-one onto the GDP sectors. Each event is where a sector's
-              ministers, investors and operators meet, and where the sector's work in GDPVision gets
-              put in front of people. It starts with the GDP Summit.
+              One summit per sector, bringing ministers, investors and operators into the same room
+              with the same trusted data.
             </p>
           </Reveal>
           <div className="mt-10 divide-y divide-line-200 border-y border-line-200">
@@ -842,16 +872,16 @@ function PresentDeckContent() {
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5 max-w-5xl")}>
-              The corpus feeds the chambers. The chambers feed the events. The events build the
-              floor.
+              Trusted data feeds the engines. The engines power the Chambers. The Chambers bring
+              investors to the table.
             </h2>
           </Reveal>
           <div className="mt-14 grid items-stretch gap-4 md:grid-cols-[1fr_auto_1fr_auto_1fr_auto_1fr]">
             {[
-              ["The corpus", "Every number, with source, method, grade and date"],
-              ["Ten chambers", "See it, rehearse it, decide it, deliver it"],
-              ["Ten events", "One room per sector, every year"],
-              ["The floor", "A structured, consistent record a parliament can write into law"],
+              ["Foundation", "Trusted data aligned with global agencies, under government control"],
+              ["Four engines", "Decisions, sectors, investment (FDI) and forecasts"],
+              ["Ten Chambers", "One workspace per government job, sharing one record"],
+              ["Investors in the room", "Sector summits and Vault data rooms ready for capital"],
             ].map(([h, b], i) => (
               <Fragment key={h}>
                 {i > 0 ? (
@@ -882,9 +912,8 @@ function PresentDeckContent() {
           </div>
           <Reveal delay={2000}>
             <p className={cn(LEDE, "mt-12 max-w-4xl")}>
-              Piloted in the OECS and CARICOM because that's where we live and have worked for
-              twelve years. Built for any developing country that's starting without a floor.
-              Real-time measurement is the long-term aspiration. The floor comes first.
+              Piloted in the OECS and CARICOM with Antigua &amp; Barbuda live today, and built for
+              any emerging economy ready to turn trusted data into growth and investment.
             </p>
           </Reveal>
         </Step>
@@ -912,7 +941,7 @@ function PresentDeckContent() {
             </Reveal>
             <Reveal delay={120}>
               <h2 className="mt-6 font-display text-[clamp(2.4rem,4.2vw,4.4rem)] leading-[0.98] tracking-[-0.02em] text-ink-950">
-                Build the floor first. <i>Then measure.</i>
+                Build on trusted data. <i>Grow with confidence.</i>
               </h2>
             </Reveal>
             <div className="mt-6 inline-block rounded-lg bg-paper-0/90 px-5 py-4 shadow-sm">

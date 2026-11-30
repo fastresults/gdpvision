@@ -58,11 +58,11 @@ export function AntiguaBrainStep() {
           06 · Antigua &amp; Barbuda · the Second Brain
         </div>
         <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.04] tracking-tight text-ink-950">
-          This is Antigua's Second Brain — live.
+          Antigua &amp; Barbuda, live today.
         </h2>
         <p className="mt-3 text-[clamp(1rem,1.2vw,1.12rem)] leading-[1.5] text-ink-700">
-          Every circle is a sector the government's data is organised by; every dot is a memory
-          GDPVision can cite.
+          Every circle is a national sector; every dot is a sourced record the government can check
+          and act on.
         </p>
         <div className="mt-4 w-full">
           {rows.length > 0 ? (

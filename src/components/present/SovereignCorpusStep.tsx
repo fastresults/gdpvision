@@ -198,15 +198,15 @@ export function SovereignCorpusStep({ on }: { on?: boolean }) {
           05 · The sovereign corpus
         </div>
         <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.4rem)] leading-[1.02] tracking-tight text-ink-950">
-          One corpus. Two worlds.
+          Global sources in. Sensitive data stays home.
         </h2>
         <p className="mt-3 font-display text-[clamp(1.2rem,1.7vw,1.5rem)] italic leading-snug text-ink-700">
           You hold the switch.
         </p>
         <p className="mt-4 text-[clamp(1rem,1.2vw,1.15rem)] leading-[1.5] text-ink-700">
-          The Second Brain listens to the world through live API and MCP connections, and keeps the
-          nation's sensitive records on a mini data center the government owns. One screen decides
-          which sources count.
+          Second Brain 2.0 connects to global agencies through live feeds while keeping protected
+          national records on infrastructure the government owns. One screen governs which sources
+          count.
         </p>
         <div className="mt-6 border-t border-line-200 pt-4">
           <CorpusCircuit />

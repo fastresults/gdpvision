@@ -9,7 +9,7 @@ const MarketingHome = lazy(() =>
 );
 
 const SITE_URL = "https://gdpvision.com";
-const TITLE = "GDPVision — The Economic Development Engine";
+const TITLE = "GDPVision — The Economic Growth & Development Engine";
 const DESCRIPTION =
   "Four engines on one trusted foundation: decisions, sector development, foreign investment and economic forecasting — built on the world’s trusted frameworks under government control.";
 

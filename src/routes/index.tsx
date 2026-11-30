@@ -38,8 +38,9 @@ export const Route = createFileRoute("/")({
 });
 
 function HomeGate() {
-  const { unlocked } = Route.useLoaderData();
-  if (!unlocked) return <SiteGate />;
+  const { unlocked: initialUnlocked } = Route.useLoaderData();
+  const [unlocked, setUnlocked] = useState(initialUnlocked);
+  if (!unlocked && !initialUnlocked) return <SiteGate onUnlocked={() => setUnlocked(true)} />;
   return (
     <Suspense fallback={<div className="min-h-dvh bg-paper-0" />}>
       <div className="animate-in fade-in duration-500 motion-reduce:animate-none">
@@ -49,7 +50,7 @@ function HomeGate() {
   );
 }
 
-function SiteGate() {
+function SiteGate({ onUnlocked }: { onUnlocked: () => void }) {
   const router = useRouter();
   const unlock = useServerFn(unlockSite);
   const [value, setValue] = useState("");
@@ -61,8 +62,10 @@ function SiteGate() {
     setBusy(true);
     const res = await unlock({ data: { password: value } });
     setBusy(false);
-    if (res.ok) await router.invalidate();
-    else {
+    if (res.ok) {
+      onUnlocked();
+      void router.invalidate();
+    } else {
       setError(true);
       setValue("");
     }

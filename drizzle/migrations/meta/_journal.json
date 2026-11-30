@@ -393,6 +393,13 @@
       "when": 1794235509862,
       "tag": "0055_press_scan_controls",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1796067170596,
+      "tag": "0056_tighten_event_series_and_index_metadata_rls",
+      "breakpoints": true
     }
   ]
 }

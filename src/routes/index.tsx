@@ -14,6 +14,8 @@ const DESCRIPTION =
   "A government-controlled decision system for Presidents, Prime Ministers and Cabinets: bring national data together, test choices before committing, and follow decisions through delivery.";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (search: Record<string, unknown>): { gate?: "wrong" } =>
+    search["gate"] === "wrong" ? { gate: "wrong" } : {},
   loader: () => getGateStatus(),
   head: () => {
     const absoluteOg = ogImage.startsWith("http") ? ogImage : `${SITE_URL}${ogImage}`;
@@ -54,7 +56,8 @@ function SiteGate({ onUnlocked }: { onUnlocked: () => void }) {
   const router = useRouter();
   const unlock = useServerFn(unlockSite);
   const [value, setValue] = useState("");
-  const [error, setError] = useState(false);
+  const wrongFromForm = Route.useSearch().gate === "wrong";
+  const [error, setError] = useState(wrongFromForm);
   const [busy, setBusy] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
@@ -73,12 +76,17 @@ function SiteGate({ onUnlocked }: { onUnlocked: () => void }) {
 
   return (
     <main className="flex min-h-dvh items-center justify-center bg-paper-0 px-4">
-      <form onSubmit={onSubmit} className="flex w-full max-w-xs flex-col gap-3">
+      <form
+        method="post"
+        action="/api/site-unlock"
+        onSubmit={onSubmit}
+        className="flex w-full max-w-xs flex-col gap-3">
         <label htmlFor="site-password" className="sr-only">
           Password
         </label>
         <input
           id="site-password"
+          name="password"
           type="password"
           autoFocus
           autoComplete="current-password"

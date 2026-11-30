@@ -4,18 +4,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { useSession } from "@tanstack/react-start/server";
 import { passwordMatches } from "./password";
-
-type GateSession = { unlocked?: boolean };
-
-function sessionConfig() {
-  return {
-    password: process.env["SESSION_SECRET"]!,
-    name: "gdpv-home-gate",
-    // No maxAge: browser-session cookie, so each new visit is locked again.
-    // sameSite: "none" + secure allows the session cookie inside the preview iframe as well as the live site.
-    cookie: { httpOnly: true, secure: true, sameSite: "none" as const, path: "/" },
-  };
-}
+import { gateSessionConfig as sessionConfig, type GateSession } from "./session.server";
 
 export const getGateStatus = createServerFn({ method: "GET" }).handler(async () => {
   const session = await useSession<GateSession>(sessionConfig());

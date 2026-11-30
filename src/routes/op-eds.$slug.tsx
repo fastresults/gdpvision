@@ -57,12 +57,21 @@ export const Route = createFileRoute("/op-eds/$slug")({
       ],
     };
   },
-  notFoundComponent: OpEdNotFound,
-  errorComponent: OpEdNotFound,
+  notFoundComponent: OpEdNotFoundView,
+  errorComponent: OpEdErrorView,
   component: OpEdPage,
 });
 
-function OpEdNotFound() {
+// Separate functions per role: the route code-splitter cannot export one function twice.
+function OpEdNotFoundView() {
+  return <OpEdUnavailable />;
+}
+
+function OpEdErrorView() {
+  return <OpEdUnavailable />;
+}
+
+function OpEdUnavailable() {
   return (
     <MarketingShell>
       <div className="mx-auto max-w-[720px] px-6 py-32 md:px-10">

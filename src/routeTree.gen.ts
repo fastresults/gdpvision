@@ -27,6 +27,7 @@ import { Route as AuthenticatedEventsAdminRouteRouteImport } from './routes/_aut
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedInstrumentRouteRouteImport } from './routes/_authenticated/instrument/route'
 import { Route as AuthenticatedNarrativeRouteRouteImport } from './routes/_authenticated/narrative/route'
+import { Route as ApiSiteUnlockRouteImport } from './routes/api/site-unlock'
 import { Route as AuthInviteRouteImport } from './routes/auth.invite'
 import { Route as BusinessCaseBriefRouteImport } from './routes/business-case_.brief'
 import { Route as BusinessCaseCalculatorRouteImport } from './routes/business-case_.calculator'
@@ -297,6 +298,11 @@ const AuthenticatedNarrativeRouteRoute =
     path: '/narrative',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiSiteUnlockRoute = ApiSiteUnlockRouteImport.update({
+  id: '/api/site-unlock',
+  path: '/api/site-unlock',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthInviteRoute = AuthInviteRouteImport.update({
   id: '/invite',
   path: '/invite',
@@ -1336,6 +1342,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/console': typeof AuthenticatedConsoleRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
+  '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
   '/business-case/brief': typeof BusinessCaseBriefRoute
   '/business-case/calculator': typeof BusinessCaseCalculatorRoute
@@ -1525,6 +1532,7 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/console': typeof AuthenticatedConsoleRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
+  '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
   '/business-case/brief': typeof BusinessCaseBriefRoute
   '/business-case/calculator': typeof BusinessCaseCalculatorRoute
@@ -1717,6 +1725,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/console': typeof AuthenticatedConsoleRouteWithChildren
   '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
   '/business-case_/brief': typeof BusinessCaseBriefRoute
   '/business-case_/calculator': typeof BusinessCaseCalculatorRoute
@@ -1914,6 +1923,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/console'
     | '/home'
+    | '/api/site-unlock'
     | '/auth/invite'
     | '/business-case/brief'
     | '/business-case/calculator'
@@ -2103,6 +2113,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/console'
     | '/home'
+    | '/api/site-unlock'
     | '/auth/invite'
     | '/business-case/brief'
     | '/business-case/calculator'
@@ -2294,6 +2305,7 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/console'
     | '/_authenticated/home'
+    | '/api/site-unlock'
     | '/auth/invite'
     | '/business-case_/brief'
     | '/business-case_/calculator'
@@ -2485,6 +2497,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   VaultRoute: typeof VaultRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
+  ApiSiteUnlockRoute: typeof ApiSiteUnlockRoute
   BusinessCaseBriefRoute: typeof BusinessCaseBriefRoute
   BusinessCaseCalculatorRoute: typeof BusinessCaseCalculatorRoute
   DTokenRoute: typeof DTokenRoute
@@ -2644,6 +2657,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/narrative'
       preLoaderRoute: typeof AuthenticatedNarrativeRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/site-unlock': {
+      id: '/api/site-unlock'
+      path: '/api/site-unlock'
+      fullPath: '/api/site-unlock'
+      preLoaderRoute: typeof ApiSiteUnlockRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/auth/invite': {
       id: '/auth/invite'
@@ -4531,6 +4551,7 @@ const rootRouteChildren: RootRouteChildren = {
   VaultRoute: VaultRoute,
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
+  ApiSiteUnlockRoute: ApiSiteUnlockRoute,
   BusinessCaseBriefRoute: BusinessCaseBriefRoute,
   BusinessCaseCalculatorRoute: BusinessCaseCalculatorRoute,
   DTokenRoute: DTokenRoute,

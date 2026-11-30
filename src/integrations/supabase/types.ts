@@ -560,6 +560,60 @@ export type Database = {
           },
         ]
       }
+      card_tours: {
+        Row: {
+          card_key: string
+          chapters: Json
+          created_at: string
+          demo_data_notes: Json
+          demo_data_used: boolean
+          duration_sec: number | null
+          enabled: boolean
+          poster_url: string | null
+          production_error: string | null
+          production_status: string
+          publish_when_ready: boolean
+          queued_at: string | null
+          script: Json
+          updated_at: string
+          video_url: string | null
+        }
+        Insert: {
+          card_key: string
+          chapters?: Json
+          created_at?: string
+          demo_data_notes?: Json
+          demo_data_used?: boolean
+          duration_sec?: number | null
+          enabled?: boolean
+          poster_url?: string | null
+          production_error?: string | null
+          production_status?: string
+          publish_when_ready?: boolean
+          queued_at?: string | null
+          script?: Json
+          updated_at?: string
+          video_url?: string | null
+        }
+        Update: {
+          card_key?: string
+          chapters?: Json
+          created_at?: string
+          demo_data_notes?: Json
+          demo_data_used?: boolean
+          duration_sec?: number | null
+          enabled?: boolean
+          poster_url?: string | null
+          production_error?: string | null
+          production_status?: string
+          publish_when_ready?: boolean
+          queued_at?: string | null
+          script?: Json
+          updated_at?: string
+          video_url?: string | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           behavior: string
@@ -2852,6 +2906,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      demo_seed_rows: {
+        Row: {
+          card_key: string
+          created_at: string
+          id: string
+          note: string | null
+          row_id: string
+          target_table: string
+        }
+        Insert: {
+          card_key: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          row_id: string
+          target_table: string
+        }
+        Update: {
+          card_key?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          row_id?: string
+          target_table?: string
+        }
+        Relationships: []
       }
       dossier_questions: {
         Row: {

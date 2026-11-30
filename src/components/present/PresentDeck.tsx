@@ -17,6 +17,7 @@ import sealAsset from "@/assets/favicon-seal.png.asset.json";
 import { SecondBrainFeed } from "./SecondBrainFeed";
 import { ChamberCircuit } from "./ChamberCircuit";
 import { LiveFrame } from "./LiveFrame";
+import { TourPlayer } from "./TourPlayer";
 import { SovereignCorpusStep } from "./SovereignCorpusStep";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { SiteGallery } from "@/components/marketing/SiteGallery";
@@ -397,11 +398,11 @@ function ChamberStep({ c }: { c: Chamber }) {
         </div>
 
         <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
-          <LiveFrame
-            preloadId={`chamber-${c.index}`}
-            src={demo.path}
-            label={label}
-            title={`${c.title}, live for ${DEMO_COUNTRY}`}
+          <TourPlayer
+            cardKey={`present:chamber-${c.index}`}
+            livePath={demo.path}
+            title={`Chamber ${c.index} · ${c.title}`}
+            accentVar={c.accentVar}
             wide={wide}
             onWide={() => setWide(true)}
             onNarrow={() => setWide(false)}

@@ -155,6 +155,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/admin/partner-keys` | `src/routes/_authenticated/admin/partner-keys.tsx` |
 | `/_authenticated/admin/proforma` | `src/routes/_authenticated/admin/proforma.tsx` |
 | `/_authenticated/admin/scorecards` | `src/routes/_authenticated/admin/scorecards.tsx` |
+| `/_authenticated/admin/tours` | `src/routes/_authenticated/admin/tours.tsx` |
 
 ## instrument
 

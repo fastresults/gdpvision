@@ -24,6 +24,7 @@ const NAV = [
   { to: "/admin/indices", label: "Caribbean Indices" },
   { to: "/admin/media-scan", label: "Media scan" },
   { to: "/events-admin", label: "Events Admin" },
+  { to: "/admin/tours", label: "Tours" },
   { to: "/admin/proforma", label: "Pro forma" },
   { to: "/admin", label: "Users" },
   { to: "/admin/invitations", label: "Invitations" },

@@ -1,0 +1,305 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  ExternalLink,
+  Maximize2,
+  Minimize2,
+  Pause,
+  Play,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { getCatalogEntry, type TourChapter } from "@/lib/present-tours";
+import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { cn } from "@/lib/utils";
+
+interface Props {
+  cardKey: string;
+  livePath: string;
+  title: string;
+  accentVar?: string;
+  wide?: boolean;
+  onWide?: () => void;
+  onNarrow?: () => void;
+}
+
+function formatSec(sec: number): string {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${r.toString().padStart(2, "0")}`;
+}
+
+export function TourPlayer({
+  cardKey,
+  livePath,
+  title,
+  accentVar,
+  wide,
+  onWide,
+  onNarrow,
+}: Props) {
+  const fetchTours = useServerFn(getEnabledPresentTours);
+  const { data: toursMap } = useQuery({
+    queryKey: ["present", "enabled-tours"],
+    queryFn: () => fetchTours(),
+    staleTime: 60_000,
+  });
+
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (active) setIsSignedIn(Boolean(data.session));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const catalog = getCatalogEntry(cardKey);
+  const record = toursMap?.[cardKey];
+  const script = record?.script?.steps?.length ? record.script : catalog?.defaultScript;
+
+  const fallbackChapters: TourChapter[] = useMemo(() => {
+    if (!script) return [];
+    return [
+      { title: "Overview", startSec: 0, press: "Start walkthrough", result: script.hook },
+      ...script.steps.map((s, idx) => ({
+        title: s.title,
+        startSec: (idx + 1) * 20,
+        press: s.press,
+        result: s.result,
+      })),
+      {
+        title: "Outcome",
+        startSec: (script.steps.length + 1) * 20,
+        press: "Review result",
+        result: script.outcome,
+      },
+    ];
+  }, [script]);
+
+  const chapters = record?.chapters?.length ? record.chapters : fallbackChapters;
+  const videoUrl = record?.video_url ?? null;
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [muted, setMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState<number>(record?.duration_sec ?? 0);
+  const [activeIdx, setActiveIdx] = useState(0);
+
+  const currentChapterIdx = useMemo(() => {
+    if (!videoUrl) return activeIdx;
+    let idx = 0;
+    for (let i = 0; i < chapters.length; i++) {
+      if (currentTime >= (chapters[i]?.startSec ?? 0) - 0.25) idx = i;
+    }
+    return idx;
+  }, [videoUrl, activeIdx, chapters, currentTime]);
+
+  const activeChapter = chapters[currentChapterIdx];
+
+  function togglePlay() {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      void v.play();
+    } else {
+      v.pause();
+    }
+  }
+
+  function replay() {
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
+      void videoRef.current.play();
+    } else {
+      setActiveIdx(0);
+    }
+  }
+
+  function jumpTo(idx: number) {
+    setActiveIdx(idx);
+    const v = videoRef.current;
+    const target = chapters[idx];
+    if (v && target) {
+      v.currentTime = target.startSec;
+      setCurrentTime(target.startSec);
+      if (v.paused) void v.play();
+    }
+  }
+
+  const accentStyle = accentVar ? { borderColor: `var(${accentVar})` } : undefined;
+
+  return (
+    <div className="w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-200 bg-paper-50 px-4 py-2.5">
+        <div className="min-w-0">
+          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
+            {videoUrl ? "Guided tour" : "Interactive walkthrough"} · {title}
+          </span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <button type="button" onClick={replay} className="btn-ghost px-2 py-1 text-xs" aria-label="Replay tour">
+            <RotateCcw className="h-3.5 w-3.5" />
+            <span>Replay</span>
+          </button>
+          {onWide && onNarrow && (
+            <button
+              type="button"
+              onClick={wide ? onNarrow : onWide}
+              className="btn-ghost px-2 py-1 text-xs"
+              aria-label={wide ? "Standard width" : "Expand viewer"}
+            >
+              {wide ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
+            </button>
+          )}
+          {isSignedIn && (
+            <a
+              href={livePath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost px-2 py-1 text-xs"
+            >
+              <span>Open live</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="min-w-0 border-b border-line-200 bg-paper-100/40 lg:border-b-0 lg:border-r">
+          {videoUrl ? (
+            <div className="relative aspect-video w-full bg-ink-950">
+              <video
+                ref={videoRef}
+                src={videoUrl}
+                poster={record?.poster_url ?? undefined}
+                muted={muted}
+                playsInline
+                onClick={togglePlay}
+                onPlay={() => setPlaying(true)}
+                onPause={() => setPlaying(false)}
+                onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+                onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || duration)}
+                className="h-full w-full cursor-pointer object-contain"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-ink-950/80 px-3 py-2 text-paper-0">
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={togglePlay}
+                    className="rounded px-2 py-1 text-xs hover:bg-paper-0/10"
+                    aria-label={playing ? "Pause" : "Play"}
+                  >
+                    {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMuted((m) => !m)}
+                    className="rounded px-2 py-1 text-xs hover:bg-paper-0/10"
+                    aria-label={muted ? "Unmute" : "Mute"}
+                  >
+                    {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+                  </button>
+                  <span className="font-mono text-[11px] tabular-nums">
+                    {formatSec(currentTime)} / {formatSec(duration)}
+                  </span>
+                </div>
+                {activeChapter && (
+                  <span className="truncate text-xs opacity-90">{activeChapter.title}</span>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="flex min-h-[320px] flex-col justify-between p-6 lg:min-h-[400px]">
+              <div>
+                <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
+                  Step {currentChapterIdx + 1} of {Math.max(1, chapters.length)}
+                </div>
+                <h3 className="mt-2 font-display text-2xl leading-snug text-ink-950">
+                  {activeChapter?.title ?? title}
+                </h3>
+                {activeChapter && (
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <div className="rounded-sm border border-line-200 bg-paper-0 p-4" style={accentStyle}>
+                      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                        You'll press
+                      </div>
+                      <p className="mt-1.5 text-sm font-medium text-ink-950">{activeChapter.press}</p>
+                    </div>
+                    <div className="rounded-sm border border-line-200 bg-paper-0 p-4">
+                      <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                        You'll get
+                      </div>
+                      <p className="mt-1.5 text-sm text-ink-700">{activeChapter.result}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+              <div className="mt-6 flex items-center justify-between gap-3 border-t border-line-200 pt-4">
+                <button
+                  type="button"
+                  disabled={currentChapterIdx <= 0}
+                  onClick={() => jumpTo(Math.max(0, currentChapterIdx - 1))}
+                  className="btn-secondary px-3 py-1.5 text-xs disabled:opacity-40"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={currentChapterIdx >= chapters.length - 1}
+                  onClick={() => jumpTo(Math.min(chapters.length - 1, currentChapterIdx + 1))}
+                  className="btn-primary px-3 py-1.5 text-xs disabled:opacity-40"
+                >
+                  Next step
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+
+        <div className="flex max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3">
+          <div className="px-2 pb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">
+            Chapters
+          </div>
+          <ol className="space-y-1">
+            {chapters.map((ch, idx) => {
+              const isActive = idx === currentChapterIdx;
+              return (
+                <li key={`${ch.title}-${idx}`}>
+                  <button
+                    type="button"
+                    onClick={() => jumpTo(idx)}
+                    className={cn(
+                      "w-full rounded-sm border px-3 py-2 text-left transition-colors",
+                      isActive
+                        ? "border-ink-950 bg-paper-100 text-ink-950"
+                        : "border-transparent hover:bg-paper-50 text-ink-700",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-medium">{ch.title}</span>
+                      {videoUrl && (
+                        <span className="font-mono text-[10px] tabular-nums text-ink-500">
+                          {formatSec(ch.startSec)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-[11px] text-ink-500">{ch.press}</p>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+      </div>
+    </div>
+  );
+}

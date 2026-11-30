@@ -11,7 +11,7 @@ import { listAllMemory } from "@/lib/country-data/manage.functions";
 import { getCountryBrainShape } from "@/lib/present/corpus-snapshot.functions";
 import { DEMO_COUNTRY } from "@/lib/present/chambers";
 import { cn } from "@/lib/utils";
-import { LiveFrame } from "./LiveFrame";
+import { TourPlayer } from "./TourPlayer";
 
 /** Antigua's real Second Brain, enlarged, beside the live data-source switches. */
 function useIsAdmin() {
@@ -81,17 +81,16 @@ export function AntiguaBrainStep() {
         </div>
       </div>
       <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
-        <LiveFrame
-          preloadId="antigua-brain"
-          src={`/admin/countries/${DEMO_COUNTRY}/onboard`}
-          label={`gdpvision.com/admin/countries/${DEMO_COUNTRY}/onboard`}
-          title={`Data sources for ${DEMO_COUNTRY}, live`}
+        <TourPlayer
+          cardKey="present:antigua-brain"
+          livePath={`/admin/countries/${DEMO_COUNTRY}/onboard`}
+          title="Building the national record"
           wide={wide}
           onWide={() => setWide(true)}
           onNarrow={() => setWide(false)}
         />
         <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
-          The live control panel — turn a source on or off and the Second Brain re-weights.
+          Guided walkthrough — see how verified national records assemble and feed all ten Chambers.
         </p>
       </div>
     </div>

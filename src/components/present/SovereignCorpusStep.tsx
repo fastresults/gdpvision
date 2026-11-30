@@ -2,7 +2,7 @@ import { useState } from "react";
 import { DEMO_COUNTRY } from "@/lib/present/chambers";
 import { cn } from "@/lib/utils";
 import { ElevatingGdpPuzzleMark } from "./ElevatingGdpPuzzleMark";
-import { LiveFrame } from "./LiveFrame";
+import { TourPlayer } from "./TourPlayer";
 
 /**
  * "One corpus. Two worlds. You hold the switch." Patterned on the chamber
@@ -213,17 +213,16 @@ export function SovereignCorpusStep({ on }: { on?: boolean }) {
         </div>
       </div>
       <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
-        <LiveFrame
-          preloadId="sovereign-corpus"
-          src={`/admin/countries/${DEMO_COUNTRY}/data`}
-          label={`gdpvision.com/admin/countries/${DEMO_COUNTRY}/data`}
-          title={`Data sources control panel, live for ${DEMO_COUNTRY}`}
+        <TourPlayer
+          cardKey="present:sovereign-corpus"
+          livePath={`/admin/countries/${DEMO_COUNTRY}/data`}
+          title="Government controls the data"
           wide={wide}
           onWide={() => setWide(true)}
           onNarrow={() => setWide(false)}
         />
         <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
-          This is the live control panel — toggle a source and the Second Brain re-weights.
+          Guided walkthrough — see how officials govern which sources feed the Second Brain.
         </p>
       </div>
     </div>

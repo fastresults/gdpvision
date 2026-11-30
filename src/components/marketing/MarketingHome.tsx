@@ -54,6 +54,7 @@ import illCounsel from "@/assets/illustrations/counsel-evidence-to-answer.jpg.as
 import illProvenance from "@/assets/illustrations/section-provenance.jpg.asset.json";
 import illBriefing from "@/assets/illustrations/section-briefing.jpg.asset.json";
 import { CHAMBERS } from "@/lib/chambers";
+import { CHAMBER_ENGINE_MAP, ENGINE_PILLARS } from "./engine-pillars";
 import { getBriefCountries, getCountryFacts } from "@/lib/calculator/facts.functions";
 import { computeValue, formatUsd } from "@/lib/calculator/model";
 import { proposedInputForCountry } from "@/lib/calculator/proposal";
@@ -170,12 +171,25 @@ export function MarketingHome() {
               The Economic Development Engine
             </h1>
             <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ink-700 sm:mt-6 md:text-[17px]">
-              GDPVision turns a country’s data into economic progress. It brings every ministry’s
-              figures into one trusted record, tests policy and investment choices against GDP,
-              jobs and the budget before money is committed, and follows each decision through
-              delivery. Each country runs its own engine, in an environment its government
-              controls.
+              Four engines on one trusted foundation: better decisions, stronger sectors, more
+              investment and clearer forecasts — built on the world’s trusted frameworks, with your
+              government in control.
             </p>
+            <nav
+              aria-label="Four engines of GDPVision"
+              className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2"
+            >
+              {ENGINE_PILLARS.map((pillar) => (
+                <a
+                  key={pillar.id}
+                  href={`#${pillar.id}`}
+                  className="inline-flex min-h-[36px] items-center gap-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-700 transition-colors hover:text-gold-500"
+                >
+                  <span className="h-1.5 w-1.5 bg-gold-500" aria-hidden />
+                  <span>{pillar.shortLabel}</span>
+                </a>
+              ))}
+            </nav>
 
             <div
               aria-live="polite"
@@ -290,6 +304,106 @@ export function MarketingHome() {
       {/* MEASURES --------------------------------------------------------- */}
       <IndexBand />
 
+      {/* FOUR ENGINES ----------------------------------------------------- */}
+      <section id="engines" className="border-b border-line-200 bg-paper-0">
+        <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-28">
+          <SectionHeader
+            eyebrow="Four engines. One national purpose."
+            title="Four working engines on one trusted foundation."
+            lede="Each engine turns timely, verified national data into action across government — from Cabinet decisions and sector growth to foreign investment and economic forecasting."
+          />
+          <div className="mt-10 grid gap-6 border-t border-line-200 pt-10 sm:mt-14 sm:pt-12 md:grid-cols-2 lg:grid-cols-4">
+            {ENGINE_PILLARS.map((pillar) => (
+              <article
+                key={pillar.id}
+                id={pillar.id}
+                className="flex scroll-mt-24 flex-col justify-between border border-line-200 bg-paper-50/60 p-6"
+              >
+                <div>
+                  <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-500">
+                    {pillar.number}
+                  </div>
+                  <h3 className="mt-3 font-serif text-[24px] leading-tight text-ink-950">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-3 font-serif text-[17px] leading-snug text-ink-900">
+                    {pillar.promise}
+                  </p>
+                  <ul className="mt-5 space-y-2.5 border-t border-line-200 pt-4 text-[13.5px] leading-relaxed text-ink-700">
+                    {pillar.bullets.map((bullet) => (
+                      <li key={bullet} className="flex gap-2.5">
+                        <span
+                          aria-hidden
+                          className="mt-2 inline-block h-[1px] w-3.5 flex-none bg-gold-500"
+                        />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-6 border-t border-line-200 pt-4">
+                  <Link
+                    to={pillar.to}
+                    className="btn-ghost !justify-start !px-0 font-mono text-[11px] uppercase tracking-[0.14em]"
+                  >
+                    {pillar.linkLabel} →
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CORPUS ----------------------------------------------------------- */}
+      <section id="corpus" className="border-b border-line-200">
+        <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
+          <div className="grid items-center gap-x-10 gap-y-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="order-2 min-w-0 lg:order-1">
+              <HomepageSecondBrain />
+            </div>
+            <div className="contents lg:order-2 lg:block">
+              <div className="order-1">
+                <SectionHeader
+                  eyebrow="Second Brain 2.0 · The foundation"
+                  title="The foundation: one trusted national record."
+                  lede="All four engines run on Second Brain 2.0: a connected national data library. It brings timely public sources and authorised government records together so Cabinet can decide, grow sectors, attract investment and forecast with confidence. Important claims keep their source, date and confidence grade."
+                />
+              </div>
+              <div className="order-3 grid min-w-0 gap-5 lg:mt-8">
+                {[
+                  {
+                    head: "Public data",
+                    body: "National, regional, and international sources are organised by ministry. Each is dated, cited, and graded for confidence.",
+                  },
+                  {
+                    head: "Government data",
+                    body: "Authorised contracts, memoranda, agreements, and briefings follow the same checking standard. Only approved country users can see them.",
+                  },
+                  {
+                    head: "One clear view for a decision",
+                    body: "Briefings and scenarios can use both records without confusing public data with restricted information. Every access and change can be reviewed.",
+                  },
+                ].map((p) => (
+                  <div key={p.head} className="border-t border-line-200 pt-4">
+                    <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
+                      {p.head}
+                    </div>
+                    <p className="mt-2 text-[14px] leading-relaxed text-ink-700">{p.body}</p>
+                  </div>
+                ))}
+                <Link
+                  to="/record"
+                  className="btn-ghost !justify-start !px-0 font-mono text-[11px] uppercase tracking-[0.12em]"
+                >
+                  How the national record works, with a live example →
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* INSTRUMENT — CHAMBERS ------------------------------------------- */}
       <section id="instrument" className="border-b border-line-200 bg-paper-100/40">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
@@ -377,57 +491,8 @@ export function MarketingHome() {
           </div>
           <div className="mt-10 grid gap-x-8 gap-y-6 border-t border-line-200 pt-10 sm:mt-16 sm:pt-12 md:grid-cols-2 lg:grid-cols-3 items-start">
             {CHAMBERS.map((c) => (
-              <ChamberPanel key={c.index} {...c} />
+              <ChamberPanel key={c.index} {...c} engineLabel={CHAMBER_ENGINE_MAP[c.index]} />
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CORPUS ----------------------------------------------------------- */}
-      <section id="corpus" className="border-b border-line-200">
-        <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
-          <div className="grid items-center gap-x-10 gap-y-8 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="order-2 min-w-0 lg:order-1">
-              <HomepageSecondBrain />
-            </div>
-            <div className="contents lg:order-2 lg:block">
-            <div className="order-1">
-            <SectionHeader
-              eyebrow="Second Brain 2.0 · What powers the engine"
-              title="Every decision runs on one trusted national record."
-              lede="At GDPVision’s core is Second Brain 2.0: a connected national data library. It brings public sources and authorised government records together so Cabinet can shape policy, assess investment and guide delivery with greater confidence. Important claims keep their source, date and confidence grade."
-            />
-            </div>
-          <div className="order-3 grid min-w-0 gap-5 lg:mt-8">
-            {[
-              {
-                head: "Public data",
-                body: "National, regional, and international sources are organised by ministry. Each is dated, cited, and graded for confidence.",
-              },
-              {
-                head: "Government data",
-                body: "Authorised contracts, memoranda, agreements, and briefings follow the same checking standard. Only approved country users can see them.",
-              },
-              {
-                head: "One clear view for a decision",
-                body: "Briefings and scenarios can use both records without confusing public data with restricted information. Every access and change can be reviewed.",
-              },
-            ].map((p) => (
-              <div key={p.head} className="border-t border-line-200 pt-4">
-                <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
-                  {p.head}
-                </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink-700">{p.body}</p>
-              </div>
-            ))}
-          <Link
-            to="/record"
-            className="btn-ghost !justify-start !px-0 font-mono text-[11px] uppercase tracking-[0.12em]"
-          >
-            How the national record works, with a live example →
-          </Link>
-          </div>
-          </div>
           </div>
         </div>
       </section>

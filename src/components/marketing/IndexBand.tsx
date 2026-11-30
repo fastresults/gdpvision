@@ -50,7 +50,7 @@ export function IndexBand() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
-              The measures investors read first
+              Built on the world’s trusted frameworks
             </div>
             <div className="mt-4 h-px w-12 bg-ink-700" aria-hidden />
             <h2

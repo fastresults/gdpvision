@@ -11,7 +11,7 @@ const MarketingHome = lazy(() =>
 const SITE_URL = "https://gdpvision.com";
 const TITLE = "GDPVision — The Economic Development Engine";
 const DESCRIPTION =
-  "GDPVision turns a country’s data into economic progress: one trusted national record, tested policy and investment choices, and accountable delivery under government control.";
+  "Four engines on one trusted foundation: decisions, sector development, foreign investment and economic forecasting — built on the world’s trusted frameworks under government control.";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search: Record<string, unknown>): { gate?: "wrong" } =>

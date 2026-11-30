@@ -14,6 +14,8 @@ interface ChamberPanelProps {
   image?: string;
   /** Curated 16:9 capture of the chamber's strongest product view. */
   screenshot?: string;
+  /** Which of the four engines this Chamber powers. */
+  engineLabel?: string;
   children?: ReactNode;
   className?: string;
 }
@@ -28,6 +30,7 @@ export function ChamberPanel({
   bullets,
   accentVar,
   screenshot,
+  engineLabel,
   className,
 }: ChamberPanelProps) {
   const [open, setOpen] = useState(false);
@@ -78,6 +81,11 @@ export function ChamberPanel({
               Chamber {index}
             </span>
           </span>
+          {engineLabel ? (
+            <span className="pt-2 text-right font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+              {engineLabel}
+            </span>
+          ) : null}
         </div>
 
         {screenshot ? (

@@ -331,7 +331,7 @@ export function CorpusConstellation({
     return { label, x: C + Math.cos(a) * 168, y: C + Math.sin(a) * 168, a };
   });
   return (
-    <div ref={ref} className="w-full">
+    <div ref={ref} className="w-full" data-tour-anchor="record-brain-with-counts">
       <svg
         viewBox="-70 -6 540 412"
         className="mx-auto block w-full max-w-[480px]"

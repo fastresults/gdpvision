@@ -1,5 +1,7 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+- [ ] **Current request — Chamber 01 motion refinement**: measured chart framing, Puck word-timed hold–glide–hold pacing, steady dimming, motion previews, reusable renderer tests, replacement assets, and homepage/briefing playback verification.
+
 - [x] **Step 1 — Story bible & live data scout**: `docs/tours/homepage-tour-story.md` drafted with all 15 films (S1–S5 + C01–C10), live ATG KPIs/sources, Puck voice spec, and quality gate. *(Waiting on user review before filming.)*
 - [ ] **Step 2 — Homepage anchors & Watch Tour UI**: add `data-tour-anchor` attributes to `MarketingHome.tsx` sections and wire Watch Tour triggers + `/present` Tours Index count.
 - [ ] **Step 3 — Batch 1 (S1, S2, S3)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.

@@ -61,18 +61,22 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
 
 9. **Word-timed multi-move framing**
    - Split each scene's narration into 2–4 short phrases, each paired with a measured `data-tour-anchor` ID.
-   - Transcribe each rendered voice beat to get word timestamps (or align phrase start times proportionally when word timestamps are unavailable).
-   - Drive `scripts/render_synced_tour.py` with one keyframe per phrase so the highlight box and gentle zoom (1.00–1.18×) glide smoothly as each phrase is spoken. Never leave a highlight box static on empty space.
+   - Reuse selected Puck audio when only motion changes. Obtain actual word timestamps; if the gateway returns text only, use a local word-timing engine and inspect uncertain alignments. Proportional timing is an explicitly flagged fallback, never an unreported claim of word synchronization.
+   - Store beats with `at` (arrival seconds), `spokenAt`, `anchor`, measured `rect`, and `zoom`. Start the one-second glide before the phrase and arrive no later than the named chart or spoken number. Hold still for at least 1.2 seconds between glides and for the entire relevant explanation.
+   - Derive camera and overlay from the same eased rectangle. Fit the complete chart, legend, axis labels, and cited figures; cap zoom at 1.15× and reduce it to 1× for full-height panels.
+   - Keep outside dimming at a steady 25%, with 0.5-second entrance/exit fades. Leave target content unobscured; soften and supersample the cutout, and let the outline recede during transit instead of dragging an emphatic box across unrelated content.
+   - Reject missing, zero-sized or off-screen anchors, late arrivals, short holds, and clipped transformed boxes before rendering. Use separate captures for content not simultaneously visible; never invent a rectangle or crop off a spoken figure.
 
 10. **Pre-render review stills**
    - Run `render_synced_tour.py --check-only` first to emit one annotated PNG per camera move with the exact spotlight box drawn.
    - Visually inspect the review stills with `code--view` before rendering the full MP4.
+   - Run `--preview` to review narrated 480p clips around every glide and its neighboring holds. Inspect actual transition frames as well as arrivals; stills alone cannot approve smooth motion.
 
 11. **Number-on-screen rule**
    - Every figure, percentage, currency value, or count spoken by the narrator must be visibly present inside the highlighted region at that moment.
 
 12. **Voice & delivery**
-   - Upbeat, confident, natural human narrator (e.g. `google/gemini-2.5-pro-tts` `Kore`/`Puck` or `openai/gpt-4o-mini-tts` `marin`/`coral`), 1920×1080 24fps H.264 (`yuv420p`, `+faststart`), AAC 48kHz stereo with ducked instrumental bed.
+   - GDPVision uses `google/gemini-2.5-pro-tts`, **Puck · Bright & energetic**, a male, upbeat, confident narrator. Never substitute a different voice without the user's explicit request. Deliver 1920×1080 24fps H.264 (`yuv420p`, `+faststart`), AAC 48kHz stereo with ducked instrumental bed.
 
 ## Workflow
 

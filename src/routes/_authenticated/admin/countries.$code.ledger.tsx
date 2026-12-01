@@ -78,7 +78,7 @@ function CeremonialHeader({ overview, code }: { overview: InstanceOverview; code
   const { country } = overview;
 
   return (
-    <header className="relative overflow-hidden border-b border-line-200 bg-gradient-to-br from-paper-0 via-paper-0 to-[color-mix(in_oklab,var(--color-gold-500)_6%,transparent)]">
+    <header data-tour-anchor="ledger-header" className="relative overflow-hidden border-b border-line-200 bg-gradient-to-br from-paper-0 via-paper-0 to-[color-mix(in_oklab,var(--color-gold-500)_6%,transparent)]">
       <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[color-mix(in_oklab,var(--color-gold-500)_10%,transparent)] blur-3xl" aria-hidden />
       <div className="mx-auto max-w-7xl px-6 py-10 md:px-10">
         <div className="flex items-center justify-between">
@@ -122,7 +122,7 @@ function CeremonialHeader({ overview, code }: { overview: InstanceOverview; code
         </div>
 
         {/* Answer strip — 3 pinnable figures anchored to the header */}
-        <div className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded border border-line-200 bg-line-200 md:grid-cols-3">
+        <div data-tour-anchor="ledger-answer-strip" className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded border border-line-200 bg-line-200 md:grid-cols-3">
           <AnswerCell
             label="Sectors ledgered"
             value={String(overview.composition.length)}
@@ -247,7 +247,7 @@ function StudioSection({ code }: { code: string }) {
 
 function AskSection({ code, name }: { code: string; name: string }) {
   return (
-    <section className="space-y-4">
+    <section className="space-y-4" data-tour-anchor="ledger-ask">
       <SectionHeading
         eyebrow="Ask the Ledger"
         title="Retrieval-only Q&A, grounded in this country's second brain"
@@ -269,7 +269,7 @@ function HandoffDock({ code }: { code: string }) {
     { to: "/instrument/cabinet" as const, icon: Landmark, title: "Send to Cabinet", blurb: "Add to Session Mode agenda" },
   ];
   return (
-    <section className="space-y-4">
+    <section className="space-y-4" data-tour-anchor="ledger-handoff">
       <SectionHeading eyebrow="Handoff" title="Take the ledger somewhere useful" />
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {handoffs.map((h) => {

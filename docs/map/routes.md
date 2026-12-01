@@ -27,6 +27,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/p/$token` | `src/routes/p.$token.tsx` |
 | `/present` | `src/routes/present.tsx` |
 | `/present-antigua` | `src/routes/present-antigua.tsx` |
+| `/present2` | `src/routes/present2.tsx` |
 | `/record` | `src/routes/record.tsx` |
 | `/reset-password` | `src/routes/reset-password.tsx` |
 | `/s/$token` | `src/routes/s.$token.tsx` |

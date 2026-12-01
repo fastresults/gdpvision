@@ -59,6 +59,7 @@ import { Route as AuthenticatedAdminInvitationsRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdminLedgerQaRouteImport } from './routes/_authenticated/admin/ledger-qa'
 import { Route as AuthenticatedAdminMediaScanRouteImport } from './routes/_authenticated/admin/media-scan'
 import { Route as AuthenticatedAdminPartnerKeysRouteImport } from './routes/_authenticated/admin/partner-keys'
+import { Route as AuthenticatedAdminPrRouteImport } from './routes/_authenticated/admin/pr'
 import { Route as AuthenticatedAdminProformaRouteImport } from './routes/_authenticated/admin/proforma'
 import { Route as AuthenticatedAdminScorecardsRouteImport } from './routes/_authenticated/admin/scorecards'
 import { Route as AuthenticatedAdminToursRouteImport } from './routes/_authenticated/admin/tours'
@@ -471,6 +472,11 @@ const AuthenticatedAdminPartnerKeysRoute =
     path: '/partner-keys',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminPrRoute = AuthenticatedAdminPrRouteImport.update({
+  id: '/pr',
+  path: '/pr',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
 const AuthenticatedAdminProformaRoute =
   AuthenticatedAdminProformaRouteImport.update({
     id: '/proforma',
@@ -1391,6 +1397,7 @@ export interface FileRoutesByFullPath {
   '/admin/ledger-qa': typeof AuthenticatedAdminLedgerQaRoute
   '/admin/media-scan': typeof AuthenticatedAdminMediaScanRoute
   '/admin/partner-keys': typeof AuthenticatedAdminPartnerKeysRoute
+  '/admin/pr': typeof AuthenticatedAdminPrRoute
   '/admin/proforma': typeof AuthenticatedAdminProformaRoute
   '/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
@@ -1584,6 +1591,7 @@ export interface FileRoutesByTo {
   '/admin/ledger-qa': typeof AuthenticatedAdminLedgerQaRoute
   '/admin/media-scan': typeof AuthenticatedAdminMediaScanRoute
   '/admin/partner-keys': typeof AuthenticatedAdminPartnerKeysRoute
+  '/admin/pr': typeof AuthenticatedAdminPrRoute
   '/admin/proforma': typeof AuthenticatedAdminProformaRoute
   '/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
@@ -1780,6 +1788,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/ledger-qa': typeof AuthenticatedAdminLedgerQaRoute
   '/_authenticated/admin/media-scan': typeof AuthenticatedAdminMediaScanRoute
   '/_authenticated/admin/partner-keys': typeof AuthenticatedAdminPartnerKeysRoute
+  '/_authenticated/admin/pr': typeof AuthenticatedAdminPrRoute
   '/_authenticated/admin/proforma': typeof AuthenticatedAdminProformaRoute
   '/_authenticated/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/_authenticated/admin/tours': typeof AuthenticatedAdminToursRoute
@@ -1981,6 +1990,7 @@ export interface FileRouteTypes {
     | '/admin/ledger-qa'
     | '/admin/media-scan'
     | '/admin/partner-keys'
+    | '/admin/pr'
     | '/admin/proforma'
     | '/admin/scorecards'
     | '/admin/tours'
@@ -2174,6 +2184,7 @@ export interface FileRouteTypes {
     | '/admin/ledger-qa'
     | '/admin/media-scan'
     | '/admin/partner-keys'
+    | '/admin/pr'
     | '/admin/proforma'
     | '/admin/scorecards'
     | '/admin/tours'
@@ -2369,6 +2380,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/ledger-qa'
     | '/_authenticated/admin/media-scan'
     | '/_authenticated/admin/partner-keys'
+    | '/_authenticated/admin/pr'
     | '/_authenticated/admin/proforma'
     | '/_authenticated/admin/scorecards'
     | '/_authenticated/admin/tours'
@@ -2918,6 +2930,13 @@ declare module '@tanstack/react-router' {
       path: '/partner-keys'
       fullPath: '/admin/partner-keys'
       preLoaderRoute: typeof AuthenticatedAdminPartnerKeysRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/pr': {
+      id: '/_authenticated/admin/pr'
+      path: '/pr'
+      fullPath: '/admin/pr'
+      preLoaderRoute: typeof AuthenticatedAdminPrRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/proforma': {
@@ -4160,6 +4179,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminLedgerQaRoute: typeof AuthenticatedAdminLedgerQaRoute
   AuthenticatedAdminMediaScanRoute: typeof AuthenticatedAdminMediaScanRoute
   AuthenticatedAdminPartnerKeysRoute: typeof AuthenticatedAdminPartnerKeysRoute
+  AuthenticatedAdminPrRoute: typeof AuthenticatedAdminPrRoute
   AuthenticatedAdminProformaRoute: typeof AuthenticatedAdminProformaRoute
   AuthenticatedAdminScorecardsRoute: typeof AuthenticatedAdminScorecardsRoute
   AuthenticatedAdminToursRoute: typeof AuthenticatedAdminToursRoute
@@ -4210,6 +4230,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminLedgerQaRoute: AuthenticatedAdminLedgerQaRoute,
     AuthenticatedAdminMediaScanRoute: AuthenticatedAdminMediaScanRoute,
     AuthenticatedAdminPartnerKeysRoute: AuthenticatedAdminPartnerKeysRoute,
+    AuthenticatedAdminPrRoute: AuthenticatedAdminPrRoute,
     AuthenticatedAdminProformaRoute: AuthenticatedAdminProformaRoute,
     AuthenticatedAdminScorecardsRoute: AuthenticatedAdminScorecardsRoute,
     AuthenticatedAdminToursRoute: AuthenticatedAdminToursRoute,

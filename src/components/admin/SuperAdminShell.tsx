@@ -22,6 +22,7 @@ const NAV = [
   { to: "/admin/brain", label: "Second brain" },
   { to: "/admin/partner-keys", label: "Partner API" },
   { to: "/admin/indices", label: "Caribbean Indices" },
+  { to: "/admin/pr", label: "PR" },
   { to: "/admin/media-scan", label: "Media scan" },
   { to: "/events-admin", label: "Events Admin" },
   { to: "/admin/tours", label: "Tours" },

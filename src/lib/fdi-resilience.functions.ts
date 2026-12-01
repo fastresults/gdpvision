@@ -539,7 +539,7 @@ export const createThreat = createServerFn({ method: "POST" })
         severity_pct: data.severityPct,
         horizon_years: data.horizonYears,
         onset: data.onset,
-        brief: brief as unknown as Json,
+        brief: brief as unknown as NonNullable<Json>,
         created_by: context.userId,
       })
       .select("id")
@@ -571,7 +571,7 @@ export const regenerateThreatBrief = createServerFn({ method: "POST" })
     });
     const { error: uErr } = await context.supabase
       .from("fdi_threats")
-      .update({ brief: brief as unknown as Json, updated_at: new Date().toISOString() })
+      .update({ brief: brief as unknown as NonNullable<Json>, updated_at: new Date().toISOString() })
       .eq("id", data.id);
     if (uErr) throw new Error(uErr.message);
     return brief;

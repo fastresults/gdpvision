@@ -241,7 +241,7 @@ export const createCabinetSession = createServerFn({ method: "POST" })
       country_code: data.countryCode,
       title: data.title,
       scheduled_for: data.scheduledFor ?? null,
-      agenda: [] as unknown as Json,
+      agenda: [] as unknown as NonNullable<Json>,
       classification: data.classification,
       created_by: context.userId,
     }).select("id").single();
@@ -327,7 +327,7 @@ export const saveAgendaItem = createServerFn({ method: "POST" })
       recommendation: data.recommendation ?? null,
       motion_kind: data.motionKind,
       brief_md: data.briefMd ?? null,
-      dossier: data.dossier as unknown as Json,
+      dossier: data.dossier as unknown as NonNullable<Json>,
       readiness_score: readiness,
     };
     if (data.id) {
@@ -732,7 +732,7 @@ export const addSignalToAgenda = createServerFn({ method: "POST" })
       time_box_min: 10,
       motion_kind: "approve",
       classification: "restricted",
-      dossier: [dossierRef] as unknown as Json,
+      dossier: [dossierRef] as unknown as NonNullable<Json>,
       readiness_score: readiness,
       created_by: context.userId,
     }).select("id").single();
@@ -1148,8 +1148,8 @@ Operational load: ${overdue} overdue commitment(s) out of ${(commits.data ?? [])
       country_code: cc,
       brief_md: briefMd,
       headline,
-      posture: posture as unknown as Json,
-      citations: citations as unknown as Json,
+      posture: posture as unknown as NonNullable<Json>,
+      citations: citations as unknown as NonNullable<Json>,
       model: modelId,
       generated_by: context.userId,
     }).select("id,generated_at").single();

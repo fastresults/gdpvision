@@ -58,7 +58,7 @@ export async function upsertMemoryObject(
     .maybeSingle();
 
   const sectorCode = input.sector_code ?? "cross";
-  const payload = (input.payload ?? {}) as Json;
+  const payload = (input.payload ?? {}) as NonNullable<Json>;
 
   if (existing?.id) {
     const res = await supabaseAdmin
@@ -234,8 +234,8 @@ export async function upsertSectorDossier(input: {
     .eq("kind", input.kind)
     .maybeSingle();
   const row = {
-    payload: (input.payload ?? {}) as Json,
-    citations: (input.citations ?? []) as unknown as Json,
+    payload: (input.payload ?? {}) as NonNullable<Json>,
+    citations: (input.citations ?? []) as unknown as NonNullable<Json>,
     confidence: input.confidence ?? "medium",
     updated_at: new Date().toISOString(),
   };
@@ -270,10 +270,10 @@ export async function upsertMinistryProfile(input: {
     .maybeSingle();
   const row = {
     minister: input.minister ?? null,
-    minister_profile: (input.minister_profile ?? {}) as Json,
+    minister_profile: (input.minister_profile ?? {}) as NonNullable<Json>,
     mandate: input.mandate ?? null,
-    programmes: (input.programmes ?? []) as Json,
-    citations: (input.citations ?? []) as unknown as Json,
+    programmes: (input.programmes ?? []) as NonNullable<Json>,
+    citations: (input.citations ?? []) as unknown as NonNullable<Json>,
     updated_at: new Date().toISOString(),
   };
   if (existing?.id) {

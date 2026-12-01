@@ -41,6 +41,8 @@ const SUGGESTIONS = [
   "What is the most recent unemployment figure?",
 ];
 
+import { usePresentMode } from "@/lib/present-mode";
+
 export function AskTheLedger({
   countryCode,
   countryName,
@@ -52,6 +54,8 @@ export function AskTheLedger({
   sectorCode?: string;
   defaultOpen?: boolean;
 }) {
+  const presentMode = usePresentMode();
+  if (presentMode) return null;
   const isMobile = useIsMobile();
   const [open, setOpen] = useState(defaultOpen ?? !isMobile);
 

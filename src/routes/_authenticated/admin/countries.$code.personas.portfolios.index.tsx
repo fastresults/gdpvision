@@ -6,6 +6,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { MICRO } from "@/components/personas/portfolio/labels";
 import { MinistryMapping } from "@/components/personas/portfolio/MinistryMapping";
 import { PortfolioBoard } from "@/components/personas/portfolio/PortfolioBoard";
+import { PersonasBriefingPanel } from "@/components/briefing/BriefingVisuals";
+import { usePresentMode } from "@/lib/present-mode";
 import { createPortfolioSet, getPortfolioBoard } from "@/lib/personas/portfolio/studio.functions";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/pers
 
 function PortfoliosPage() {
   const { code } = Route.useParams();
+  const presentMode = usePresentMode();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const fetchBoard = useServerFn(getPortfolioBoard);
@@ -51,7 +54,7 @@ function PortfoliosPage() {
 
   return (
     <div>
-      <div className="mb-6">
+      <div className="mb-6" data-tour-anchor="persona-header">
         <div className={MICRO}>{code} · Chamber 07 · Ministers</div>
         <h1 className="mt-1 font-serif text-3xl leading-tight text-ink-950">The Ideal Minister</h1>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-700">
@@ -67,6 +70,7 @@ function PortfoliosPage() {
           recruit, develop and rehearse against — not an assessment of any office holder.
         </p>
       </div>
+      {presentMode && <PersonasBriefingPanel />}
 
       <div className="mb-5 flex gap-4 border-b border-line-200">
         {(

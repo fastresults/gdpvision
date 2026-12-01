@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Play, X } from "lucide-react";
-import masterPoster from "@/assets/tours/antigua_master_tour_poster.jpg.asset.json";
+import masterPoster from "@/assets/tours/antigua_master_v3_poster.jpg.asset.json";
 import { cn } from "@/lib/utils";
 import { TourPlayer } from "./TourPlayer";
 

@@ -48,7 +48,7 @@ function MinutesPage() {
         </div>
 
         <article className="mx-auto max-w-4xl px-6 py-10 print:px-0">
-          <header>
+          <header data-tour-anchor="minutes-header">
             <div className="font-mono text-[10px] uppercase tracking-[0.25em] text-ink-500">
               {data.session.classification} · {data.session.held_at ? new Date(data.session.held_at).toLocaleString() : "—"}
             </div>
@@ -75,7 +75,7 @@ function MinutesPage() {
             </section>
           )}
 
-          <section className="mt-8 space-y-8">
+          <section className="mt-8 space-y-8" data-tour-anchor="minutes-record">
             {data.items.map((it, i) => (
               <article key={it.id} className="border-t border-line-200 pt-6">
                 <div className="flex items-baseline justify-between">

@@ -98,7 +98,7 @@ function AgendaEditor() {
 
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-6 px-6 py-6 md:grid-cols-[320px,1fr] md:px-10">
           {/* left rail */}
-          <aside className="space-y-3">
+          <aside className="space-y-3" data-tour-anchor="agenda-rail">
             <button onClick={() => createMut.mutate()}
               className="w-full inline-flex items-center justify-center gap-2 border border-line-200 bg-paper-0 px-3 py-2 font-mono text-[10px] uppercase tracking-[0.2em] hover:border-ink-950">
               <Plus size={12} /> Add item
@@ -136,7 +136,7 @@ function AgendaEditor() {
           </aside>
 
           {/* editor */}
-          <section className="min-w-0">
+          <section className="min-w-0" data-tour-anchor="agenda-editor">
             <Suspense fallback={null}>
               {selected ? (
                 <ItemEditor key={selected.id} item={selected} code={code} sid={sid}

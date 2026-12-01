@@ -313,26 +313,123 @@ export function CabinetBriefingPanel({ decisions = 4, commitments = 6, onTrack =
     { label: "Ministry Commitments", count: commitments, pct: 68 },
     { label: "On-Track Delivery", count: onTrack, pct: Math.round((onTrack / Math.max(commitments, 1)) * 68) },
   ];
+  const quarterlyTrend = [
+    { q: "Q1", pct: 54 },
+    { q: "Q2", pct: 63 },
+    { q: "Q3", pct: 74 },
+    { q: "Q4", pct: 83 },
+  ];
+  const ministries = [
+    { name: "Tourism & Aviation", pct: 92, active: 4, overdue: 0 },
+    { name: "Finance & Treasury", pct: 88, active: 5, overdue: 0 },
+    { name: "Public Works", pct: 76, active: 4, overdue: 1 },
+    { name: "Trade & Investment", pct: 84, active: 3, overdue: 0 },
+    { name: "Health & Environment", pct: 71, active: 3, overdue: 1 },
+  ];
+  const budgetFlows = [
+    { label: "Public Works & Roads", amount: 92, share: 40 },
+    { label: "Airport 5-Yr Expansion", amount: 54, share: 24 },
+    { label: "Tourism & Local Lots", amount: 38, share: 17 },
+    { label: "Climate Resilience", amount: 28, share: 12 },
+    { label: "Contingency Reserve", amount: 16, share: 7 },
+  ];
+  const pts = quarterlyTrend.map((d, i) => `${24 + i * 84},${96 - ((d.pct - 40) / 60) * 76}`).join(" ");
   return (
-    <section className="mb-6 rounded border border-line-200 bg-paper-50 p-5" data-tour-anchor="cabinet-delivery-funnel">
-      <div className="mb-3 flex items-baseline justify-between">
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">Decision-to-Delivery Funnel · Q4 Session</p>
-          <h3 className="font-serif text-lg text-ink-950">Every Cabinet decision tracked to a named ministry and due date</h3>
-        </div>
-        <span className="font-mono text-[11px] text-signal-positive">{onTrack} of {commitments} on track</span>
-      </div>
-      <div className="space-y-2.5">
-        {stages.map((s) => (
-          <div key={s.label} className="grid grid-cols-12 items-center gap-3 text-xs">
-            <span className="col-span-3 text-ink-800">{s.label}</span>
-            <div className="col-span-8 h-3 rounded bg-paper-100">
-              <div className="h-3 rounded bg-ink-900" style={{ width: `${s.pct}%` }} />
+    <div className="mb-8 space-y-5" data-tour-anchor="cabinet-briefing-suite">
+      <div className="grid gap-5 lg:grid-cols-12">
+        <section className="rounded border border-line-200 bg-paper-50 p-5 lg:col-span-7" data-tour-anchor="cabinet-delivery-funnel">
+          <div className="mb-3 flex items-baseline justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">Decision-to-Delivery Funnel · Q4 Session · Illustrative</p>
+              <h3 className="font-serif text-lg text-ink-950">Every Cabinet decision tracked to a named ministry and due date</h3>
             </div>
-            <span className="col-span-1 text-right font-mono text-ink-950 tabular-nums">{s.count}</span>
+            <span className="font-mono text-[11px] text-signal-positive">{onTrack} of {commitments} on track</span>
           </div>
-        ))}
+          <div className="space-y-2.5">
+            {stages.map((s) => (
+              <div key={s.label} className="grid grid-cols-12 items-center gap-3 text-xs">
+                <span className="col-span-4 text-ink-800">{s.label}</span>
+                <div className="col-span-7 h-3 rounded bg-paper-100">
+                  <div className="h-3 rounded bg-ink-900" style={{ width: `${s.pct}%` }} />
+                </div>
+                <span className="col-span-1 text-right font-mono text-ink-950 tabular-nums">{s.count}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded border border-line-200 bg-paper-50 p-5 lg:col-span-5" data-tour-anchor="cabinet-delivery-trend">
+          <div className="mb-2 flex items-baseline justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">On-Time Delivery Trend · Illustrative</p>
+              <h3 className="font-serif text-lg text-ink-950">54% to 83% in four quarters</h3>
+            </div>
+            <span className="font-mono text-[11px] text-signal-positive">+29 pts</span>
+          </div>
+          <svg viewBox="0 0 300 116" className="w-full" role="img" aria-label="Quarterly on-time Cabinet delivery rate climbing from 54 percent to 83 percent">
+            <polyline fill="none" stroke="var(--color-line-200)" strokeWidth="1" points="24,96 276,96" />
+            <polyline fill="none" stroke="var(--color-ink-950)" strokeWidth="2.5" points={pts} />
+            {quarterlyTrend.map((d, i) => {
+              const cx = 24 + i * 84;
+              const cy = 96 - ((d.pct - 40) / 60) * 76;
+              return (
+                <g key={d.q}>
+                  <circle cx={cx} cy={cy} r="4.5" fill="var(--color-gold-500)" stroke="var(--color-ink-950)" strokeWidth="1.5" />
+                  <text x={cx} y={cy - 10} textAnchor="middle" className="fill-ink-950 font-mono text-[10px]">{d.pct}%</text>
+                  <text x={cx} y="112" textAnchor="middle" className="fill-ink-500 font-mono text-[10px]">{d.q}</text>
+                </g>
+              );
+            })}
+          </svg>
+        </section>
       </div>
-    </section>
+
+      <div className="grid gap-5 lg:grid-cols-12">
+        <section className="rounded border border-line-200 bg-paper-50 p-5 lg:col-span-6" data-tour-anchor="cabinet-ministry-heatstrip">
+          <div className="mb-3 flex items-baseline justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">Ministry Delivery Accountability · Illustrative</p>
+              <h3 className="font-serif text-lg text-ink-950">On-time completion by ministry</h3>
+            </div>
+            <span className="font-mono text-[11px] text-ink-500">2 overdue of 19</span>
+          </div>
+          <div className="space-y-2.5">
+            {ministries.map((m) => (
+              <div key={m.name} className="grid grid-cols-12 items-center gap-2 text-xs">
+                <span className="col-span-4 truncate text-ink-800">{m.name}</span>
+                <div className="col-span-5 h-2.5 rounded bg-paper-100">
+                  <div className={`h-2.5 rounded ${m.pct >= 85 ? "bg-signal-positive" : m.pct >= 75 ? "bg-gold-500" : "bg-signal-negative"}`} style={{ width: `${m.pct}%` }} />
+                </div>
+                <span className="col-span-1 text-right font-mono text-ink-950 tabular-nums">{m.pct}%</span>
+                <span className="col-span-2 text-right font-mono text-[10px] text-ink-500 tabular-nums">
+                  {m.overdue ? `${m.overdue} late` : `${m.active} active`}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded border border-line-200 bg-paper-50 p-5 lg:col-span-6" data-tour-anchor="cabinet-budget-waterfall">
+          <div className="mb-3 flex items-baseline justify-between">
+            <div>
+              <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">2026 Capital Allocation · EC$228M · Illustrative Split</p>
+              <h3 className="font-serif text-lg text-ink-950">Money follows every approved Cabinet decision</h3>
+            </div>
+            <span className="font-mono text-[11px] text-ink-950 tabular-nums">EC$228M</span>
+          </div>
+          <div className="space-y-2.5">
+            {budgetFlows.map((b) => (
+              <div key={b.label} className="grid grid-cols-12 items-center gap-2 text-xs">
+                <span className="col-span-5 truncate text-ink-800">{b.label}</span>
+                <div className="col-span-5 h-2.5 rounded bg-paper-100">
+                  <div className="h-2.5 rounded bg-gold-500" style={{ width: `${Math.min(100, b.share * 2.2)}%` }} />
+                </div>
+                <span className="col-span-2 text-right font-mono text-ink-950 tabular-nums">EC${b.amount}M</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

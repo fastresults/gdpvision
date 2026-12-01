@@ -77,6 +77,7 @@ export function MinisterGdpExposureCurve({
 
   return (
     <section
+      data-tour-anchor="c02-exposure-curve"
       className="mt-8 border-y border-line-200 bg-paper-50 px-4 py-5 sm:px-6"
       aria-labelledby="portfolio-exposure-title"
     >

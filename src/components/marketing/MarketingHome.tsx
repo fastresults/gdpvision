@@ -495,8 +495,20 @@ export function MarketingHome() {
                 key={c.index}
                 {...c}
                 engineLabel={CHAMBER_ENGINE_MAP[c.index]}
-                tourKey={c.index === "01" ? "present:chamber-01" : undefined}
-                tourLivePath={c.index === "01" ? "/admin/countries/ATG/ledger" : undefined}
+                tourKey={
+                  c.index === "01"
+                    ? "present:chamber-01"
+                    : c.index === "02"
+                      ? "present:chamber-02"
+                      : undefined
+                }
+                tourLivePath={
+                  c.index === "01"
+                    ? "/admin/countries/ATG/ledger"
+                    : c.index === "02"
+                      ? "/admin/countries/ATG/portfolio"
+                      : undefined
+                }
               />
             ))}
           </div>

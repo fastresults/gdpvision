@@ -45,9 +45,12 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/port
       { name: "robots", content: "noindex" },
     ],
   }),
-  validateSearch: (s: Record<string, unknown>): { setup?: string; sstep?: string } => ({
+  validateSearch: (
+    s: Record<string, unknown>,
+  ): { setup?: string; sstep?: string; present?: string } => ({
     setup: typeof s.setup === "string" ? s.setup : undefined,
     sstep: s.sstep == null ? undefined : String(s.sstep),
+    present: s.present == null ? undefined : String(s.present),
   }),
   loader: async ({ context, params }) => {
     await Promise.all([
@@ -66,7 +69,8 @@ function PortfolioIndex() {
   const { data: profiles } = useSuspenseQuery(profilesQuery(code));
   const { data: viz } = useSuspenseQuery(vizQuery(code));
   const { data: deliveryKpis } = useSuspenseQuery(deliveryQuery(code));
-  const { setup } = Route.useSearch();
+  const { setup, present } = Route.useSearch();
+  const isPresent = present === "1" || present === "true";
   const navigate = useNavigate({ from: Route.fullPath });
   const openSetup = (slug?: string) =>
     navigate({
@@ -129,12 +133,14 @@ function PortfolioIndex() {
   return (
     <div className="px-8 py-10">
       <KpiSetupModal code={code} ministrySlug={setup ?? null} onClose={() => openSetup(undefined)} />
-      <div className="flex justify-end">
-        <Link to="/admin/scorecards" className="btn-ghost">
-          Delivery scorecards queue →
-        </Link>
-      </div>
-      <div className="max-w-3xl">
+      {!isPresent && (
+        <div className="flex justify-end">
+          <Link to="/admin/scorecards" className="btn-ghost">
+            Delivery scorecards queue →
+          </Link>
+        </div>
+      )}
+      <div className="max-w-3xl" data-tour-anchor="c02-header">
         <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
           Cabinet accountability grid
         </p>
@@ -150,7 +156,7 @@ function PortfolioIndex() {
 
       <MinisterGdpExposureCurve code={code} points={rows} />
 
-      <div className="mt-8 overflow-x-auto">
+      <div className="mt-8 overflow-x-auto" data-tour-anchor="c02-accountability-table">
         <table className="w-full text-sm" data-numeric>
           <thead>
             <tr className="border-b border-line-200 text-left text-xs uppercase tracking-widest text-ink-500">

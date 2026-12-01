@@ -53,6 +53,9 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/port
       { name: "robots", content: "noindex" },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { present?: string } => ({
+    present: s.present == null ? undefined : String(s.present),
+  }),
   loader: async ({ context, params }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(portfolioQuery(params.code, params.ministry)),
@@ -165,6 +168,8 @@ function CitedText({ text, citations }: { text: string; citations: Citation[] })
 
 function PortfolioDetail() {
   const { code, ministry } = Route.useParams();
+  const { present } = Route.useSearch();
+  const isPresent = present === "1" || present === "true";
   const { data } = useSuspenseQuery(portfolioQuery(code, ministry));
   const { data: profiles } = useSuspenseQuery(profilesQuery(code));
   const { data: viz } = useSuspenseQuery(vizQuery(code));
@@ -234,18 +239,23 @@ function PortfolioDetail() {
           </p>
           <h2 className="mt-1 font-serif text-3xl text-ink-950">{data.ministry.name}</h2>
         </div>
-        <Link
-          to="/admin/countries/$code/data"
-          params={{ code }}
-          search={{ tab: "ministries" }}
-          className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500 hover:text-ink-950"
-        >
-          Edit in Data Stores →
-        </Link>
+        {!isPresent && (
+          <Link
+            to="/admin/countries/$code/data"
+            params={{ code }}
+            search={{ tab: "ministries" }}
+            className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500 hover:text-ink-950"
+          >
+            Edit in Data Stores →
+          </Link>
+        )}
       </div>
 
       {/* Minister & mandate header */}
-      <section className="mt-8 grid grid-cols-1 gap-6 border border-line-200 bg-paper-0 p-6 md:grid-cols-[120px_1fr]">
+      <section
+        data-tour-anchor="c02-dossier-header"
+        className="mt-8 grid grid-cols-1 gap-6 border border-line-200 bg-paper-0 p-6 md:grid-cols-[120px_1fr]"
+      >
         <div>
           {minister.portrait_url ? (
             <img
@@ -326,7 +336,10 @@ function PortfolioDetail() {
       </section>
 
       {/* Portfolio scorecard */}
-      <section className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section
+        data-tour-anchor="c02-scorecard"
+        className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-4"
+      >
         <ScorecardTile
           label="GDP owned"
           value={`${gdpShareTotal.toFixed(1)}%`}
@@ -350,7 +363,7 @@ function PortfolioDetail() {
       </section>
 
       {/* Sectors table */}
-      <section className="mt-12">
+      <section data-tour-anchor="c02-sectors-table" className="mt-12">
         <h3 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
           Sectors in this portfolio ({data.ministry.sectors.length})
         </h3>
@@ -403,7 +416,7 @@ function PortfolioDetail() {
 
       {/* KPI delivery panel */}
       {kpiRows.length > 0 && (
-        <section className="mt-12">
+        <section data-tour-anchor="c02-kpi-table" className="mt-12">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
             <Explain
               id="portfolio.delivery-status"
@@ -483,7 +496,7 @@ function PortfolioDetail() {
 
       {/* Programmes & commitments */}
       {programmes.length > 0 && (
-        <section className="mt-12">
+        <section data-tour-anchor="c02-programmes" className="mt-12">
           <h3 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
             Programmes &amp; commitments ({programmes.length})
           </h3>
@@ -513,7 +526,7 @@ function PortfolioDetail() {
 
       {/* Evidence rail */}
       {citations.length > 0 && (
-        <section className="mt-12 border-t border-line-200 pt-6">
+        <section data-tour-anchor="c02-evidence-rail" className="mt-12 border-t border-line-200 pt-6">
           <button
             onClick={() => setEvidenceOpen((v) => !v)}
             className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500 hover:text-ink-950"

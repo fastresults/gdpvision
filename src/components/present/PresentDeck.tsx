@@ -18,6 +18,7 @@ import { SecondBrainFeed } from "./SecondBrainFeed";
 import { ChamberCircuit } from "./ChamberCircuit";
 import { LiveFrame } from "./LiveFrame";
 import { TourPlayer } from "./TourPlayer";
+import { PresentToursIndex } from "./PresentToursIndex";
 import { SovereignCorpusStep } from "./SovereignCorpusStep";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { SiteGallery } from "@/components/marketing/SiteGallery";
@@ -559,6 +560,9 @@ function PresentDeckContent() {
             </div>
           </Reveal>
         </Step>
+
+        {/* Guided Tours index — routes directly to completed walkthroughs */}
+        <PresentToursIndex />
 
         {/* Our Journey gallery (shared with the homepage) */}
         <Step id="journey" label="Our Journey">

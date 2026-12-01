@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { MEASURING_BODIES } from "@/lib/marketing/global-indexes";
+import { Link } from "@tanstack/react-router";
 import { CHAMBERS } from "@/lib/chambers";
 import { SignatureRing } from "@/components/marketing/SignatureRing";
 import { cn } from "@/lib/utils";
+import { PRIVATE_FEEDS, PUBLIC_SOURCES, VAULT_DETAIL } from "./second-brain-tooltips";
 
 /**
  * The Second Brain, fed. Public measuring bodies stream in from the left;
@@ -20,16 +21,17 @@ const BRAIN_CX = 592;
 // The sovereign boundary sits on the Second Brain's left side.
 const WALL_X = 406;
 
-const PUBLIC = [...MEASURING_BODIES.map((b) => b.short), "ECCB", "National statistics offices"];
-
-const PRIVATE = [
-  "VAT receipts",
-  "Customs manifests",
-  "Arrivals, by carrier",
-  "Ministry records",
-  "Payroll and licences",
-  "Cabinet papers",
-];
+interface TooltipState {
+  eyebrow: string;
+  title: string;
+  body: string;
+  items?: string[];
+  footer?: string;
+  accentVar?: string;
+  xPct: number;
+  yPct: number;
+  side: "left" | "right" | "top";
+}
 
 function curve(x1: number, y1: number, x2: number, y2: number) {
   const mx = (x1 + x2) / 2;
@@ -40,6 +42,7 @@ export function SecondBrainFeed({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [tip, setTip] = useState<TooltipState | null>(null);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -60,8 +63,8 @@ export function SecondBrainFeed({ className }: { className?: string }) {
     return () => io.disconnect();
   }, []);
 
-  const pubY = (i: number) => 70 + (i * (H - 140)) / (PUBLIC.length - 1);
-  const privY = (i: number) => 160 + (i * (H - 320)) / (PRIVATE.length - 1);
+  const pubY = (i: number) => 70 + (i * (H - 140)) / (PUBLIC_SOURCES.length - 1);
+  const privY = (i: number) => 160 + (i * (H - 320)) / (PRIVATE_FEEDS.length - 1);
   const chamberY = (i: number) => 104 + i * 54;
   const pubDotX = 274;
   const brainLeft = BRAIN_CX - BRAIN_R - 8;
@@ -104,21 +107,21 @@ export function SecondBrainFeed({ className }: { className?: string }) {
         </defs>
 
         {/* Public streams */}
-        {PUBLIC.map((name, i) => {
+        {PUBLIC_SOURCES.map((source, i) => {
           const y = pubY(i);
-          const d = curve(pubDotX, y, brainLeft, CY + (i - (PUBLIC.length - 1) / 2) * 13);
+          const d = curve(pubDotX, y, brainLeft, CY + (i - (PUBLIC_SOURCES.length - 1) / 2) * 13);
+          const showTip = () =>
+            setTip({
+              eyebrow: source.area,
+              title: source.fullName,
+              body: `Feeds: ${source.chambers}`,
+              items: source.datasets,
+              xPct: ((pubDotX + 18) / W) * 100,
+              yPct: (y / H) * 100,
+              side: "right",
+            });
           return (
-            <g key={name} className="prs-rise" style={{ animationDelay: `${i * 90}ms` }}>
-              <text
-                x={pubDotX - 10}
-                y={y + 4}
-                textAnchor="end"
-                className="prs-label"
-                fill="var(--ink-700)"
-              >
-                {name}
-              </text>
-              <circle cx={pubDotX} cy={y} r={3.8} fill="var(--ink-400)" />
+            <g key={source.label} className="prs-rise" style={{ animationDelay: `${i * 90}ms` }}>
               <path d={d} fill="none" stroke="var(--line-200)" strokeWidth={1.25} />
               <path
                 d={d}
@@ -138,6 +141,28 @@ export function SecondBrainFeed({ className }: { className?: string }) {
                   />
                 </circle>
               )}
+              <g
+                className="cursor-help outline-none"
+                tabIndex={0}
+                role="button"
+                aria-label={`${source.fullName}: ${source.area}`}
+                onMouseEnter={showTip}
+                onMouseLeave={() => setTip(null)}
+                onFocus={showTip}
+                onBlur={() => setTip(null)}
+              >
+                <rect x={16} y={y - 16} width={pubDotX - 6} height={32} fill="transparent" />
+                <text
+                  x={pubDotX - 10}
+                  y={y + 4}
+                  textAnchor="end"
+                  className="prs-label"
+                  fill="var(--ink-700)"
+                >
+                  {source.label}
+                </text>
+                <circle cx={pubDotX} cy={y} r={3.8} fill="var(--ink-400)" />
+              </g>
             </g>
           );
         })}
@@ -157,6 +182,18 @@ export function SecondBrainFeed({ className }: { className?: string }) {
             const y = chamberY(i);
             const startY = CY + (i - (CHAMBERS.length - 1) / 2) * 14;
             const d = curve(brainRight, startY, chamberDotX - 6, y);
+            const showTip = () =>
+              setTip({
+                eyebrow: `Chamber ${chamber.index} · Output & Report`,
+                title: chamber.title,
+                body: chamber.outcome,
+                items: chamber.bullets,
+                footer: chamber.purpose,
+                accentVar: chamber.accentVar,
+                xPct: ((chamberDotX - 14) / W) * 100,
+                yPct: (y / H) * 100,
+                side: "left",
+              });
             return (
               <g key={chamber.index}>
                 <path d={d} fill="none" stroke="var(--line-200)" strokeWidth={1.2} />
@@ -169,17 +206,29 @@ export function SecondBrainFeed({ className }: { className?: string }) {
                   className="prs-draw"
                   style={{ animationDelay: `${1000 + i * 70}ms` }}
                 />
-                <circle cx={chamberDotX} cy={y} r={4.5} fill={`var(${chamber.accentVar})`} />
-                <text
-                  x={chamberDotX + 14}
-                  y={y + 4}
-                  textAnchor="start"
-                  className="prs-label"
-                  style={{ fontSize: "11.5px", letterSpacing: "0.09em" }}
-                  fill="var(--ink-700)"
+                <g
+                  className="cursor-help outline-none"
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`Chamber ${chamber.index} ${chamber.title}: ${chamber.outcome}`}
+                  onMouseEnter={showTip}
+                  onMouseLeave={() => setTip(null)}
+                  onFocus={showTip}
+                  onBlur={() => setTip(null)}
                 >
-                  {chamber.index} {chamber.title}
-                </text>
+                  <rect x={chamberDotX - 10} y={y - 18} width={332} height={36} fill="transparent" />
+                  <circle cx={chamberDotX} cy={y} r={4.5} fill={`var(${chamber.accentVar})`} />
+                  <text
+                    x={chamberDotX + 14}
+                    y={y + 4}
+                    textAnchor="start"
+                    className="prs-label"
+                    style={{ fontSize: "11.5px", letterSpacing: "0.09em" }}
+                    fill="var(--ink-700)"
+                  >
+                    {chamber.index} {chamber.title}
+                  </text>
+                </g>
               </g>
             );
           })}
@@ -193,27 +242,26 @@ export function SecondBrainFeed({ className }: { className?: string }) {
         </g>
 
         {/* Private streams into the Vault */}
-        {PRIVATE.map((name, i) => {
+        {PRIVATE_FEEDS.map((feed, i) => {
           const y = privY(i);
           const d = curve(
             privX,
             y,
             vaultX + vaultW,
-            vaultY + 30 + (i * (vaultH - 60)) / (PRIVATE.length - 1),
+            vaultY + 30 + (i * (vaultH - 60)) / (PRIVATE_FEEDS.length - 1),
           );
+          const showTip = () =>
+            setTip({
+              eyebrow: feed.category,
+              title: feed.label,
+              body: feed.summary,
+              footer: feed.custody,
+              xPct: ((privX - 16) / W) * 100,
+              yPct: (y / H) * 100,
+              side: "left",
+            });
           return (
-            <g key={name} className="prs-rise" style={{ animationDelay: `${600 + i * 110}ms` }}>
-              <text
-                x={privX + 12}
-                y={y + 4}
-                textAnchor="start"
-                className="prs-label"
-                style={{ fontSize: "12px", letterSpacing: "0.11em" }}
-                fill="var(--ink-700)"
-              >
-                {name}
-              </text>
-              <circle cx={privX} cy={y} r={3.8} fill="var(--gold-500, #b98a2f)" />
+            <g key={feed.label} className="prs-rise" style={{ animationDelay: `${600 + i * 110}ms` }}>
               <path d={d} fill="none" stroke="var(--line-200)" strokeWidth={1.25} />
               <path
                 d={d}
@@ -233,12 +281,65 @@ export function SecondBrainFeed({ className }: { className?: string }) {
                   />
                 </circle>
               )}
+              <g
+                className="cursor-help outline-none"
+                tabIndex={0}
+                role="button"
+                aria-label={`${feed.label}: ${feed.summary}`}
+                onMouseEnter={showTip}
+                onMouseLeave={() => setTip(null)}
+                onFocus={showTip}
+                onBlur={() => setTip(null)}
+              >
+                <rect x={privX - 10} y={y - 18} width={196} height={36} fill="transparent" />
+                <text
+                  x={privX + 12}
+                  y={y + 4}
+                  textAnchor="start"
+                  className="prs-label"
+                  style={{ fontSize: "12px", letterSpacing: "0.11em" }}
+                  fill="var(--ink-700)"
+                >
+                  {feed.label}
+                </text>
+                <circle cx={privX} cy={y} r={3.8} fill="var(--gold-500, #b98a2f)" />
+              </g>
             </g>
           );
         })}
 
         {/* The Vault */}
-        <g className="prs-rise" style={{ animationDelay: "1400ms" }}>
+        <g
+          className="prs-rise cursor-pointer outline-none"
+          style={{ animationDelay: "1400ms" }}
+          tabIndex={0}
+          role="link"
+          aria-label={`${VAULT_DETAIL.title} — ${VAULT_DETAIL.summary}`}
+          onMouseEnter={() =>
+            setTip({
+              eyebrow: VAULT_DETAIL.subtitle,
+              title: VAULT_DETAIL.title,
+              body: VAULT_DETAIL.summary,
+              footer: VAULT_DETAIL.cta,
+              xPct: ((vaultX - 16) / W) * 100,
+              yPct: (CY / H) * 100,
+              side: "left",
+            })
+          }
+          onMouseLeave={() => setTip(null)}
+          onFocus={() =>
+            setTip({
+              eyebrow: VAULT_DETAIL.subtitle,
+              title: VAULT_DETAIL.title,
+              body: VAULT_DETAIL.summary,
+              footer: VAULT_DETAIL.cta,
+              xPct: ((vaultX - 16) / W) * 100,
+              yPct: (CY / H) * 100,
+              side: "left",
+            })
+          }
+          onBlur={() => setTip(null)}
+        >
           <rect
             x={vaultX}
             y={vaultY}
@@ -389,7 +490,7 @@ export function SecondBrainFeed({ className }: { className?: string }) {
 
       {/* The brain itself: the National Signature ring with the constellation inside */}
       <div
-        className="pointer-events-none absolute"
+        className="absolute"
         style={{
           left: `${((BRAIN_CX - BRAIN_R) / W) * 100}%`,
           top: `${((CY - BRAIN_R) / H) * 100}%`,
@@ -397,9 +498,120 @@ export function SecondBrainFeed({ className }: { className?: string }) {
         }}
       >
         <div className="translate-y-1/4">
-          <SignatureRing size={BRAIN_R * 2} animate showBrain className="prs-breathe" />
+          <Link
+            to="/record"
+            aria-label="Open the Second Brain — National Record"
+            className="block rounded-full transition-transform duration-200 hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-800"
+            onMouseEnter={() =>
+              setTip({
+                eyebrow: "Sovereign Corpus · Live Record",
+                title: "The Second Brain",
+                body: "Joins global measuring-body feeds with approved national findings into one sourced, dated and graded record.",
+                footer: "Click to open the National Record →",
+                xPct: (BRAIN_CX / W) * 100,
+                yPct: ((CY - BRAIN_R - 8) / H) * 100,
+                side: "top",
+              })
+            }
+            onMouseLeave={() => setTip(null)}
+            onFocus={() =>
+              setTip({
+                eyebrow: "Sovereign Corpus · Live Record",
+                title: "The Second Brain",
+                body: "Joins global measuring-body feeds with approved national findings into one sourced, dated and graded record.",
+                footer: "Click to open the National Record →",
+                xPct: (BRAIN_CX / W) * 100,
+                yPct: ((CY - BRAIN_R - 8) / H) * 100,
+                side: "top",
+              })
+            }
+            onBlur={() => setTip(null)}
+          >
+            <SignatureRing size={BRAIN_R * 2} animate showBrain className="prs-breathe" />
+          </Link>
         </div>
       </div>
+
+      {/* Clickable overlay for The Vault AI data server */}
+      <Link
+        to="/vault"
+        aria-label="Open The Vault — In-Country AI Data Server"
+        className="absolute rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+        style={{
+          left: `${(vaultX / W) * 100}%`,
+          top: `${(vaultY / H) * 100}%`,
+          width: `${(vaultW / W) * 100}%`,
+          height: `${(vaultH / H) * 100}%`,
+        }}
+        onMouseEnter={() =>
+          setTip({
+            eyebrow: VAULT_DETAIL.subtitle,
+            title: VAULT_DETAIL.title,
+            body: VAULT_DETAIL.summary,
+            footer: VAULT_DETAIL.cta,
+            xPct: ((vaultX - 16) / W) * 100,
+            yPct: (CY / H) * 100,
+            side: "left",
+          })
+        }
+        onMouseLeave={() => setTip(null)}
+        onFocus={() =>
+          setTip({
+            eyebrow: VAULT_DETAIL.subtitle,
+            title: VAULT_DETAIL.title,
+            body: VAULT_DETAIL.summary,
+            footer: VAULT_DETAIL.cta,
+            xPct: ((vaultX - 16) / W) * 100,
+            yPct: (CY / H) * 100,
+            side: "left",
+          })
+        }
+        onBlur={() => setTip(null)}
+      />
+
+      {/* Floating data-detail tooltip */}
+      {tip && (
+        <div
+          role="tooltip"
+          className={cn(
+            "pointer-events-none absolute z-30 w-72 rounded-md border border-line-200 bg-paper-0 p-3.5 text-left shadow-lg",
+            tip.side === "right" && "-translate-y-1/2",
+            tip.side === "left" && "-translate-x-full -translate-y-1/2",
+            tip.side === "top" && "-translate-x-1/2 -translate-y-full",
+          )}
+          style={{
+            left: `${tip.xPct}%`,
+            top: `${Math.min(Math.max(tip.yPct, 14), 86)}%`,
+          }}
+        >
+          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
+            {tip.accentVar && (
+              <span
+                className="inline-block h-2 w-2 shrink-0 rounded-full"
+                style={{ backgroundColor: `var(${tip.accentVar})` }}
+              />
+            )}
+            <span>{tip.eyebrow}</span>
+          </div>
+          <div className="mt-1 font-display text-sm font-medium text-ink-950">{tip.title}</div>
+          <p className="mt-1 text-xs leading-relaxed text-ink-700">{tip.body}</p>
+          {tip.items && tip.items.length > 0 && (
+            <ul className="mt-2 space-y-1 border-t border-line-100 pt-2 text-[11px] leading-snug text-ink-600">
+              {tip.items.map((item) => (
+                <li key={item} className="flex gap-1.5">
+                  <span className="text-ink-400">·</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          {tip.footer && (
+            <div className="mt-2 border-t border-line-100 pt-1.5 text-[11px] font-medium text-ink-600">
+              {tip.footer}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }

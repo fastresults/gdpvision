@@ -12,6 +12,7 @@ import { AddSourceDialog } from "@/components/country-data/AddSourceDialog";
 import { AddMemoryDialog } from "@/components/country-data/AddMemoryDialog";
 import { SourceDetailSheet } from "@/components/country-data/SourceDetailSheet";
 import { PrettyJson } from "@/components/data/PrettyJson";
+import { usePresentMode } from "@/lib/present-mode";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { getOnboardingStatus } from "@/lib/country-onboarding/agents.functions";
@@ -121,6 +122,7 @@ function DataDashboard() {
   const initialTab: TabKey = TABS.some((t) => t.key === search.tab) ? (search.tab as TabKey) : "sources";
   const [tabRaw, setTab] = useUrlState<TabKey>("tab", "sources");
   const tab: TabKey = TABS.some((t) => t.key === tabRaw) ? tabRaw : initialTab;
+  const presentMode = usePresentMode();
 
 
   return (
@@ -132,7 +134,7 @@ function DataDashboard() {
       ]}
     >
       <div className="space-y-6">
-        <header className="flex items-start justify-between gap-4">
+        <header data-tour-anchor="data-header" className="flex items-start justify-between gap-4">
           <div>
             <h1 className="font-serif text-3xl">{country?.name} · Data stores</h1>
             <p className="text-sm text-ink-500 mt-1">
@@ -140,16 +142,18 @@ function DataDashboard() {
               the AI reads when acting for {country?.name}.
             </p>
           </div>
-          <Link
-            to="/admin/countries/$code/onboard"
-            params={{ code }}
-            className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] border border-line-200 text-ink-500 hover:text-ink-950"
-          >
-            Back to onboarding
-          </Link>
+          {!presentMode && (
+            <Link
+              to="/admin/countries/$code/onboard"
+              params={{ code }}
+              className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] border border-line-200 text-ink-500 hover:text-ink-950"
+            >
+              Back to onboarding
+            </Link>
+          )}
         </header>
 
-        <nav className="flex flex-wrap gap-1 border-b border-line-200">
+        <nav data-tour-anchor="data-tabs" className="flex flex-wrap gap-1 border-b border-line-200">
           {TABS.map((t) => (
             <button
               key={t.key}
@@ -183,6 +187,7 @@ function DataDashboard() {
 
 export function SourcesTab({ code }: { code: string }) {
   const qc = useQueryClient();
+  const presentMode = usePresentMode();
   const { data: sources } = useSuspenseQuery(sourcesQuery(code));
   const toggle = useServerFn(toggleSource);
   const del = useServerFn(deleteSource);
@@ -224,7 +229,7 @@ export function SourcesTab({ code }: { code: string }) {
     <section className="space-y-4">
       {err && <div className="p-2 text-xs text-red-700 border border-red-500/50 bg-red-500/10">{err}</div>}
       <div className="flex flex-wrap justify-between items-center gap-3">
-        <div className="text-xs text-ink-500">
+        <div data-tour-anchor="sources-summary" className="text-xs text-ink-500">
           {q ? `${visible.length} of ${rows.length} sources match · ` : `${rows.length} sources · `}
           {rows.filter((s) => s.active).length} active · {summarized} with AI summary · 0 duplicates
         </div>
@@ -247,13 +252,15 @@ export function SourcesTab({ code }: { code: string }) {
             <option value="quality">Highest quality</option>
             <option value="name">Name A–Z</option>
           </select>
-          <button onClick={() => setShowAdd(true)} className="btn-primary">
-            Add source
-          </button>
+          {!presentMode && (
+            <button onClick={() => setShowAdd(true)} className="btn-primary">
+              Add source
+            </button>
+          )}
         </div>
       </div>
 
-      <div className="border border-line-200 overflow-x-auto">
+      <div data-tour-anchor="sources-table" className="border border-line-200 overflow-x-auto">
         <table className="w-full text-sm">
           <thead className="bg-paper-100 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
             <tr className="text-left">
@@ -263,14 +270,15 @@ export function SourcesTab({ code }: { code: string }) {
               <th className="px-3 py-2 text-center">Quality</th>
               <th className="px-3 py-2 text-center">Chunks</th>
               <th className="px-3 py-2">Last fetched</th>
-              <th className="px-3 py-2 text-right">Actions</th>
+              {!presentMode && <th className="px-3 py-2 text-right">Actions</th>}
             </tr>
           </thead>
           <tbody>
-            {visible.map((s) => (
-              <tr key={s.id} className="border-t border-line-200 hover:bg-paper-100/40">
+            {visible.map((s, idx) => (
+              <tr key={s.id} data-tour-anchor={idx === 0 ? "source-row-first" : undefined} className="border-t border-line-200 hover:bg-paper-100/40">
                 <td className="px-3 py-2 text-center">
                   <button
+                    data-tour-anchor={idx === 0 ? "source-toggle-first" : undefined}
                     onClick={async () => { await toggle({ data: { id: s.id, active: !s.active } }); await refresh(); }}
                     className={`text-[11px] px-2 py-1 border ${s.active ? "border-emerald-500 text-emerald-700" : "border-line-200 text-ink-500"}`}
                   >
@@ -311,27 +319,29 @@ export function SourcesTab({ code }: { code: string }) {
                 <td className="px-3 py-2 text-xs text-ink-500">
                   {s._doc_fetched_at ? new Date(s._doc_fetched_at).toLocaleDateString() : "—"}
                 </td>
-                <td className="px-3 py-2 text-right">
-                  <div className="inline-flex gap-2">
-                    <button
-                      disabled={running === s.id || !s.active}
-                      onClick={() => doReingest(s.id)}
-                      className="text-[11px] px-2 py-1 border border-ink-950 disabled:opacity-40"
-                    >
-                      {running === s.id ? "…" : "Re-ingest"}
-                    </button>
-                    <button
-                      onClick={async () => {
-                        if (!confirm(`Delete "${s.title}" and its ingested content?`)) return;
-                        await del({ data: { id: s.id } });
-                        await refresh();
-                      }}
-                      className="text-[11px] px-2 py-1 border border-red-500 text-red-700"
-                    >
-                      Delete
-                    </button>
-                  </div>
-                </td>
+                {!presentMode && (
+                  <td className="px-3 py-2 text-right">
+                    <div className="inline-flex gap-2">
+                      <button
+                        disabled={running === s.id || !s.active}
+                        onClick={() => doReingest(s.id)}
+                        className="text-[11px] px-2 py-1 border border-ink-950 disabled:opacity-40"
+                      >
+                        {running === s.id ? "…" : "Re-ingest"}
+                      </button>
+                      <button
+                        onClick={async () => {
+                          if (!confirm(`Delete "${s.title}" and its ingested content?`)) return;
+                          await del({ data: { id: s.id } });
+                          await refresh();
+                        }}
+                        className="text-[11px] px-2 py-1 border border-red-500 text-red-700"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
             {rows.length === 0 && (
@@ -1710,6 +1720,7 @@ function CorpusDrawer({ drill, detail, onClose }: { drill: Exclude<DrillKey, nul
 
 export function MemoryTab({ code, embedded = false }: { code: string; embedded?: boolean }) {
   const qc = useQueryClient();
+  const presentMode = usePresentMode();
   const { data: rows } = useSuspenseQuery(memoryQuery(code));
   
   const setV = useServerFn(setMemoryVerified);
@@ -1731,7 +1742,7 @@ export function MemoryTab({ code, embedded = false }: { code: string; embedded?:
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-xs text-ink-500">
+        <div data-tour-anchor="brain-summary" className="text-xs text-ink-500">
           {all.length} memory objects · {all.filter((r) => r.verified).length} verified
           {filtered.length !== all.length && <span> · showing {filtered.length}</span>}
         </div>
@@ -1747,12 +1758,14 @@ export function MemoryTab({ code, embedded = false }: { code: string; embedded?:
               </button>
             ))}
           </div>
-          <button
-            onClick={() => setShowAdd(true)}
-            className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] border border-ink-950 bg-ink-950 text-paper-0"
-          >
-            Add memory
-          </button>
+          {!presentMode && (
+            <button
+              onClick={() => setShowAdd(true)}
+              className="px-3 py-1.5 text-[11px] font-mono uppercase tracking-[0.2em] border border-ink-950 bg-ink-950 text-paper-0"
+            >
+              Add memory
+            </button>
+          )}
         </div>
       </div>
 
@@ -1782,14 +1795,16 @@ export function MemoryTab({ code, embedded = false }: { code: string; embedded?:
         </div>
       ) : view === "constellation" ? (
         <>
-          <BrainConstellation
-            rows={all as any}
-            mode="single"
-            centerLabel={code}
-            filter={brainFilter}
-            onFilter={setBrainFilter}
-          />
-          <div className="border-t border-line-200 pt-4">
+          <div data-tour-anchor="brain-constellation">
+            <BrainConstellation
+              rows={all as any}
+              mode="single"
+              centerLabel={code}
+              filter={brainFilter}
+              onFilter={setBrainFilter}
+            />
+          </div>
+          <div data-tour-anchor="brain-rows" className="border-t border-line-200 pt-4">
             <h4 className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500 mb-3">
               {brainFilter.sector || brainFilter.kind || brainFilter.verified !== undefined ? "Filtered rows" : "All rows"} (
               {all.filter((r: any) => {

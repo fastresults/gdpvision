@@ -3,6 +3,9 @@ import { createFileRoute, Link, useNavigate, useRouter } from "@tanstack/react-r
 import { useEffect, useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { GoogleSignInButton } from "@/components/auth/GoogleSignInButton";
+import { googleAuthRedirectUrl } from "@/lib/google-signin";
 import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -50,6 +53,7 @@ function AuthPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [googleBusy, setGoogleBusy] = useState(false);
 
   // If already signed in, get out of the way.
   useEffect(() => {
@@ -86,6 +90,26 @@ function AuthPage() {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function onGoogle() {
+    setError(null);
+    setNotice(null);
+    setGoogleBusy(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: googleAuthRedirectUrl(window.location.origin, search.next),
+      });
+      if (result.error) throw result.error;
+      // Full-page hand-off: the browser is already on its way to Google.
+      if (result.redirected) return;
+      router.invalidate();
+      navigate({ href: search.next ?? (await postSignInRedirect()) });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Google sign-in failed");
+    } finally {
+      setGoogleBusy(false);
     }
   }
 
@@ -190,6 +214,21 @@ function AuthPage() {
           </button>
         </form>
 
+        {mode === "sign-in" && (
+          <div className="mt-10 space-y-4">
+            <div className="flex items-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
+              <span className="h-px flex-1 bg-line-200" />
+              or
+              <span className="h-px flex-1 bg-line-200" />
+            </div>
+            <GoogleSignInButton onSignIn={onGoogle} disabled={busy || googleBusy} />
+            <p className="text-[11px] text-ink-500">
+              Sign in with the Google address your administrator provisioned.
+              Any other address will be rejected.
+            </p>
+          </div>
+        )}
+
         <div className="mt-8 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-500">
           {mode === "forgot" ? (
             <button
@@ -201,8 +240,8 @@ function AuthPage() {
             </button>
           ) : (
             <span className="text-xs text-ink-500">
-              Google sign-in is only offered from within your personal
-              invitation link.
+              Received an invitation email? Open the link in that message to
+              activate your credentials.
             </span>
           )}
         </div>

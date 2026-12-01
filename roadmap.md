@@ -1,13 +1,9 @@
-# Master Walkthrough v3 & Briefing Tour Director Roadmap
+# Homepage & Chamber Guided Tour Series (15 Productions)
 
-- [x] 1. Add `usePresentMode()` helper + hide edit/admin buttons in `?present=1` + add `data-tour-anchor` markers on Executive, Ledger, Scenario, Investment, Persona Lab, Cabinet screens.
-- [x] 2. Add briefing-only visual panels (`?present=1`) built from live data:
-  - Ledger: 10-year GDP trend with sector stacked area & KPI sparklines
-  - Shock: baseline vs shock vs offset trajectory + sector waterfall
-  - Investment: pipeline by sector bars, capital by stage, readiness rings
-  - Persona Lab: concern heat strip by stakeholder group
-  - Cabinet: decisions-to-commitments funnel with delivery status
-- [x] 3. Audit & fill any missing Antigua showcase data (multi-year KPI history, curved shock trajectory if needed), tagged & reversible.
-- [x] 4. Create & apply the new `briefing-tour-director` skill (SKILL.md + updated `capture_anchors.py` + `render_synced_tour.py` with measured boxes, word-timed multi-move keyframes, and review stills).
-- [x] 5. Re-capture, verify check-frames, render 1080p Master v3 video + poster, upload via `lovable-assets`, update `AntiguaWalkthrough.tsx` and `public.card_tours`.
-- [x] 6. Verify live playback on `/present-antigua` in Playwright, check build-errors.log, commit.
+- [x] **Step 1 — Story bible & live data scout**: `docs/tours/homepage-tour-story.md` drafted with all 15 films (S1–S5 + C01–C10), live ATG KPIs/sources, Puck voice spec, and quality gate. *(Waiting on user review before filming.)*
+- [ ] **Step 2 — Homepage anchors & Watch Tour UI**: add `data-tour-anchor` attributes to `MarketingHome.tsx` sections and wire Watch Tour triggers + `/present` Tours Index count.
+- [ ] **Step 3 — Batch 1 (S1, S2, S3)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
+- [ ] **Step 4 — Batch 2 (S4, S5, C02 + link C01 v3)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
+- [ ] **Step 5 — Batch 3 (C03, C04, C05)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
+- [ ] **Step 6 — Batch 4 (C06, C07, C08)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
+- [ ] **Step 7 — Batch 5 (C09, C10 + final verification)**: capture, Puck voice, review stills, render 1080p, upload, register, verify all 15 play and seek cleanly.

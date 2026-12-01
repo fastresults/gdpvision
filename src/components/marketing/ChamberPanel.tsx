@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { Play, X } from "lucide-react";
+import { TourPlayer } from "@/components/present/TourPlayer";
 import { cn } from "@/lib/utils";
 
 interface ChamberPanelProps {
@@ -16,6 +18,10 @@ interface ChamberPanelProps {
   screenshot?: string;
   /** Which of the four engines this Chamber powers. */
   engineLabel?: string;
+  /** Optional tour key (e.g. "present:chamber-01") to show a Play tour control on the card. */
+  tourKey?: string;
+  /** Optional live route passed to TourPlayer. */
+  tourLivePath?: string;
   children?: ReactNode;
   className?: string;
 }
@@ -31,9 +37,12 @@ export function ChamberPanel({
   accentVar,
   screenshot,
   engineLabel,
+  tourKey,
+  tourLivePath,
   className,
 }: ChamberPanelProps) {
   const [open, setOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const bulletsId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -44,6 +53,15 @@ export function ChamberPanel({
   useEffect(() => {
     finePointer.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   }, []);
+
+  useEffect(() => {
+    if (!tourOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setTourOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [tourOpen]);
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (!finePointer.current) return;
@@ -59,6 +77,7 @@ export function ChamberPanel({
 
   return (
     <article
+      data-tour-anchor={`chamber-${index}-card`}
       className={cn(
         "group relative overflow-hidden bg-paper-0 min-h-[240px]",
         "border-t border-b border-line-200",
@@ -66,7 +85,10 @@ export function ChamberPanel({
       )}
     >
       <div className="pl-5 pr-4 py-5 sm:pl-6 sm:pr-5 sm:py-6">
-        <div className="flex items-start justify-between gap-3 sm:gap-4">
+        <div
+          data-tour-anchor={`chamber-${index}-header`}
+          className="flex items-start justify-between gap-3 sm:gap-4"
+        >
           <span className="flex items-start gap-3 pt-1">
             {/* 4px vertical rule spanning the full height of the chamber label. */}
             <span
@@ -81,15 +103,29 @@ export function ChamberPanel({
               Chamber {index}
             </span>
           </span>
-          {engineLabel ? (
-            <span className="pt-2 text-right font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
-              {engineLabel}
-            </span>
-          ) : null}
+          <div className="flex flex-col items-end gap-1.5">
+            {engineLabel ? (
+              <span className="pt-2 text-right font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                {engineLabel}
+              </span>
+            ) : null}
+            {tourKey ? (
+              <button
+                type="button"
+                onClick={() => setTourOpen(true)}
+                className="btn-accent inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium"
+                aria-label={`Play Chamber ${index} guided tour`}
+              >
+                <Play className="h-3 w-3 fill-current" aria-hidden />
+                <span>Play tour</span>
+              </button>
+            ) : null}
+          </div>
         </div>
 
         {screenshot ? (
           <div
+            data-tour-anchor={`chamber-${index}-screenshot`}
             ref={frameRef}
             onPointerMove={handlePointerMove}
             className="group/media relative mt-5 aspect-video w-full overflow-hidden rounded-md border border-line-200 bg-paper-50 shadow-sm"
@@ -119,7 +155,7 @@ export function ChamberPanel({
           </div>
         ) : null}
 
-        <div className="mt-6">
+        <div data-tour-anchor={`chamber-${index}-title`} className="mt-6">
           <span
             aria-hidden
             className="block h-[2px] w-8"
@@ -133,11 +169,17 @@ export function ChamberPanel({
           </h3>
         </div>
 
-        <p className="mt-4 font-serif text-[19px] leading-snug text-ink-950 sm:text-[21px]">
+        <p
+          data-tour-anchor={`chamber-${index}-outcome`}
+          className="mt-4 font-serif text-[19px] leading-snug text-ink-950 sm:text-[21px]"
+        >
           {outcome}
         </p>
 
-        <p className="mt-3 text-[15px] leading-relaxed text-ink-700">
+        <p
+          data-tour-anchor={`chamber-${index}-purpose`}
+          className="mt-3 text-[15px] leading-relaxed text-ink-700"
+        >
           {purpose}{" "}
           <button
             type="button"
@@ -159,7 +201,10 @@ export function ChamberPanel({
           inert={!open}
         >
           <div className="overflow-hidden">
-        <ul className="pt-5 space-y-2.5 text-[13.5px] leading-relaxed text-ink-700">
+        <ul
+          data-tour-anchor={`chamber-${index}-bullets`}
+          className="pt-5 space-y-2.5 text-[13.5px] leading-relaxed text-ink-700"
+        >
           {bullets.map((b) => (
             <li key={b} className="flex gap-3">
               <span
@@ -174,6 +219,43 @@ export function ChamberPanel({
           </div>
         </div>
       </div>
+
+      {tourOpen && tourKey ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Chamber ${index} — ${title} guided tour`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-3 sm:p-6 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTourOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-[1280px] max-h-[92vh] overflow-y-auto rounded-lg border border-line-200 bg-paper-0 shadow-2xl">
+            <div className="flex items-center justify-between gap-4 border-b border-line-200 px-4 py-3 sm:px-5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-600">
+                Chamber {index} · {title} · Guided Tour
+              </span>
+              <button
+                type="button"
+                onClick={() => setTourOpen(false)}
+                className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
+                aria-label="Close tour"
+              >
+                <X className="h-4 w-4" aria-hidden />
+                <span>Close</span>
+              </button>
+            </div>
+            <div className="p-3 sm:p-5">
+              <TourPlayer
+                cardKey={tourKey}
+                livePath={tourLivePath ?? `/admin/countries/ATG/ledger`}
+                title={`Chamber ${index} — ${title}`}
+                accentVar={accentVar}
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </article>
   );
 }

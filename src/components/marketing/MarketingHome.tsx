@@ -491,7 +491,13 @@ export function MarketingHome() {
           </div>
           <div className="mt-10 grid gap-x-8 gap-y-6 border-t border-line-200 pt-10 sm:mt-16 sm:pt-12 md:grid-cols-2 lg:grid-cols-3 items-start">
             {CHAMBERS.map((c) => (
-              <ChamberPanel key={c.index} {...c} engineLabel={CHAMBER_ENGINE_MAP[c.index]} />
+              <ChamberPanel
+                key={c.index}
+                {...c}
+                engineLabel={CHAMBER_ENGINE_MAP[c.index]}
+                tourKey={c.index === "01" ? "present:chamber-01" : undefined}
+                tourLivePath={c.index === "01" ? "/admin/countries/ATG/ledger" : undefined}
+              />
             ))}
           </div>
         </div>

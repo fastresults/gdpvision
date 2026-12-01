@@ -74,6 +74,7 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
 
 11. **Number-on-screen rule**
    - Every figure, percentage, currency value, or count spoken by the narrator must be visibly present inside the highlighted region at that moment.
+   - Measure a combined anchor for the Second Brain graphic and its totals; include the source count with the source names and on/off switches. A box around artwork alone does not satisfy a narration about counts.
 
 12. **Voice & delivery**
    - GDPVision uses `google/gemini-2.5-pro-tts`, **Puck · Bright & energetic**, a male, upbeat, confident narrator. Never substitute a different voice without the user's explicit request. Deliver 1920×1080 24fps H.264 (`yuv420p`, `+faststart`), AAC 48kHz stereo with ducked instrumental bed.
@@ -85,7 +86,13 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
 3. **Prepare capture workspace**: copy `scripts/capture_anchors.py` and `scripts/render_synced_tour.py` into `/tmp/browser/tour-<slug>/`.
 4. **Write `capture_spec.json`**: list each scene's URL (`?present=1`), optional click/scroll action, and required `anchors: ["anchor-a", "anchor-b", ...]`.
 5. **Capture & verify anchors**: run `capture_anchors.py --spec capture_spec.json --out frames` and confirm zero missing anchors and full data/chart readiness.
-6. **Voice & align**: voice each beat, transcribe for word timings, and build `plan.json` mapping each phrase's timestamp to its measured anchor rect from `frames/meta.json`.
-7. **Review stills**: run `render_synced_tour.py --plan plan.json --check-only` and inspect `check_frames/*.png` with `code--view`.
-8. **Render final assets**: run `render_synced_tour.py --plan plan.json` to render the final 1080p MP4, poster JPEG, and `chapters.json`.
-9. **Publish & verify**: upload via `lovable-assets`, register in the app & database, and verify live playback in Playwright.
+6. **Voice & align**: voice each beat or reuse existing Puck audio for motion-only fixes. Save actual word-timing evidence and build `plan.json` with arrival-second beats mapped to measured anchors. Record any fallback explicitly; do not infer word timestamps from transcript text.
+7. **Validate & review motion**: run the bundled `test_render_synced_tour.py` tests, then `render_synced_tour.py --plan plan.json --check-only`. Inspect arrival and mid-glide PNGs; run `--preview` and inspect actual encoded before/during/after frames with narration. Review every transition, not just the poster.
+8. **Render & verify final assets**: render the final 1080p MP4, poster JPEG, and `chapters.json`. Check H.264/yuv420p/24fps, AAC/48kHz/stereo, and strictly increasing chapter times inside the video duration. Extract two frames from a chart's stationary hold and verify no camera or outline drift. Derive chapter times from the encoded durations, not the pre-render estimates.
+9. **Register & verify playback**: upload via `lovable-assets`, update only the requested tour, preserve its selected voice and visibility, and retain older assets. Read back the saved row. In Playwright, open the actual homepage tour and `/present` tour, confirm the new video URL, play it, seek to early/middle/final chapters, inspect the visible results, and check for playback/page errors. Do not claim completion from upload success alone.
+
+## Diagnosing synchronization complaints
+
+- Inspect the installed video, saved timing plan, measured anchors, and actual renderer before naming a cause. Camera clamping alone does not prove drift when camera and overlay already share a transform.
+- Check full-height panels for excessive zoom, combined anchors for excluded totals, and appearance/disappearance logic for opacity pops. Fix the demonstrated cause; do not alter data or regenerate Puck when only framing needs repair.
+- If local word timing fails on audio decoding, convert the clip to mono 16kHz floating-point PCM with ffmpeg and pass the samples to the timing engine. Preserve the original narration audio for final delivery.

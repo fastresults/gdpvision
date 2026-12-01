@@ -72,7 +72,7 @@ export interface DemoDataNote {
 
 export interface PresentTourCatalogEntry {
   cardKey: string;
-  section: "chamber" | "sovereignty" | "second-brain";
+  section: "chamber" | "sovereignty" | "second-brain" | "walkthrough";
   chamberIndex?: string;
   label: string;
   routePattern: string;
@@ -214,6 +214,176 @@ export const PRESENT_TOUR_CATALOG: readonly PresentTourCatalogEntry[] = [
         },
       ],
       outcome: "One national record, kept current and shared across every Chamber.",
+      voiceover: {
+        presetId: "warm-ministerial",
+        model: TOUR_VOICE_PRESETS[0]!.model,
+        voice: TOUR_VOICE_PRESETS[0]!.voice,
+        direction: TOUR_VOICE_PRESETS[0]!.direction,
+      },
+    },
+  },
+  {
+    cardKey: "present-antigua:master",
+    section: "walkthrough",
+    label: "How GDPVision works · Antigua & Barbuda",
+    routePattern: `/admin/countries/${DEMO_COUNTRY}/data`,
+    defaultScript: {
+      hook: "Welcome to Antigua and Barbuda's Economic Growth and Development Engine. Everything starts with trusted national and international sources—controlled directly by government inside Second Brain 2.0.",
+      steps: [
+        {
+          title: "Chamber 01 · National Data Ledger",
+          target: "National Data Ledger",
+          press: "Inspect verified national figures",
+          result: "Every figure carries its publisher, grade, and verification date.",
+          narration: "In Chamber one, the National Data Ledger turns those sources into verified figures Cabinet can rely on—each one carrying its publisher, grade, and date.",
+        },
+        {
+          title: "Chamber 03 · Scenario Engine",
+          target: "The Scenario Engine",
+          press: "Test a 20% tourism shock",
+          result: "Models the ripple across GDP, jobs, ministries, and the fiscal balance.",
+          narration: "Next, Chamber three—the Scenario Engine—lets ministers rehearse a shock before committing.",
+        },
+        {
+          title: "Chamber 04 · Investment Pipeline",
+          target: "National investment pipeline",
+          press: "Review investor-ready packages",
+          result: "US$48.0m desalination project passes 10/10 readiness checks before investor release.",
+          narration: "In Chamber four, the National Investment Pipeline turns sector priorities into investor-ready packages.",
+        },
+        {
+          title: "Chamber 07 · Persona Lab",
+          target: "Policy & Leadership Persona Lab",
+          press: "Test policy reactions before launch",
+          result: "Surfaces citizen, sector, and ministerial concerns before policy goes public.",
+          narration: "Before policy goes public, Chamber seven tests how citizens, sectors, and ministries will respond.",
+        },
+        {
+          title: "Chamber 06 · Cabinet & Vault",
+          target: "The Cabinet Room",
+          press: "Track decisions through delivery",
+          result: "Records Cabinet decisions, named owners, and reports back into the national Vault.",
+          narration: "Finally, Chamber six records what Cabinet decided, who owns delivery, and how progress reports back into the national Vault.",
+        },
+      ],
+      outcome: "One connected workflow from trusted data to owned Cabinet delivery.",
+      voiceover: {
+        presetId: "warm-ministerial",
+        model: TOUR_VOICE_PRESETS[0]!.model,
+        voice: TOUR_VOICE_PRESETS[0]!.voice,
+        direction: TOUR_VOICE_PRESETS[0]!.direction,
+      },
+    },
+  },
+  {
+    cardKey: "present-antigua:fdi",
+    section: "walkthrough",
+    label: "Mission 1 · Attract foreign investment",
+    routePattern: `/admin/countries/${DEMO_COUNTRY}/investments`,
+    defaultScript: {
+      hook: "How Antigua & Barbuda turns national data and sector priorities into investor-ready packages.",
+      steps: [
+        {
+          title: "Verify the national baseline",
+          target: "National Data Ledger",
+          press: "Open Chamber 01 · Ledger",
+          result: "Shows audited macro and sector indicators investors ask for first.",
+          narration: "Start in the National Data Ledger so every figure shown to an investor carries its publisher and date.",
+        },
+        {
+          title: "Package the opportunity",
+          target: "National investment pipeline",
+          press: "Open Chamber 04 · Investment Pipeline",
+          result: "Presents each project in one standard format with ten readiness checks.",
+          narration: "In Chamber four, each project passes ten readiness checks and second-person approval before reaching investors.",
+        },
+        {
+          title: "Track investor follow-through",
+          target: "Cabinet & Mandate tracking",
+          press: "Review commitments in Chamber 06",
+          result: "Assigns named ministry owners and milestones from approval to ground-breaking.",
+          narration: "Once approved, named owners track every milestone so commitments turn into delivered capital.",
+        },
+      ],
+      outcome: "Credible, standard-format investment propositions backed by verified national data.",
+      voiceover: {
+        presetId: "warm-ministerial",
+        model: TOUR_VOICE_PRESETS[0]!.model,
+        voice: TOUR_VOICE_PRESETS[0]!.voice,
+        direction: TOUR_VOICE_PRESETS[0]!.direction,
+      },
+    },
+  },
+  {
+    cardKey: "present-antigua:shock",
+    section: "walkthrough",
+    label: "Mission 2 · Model a shock to a critical sector",
+    routePattern: `/admin/countries/${DEMO_COUNTRY}/scenarios`,
+    defaultScript: {
+      hook: "Tourism falls twenty percent—see the ripple across GDP, jobs, and the budget before committing.",
+      steps: [
+        {
+          title: "Start from the live baseline",
+          target: "National Data Ledger",
+          press: "Confirm baseline figures",
+          result: "Grounds the model in Antigua & Barbuda's current GDP, debt, and revenue.",
+          narration: "Every scenario starts from the verified national baseline rather than a static spreadsheet.",
+        },
+        {
+          title: "Rehearse the shock",
+          target: "The Scenario Engine",
+          press: "Select 'Tourism drops 20%'",
+          result: "Models the five-year impact across GDP, jobs, ministries, and fiscal balance.",
+          narration: "Choose a twenty-percent tourism drop in Chamber three to see the exact fiscal and employment ripple.",
+        },
+        {
+          title: "Anticipate public response",
+          target: "Policy & Leadership Persona Lab",
+          press: "Test offsets in Chamber 07",
+          result: "Surfaces how citizens and sector leaders will react to offsetting measures.",
+          narration: "Test offsetting policies in the Persona Lab before taking a package to Cabinet.",
+        },
+      ],
+      outcome: "Consequence-free rehearsal before a single dollar or policy is committed.",
+      voiceover: {
+        presetId: "warm-ministerial",
+        model: TOUR_VOICE_PRESETS[0]!.model,
+        voice: TOUR_VOICE_PRESETS[0]!.voice,
+        direction: TOUR_VOICE_PRESETS[0]!.direction,
+      },
+    },
+  },
+  {
+    cardKey: "present-antigua:delivery",
+    section: "walkthrough",
+    label: "Mission 3 · From decision to delivery",
+    routePattern: `/admin/countries/${DEMO_COUNTRY}/cabinet`,
+    defaultScript: {
+      hook: "How a Cabinet decision stays visible, owned, and reported back into the national Vault.",
+      steps: [
+        {
+          title: "Test acceptance first",
+          target: "Policy & Leadership Persona Lab",
+          press: "Review Chamber 07 findings",
+          result: "Identifies likely objections and clarifies the public brief.",
+          narration: "Start by checking how key groups will receive the policy so communication lands cleanly.",
+        },
+        {
+          title: "Record the Cabinet decision",
+          target: "The Cabinet Room",
+          press: "Open Chamber 06 · Cabinet",
+          result: "Logs the decision, conditions, and named ministry owners.",
+          narration: "Chamber six records the exact decision, conditions, and named owners between sessions.",
+        },
+        {
+          title: "Report results back to the Vault",
+          target: "Mandate Compact",
+          press: "Track quarterly delivery in Chamber 08",
+          result: "Feeds verified delivery outcomes back into Second Brain 2.0.",
+          narration: "Quarterly delivery reports feed straight back into the national Vault for the next decision cycle.",
+        },
+      ],
+      outcome: "Decisions that do not disappear after Cabinet rises.",
       voiceover: {
         presetId: "warm-ministerial",
         model: TOUR_VOICE_PRESETS[0]!.model,

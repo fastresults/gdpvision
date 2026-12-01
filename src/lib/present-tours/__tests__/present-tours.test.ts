@@ -7,10 +7,14 @@ import {
 } from "@/lib/present-tours";
 
 describe("present-tours catalog & validation", () => {
-  it("includes all 10 Chambers plus Sovereign Corpus and Antigua Second Brain", () => {
-    expect(PRESENT_TOUR_CATALOG).toHaveLength(12);
+  it("includes all 10 Chambers, Sovereign Corpus, Antigua Second Brain, and 4 Antigua walkthroughs", () => {
+    expect(PRESENT_TOUR_CATALOG).toHaveLength(16);
     const keys = PRESENT_TOUR_CATALOG.map((c) => c.cardKey);
     expect(keys).toContain("present:chamber-01");
+    expect(keys).toContain("present-antigua:master");
+    expect(keys).toContain("present-antigua:fdi");
+    expect(keys).toContain("present-antigua:shock");
+    expect(keys).toContain("present-antigua:delivery");
     expect(keys).toContain("present:chamber-10");
     expect(keys).toContain("present:sovereign-corpus");
     expect(keys).toContain("present:antigua-brain");

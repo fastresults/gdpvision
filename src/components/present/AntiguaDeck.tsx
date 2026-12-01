@@ -20,6 +20,7 @@ import sealAsset from "@/assets/favicon-seal.png.asset.json";
 import { cn } from "@/lib/utils";
 import { BriefingShell, H2, LEDE, MICRO, Reveal, Step, useInView } from "./BriefingKit";
 import { ChamberGlyph } from "./ChamberGlyph";
+import { AntiguaWalkthrough } from "./AntiguaWalkthrough";
 import { TourPlayer } from "./TourPlayer";
 
 /**
@@ -219,6 +220,25 @@ export function AntiguaDeck() {
             Public record only. Every figure in this briefing names where it came from.
           </p>
         </Reveal>
+      </Step>
+
+      {/* Guided full-screen walkthrough */}
+      <Step id="walkthrough">
+        <Reveal>
+          <div className={MICRO}>Guided walkthrough · Antigua & Barbuda</div>
+        </Reveal>
+        <Reveal delay={100}>
+          <h2 className={cn(H2, "mt-5 max-w-5xl")}>
+            Watch how GDPVision works—from trusted data to Cabinet delivery.
+          </h2>
+        </Reveal>
+        <Reveal delay={180}>
+          <p className={cn(LEDE, "mt-4 max-w-3xl")}>
+            Start with the full narrated walkthrough filmed on Antigua & Barbuda, or open a
+            mission to see how the Chambers work together.
+          </p>
+        </Reveal>
+        <AntiguaWalkthrough />
       </Step>
 
       {/* 02 The real exposure */}

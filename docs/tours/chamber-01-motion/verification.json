@@ -1,0 +1,42 @@
+{
+  "chapters": 11,
+  "voice": "Puck \u00b7 Bright & energetic",
+  "timingFallback": false,
+  "glideSeconds": 1.0,
+  "minimumHoldSeconds": 1.2,
+  "outsideDim": 0.25,
+  "maxZoom": 1.15,
+  "frameValidation": "passed",
+  "tests": 9,
+  "measuredBrainCountsIncluded": true,
+  "sourceCountIncluded": true,
+  "review": "Narrated reels checked for picture/audio streams; actual encoded transitions inspected at before, midpoint, and arrival, plus full-resolution spotlight stills.",
+  "diagnosisCorrection": "Camera and overlay already shared a crop transform; excessive zoom clipped full-height anchors, and the original brain rectangle excluded its totals.",
+  "finalMedia": {
+    "duration": 325.832031,
+    "chapters": 11,
+    "stationaryHoldPixelDifference": 0.0,
+    "video": "H264 1920x1080 24fps yuv420p",
+    "audio": "AAC 48000Hz stereo"
+  },
+  "playback": {
+    "homepage": {
+      "time": 1.074327,
+      "paused": false,
+      "width": 1920,
+      "height": 1080,
+      "duration": 325.832031,
+      "error": null
+    },
+    "present": {
+      "time": 1.436547,
+      "paused": false,
+      "width": 1920,
+      "height": 1080,
+      "duration": 325.832031,
+      "error": null
+    },
+    "pageErrors": []
+  },
+  "status": "Verified and registered on homepage and /present"
+}

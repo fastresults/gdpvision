@@ -1,0 +1,362 @@
+{
+  "frames_dir": "frames",
+  "audio_dir": "audio",
+  "check_dir": "motion_checks",
+  "music_bed": "audio/music_bed.mp3",
+  "poster_segment": "03_treemap",
+  "out_video": "chamber_01_synchronized_1080.mp4",
+  "out_poster": "chamber_01_synchronized_poster.jpg",
+  "out_chapters": "chapters.json",
+  "segments": [
+    {
+      "id": "01_moment",
+      "img": "01_home_card.png",
+      "audio": "01_moment.wav",
+      "chapter": {
+        "title": "1. The Moment \u2014 National Data Ledger",
+        "press": "Open Chamber 01 on the homepage",
+        "result": "One sourced visual record for the whole administration"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "chamber-01-header",
+          "rect": [
+            384,
+            120,
+            335,
+            56
+          ],
+          "zoom": 1.08
+        },
+        {
+          "at": 6.66,
+          "anchor": "chamber-01-outcome",
+          "rect": [
+            384,
+            474,
+            335,
+            58
+          ],
+          "zoom": 1.08,
+          "spokenAt": 6.66,
+          "phrase": "Imagine"
+        },
+        {
+          "at": 22.4,
+          "anchor": "chamber-01-bullets",
+          "rect": [
+            384,
+            618,
+            335,
+            118
+          ],
+          "zoom": 1.08
+        }
+      ]
+    },
+    {
+      "id": "02_headline",
+      "img": "02_macro_strip.png",
+      "audio": "02_headline.wav",
+      "chapter": {
+        "title": "2. The Headline in Ten Seconds",
+        "press": "View 10-year GDP trajectory & Macro Strip",
+        "result": "Nominal GDP, arrivals, unemployment & HDI at a glance"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-briefing-panel",
+          "rect": [
+            360,
+            60,
+            1200,
+            315
+          ],
+          "zoom": 1.08
+        },
+        {
+          "at": 19.3,
+          "anchor": "ledger-kpi-sparklines",
+          "rect": [
+            1072,
+            60,
+            488,
+            315
+          ],
+          "zoom": 1.08,
+          "spokenAt": 19.3,
+          "phrase": "Beside"
+        },
+        {
+          "at": 28.2,
+          "anchor": "ledger-macro-strip",
+          "rect": [
+            360,
+            407,
+            1200,
+            108
+          ],
+          "zoom": 1.08,
+          "spokenAt": 28.2,
+          "phrase": "Human"
+        },
+        {
+          "at": 37.0,
+          "spokenAt": 37.0,
+          "phrase": "With GDPVision",
+          "anchor": "ledger-briefing-panel+ledger-macro-strip",
+          "rect": [
+            360,
+            60,
+            1200,
+            455
+          ],
+          "zoom": 1.08
+        }
+      ]
+    },
+    {
+      "id": "03_treemap",
+      "img": "03_treemap.png",
+      "audio": "03_treemap.wav",
+      "chapter": {
+        "title": "3. Sector Share of GDP & Evidence Rail",
+        "press": "Click Tourism on the GDP Treemap",
+        "result": "Evidence Rail names ministers, dossiers & sources"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-treemap",
+          "rect": [
+            360,
+            90,
+            792,
+            628
+          ],
+          "zoom": 1.08
+        },
+        {
+          "at": 16.96,
+          "anchor": "ledger-evidence-rail",
+          "rect": [
+            1176,
+            90,
+            384,
+            628
+          ],
+          "zoom": 1.08,
+          "spokenAt": 16.96,
+          "phrase": "evidence"
+        }
+      ]
+    },
+    {
+      "id": "04_multiples",
+      "img": "04_kpi_multiples.png",
+      "audio": "04_multiples.wav",
+      "chapter": {
+        "title": "4. Sector-Linked KPI Trends",
+        "press": "Scan all 11 sector small multiples",
+        "result": "Spot accelerating vs. decelerating sectors early"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-kpi-multiples",
+          "rect": [
+            360,
+            80,
+            1200,
+            1000
+          ],
+          "zoom": 1.06
+        }
+      ]
+    },
+    {
+      "id": "05a_profiling",
+      "img": "05_profiling_matrix.png",
+      "audio": "05a_profiling.wav",
+      "chapter": {
+        "title": "5. Sector Profiling Matrix & Dossier",
+        "press": "Compare 24-month trends, risk & confidence",
+        "result": "Rank all 11 sectors before opening a live dossier"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-profiling-matrix",
+          "rect": [
+            360,
+            80,
+            1200,
+            828
+          ],
+          "zoom": 1.04
+        }
+      ]
+    },
+    {
+      "id": "05b_dossier",
+      "img": "05b_dossier.png",
+      "audio": "05b_dossier.wav",
+      "chapter": {
+        "title": "5b. Live Sector Dossier (Tourism)",
+        "press": "Open the Tourism dossier from the matrix",
+        "result": "Cited executive brief, drivers, risks & policy levers"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-dossier-drawer",
+          "rect": [
+            1248,
+            0,
+            672,
+            1080
+          ],
+          "zoom": 1
+        }
+      ]
+    },
+    {
+      "id": "06_sankey",
+      "img": "06_sankey.png",
+      "audio": "06_sankey.wav",
+      "chapter": {
+        "title": "6. Sovereign Capital Flow (Sankey)",
+        "press": "Trace $1.8B Treasury inflows & $1.7B outflows",
+        "result": "Full national cashflow & modelled assumptions in one view"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-sankey",
+          "rect": [
+            360,
+            80,
+            1200,
+            1000
+          ],
+          "zoom": 1
+        }
+      ]
+    },
+    {
+      "id": "07_debt",
+      "img": "07_debt_horizon.png",
+      "audio": "07_debt.wav",
+      "chapter": {
+        "title": "7. Fiscal Horizon \u2014 Debt & Balance",
+        "press": "Review Debt-to-GDP vs. 60% ceiling",
+        "result": "Track fiscal sustainability alongside live scenario modelling"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-debt-horizon",
+          "rect": [
+            360,
+            120,
+            1200,
+            452
+          ],
+          "zoom": 1.1
+        }
+      ]
+    },
+    {
+      "id": "08_heatmap",
+      "img": "08_heatmap.png",
+      "audio": "08_heatmap.wav",
+      "chapter": {
+        "title": "8. Ministry \u00d7 Sector Portfolio Map",
+        "press": "Inspect each minister's portfolio weight",
+        "result": "Clear Cabinet accountability across every sector"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "ledger-heatmap",
+          "rect": [
+            360,
+            80,
+            1200,
+            576
+          ],
+          "zoom": 1.1
+        }
+      ]
+    },
+    {
+      "id": "09a_sources",
+      "img": "09_sources_toggles.png",
+      "audio": "09a_sources.wav",
+      "chapter": {
+        "title": "9. Sovereign Control & Global Sources",
+        "press": "Open Data stores \u2192 Sources tab",
+        "result": "Toggle any of the 29 global & national sources on or off"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "data-header",
+          "rect": [
+            240,
+            83,
+            1440,
+            60
+          ],
+          "zoom": 1.08
+        },
+        {
+          "at": 6.26,
+          "anchor": "data-header+sources-table",
+          "rect": [
+            240,
+            83,
+            1440,
+            997
+          ],
+          "zoom": 1,
+          "spokenAt": 6.26,
+          "phrase": "store"
+        }
+      ]
+    },
+    {
+      "id": "09b_brain",
+      "img": "10_second_brain.png",
+      "audio": "09b_brain.wav",
+      "chapter": {
+        "title": "10. Second Brain 2.0 & The Result",
+        "press": "View the live Second Brain constellation",
+        "result": "29 sources, 2,079 passages & 18 tracked figures powering every Chamber"
+      },
+      "beats": [
+        {
+          "at": 0,
+          "anchor": "record-brain-with-counts",
+          "rect": [
+            1048,
+            318.234375,
+            512,
+            489.21875
+          ],
+          "zoom": 1.12
+        }
+      ]
+    }
+  ],
+  "alignment": {
+    "engine": "faster-whisper/base.en",
+    "gateway_result": "Text only; word timings obtained locally",
+    "fallback": false,
+    "narrator": "Puck \u00b7 Bright & energetic",
+    "chapter_audio": "Original v5; no regeneration",
+    "notes": "Fixed one-second pre-arrival glides. Single large charts hold still for the complete explanation."
+  }
+}

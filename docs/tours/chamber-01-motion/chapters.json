@@ -1,0 +1,68 @@
+[
+  {
+    "title": "1. The Moment \u2014 National Data Ledger",
+    "press": "Open Chamber 01 on the homepage",
+    "result": "One sourced visual record for the whole administration",
+    "startSec": 0
+  },
+  {
+    "title": "2. The Headline in Ten Seconds",
+    "press": "View 10-year GDP trajectory & Macro Strip",
+    "result": "Nominal GDP, arrivals, unemployment & HDI at a glance",
+    "startSec": 30.583
+  },
+  {
+    "title": "3. Sector Share of GDP & Evidence Rail",
+    "press": "Click Tourism on the GDP Treemap",
+    "result": "Evidence Rail names ministers, dossiers & sources",
+    "startSec": 74.333
+  },
+  {
+    "title": "4. Sector-Linked KPI Trends",
+    "press": "Scan all 11 sector small multiples",
+    "result": "Spot accelerating vs. decelerating sectors early",
+    "startSec": 110.125
+  },
+  {
+    "title": "5. Sector Profiling Matrix & Dossier",
+    "press": "Compare 24-month trends, risk & confidence",
+    "result": "Rank all 11 sectors before opening a live dossier",
+    "startSec": 142.458
+  },
+  {
+    "title": "5b. Live Sector Dossier (Tourism)",
+    "press": "Open the Tourism dossier from the matrix",
+    "result": "Cited executive brief, drivers, risks & policy levers",
+    "startSec": 156.542
+  },
+  {
+    "title": "6. Sovereign Capital Flow (Sankey)",
+    "press": "Trace $1.8B Treasury inflows & $1.7B outflows",
+    "result": "Full national cashflow & modelled assumptions in one view",
+    "startSec": 181.292
+  },
+  {
+    "title": "7. Fiscal Horizon \u2014 Debt & Balance",
+    "press": "Review Debt-to-GDP vs. 60% ceiling",
+    "result": "Track fiscal sustainability alongside live scenario modelling",
+    "startSec": 214.833
+  },
+  {
+    "title": "8. Ministry \u00d7 Sector Portfolio Map",
+    "press": "Inspect each minister's portfolio weight",
+    "result": "Clear Cabinet accountability across every sector",
+    "startSec": 247.25
+  },
+  {
+    "title": "9. Sovereign Control & Global Sources",
+    "press": "Open Data stores \u2192 Sources tab",
+    "result": "Toggle any of the 29 global & national sources on or off",
+    "startSec": 277.833
+  },
+  {
+    "title": "10. Second Brain 2.0 & The Result",
+    "press": "View the live Second Brain constellation",
+    "result": "29 sources, 2,079 passages & 18 tracked figures powering every Chamber",
+    "startSec": 299.458
+  }
+]

@@ -35,6 +35,28 @@ const NAV = [
 
 ] as const;
 
+/** Data lives per country, so the link follows whichever country is in view. */
+function DataNavLink({ code }: { code?: string }) {
+  if (code) {
+    return (
+      <Link
+        to="/admin/countries/$code/data"
+        params={{ code }}
+        activeOptions={{ exact: true }}
+        activeProps={{ className: "text-ink-950" }}
+        className="hover:text-ink-950"
+      >
+        Data
+      </Link>
+    );
+  }
+  return (
+    <Link to="/admin/countries" className="hover:text-ink-950">
+      Data
+    </Link>
+  );
+}
+
 export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { code?: string };
@@ -94,7 +116,19 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
         </div>
         <nav className="flex items-center gap-6 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
           {audience === "agency" &&
-            NAV.map((n) => (
+            NAV.slice(0, 2).map((n) => (
+              <Link
+                key={n.to}
+                to={n.to}
+                activeProps={{ className: "text-ink-950" }}
+                className="hover:text-ink-950"
+              >
+                {n.label}
+              </Link>
+            ))}
+          {audience === "agency" && <DataNavLink code={params.code} />}
+          {audience === "agency" &&
+            NAV.slice(2).map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
@@ -104,8 +138,7 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
               >
                 {n.label}
               </Link>
-            ))}
-          {audience === "country" && params.code && (
+            ))}          {audience === "country" && params.code && (
             <Link to="/console/$code" params={{ code: params.code }} className="hover:text-ink-950">
               ← Your brief
             </Link>

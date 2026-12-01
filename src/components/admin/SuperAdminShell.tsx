@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode } from "react";
 
@@ -38,6 +38,10 @@ const NAV = [
 export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
   const navigate = useNavigate();
   const params = useParams({ strict: false }) as { code?: string };
+  const location = useLocation();
+  const presentMode =
+    typeof location.searchStr === "string" &&
+    new URLSearchParams(location.searchStr).get("present") === "1";
 
   // Country users now enter the chambers through these same routes. They must
   // never see agency navigation — they get a back-to-brief rail instead.
@@ -57,7 +61,21 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
 
   return (
     <div className="min-h-dvh bg-paper-0 text-ink-950">
-      <header className="flex items-center justify-between border-b border-line-200 px-8 py-5">
+      {presentMode ? (
+        <header className="flex items-center justify-between border-b border-line-100 px-10 py-3.5">
+          <div className="flex items-center gap-4">
+            <Wordmark />
+            <span className="h-3.5 w-px bg-line-200" aria-hidden="true" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
+              Antigua &amp; Barbuda · Economic Growth &amp; Development Engine
+            </span>
+          </div>
+          <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-400">
+            Sovereign Briefing View
+          </span>
+        </header>
+      ) : (
+        <header className="flex items-center justify-between border-b border-line-200 px-8 py-5">
         <div className="flex items-center gap-6">
           <Link to={homeTo} params={homeParams as never} onClick={() => scrollToTop()}>
             <Wordmark />
@@ -97,9 +115,12 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
           </button>
         </nav>
       </header>
+      )}
 
-      <main className={`mx-auto ${wide ? "max-w-[1440px]" : "max-w-6xl"} px-8 py-10`}>
-        {(eyebrow || crumbs?.length) && (
+      <main
+        className={`mx-auto ${presentMode ? "max-w-[1520px] px-10 py-6" : `${wide ? "max-w-[1440px]" : "max-w-6xl"} px-8 py-10`}`}
+      >
+        {!presentMode && (eyebrow || crumbs?.length) && (
           <div className="mb-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
             {crumbs?.map((c, i) => (
               <span key={i} className="flex items-center gap-3">

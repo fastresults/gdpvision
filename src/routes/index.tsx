@@ -89,7 +89,9 @@ function SiteGate({ onUnlocked }: { onUnlocked: () => void }) {
           name="password"
           type="password"
           autoFocus
-          autoComplete="current-password"
+          autoComplete="one-time-code"
+          data-1p-ignore="true"
+          data-lpignore="true"
           value={value}
           onChange={(e) => {
             setValue(e.target.value);

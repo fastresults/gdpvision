@@ -83,7 +83,10 @@ function ScenarioViewer() {
   });
 
   const [adjustOpen, setAdjustOpen] = useState(false);
-  const [analystOpen, setAnalystOpen] = useState(false);
+  const [analystOpen, setAnalystOpen] = useState(presentMode);
+  useEffect(() => {
+    if (presentMode) setAnalystOpen(true);
+  }, [presentMode]);
   const [preview, setPreview] = useState<EngineRunResult | null>(null);
 
   const displayed: EngineOutput | null = useMemo(() => {
@@ -148,26 +151,28 @@ function ScenarioViewer() {
             {artifact.status} · {artifact.horizon_years}y · {artifact.model_version}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button onClick={togglePin} className="btn-ghost inline-flex items-center gap-1.5">
-            {pinned ? <PinOff size={12} /> : <Pin size={12} />}
-            {pinned ? "Unpin" : "Pin"}
-          </button>
-          <Link
-            to="/admin/countries/$code/scenarios/new"
-            params={{ code }}
-            search={{ fork: id }}
-            className="btn-ghost inline-flex items-center gap-1.5"
-          >
-            <GitFork size={12} /> Fork in workbench
-          </Link>
-          <button
-            onClick={() => navigator.clipboard.writeText(window.location.href).catch(() => {})}
-            className="btn-ghost inline-flex items-center gap-1.5"
-          >
-            <Copy size={12} /> Copy link
-          </button>
-        </div>
+        {!presentMode && (
+          <div className="flex flex-wrap gap-2">
+            <button onClick={togglePin} className="btn-ghost inline-flex items-center gap-1.5">
+              {pinned ? <PinOff size={12} /> : <Pin size={12} />}
+              {pinned ? "Unpin" : "Pin"}
+            </button>
+            <Link
+              to="/admin/countries/$code/scenarios/new"
+              params={{ code }}
+              search={{ fork: id }}
+              className="btn-ghost inline-flex items-center gap-1.5"
+            >
+              <GitFork size={12} /> Fork in workbench
+            </Link>
+            <button
+              onClick={() => navigator.clipboard.writeText(window.location.href).catch(() => {})}
+              className="btn-ghost inline-flex items-center gap-1.5"
+            >
+              <Copy size={12} /> Copy link
+            </button>
+          </div>
+        )}
       </div>
 
       {!hasResults ? (
@@ -222,7 +227,7 @@ function ScenarioViewer() {
       )}
 
       {hasResults && displayed && (
-        <section className="mt-10 border-t border-line-200 pt-6">
+        <section className="mt-10 border-t border-line-200 pt-6" data-tour-anchor="scenario-analyst-panel">
           <button
             type="button"
             onClick={() => setAnalystOpen((v) => !v)}
@@ -235,7 +240,7 @@ function ScenarioViewer() {
           </button>
           {analystOpen && (
             <div className="mt-4 grid grid-cols-1 gap-8 lg:grid-cols-2">
-              <div>
+              <div data-tour-anchor="scenario-attribution">
                 <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
                   What drove the change
                 </p>
@@ -243,30 +248,32 @@ function ScenarioViewer() {
                   <AttributionStack items={displayed.attribution} />
                 </div>
               </div>
-              <div>
+              <div data-tour-anchor="scenario-all-sectors">
                 <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
                   All sector movement
                 </p>
                 <div className="mt-3">
                   <SectorWaterfall impacts={displayed.sectorImpacts} />
                 </div>
-                <div className="mt-4">
-                  <Link
-                    to="/admin/countries/$code/scenarios/new"
-                    params={{ code }}
-                    search={{ fork: id }}
-                    className="btn-ghost inline-flex items-center gap-1.5 text-[11px]"
-                  >
-                    Open full workbench →
-                  </Link>
-                </div>
+                {!presentMode && (
+                  <div className="mt-4">
+                    <Link
+                      to="/admin/countries/$code/scenarios/new"
+                      params={{ code }}
+                      search={{ fork: id }}
+                      className="btn-ghost inline-flex items-center gap-1.5 text-[11px]"
+                    >
+                      Open full workbench →
+                    </Link>
+                  </div>
+                )}
               </div>
             </div>
           )}
         </section>
       )}
 
-      {artifact.status === "draft" && (
+      {!presentMode && artifact.status === "draft" && (
         <div className="mt-6 flex justify-end">
           <button
             onClick={() => promote.mutate("shared")}
@@ -278,7 +285,7 @@ function ScenarioViewer() {
         </div>
       )}
 
-      <ScenarioActionBar
+      {!presentMode && <ScenarioActionBar
         onAdjust={() => {
           if (!engineInitQ.data) {
             toast.info("Warming the engine…");
@@ -299,7 +306,7 @@ function ScenarioViewer() {
           toast.success("Link copied — paste into Narrative brief");
           navigate({ to: "/admin/countries/$code/narrative", params: { code } });
         }}
-      />
+      />}
 
       {engineInitQ.data && (
         <AdjustSheet

@@ -95,7 +95,7 @@ function Compare() {
         </p>
       ) : (
         <>
-          <section className="mt-8 border border-line-200 bg-paper-0 p-6">
+          <section className="mt-8 border border-line-200 bg-paper-0 p-6" data-tour-anchor="scenario-compare-overlay">
             <h3 className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
               P50 GDP growth overlay
             </h3>
@@ -170,6 +170,7 @@ function Compare() {
           <section
             className="mt-8 grid gap-4"
             style={{ gridTemplateColumns: `repeat(${loaded.length}, minmax(0,1fr))` }}
+            data-tour-anchor="scenario-compare-cards"
           >
             {loaded.map((s) => {
               const r = s.data!.results as EngineOutput | Record<string, never>;

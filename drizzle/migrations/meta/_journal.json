@@ -407,6 +407,13 @@
       "when": 1796074468046,
       "tag": "0057_create_present_card_tours",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1796156991151,
+      "tag": "0058_restrict_index_metadata_to_stewards",
+      "breakpoints": true
     }
   ]
 }

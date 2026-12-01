@@ -506,6 +506,8 @@ export function MarketingHome() {
                           ? "present:chamber-04"
                           : c.index === "05"
                             ? "present:chamber-05"
+                            : c.index === "06"
+                              ? "present:chamber-06"
                       : undefined
                 }
                 tourLivePath={
@@ -519,6 +521,8 @@ export function MarketingHome() {
                           ? "/admin/countries/ATG/investments"
                           : c.index === "05"
                             ? "/admin/countries/ATG/narrative"
+                            : c.index === "06"
+                              ? "/admin/countries/ATG/cabinet"
                       : undefined
                 }
               />

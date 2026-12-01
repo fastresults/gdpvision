@@ -118,7 +118,7 @@ function SessionMode() {
 
 function SlideView({ item, idx, total }: { item: AgendaItem; idx: number; total: number }) {
   return (
-    <div className="overflow-y-auto p-10">
+    <div className="overflow-y-auto p-10" data-tour-anchor="session-slide">
       <div className="mx-auto max-w-3xl">
         <div className="flex items-baseline justify-between font-mono text-[10px] uppercase tracking-[0.28em] text-white/50">
           <span>Item {idx + 1} of {total} · {item.classification}</span>
@@ -184,7 +184,7 @@ function CapturePanel({ item, code, sid, startedAt, onRecord, saving }: CaptureP
   const alreadyDecided = item.status === "decided";
 
   return (
-    <div className="flex min-h-0 flex-col border-l border-white/10">
+    <div className="flex min-h-0 flex-col border-l border-white/10" data-tour-anchor="session-capture">
       <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
         <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-white/60">Capture outcome</div>
         <div className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-white/60 tabular-nums">

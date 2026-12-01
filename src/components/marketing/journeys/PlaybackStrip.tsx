@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square, Volume2 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface PlaybackStripProps {
@@ -11,6 +11,10 @@ interface PlaybackStripProps {
   onNext: () => void;
   onReplay: () => void;
   onToggle: () => void;
+  narrated?: boolean;
+  narrationLabel?: string;
+  onBeginNarration?: () => void;
+  onStopNarration?: () => void;
 }
 
 /** One shared playback vocabulary for national routes and Chamber examples. */
@@ -21,14 +25,34 @@ export function PlaybackStrip(props: PlaybackStripProps) {
       label: props.playing ? "Pause" : "Play",
       Icon: props.playing ? Pause : Play,
       action: props.onToggle,
-      disabled: props.reduced,
+      disabled: props.reduced && !props.narrated,
     },
     { label: "Next step", Icon: ChevronRight, action: props.onNext, disabled: props.last },
     { label: "Replay example", Icon: RotateCcw, action: props.onReplay, disabled: false },
   ];
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex items-center gap-1" aria-label="Example playback">
+      <div className="flex flex-wrap items-center gap-1.5" aria-label="Example playback">
+        {props.onBeginNarration && !props.narrated && (
+          <button
+            type="button"
+            className="btn-accent mr-1.5 h-9 shrink-0 gap-1.5 px-3.5 text-[12px]"
+            onClick={props.onBeginNarration}
+          >
+            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Begin
+          </button>
+        )}
+        {props.narrated && props.onStopNarration && (
+          <button
+            type="button"
+            className="btn-secondary mr-1.5 h-9 shrink-0 gap-1.5 px-3 text-[12px]"
+            onClick={props.onStopNarration}
+          >
+            <Square className="h-3 w-3" aria-hidden="true" />
+            Stop
+          </button>
+        )}
         {controls.map(({ label, Icon, action, disabled }) => (
           <Tooltip key={label}>
             <TooltipTrigger asChild>
@@ -46,6 +70,11 @@ export function PlaybackStrip(props: PlaybackStripProps) {
           </Tooltip>
         ))}
         <span className="ml-2 text-[12px] tabular-nums text-ink-500">{props.progress}</span>
+        {props.narrated && props.narrationLabel && (
+          <span className="ml-1 font-mono text-[10px] uppercase tracking-[0.14em] text-gold-500">
+            {props.narrationLabel}
+          </span>
+        )}
       </div>
     </TooltipProvider>
   );

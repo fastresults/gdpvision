@@ -1,10 +1,22 @@
-import { PanelRightClose, PanelRightOpen } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { PanelRightClose, PanelRightOpen, Square, Volume2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { SCENARIOS, CHAMBER_NAMES, CHAMBER_PURPOSES } from "./dataDecisionScenarios";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FlowDiagramStage } from "./FlowDiagramStage";
 import { PlaybackStrip } from "./journeys/PlaybackStrip";
+import {
+  FLOW_NARRATION_BY_TITLE,
+  FLOW_NARRATION_INTRO,
+  FLOW_NARRATION_OUTRO,
+  FLOW_NARRATION_SCENARIOS,
+  type NarrationClip,
+} from "./journeys/narration";
+
+const NARRATION_GAP_MS = 800;
+const CURATED_NARRATION_PLAYLIST = FLOW_NARRATION_SCENARIOS.map((n) =>
+  SCENARIOS.find((s) => s.title === n.scenarioTitle),
+).filter((s): s is (typeof SCENARIOS)[number] => Boolean(s));
 
 type Path = "evidence" | "safeguards" | "money" | "delivery";
 type Band = 0 | 1 | 2 | 3 | 4;
@@ -424,10 +436,14 @@ function edgePath(a: string, b: string) {
 export function DataDecisionFlow({ presentation = false }: { presentation?: boolean }) {
   const pos = POS;
   const [chamber, setChamber] = useState<string>("all");
-  const playlist = useMemo(
-    () => (chamber === "all" ? SCENARIOS : SCENARIOS.filter((x) => x.chamber === chamber)),
-    [chamber],
-  );
+  const [narrated, setNarrated] = useState(false);
+  const [narrationPhase, setNarrationPhase] = useState<"intro" | "steps" | "outro">("steps");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const preloadRef = useRef<HTMLAudioElement | null>(null);
+  const playlist = useMemo(() => {
+    if (narrated) return CURATED_NARRATION_PLAYLIST;
+    return chamber === "all" ? SCENARIOS : SCENARIOS.filter((x) => x.chamber === chamber);
+  }, [chamber, narrated]);
   const [scn, setScn] = useState(0);
   const [step, setStep] = useState(-1); // -1 = drawing
   const [playing, setPlaying] = useState(true);
@@ -452,6 +468,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
 
   const S = playlist[scn] ?? playlist[0];
   useEffect(() => {
+    if (narrated) return;
     if (reduce) {
       setStep(S.steps.length);
       return;
@@ -469,16 +486,152 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
     }
     const t = window.setTimeout(next, ms);
     return () => window.clearTimeout(t);
-  }, [step, scn, paused, playing, reduce, S, playlist.length]);
+  }, [step, scn, paused, playing, reduce, S, playlist.length, narrated]);
+
+  // Audio-paced narration controller: advances only when Puck finishes each line + 800ms breath.
+  useEffect(() => {
+    if (!narrated) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      return;
+    }
+
+    const scenarioAudio = FLOW_NARRATION_BY_TITLE[S.title];
+    let currentClip: NarrationClip | undefined;
+    let nextClip: NarrationClip | undefined;
+    let advance: () => void = () => {};
+
+    if (narrationPhase === "intro") {
+      currentClip = FLOW_NARRATION_INTRO;
+      nextClip = scenarioAudio?.steps[0];
+      advance = () => {
+        setNarrationPhase("steps");
+        setStep(0);
+      };
+    } else if (narrationPhase === "outro") {
+      currentClip = FLOW_NARRATION_OUTRO;
+      advance = () => {
+        setNarrated(false);
+        setNarrationPhase("steps");
+        setPlaying(false);
+      };
+    } else if (step >= 0 && step < S.steps.length) {
+      currentClip = scenarioAudio?.steps[step];
+      nextClip =
+        step + 1 < S.steps.length ? scenarioAudio?.steps[step + 1] : scenarioAudio?.outcome;
+      advance = () => setStep((x) => x + 1);
+    } else {
+      currentClip = scenarioAudio?.outcome;
+      const nextScenario = playlist[scn + 1];
+      nextClip = nextScenario
+        ? FLOW_NARRATION_BY_TITLE[nextScenario.title]?.steps[0]
+        : FLOW_NARRATION_OUTRO;
+      advance = () => {
+        if (scn + 1 < playlist.length) {
+          setScn(scn + 1);
+          setStep(0);
+        } else {
+          setNarrationPhase("outro");
+        }
+      };
+    }
+
+    if (nextClip) {
+      if (!preloadRef.current) preloadRef.current = new Audio();
+      if (preloadRef.current.src !== new URL(nextClip.audioUrl, window.location.origin).href) {
+        preloadRef.current.preload = "auto";
+        preloadRef.current.src = nextClip.audioUrl;
+      }
+    }
+
+    if (!currentClip) {
+      if (!playing || paused) return;
+      const fallback = window.setTimeout(advance, STEP_MS);
+      return () => window.clearTimeout(fallback);
+    }
+
+    if (!audioRef.current) audioRef.current = new Audio();
+    const audio = audioRef.current;
+    const targetSrc = new URL(currentClip.audioUrl, window.location.origin).href;
+    if (audio.src !== targetSrc) {
+      audio.src = currentClip.audioUrl;
+      audio.currentTime = 0;
+    }
+
+    let gapTimer: number | undefined;
+    let fallbackTimer: number | undefined;
+
+    const handleEnded = () => {
+      gapTimer = window.setTimeout(advance, NARRATION_GAP_MS);
+    };
+    const handleError = () => {
+      if (playing && !paused) {
+        fallbackTimer = window.setTimeout(advance, STEP_MS);
+      }
+    };
+
+    audio.addEventListener("ended", handleEnded);
+    audio.addEventListener("error", handleError);
+
+    if (playing && !paused && filter === null) {
+      audio.play().catch(() => {
+        // Autoplay or audio error fallback
+      });
+    } else {
+      audio.pause();
+    }
+
+    return () => {
+      audio.removeEventListener("ended", handleEnded);
+      audio.removeEventListener("error", handleError);
+      if (gapTimer !== undefined) window.clearTimeout(gapTimer);
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+    };
+  }, [narrated, narrationPhase, step, scn, playing, paused, filter, S, playlist]);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+    };
+  }, []);
+
+  const beginNarration = () => {
+    setFilter(null);
+    setSelected(null);
+    setChamber("all");
+    setScn(0);
+    setStep(-1);
+    setNarrationPhase("intro");
+    setNarrated(true);
+    setPlaying(true);
+  };
+
+  const stopNarration = () => {
+    audioRef.current?.pause();
+    setNarrated(false);
+    setNarrationPhase("steps");
+    setPlaying(false);
+  };
 
   const jump = (i: number, list = playlist) => {
     setFilter(null);
     setSelected(null);
+    if (narrated) {
+      audioRef.current?.pause();
+      setNarrationPhase("steps");
+    }
     setPlaying(true);
     setScn(i);
     setStep(reduce ? list[i].steps.length : 0);
   };
   const pickChamber = (c: string) => {
+    if (narrated) {
+      audioRef.current?.pause();
+      setNarrated(false);
+      setNarrationPhase("steps");
+    }
     setChamber(c);
     const list = c === "all" ? SCENARIOS : SCENARIOS.filter((x) => x.chamber === c);
     jump(0, list);
@@ -486,6 +639,10 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
   const moveStep = (direction: number) => {
     setSelected(null);
     setFilter(null);
+    if (narrated) {
+      audioRef.current?.pause();
+      setNarrationPhase("steps");
+    }
     setPlaying(false);
     setStep((current) => Math.max(0, Math.min(S.steps.length, current + direction)));
   };
@@ -613,6 +770,27 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
                 ))}
               </div>
             </TooltipProvider>
+            <div className="ml-auto flex shrink-0 items-center gap-2">
+              {!narrated ? (
+                <button
+                  type="button"
+                  className="btn-accent h-9 gap-1.5 px-4 text-[12px]"
+                  onClick={beginNarration}
+                >
+                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Begin
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="btn-secondary h-9 gap-1.5 px-3.5 text-[12px]"
+                  onClick={stopNarration}
+                >
+                  <Square className="h-3 w-3" aria-hidden="true" />
+                  Stop narration
+                </button>
+              )}
+            </div>
           </div>
           {touchControls && (
             <div
@@ -955,7 +1133,25 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
               reduced={reduce}
               first={step <= 0}
               last={step >= S.steps.length}
-              progress={`${Math.max(0, Math.min(step + 1, S.steps.length))} / ${S.steps.length} steps`}
+              progress={
+                narrated && narrationPhase === "intro"
+                  ? "Opening · Puck"
+                  : narrated && narrationPhase === "outro"
+                    ? "Closing · Puck"
+                    : `${Math.max(0, Math.min(step + 1, S.steps.length))} / ${S.steps.length} steps`
+              }
+              narrated={narrated}
+              narrationLabel={
+                narrated
+                  ? narrationPhase === "intro"
+                    ? "Puck · Opening"
+                    : narrationPhase === "outro"
+                      ? "Puck · Closing"
+                      : `Puck · Chamber ${S.chamber} (${scn + 1}/${playlist.length})`
+                  : undefined
+              }
+              onBeginNarration={beginNarration}
+              onStopNarration={stopNarration}
               onPrevious={() => moveStep(-1)}
               onNext={() => moveStep(1)}
               onReplay={() => jump(scn)}
@@ -965,7 +1161,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
                   setSelected(null);
                   setPlaying(true);
                 } else setPlaying((value) => !value);
-                if (step < 0) setStep(0);
+                if (!narrated && step < 0) setStep(0);
               }}
             />
           </div>

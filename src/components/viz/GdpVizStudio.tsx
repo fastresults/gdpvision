@@ -37,16 +37,20 @@ export function GdpVizStudio({ code }: { code: string }) {
         </div>
       )}
 
-      <MacroStrip kpis={overview.macro} />
-
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <GdpTreemap sectors={overview.sectors} selected={sector} onSelect={setSector} />
-        </div>
-        <EvidenceRail countryCode={code} sector={selectedSector} />
+      <div data-tour-anchor="ledger-macro-strip">
+        <MacroStrip kpis={overview.macro} />
       </div>
 
-      <div>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2" data-tour-anchor="ledger-treemap">
+          <GdpTreemap sectors={overview.sectors} selected={sector} onSelect={setSector} />
+        </div>
+        <div data-tour-anchor="ledger-evidence-rail">
+          <EvidenceRail countryCode={code} sector={selectedSector} />
+        </div>
+      </div>
+
+      <div data-tour-anchor="ledger-kpi-multiples">
         <div className="mb-2 flex items-baseline justify-between">
           <div>
             <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">Small multiples</div>
@@ -59,7 +63,7 @@ export function GdpVizStudio({ code }: { code: string }) {
           )}
         </div>
         <KpiSmallMultiples countryCode={code} sectors={overview.sectors} series={overview.sectorKpiSeries} allKpis={overview.allKpis} selected={sector} onSelect={setSector} />
-        <div className="mt-6">
+        <div className="mt-6" data-tour-anchor="ledger-profiling-matrix">
           <div className="mb-2">
             <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">Profiling matrix</div>
             <h3 className="font-serif text-lg">Sector profiling</h3>
@@ -68,17 +72,23 @@ export function GdpVizStudio({ code }: { code: string }) {
         </div>
       </div>
 
-      <SovereignSankey countryCode={code} />
+      <div data-tour-anchor="ledger-sankey">
+        <SovereignSankey countryCode={code} />
+      </div>
 
-      <DebtHorizon series={overview.fiscalSeries} />
+      <div data-tour-anchor="ledger-debt-horizon">
+        <DebtHorizon series={overview.fiscalSeries} />
+      </div>
 
-      <MinistrySectorHeatmap
-        ministries={overview.ministries}
-        sectors={overview.sectors}
-        matrix={overview.ministrySectorMatrix}
-        selected={sector}
-        onSelectSector={setSector}
-      />
+      <div data-tour-anchor="ledger-heatmap">
+        <MinistrySectorHeatmap
+          ministries={overview.ministries}
+          sectors={overview.sectors}
+          matrix={overview.ministrySectorMatrix}
+          selected={sector}
+          onSelectSector={setSector}
+        />
+      </div>
 
       <SectorDossierDrawer countryCode={code} sectorCode={dossierSector} onClose={() => setDossierSector(null)} />
     </div>

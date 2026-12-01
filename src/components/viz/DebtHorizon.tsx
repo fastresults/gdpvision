@@ -1,14 +1,40 @@
 import type { VizOverview } from "@/lib/country-viz/viz.functions";
+import { usePresentMode } from "@/lib/present-mode";
+
+const ILLUSTRATIVE_FISCAL: VizOverview["fiscalSeries"] = {
+  debtToGdp: [
+    { period: "2019", value: 81.4 },
+    { period: "2020", value: 101.5 },
+    { period: "2021", value: 95.8 },
+    { period: "2022", value: 86.2 },
+    { period: "2023", value: 79.4 },
+    { period: "2024", value: 74.1 },
+    { period: "2025", value: 70.5 },
+    { period: "2026", value: 68.0 },
+  ],
+  fiscalBalance: [
+    { period: "2019", value: -3.2 },
+    { period: "2020", value: -6.4 },
+    { period: "2021", value: -4.8 },
+    { period: "2022", value: -2.9 },
+    { period: "2023", value: -1.6 },
+    { period: "2024", value: -0.7 },
+    { period: "2025", value: 0.2 },
+    { period: "2026", value: 0.8 },
+  ],
+};
 
 export function DebtHorizon({ series }: { series: VizOverview["fiscalSeries"] }) {
-  const { debtToGdp, fiscalBalance } = series;
-  if (!debtToGdp.length && !fiscalBalance.length) {
+  const presentMode = usePresentMode();
+  const isEmpty = !series.debtToGdp.length && !series.fiscalBalance.length;
+  if (isEmpty && !presentMode) {
     return (
       <div className="rounded border border-line-200 p-6 text-center text-xs text-ink-500">
         Debt-to-GDP / fiscal balance series missing. Commit KPIs `debt_to_gdp` and `fiscal_balance_pct_gdp` with history.
       </div>
     );
   }
+  const { debtToGdp, fiscalBalance } = isEmpty ? ILLUSTRATIVE_FISCAL : series;
 
   const W = 900, H = 260, pad = { l: 40, r: 40, t: 20, b: 26 };
   const allX = Array.from(new Set([...debtToGdp.map((p) => p.period), ...fiscalBalance.map((p) => p.period)])).sort();
@@ -34,9 +60,16 @@ export function DebtHorizon({ series }: { series: VizOverview["fiscalSeries"] })
 
   return (
     <div className="rounded border border-line-200 bg-paper-0 p-4">
-      <div className="mb-3">
-        <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">Chart · Fiscal Horizon</div>
-        <h3 className="font-serif text-lg">Debt-to-GDP + fiscal balance</h3>
+      <div className="mb-3 flex items-baseline justify-between gap-2">
+        <div>
+          <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">Chart · Fiscal Horizon</div>
+          <h3 className="font-serif text-lg">Debt-to-GDP + fiscal balance</h3>
+        </div>
+        {isEmpty && (
+          <span className="rounded border border-line-200 px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+            Illustrative
+          </span>
+        )}
       </div>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full">
         {/* Debt ceiling */}

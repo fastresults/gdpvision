@@ -98,6 +98,7 @@ export function SectorDossierDrawer({
     <Sheet open={open} onOpenChange={(v) => !v && onClose()}>
       <SheetContent
         side="right"
+        data-tour-anchor="ledger-dossier-drawer"
         className="w-full max-w-2xl overflow-y-auto border-l border-line-200 bg-paper-0 p-0 sm:max-w-2xl"
       >
         {ctxQuery.isLoading && (

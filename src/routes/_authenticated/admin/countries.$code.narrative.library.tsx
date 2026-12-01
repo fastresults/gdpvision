@@ -286,7 +286,7 @@ function LibraryPage() {
       </div>
 
       {/* Split list + detail */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]" data-tour-anchor="narrative-library-grid">
         <div className="min-w-0 border border-line-200 bg-paper-0">
           <div className="border-b border-line-200 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-ink-500">
             {listQ.isLoading ? "Loading…" : `${rows.length} ${tab === "templates" ? "template" : "draft"}${rows.length === 1 ? "" : "s"}`}

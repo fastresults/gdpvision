@@ -65,7 +65,9 @@ function SignalRadarPage() {
         ]}
       />
 
-      <SignalRadarScope signals={signals} total={signalTotal} />
+      <div data-tour-anchor="narrative-radar-scope">
+        <SignalRadarScope signals={signals} total={signalTotal} />
+      </div>
 
       <div>
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
@@ -99,15 +101,17 @@ function SignalRadarPage() {
 
       {tab === "radar" ? (
         <>
-          <RadarHeatStrip code={code} countryName={code} />
+          <div data-tour-anchor="narrative-heat-strip">
+            <RadarHeatStrip code={code} countryName={code} />
+          </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-3" data-tour-anchor="narrative-scope-cards">
             <ScopeCard label="Local" icon={MapPin} count={byScope.local} />
             <ScopeCard label="Regional" icon={Building2} count={byScope.regional} />
             <ScopeCard label="International" icon={Globe2} count={byScope.international} />
           </div>
 
-          <div className="border border-line-200 p-5">
+          <div className="border border-line-200 p-5" data-tour-anchor="narrative-priority-mix">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
               Response priority mix
             </p>
@@ -135,7 +139,7 @@ function SignalRadarPage() {
             </div>
           </div>
 
-          <div className="border border-line-200 p-5">
+          <div className="border border-line-200 p-5" data-tour-anchor="narrative-rec-mix">
             <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
               AI recommendation mix
             </p>

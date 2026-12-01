@@ -37,6 +37,8 @@ import {
 } from "@/components/investments/ui";
 import { listInvestments, saveInvestment } from "@/lib/investments/pipeline.functions";
 import { APPROVAL_LABEL, STAGE_LABEL, STAGES } from "@/lib/investments/readiness";
+import { InvestmentsBriefingPanel } from "@/components/briefing/BriefingVisuals";
+import { usePresentMode } from "@/lib/present-mode";
 import { cn } from "@/lib/utils";
 // Must come after any standards-entries import; it re-registers "investments.readiness".
 import "@/lib/explain/investments-entries";
@@ -125,6 +127,7 @@ type ApprovalFilter = "all" | "draft" | "submitted" | "approved" | "returned" | 
 
 function PipelinePage() {
   const { code } = Route.useParams();
+  const presentMode = usePresentMode();
   const list = useServerFn(listInvestments);
   const q = useQuery({ queryKey: ["investments", code], queryFn: () => list({ data: { code } }) });
 
@@ -187,7 +190,8 @@ function PipelinePage() {
             readiness checks pass and a second person with an approver role approves it.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        {!presentMode && (
+          <div className="flex flex-wrap gap-2">
           <Link
             to="/admin/countries/$code/investors"
             params={{ code }}
@@ -214,11 +218,12 @@ function PipelinePage() {
           >
             Add project
           </button>
-        </div>
+          </div>
+        )}
       </div>
 
       {q.data && (
-        <div className="mb-6 grid grid-cols-2 border-y border-line-200 sm:grid-cols-4">
+        <div className="mb-6 grid grid-cols-2 border-y border-line-200 sm:grid-cols-4" data-tour-anchor="investments-stats">
           <Stat label="Projects" value={String(rows.length)} />
           <Stat
             label="Total capital cost"
@@ -258,6 +263,18 @@ function PipelinePage() {
             }
           />
         </div>
+      )}
+
+      {presentMode && rows.length > 0 && (
+        <InvestmentsBriefingPanel
+          projects={rows.map((r) => ({
+            title: r.title,
+            sector: r.sector ?? "Infrastructure",
+            stage: STAGE_LABEL[r.stage as keyof typeof STAGE_LABEL] ?? r.stage,
+            capitalM: (r.capex_usd ?? 0) / 1_000_000,
+            readiness: 10,
+          }))}
+        />
       )}
 
       <div className="mb-4 flex flex-wrap items-end gap-3">

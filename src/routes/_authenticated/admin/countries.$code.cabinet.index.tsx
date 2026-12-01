@@ -18,6 +18,8 @@ import { SituationBoard } from "@/components/cabinet/SituationBoard";
 import { DecisionQueue, decisionQueueQuery } from "@/components/cabinet/DecisionQueue";
 import { MinistryReadinessMatrix, readinessQuery } from "@/components/cabinet/MinistryReadinessMatrix";
 import { CommitmentsCockpit, cockpitQuery } from "@/components/cabinet/CommitmentsCockpit";
+import { CabinetBriefingPanel } from "@/components/briefing/BriefingVisuals";
+import { usePresentMode } from "@/lib/present-mode";
 import { useUrlState } from "@/lib/nav/url-state";
 import { Illustration } from "@/components/marketing/Illustration";
 import cabinetArt from "@/assets/chambers/chamber-06-header.jpg.asset.json";
@@ -163,7 +165,8 @@ function RoomTab({ code }: { code: string }) {
           if (t) createMut.mutate(t);
         }} />
 
-      <div className="mx-auto max-w-7xl space-y-10 px-6 py-8 md:px-10">
+      <div className="mx-auto max-w-7xl space-y-10 px-6 py-8 md:px-10" data-tour-anchor="cabinet-main">
+        <CabinetPresentWrap />
         <Suspense fallback={<div className="h-40 animate-pulse border border-line-200" />}>
           <StateOfNationBrief code={code} onPosture={setPosture} />
         </Suspense>
@@ -528,4 +531,9 @@ function LinkBtn({ to, params, primary, icon, children }: {
       {children}{icon ?? <ArrowUpRight size={12} />}
     </Link>
   );
+}
+
+function CabinetPresentWrap() {
+  const presentMode = usePresentMode();
+  return presentMode ? <CabinetBriefingPanel /> : null;
 }

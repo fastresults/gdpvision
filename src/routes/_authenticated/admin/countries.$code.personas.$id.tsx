@@ -7,6 +7,8 @@ import { useState } from "react";
 import { CitedMarkdown } from "@/components/citations/CitedMarkdown";
 import { CitedText } from "@/components/citations/CitedText";
 import { PrettyJson } from "@/components/data/PrettyJson";
+import { PersonasBriefingPanel } from "@/components/briefing/BriefingVisuals";
+import { usePresentMode } from "@/lib/present-mode";
 import { getPersona } from "@/lib/personas/generate.functions";
 import { askPersona, getPersonaChat, listPersonaChats } from "@/lib/personas/study.functions";
 
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/pers
 
 function PersonaDetail() {
   const { code, id } = Route.useParams();
+  const presentMode = usePresentMode();
   const qc = useQueryClient();
   const { data: persona } = useSuspenseQuery(personaQuery(id));
   const { data: chats } = useSuspenseQuery(chatsQuery(id));
@@ -58,15 +61,19 @@ function PersonaDetail() {
 
   return (
     <div className="space-y-6">
-      <Link
-        to="/admin/countries/$code/personas"
-        params={{ code }}
-        className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500 hover:text-ink-950"
-      >
-        <ArrowLeft size={12} /> All personas
-      </Link>
+      {!presentMode && (
+        <Link
+          to="/admin/countries/$code/personas"
+          params={{ code }}
+          className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500 hover:text-ink-950"
+        >
+          <ArrowLeft size={12} /> All personas
+        </Link>
+      )}
 
-      <header className="border-b border-line-200 pb-4">
+      {presentMode && <PersonasBriefingPanel />}
+
+      <header className="border-b border-line-200 pb-4" data-tour-anchor="persona-header">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
           {persona.archetype ?? "Persona"} · {persona.visibility}
         </p>

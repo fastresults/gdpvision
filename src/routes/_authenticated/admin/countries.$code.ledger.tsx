@@ -9,6 +9,8 @@ import { ArrowUpRight, BookOpen, Clock, Landmark, MessageSquare, Sparkles } from
 import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import { GdpVizStudio } from "@/components/viz/GdpVizStudio";
 import { AskTheLedger } from "@/components/ledger/AskTheLedger";
+import { LedgerBriefingPanel } from "@/components/briefing/BriefingVisuals";
+import { usePresentMode } from "@/lib/present-mode";
 import { getInstanceOverview, type InstanceOverview } from "@/lib/ledger.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/countries/$code/ledger")({
@@ -225,13 +227,15 @@ function formatUsd(v: number | undefined | null): string {
 /* ─────────────────────────── Studio Section ─────────────────────────── */
 
 function StudioSection({ code }: { code: string }) {
+  const presentMode = usePresentMode();
   return (
-    <section className="space-y-4">
+    <section className="space-y-4" data-tour-anchor="ledger-studio">
       <SectionHeading
         eyebrow="Hero visualization"
         title="Composition, trend, and trust"
         blurb="Sector treemap, macro strip, ministry×sector heatmap, KPI series, and the fiscal horizon — every chart backed by the same evidence rail."
       />
+      {presentMode && <LedgerBriefingPanel />}
       <Suspense fallback={<Skeleton height={520} />}>
         <GdpVizStudio code={code} />
       </Suspense>

@@ -19,6 +19,8 @@ import { AttributionStack } from "@/components/scenarios/AttributionStack";
 import { StoryPanel } from "@/components/scenarios/v3/StoryPanel";
 import { AdjustSheet } from "@/components/scenarios/v3/AdjustSheet";
 import { ScenarioActionBar } from "@/components/scenarios/v3/ScenarioActionBar";
+import { ShockBriefingPanel } from "@/components/briefing/BriefingVisuals";
+import { usePresentMode } from "@/lib/present-mode";
 import { readPins, writePins } from "./countries.$code.scenarios";
 
 function scenarioQuery(id: string) {
@@ -41,6 +43,7 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/scen
 
 function ScenarioViewer() {
   const { code, id } = Route.useParams();
+  const presentMode = usePresentMode();
   const navigate = useNavigate();
   const { data, refetch } = useSuspenseQuery(scenarioQuery(id));
   const artifact: ScenarioArtifact = data;
@@ -172,8 +175,10 @@ function ScenarioViewer() {
           No engine output snapshot found on this artifact.
         </p>
       ) : (
-        <section className="grid grid-cols-1 gap-8 lg:grid-cols-5">
-          <div className="lg:col-span-3">
+        <>
+        {presentMode && <ShockBriefingPanel />}
+        <section className="grid grid-cols-1 gap-8 lg:grid-cols-5" data-tour-anchor="scenario-main">
+          <div className="lg:col-span-3" data-tour-anchor="scenario-story">
             <StoryPanel
               scenarioId={id}
               question={question}
@@ -183,7 +188,7 @@ function ScenarioViewer() {
           </div>
 
           <div className="lg:col-span-2">
-            <div className="border border-line-200 bg-paper-50 p-4">
+            <div className="border border-line-200 bg-paper-50 p-4" data-tour-anchor="scenario-gdp-fan">
               <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
                 Projected GDP growth
               </p>
@@ -203,7 +208,7 @@ function ScenarioViewer() {
               </div>
             </div>
 
-            <div className="mt-6 border border-line-200 p-4">
+            <div className="mt-6 border border-line-200 p-4" data-tour-anchor="scenario-sector-shifts">
               <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
                 Biggest sector shifts
               </p>
@@ -213,6 +218,7 @@ function ScenarioViewer() {
             </div>
           </div>
         </section>
+        </>
       )}
 
       {hasResults && displayed && (

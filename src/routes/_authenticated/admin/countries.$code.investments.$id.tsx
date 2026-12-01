@@ -180,9 +180,11 @@ function ProjectWorkspace() {
       )}
       {q.data && p && (
         <>
-          <Header data={q.data} code={code} onChanged={refresh} onGo={setTab} />
+          <div data-tour-anchor="investment-detail-header">
+            <Header data={q.data} code={code} onChanged={refresh} onGo={setTab} />
+          </div>
 
-          <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-8">
+          <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="mt-8" data-tour-anchor="investment-detail-tabs">
             <TabsList className={tabListCls}>
               {TABS.map((t) => (
                 <TabsTrigger key={t} value={t} className={tabTriggerCls}>

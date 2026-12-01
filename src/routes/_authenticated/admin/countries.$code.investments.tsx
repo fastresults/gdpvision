@@ -360,7 +360,7 @@ function PipelinePage() {
       )}
 
       {filtered.length > 0 && (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" data-tour-anchor="investments-table">
           <table className="w-full min-w-[860px] text-sm">
             <thead className="border-b border-line-200 text-left font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
               <tr>

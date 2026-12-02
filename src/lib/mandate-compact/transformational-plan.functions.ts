@@ -372,6 +372,26 @@ export const approveTransformationalPlan = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid() }).parse(raw),
   )
   .handler(async ({ data, context }): Promise<TransformationalPlan> => {
+    const { data: existing, error: fetchErr } = await context.supabase
+      .from("compact_transformational_plans")
+      .select("country_code, authored_by")
+      .eq("id", data.id)
+      .single();
+    if (fetchErr || !existing) throw new Error(fetchErr?.message ?? "Plan not found");
+    const [{ data: isAdmin }, { data: isApprover }] = await Promise.all([
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      context.supabase.rpc("has_country_role", {
+        _user_id: context.userId,
+        _country_code: existing.country_code,
+        _roles: ["cabinet_secretary", "principal"],
+      }),
+    ]);
+    if (!isAdmin && !isApprover) {
+      throw new Error("Forbidden: only cabinet secretary, principal, or admin may approve plans");
+    }
+    if (!isAdmin && existing.authored_by && existing.authored_by === context.userId) {
+      throw new Error("Forbidden: plan author cannot self-approve");
+    }
     const { data: row, error } = await context.supabase
       .from("compact_transformational_plans")
       .update({
@@ -392,6 +412,23 @@ export const publishTransformationalPlan = createServerFn({ method: "POST" })
     z.object({ id: z.string().uuid() }).parse(raw),
   )
   .handler(async ({ data, context }): Promise<TransformationalPlan> => {
+    const { data: existing, error: fetchErr } = await context.supabase
+      .from("compact_transformational_plans")
+      .select("country_code")
+      .eq("id", data.id)
+      .single();
+    if (fetchErr || !existing) throw new Error(fetchErr?.message ?? "Plan not found");
+    const [{ data: isAdmin }, { data: isApprover }] = await Promise.all([
+      context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" }),
+      context.supabase.rpc("has_country_role", {
+        _user_id: context.userId,
+        _country_code: existing.country_code,
+        _roles: ["cabinet_secretary", "principal"],
+      }),
+    ]);
+    if (!isAdmin && !isApprover) {
+      throw new Error("Forbidden: only cabinet secretary, principal, or admin may publish plans");
+    }
     const { data: row, error } = await context.supabase
       .from("compact_transformational_plans")
       .update({

@@ -227,13 +227,19 @@ export const deleteItem = createServerFn({ method: "POST" })
     // Look up the row so we can also remove any uploaded PDF object from storage.
     const { data: row } = await supabaseAdmin
       .from("items")
-      .select("pdf_storage_path")
+      .select("pdf_storage_path, thumbnail_url")
       .eq("id", data.id)
       .maybeSingle();
     const { error } = await supabaseAdmin.from("items").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     if (row?.pdf_storage_path) {
       await supabaseAdmin.storage.from("presentations").remove([row.pdf_storage_path]);
+    }
+    if (row?.thumbnail_url) {
+      const m = row.thumbnail_url.match(/\/storage\/v1\/object\/(?:sign|public)\/thumbnails\/([^?]+)/);
+      if (m?.[1]) {
+        await supabaseAdmin.storage.from("thumbnails").remove([decodeURIComponent(m[1])]);
+      }
     }
     return { ok: true };
   });

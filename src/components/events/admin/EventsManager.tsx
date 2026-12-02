@@ -342,7 +342,11 @@ function Attendees({ ev, onClose }: { ev: Ev; onClose: () => void }) {
   const exportCsv = () => {
     const rows = regs.data ?? [];
     const head = ["name", "email", "organisation", "role", "country", "needs", "status", "attended", "registered"];
-    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const esc = (v: unknown) => {
+      const raw = String(v ?? "");
+      const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+      return `"${safe.replace(/"/g, '""')}"`;
+    };
     const csv = [head.join(","), ...rows.map((r) => [r.name, r.email, r.organisation, r.role, r.country, r.needs, r.status, r.attended, r.created_at].map(esc).join(","))].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));

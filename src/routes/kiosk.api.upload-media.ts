@@ -27,6 +27,10 @@ export const Route = createFileRoute("/kiosk/api/upload-media")({
     handlers: {
       POST: async ({ request }) => {
         try {
+          const { verifyAdminRequest } = await import("@/lib/auth/verify-admin-request.server");
+          if (!(await verifyAdminRequest(request))) {
+            return Response.json({ error: "Unauthorized" }, { status: 401 });
+          }
           const form = await request.formData();
           const file = form.get("file");
           if (!(file instanceof File)) {

@@ -96,6 +96,17 @@ export const revokeRole = createServerFn({ method: "POST" })
     q = data.countryCode ? q.eq("country_code", data.countryCode) : q.is("country_code", null);
     const { error } = await q;
     if (error) throw new Error(error.message);
+    const { count } = await supabaseAdmin
+      .from("user_roles")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", data.userId);
+    if ((count ?? 0) === 0) {
+      await supabaseAdmin
+        .from("invitations")
+        .update({ revoked_at: new Date().toISOString() })
+        .eq("accepted_by", data.userId)
+        .is("revoked_at", null);
+    }
     return { ok: true };
   });
 

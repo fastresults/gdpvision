@@ -523,12 +523,21 @@ export const closeSession = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({
     sessionId: z.string().uuid(),
-    chairName: z.string().min(1),
+    chairName: z.string().min(1).optional(),
   }).parse(d))
   .handler(async ({ data, context }) => {
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("display_name")
+      .eq("id", context.userId)
+      .maybeSingle();
+    const verifiedSigner =
+      profile?.display_name?.trim() ||
+      ((context.claims as Record<string, unknown> | undefined)?.["email"] as string | undefined) ||
+      context.userId;
     const now = new Date().toISOString();
     const { error } = await context.supabase.from("cabinet_sessions")
-      .update({ held_at: now, closed_at: now, chair_name: data.chairName, chair_signed_at: now })
+      .update({ held_at: now, closed_at: now, chair_name: verifiedSigner, chair_signed_at: now })
       .eq("id", data.sessionId);
     if (error) throw new Error(error.message);
     return { ok: true };

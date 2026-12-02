@@ -96,6 +96,11 @@ export const upsertSectorEdge = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => UpsertInput.parse(d))
   .handler(async ({ data, context }) => {
+    const { data: allowed, error: roleErr } = await context.supabase.rpc("is_admin_or_steward", {
+      _user_id: context.userId,
+    });
+    if (roleErr) throw new Error(roleErr.message);
+    if (!allowed) throw new Error("Forbidden: admin or data steward only");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin
       .from("sector_edges")

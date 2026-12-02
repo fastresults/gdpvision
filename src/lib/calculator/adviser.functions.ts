@@ -9,6 +9,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { allowQuestion, askAdviser, type AdviserAnswer } from "./adviser.server";
 
 const s = (n: number) => z.string().trim().max(n);
@@ -59,19 +60,14 @@ const inputSchema = z.object({
 export type AdviserResponse = { ok: true; answer: AdviserAnswer } | { ok: false; error: string };
 
 export const askBriefAdviser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
-  .handler(async ({ data }): Promise<AdviserResponse> => {
+  .handler(async ({ data, context }): Promise<AdviserResponse> => {
     const key = process.env.LOVABLE_API_KEY;
     if (!key)
       return { ok: false, error: "The adviser is not configured. The brief is unaffected." };
 
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const req = getRequest();
-    const caller =
-      req.headers.get("cf-connecting-ip") ??
-      req.headers.get("x-forwarded-for")?.split(",")[0] ??
-      "anon";
-    if (!allowQuestion(caller.trim()))
+    if (!allowQuestion(context.userId))
       return { ok: false, error: "That is the limit for now. Try again in a few minutes." };
 
     try {

@@ -130,7 +130,7 @@ export const savePresentTourScript = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("card_tours").upsert(
       {
         card_key: data.cardKey,
-        script: data.script as unknown as Json,
+        script: data.script as unknown as NonNullable<Json>,
         updated_at: new Date().toISOString(),
       },
       { onConflict: "card_key" },
@@ -160,7 +160,7 @@ export const queuePresentTour = createServerFn({ method: "POST" })
       payload.publish_when_ready = data.publishWhenReady;
     }
     if (data.script !== undefined) {
-      payload.script = data.script as unknown as Json;
+      payload.script = data.script as unknown as NonNullable<Json>;
     }
     const { error } = await context.supabase
       .from("card_tours")
@@ -209,7 +209,7 @@ export const updatePresentTourMedia = createServerFn({ method: "POST" })
         video_url: data.videoUrl,
         poster_url: data.posterUrl,
         duration_sec: data.durationSec,
-        chapters: data.chapters as unknown as Json,
+        chapters: data.chapters as unknown as NonNullable<Json>,
         production_status: data.videoUrl ? "ready" : "idle",
         production_error: null,
         updated_at: new Date().toISOString(),

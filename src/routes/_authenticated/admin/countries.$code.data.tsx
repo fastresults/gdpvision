@@ -13,6 +13,7 @@ import { AddMemoryDialog } from "@/components/country-data/AddMemoryDialog";
 import { SourceDetailSheet } from "@/components/country-data/SourceDetailSheet";
 import { PrettyJson } from "@/components/data/PrettyJson";
 import { usePresentMode } from "@/lib/present-mode";
+import { MEASURING_BODIES } from "@/lib/marketing/global-indexes";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { getOnboardingStatus } from "@/lib/country-onboarding/agents.functions";
@@ -258,6 +259,42 @@ export function SourcesTab({ code }: { code: string }) {
             </button>
           )}
         </div>
+      </div>
+
+      <div
+        data-tour-anchor="global-data-stores-logos"
+        className="border border-line-200 bg-paper-0 px-4 py-3"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line-200 pb-2">
+          <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-600">
+            Global data stores · aligned measuring bodies
+          </span>
+          <span className="font-mono text-[10px] text-ink-500">
+            10 international institutions · government controls every switch below
+          </span>
+        </div>
+        <ul className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5 lg:grid-cols-10">
+          {MEASURING_BODIES.map((item) => (
+            <li
+              key={item.key}
+              className="flex flex-col items-center justify-between gap-1.5 border border-line-100 bg-paper-50/60 px-2 py-2 text-center"
+            >
+              <div className="flex h-7 w-full items-center justify-center">
+                {item.logo ? (
+                  <img
+                    src={item.logo}
+                    alt={item.name}
+                    className="max-h-6 max-w-[78px] object-contain"
+                    loading="lazy"
+                  />
+                ) : null}
+              </div>
+              <span className="font-mono text-[9px] leading-tight text-ink-600">
+                {item.short}
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
 
       <div data-tour-anchor="sources-table" className="border border-line-200 overflow-x-auto">

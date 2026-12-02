@@ -32,6 +32,8 @@ export function PresentToursIndex() {
 
   const masterTour = toursMap?.["present-antigua:master"];
   const masterReady = isTourReady(masterTour);
+  const brainTour = toursMap?.["present:antigua-brain"];
+  const brainReady = isTourReady(brainTour);
 
   const scrollToChamber = (id: string) => {
     const el = document.getElementById(id);
@@ -64,21 +66,41 @@ export function PresentToursIndex() {
             </p>
           </div>
 
-          {masterReady ? (
-            <Link
-              to="/present-antigua"
-              className="btn-secondary inline-flex items-center gap-2 text-xs"
-            >
-              <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
-              <span>Antigua Master Walkthrough</span>
-              {masterTour.duration_sec ? (
-                <span className="font-mono text-[11px] text-ink-500 tabular-nums">
-                  {formatDuration(masterTour.duration_sec)}
-                </span>
-              ) : null}
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            {brainReady ? (
+              <a
+                href="#antigua-brain"
+                onClick={(e) => {
+                  e.preventDefault();
+                  scrollToChamber("antigua-brain");
+                }}
+                className="btn-secondary inline-flex items-center gap-2 text-xs"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                <span>Second Brain 2.0 Tour</span>
+                {brainTour.duration_sec ? (
+                  <span className="font-mono text-[11px] text-ink-500 tabular-nums">
+                    {formatDuration(brainTour.duration_sec)}
+                  </span>
+                ) : null}
+              </a>
+            ) : null}
+            {masterReady ? (
+              <Link
+                to="/present-antigua"
+                className="btn-secondary inline-flex items-center gap-2 text-xs"
+              >
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                <span>Antigua Master Walkthrough</span>
+                {masterTour.duration_sec ? (
+                  <span className="font-mono text-[11px] text-ink-500 tabular-nums">
+                    {formatDuration(masterTour.duration_sec)}
+                  </span>
+                ) : null}
+                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            ) : null}
+          </div>
         </div>
 
         <ol className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">

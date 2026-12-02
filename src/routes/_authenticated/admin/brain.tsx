@@ -52,8 +52,8 @@ function BrainSystemPage() {
         { label: focusedName ? `Second brain · ${focusedName}` : "Second brain · System" },
       ]}
     >
-      <div className="space-y-4">
-        <header className="flex items-baseline justify-between">
+      <div data-tour-anchor="brain-system-hero" className="space-y-4">
+        <header data-tour-anchor="brain-system-header" className="flex items-baseline justify-between">
           <div>
             <h1 className="text-2xl font-medium">Second brain — living constellation</h1>
             <p className="mt-1 text-sm text-ink-500">
@@ -63,7 +63,7 @@ function BrainSystemPage() {
           </div>
         </header>
 
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div data-tour-anchor="brain-system-stats" className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           <Stat label="Countries" value={countryCount} />
           <Stat label="Sectors" value={sectorCount} />
           <Stat label="Memories" value={total} />
@@ -71,14 +71,16 @@ function BrainSystemPage() {
           <Stat label="Active 24h" value={last24h} accent="amber" />
         </div>
 
-        <BrainConstellation
-          rows={filtered as any}
-          mode="system"
-          centerLabel={focusedName ?? "SYSTEM"}
-          filter={filter}
-          onFilter={setFilter}
-          onSelectCountry={(code) => setFilter({ country: code })}
-        />
+        <div data-tour-anchor="brain-system-constellation">
+          <BrainConstellation
+            rows={filtered as any}
+            mode="system"
+            centerLabel={focusedName ?? "SYSTEM"}
+            filter={filter}
+            onFilter={setFilter}
+            onSelectCountry={(code) => setFilter({ country: code })}
+          />
+        </div>
       </div>
     </SuperAdminShell>
   );

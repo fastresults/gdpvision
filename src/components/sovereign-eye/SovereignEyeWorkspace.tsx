@@ -181,8 +181,8 @@ export function SovereignEyeWorkspace({ code, initialMode = "regional" }: { code
   }
 
   return (
-    <div className="space-y-6">
-      <header className="grid gap-5 border-b border-line-200 pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+    <div data-tour-anchor="sovereign-eye-workspace" className="space-y-6">
+      <header data-tour-anchor="sovereign-eye-header" className="grid gap-5 border-b border-line-200 pb-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-ink-500">Sovereign Eye</p>
           <h1 className="mt-2 font-serif text-4xl leading-tight text-ink-950">{data.country.name} live intelligence map</h1>

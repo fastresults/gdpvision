@@ -10,6 +10,7 @@ import { MICRO, PLAN_META, formatWhen } from "@/components/sector/labels";
 import { NewPlanPanel } from "@/components/sector/NewPlanPanel";
 import { SectorBoard } from "@/components/sector/SectorBoard";
 import { SectorTourOverview } from "@/components/sector/SectorTourOverview";
+import { StoryBeatCard, TakeawayCard } from "@/components/sector/SectorStoryCards";
 import {
   deletePlan,
   getSectorStudio,
@@ -40,7 +41,10 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/sect
 
 function SectorStudioPage() {
   const location = useLocation();
-  const presentMode = new URLSearchParams(location.searchStr).get("present") === "1";
+  const params = new URLSearchParams(location.searchStr);
+  const presentMode = params.get("present") === "1";
+  const storyId = presentMode ? params.get("story") : null;
+  const takeawayId = presentMode ? params.get("takeaway") : null;
   const { code } = Route.useParams();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -95,6 +99,9 @@ function SectorStudioPage() {
   }
 
   const labelOf = (s: string) => data?.sectors.find((x) => x.code === s)?.label ?? s;
+
+  if (storyId) return <StoryBeatCard id={storyId} />;
+  if (takeawayId) return <TakeawayCard id={takeawayId} />;
 
   return (
     <SuperAdminShell

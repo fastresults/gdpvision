@@ -10,9 +10,14 @@ One scene per beat (or two tightly linked scenes when a Chamber workflow spans t
 | --- | --- | --- |
 | **1. The moment** | Ground the tour in what is happening now | A real current event from press signals/web search — or a clearly labelled plausible scenario (*"If a Category 4 hurricane struck tomorrow…"*). |
 | **2. The stakes** | Make the impact concrete in plain words | Jobs, public revenue, household budgets, investor confidence — never abstract economic theory. |
-| **3. What GDPVision does** | Show the Chamber(s) in action with live data & charts | Walk through the exact on-screen numbers, trends, and workflows that answer the moment. |
+| **3. What GDPVision does** | Explain the workflow plainly, then show it live | First give a plain 3–4 step overview of what the Chamber does, then walk through the exact on-screen numbers, trends, and workflows with breathing pauses between ideas. |
 | **4. The decision** | Show speed, clarity, and alignment | What the administration can now decide together, and how fast. |
 | **5. The result** | Close on national capability | What changes for the country — framed as institutional capability and readiness, never guaranteed GDP growth. |
+
+### Pacing & truthfulness rules
+
+- **One idea per segment**: keep spoken segments short and give viewers calm pauses between ideas so dense screens never blur together.
+- **Truthful state**: state only what saved records and live sites actually show (written vs. pending sections, sole-admin exception vs. countersigned approval, connected vs. not-yet-configured integrations).
 
 ## 2. Positioning & innovation callouts
 

@@ -1,6 +1,9 @@
 ---
 name: briefing-tour-director
 description: Direct, scout, script, capture, and render executive-grade 1920x1080 narrated walkthrough tours for whole-administration audiences, grounded in current national news and live data, with story-first value framing, measured element anchors, word-timed camera moves, and briefing-view charts. Use when producing or upgrading national or executive product tours.
+metadata:
+  lovable-added-at: "2026-12-01"
+  lovable-updated-at: "2026-12-02"
 ---
 
 # Briefing Tour Director
@@ -18,9 +21,10 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
    Every tour tells one coherent national story across five beats (see `references/narrative-playbook.md`):
    1. **The moment** — a real, current situation (hurricane season or landfall, a fading GDP driver, a tourism dip, a public-information need, a financing deadline).
    2. **The stakes** — what it means for jobs, revenue, households, and investors, in plain words.
-   3. **What GDPVision does** — the specific Chamber(s) that act, shown on screen with data and charts.
+   3. **What GDPVision does** — first explain plainly what the Chamber does in 3–4 clear steps, then show those steps working in sequence with live data and charts.
    4. **The decision** — what the administration can now decide, and how fast.
    5. **The result** — what changes for the country, framed as capability, never guaranteed growth.
+   - **Calm pacing & breathing room**: never pack dense narration back-to-back without breaks. Split complex workflows into short, single-idea segments with calm breathing pauses (brief silence clips and stationary holds) so each visual lands before moving on.
 
 2. **Value and innovation language**
    - Position GDPVision as the **Economic Growth & Development Engine** — the most capable, transformational partner a government can use to strengthen its economy.
@@ -30,10 +34,12 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
 
 3. **Current-events and data scouting (before scripting)**
    - Read the country's latest high-priority press signals already in GDPVision (`intake_items` — P1/P2 GDP and political stories) and current `country_kpis` / index data (read-only).
+   - Inspect the actual saved database rows for the Chamber (counts, statuses, approval modes, exceptions, citations) and any live external site it connects to before scripting or building visuals.
    - Run a web search for current national context (weather events, sector news, budget or election timing).
    - Pick the single most relevant moment and the Chamber(s) that best answer it, and record sources in the tour script JSON.
    - If nothing timely exists, use a clearly labelled plausible scenario (e.g., *"If a Category 4 hurricane struck tomorrow…"*).
    - Never invent facts presented as real; illustrative figures must carry an on-screen `"Illustrative"` label.
+   - **Truthfulness against live state**: visuals and narration must state only what saved rows or the live site actually show. Never hard-code optimistic claims (such as claiming automatic live sync when a connection is not configured, claiming 10/10 sections when 1 is pending, or claiming countersignature when a sole-admin exception was used). Distinguish standard policy from the current record's actual state.
 
 4. **Whole-administration audience**
    - Address **"your government"**, **"your ministries"**, **"your team"** — never only "Prime Minister".
@@ -49,10 +55,12 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
    - Flat or single-point charts with no visible trend
    - Unfilled tables leaving half the viewport blank
    - Editing or admin chrome (`Add project`, `Remove sample`, `Delete`, `Reset`, QA dock)
-   Always film in clean briefing mode (`?present=1`) and label showcase/demo figures clearly as illustrative.
+   - Dark-mode screens or low-contrast modals mixed into a Light-mode walkthrough
+   - `http://localhost:8080` or local development URLs in connection panels or browser chrome
+   Always film in clean **Light-mode** briefing mode (`?present=1`) with strong contrast, display real public endpoints (never secrets or credentials), and label showcase/demo figures clearly as illustrative.
 
 7. **Required visual per scene**
-   Every recorded scene must include at least one readable chart, trend, bar, waterfall, heat strip, or funnel alongside its summary metrics — never a bare table or wall of text.
+   Every recorded scene must include at least one readable chart, trend, bar, waterfall, heat strip, funnel, pipeline, or role-by-role takeaway card alongside its summary metrics — never a bare table or wall of text. Where a Chamber screen is thin, add dedicated Light-mode `?present=1` briefing visuals grounded in real saved data or clearly labelled `"Illustrative"`.
 
 8. **Element-anchored beats (never hand-typed boxes)**
    - Add stable `data-tour-anchor="<id>"` attributes to every panel, chart, metric strip, and card the narrator will reference.
@@ -61,9 +69,9 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
 
 9. **Word-timed multi-move framing**
    - Split each scene's narration into 2–4 short phrases, each paired with a measured `data-tour-anchor` ID.
-   - Reuse selected Puck audio when only motion changes. Obtain actual word timestamps; if the gateway returns text only, use a local word-timing engine and inspect uncertain alignments. Proportional timing is an explicitly flagged fallback, never an unreported claim of word synchronization.
+   - Reuse selected Puck audio when only motion changes. Obtain actual word timestamps (e.g., `faster-whisper` saved to `timing-evidence.json`) and verify each beat's phrase match; transcribe rendered clips to confirm no stage direction or mispronunciation leaked, regenerating any affected clip. Proportional timing is an explicitly flagged fallback, never an unreported claim of word synchronization.
    - Store beats with `at` (arrival seconds), `spokenAt`, `anchor`, measured `rect`, and `zoom`. Start the one-second glide before the phrase and arrive no later than the named chart or spoken number. Hold still for at least 1.2 seconds between glides and for the entire relevant explanation.
-   - Derive camera and overlay from the same eased rectangle. Fit the complete chart, legend, axis labels, and cited figures; cap zoom at 1.15× and reduce it to 1× for full-height panels.
+   - Derive camera and overlay from the same eased rectangle. Fit the complete chart, legend, axis labels, and cited figures; cap zoom at 1.15× and use `zoom = 1.0` for full-width/full-height story scenes and dense panels so nothing is cropped.
    - Keep outside dimming at a steady 25%, with 0.5-second entrance/exit fades. Leave target content unobscured; soften and supersample the cutout, and let the outline recede during transit instead of dragging an emphatic box across unrelated content.
    - Reject missing, zero-sized or off-screen anchors, late arrivals, short holds, and clipped transformed boxes before rendering. Use separate captures for content not simultaneously visible; never invent a rectangle or crop off a spoken figure.
 
@@ -88,7 +96,7 @@ Produce polished, executive-ready 1920×1080 narrated screen-capture walkthrough
 5. **Capture & verify anchors**: run `capture_anchors.py --spec capture_spec.json --out frames` and confirm zero missing anchors and full data/chart readiness.
 6. **Voice & align**: voice each beat or reuse existing Puck audio for motion-only fixes. Save actual word-timing evidence and build `plan.json` with arrival-second beats mapped to measured anchors. Record any fallback explicitly; do not infer word timestamps from transcript text.
 7. **Validate & review motion**: run the bundled `test_render_synced_tour.py` tests, then `render_synced_tour.py --plan plan.json --check-only`. Inspect arrival and mid-glide PNGs; run `--preview` and inspect actual encoded before/during/after frames with narration. Review every transition, not just the poster.
-8. **Render & verify final assets**: render the final 1080p MP4, poster JPEG, and `chapters.json`. Check H.264/yuv420p/24fps, AAC/48kHz/stereo, and strictly increasing chapter times inside the video duration. Extract two frames from a chart's stationary hold and verify no camera or outline drift. Derive chapter times from the encoded durations, not the pre-render estimates.
+8. **Render & verify final assets**: render the final 1080p MP4, poster JPEG, and `chapters.json`. When rendering from many short segments and breathing pauses, merge them into clean logical chapters (typically 5–8) whose start times are derived from the actual encoded segment durations, not pre-render estimates. Check H.264/yuv420p/24fps, AAC/48kHz/stereo, and strictly increasing chapter times inside the video duration. Extract two frames from a chart's stationary hold and verify no camera or outline drift.
 9. **Register & verify playback**: upload via `lovable-assets`, update only the requested tour, preserve its selected voice and visibility, and retain older assets. Read back the saved row. In Playwright, open the actual homepage tour and `/present` tour, confirm the new video URL, play it, seek to early/middle/final chapters, inspect the visible results, and check for playback/page errors. Do not claim completion from upload success alone.
 
 ## Diagnosing synchronization complaints

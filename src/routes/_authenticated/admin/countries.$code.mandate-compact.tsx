@@ -7,6 +7,13 @@ import { ScrollText, Upload, Sparkles, Target, FileCheck, Loader2, Wand2, Buildi
 import { RevisionsPanel } from "@/components/mandate-compact/RevisionsPanel";
 import { MinistriesPanel } from "@/components/mandate-compact/MinistriesPanel";
 import { PlanPanel } from "@/components/mandate-compact/plan/PlanPanel";
+import {
+  MandateOwnershipAndRisk,
+  MandatePledgeTimeline,
+  MandateQuarterlyTrend,
+  MandateRevisionTrail,
+  useMandatePresentMode,
+} from "@/components/mandate-compact/MandateBriefingVisuals";
 
 import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import { listMandateCompacts, type CompactRow } from "@/lib/mandate-compact/list.functions";
@@ -1680,6 +1687,7 @@ function PillarTree({ detail }: { detail: CompactDetail }) {
 }
 
 function DeliverablesByMinistry({ detail }: { detail: CompactDetail }) {
+  const isPresent = useMandatePresentMode();
   type Deliverable = CompactDetail["pillars"][number]["pledges"][number]["deliverables"][number];
   const buckets = new Map<string, { ministry: string; items: { pledgeTitle: string; d: Deliverable }[] }>();
   for (const pi of detail.pillars) {
@@ -1696,7 +1704,10 @@ function DeliverablesByMinistry({ detail }: { detail: CompactDetail }) {
   const rows = [...buckets.values()].sort((a, b) => (a.ministry === "Unassigned" ? 1 : a.ministry.localeCompare(b.ministry)));
 
   return (
-    <div data-tour-anchor="mandate-deliverables-by-ministry" className="grid gap-3">
+    <div className="grid gap-4">
+      {isPresent && <MandatePledgeTimeline detail={detail} />}
+      {isPresent && <MandateOwnershipAndRisk detail={detail} />}
+      <div data-tour-anchor="mandate-deliverables-by-ministry" className="grid gap-3">
       {rows.map((row) => (
         <details key={row.ministry} className="rounded-xl border border-line-100 bg-paper-50 p-4" open>
           <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm font-semibold text-ink-900">
@@ -1741,6 +1752,7 @@ function DeliverablesByMinistry({ detail }: { detail: CompactDetail }) {
           </ul>
         </details>
       ))}
+      </div>
     </div>
   );
 }
@@ -1798,6 +1810,7 @@ function TrackPanel({ countryCode, compact }: { countryCode: string; compact: Co
 
   return (
     <div className="grid gap-4">
+      {useMandatePresentMode() && <MandateQuarterlyTrend />}
       <section data-tour-anchor="mandate-report-card" className="grid gap-4 rounded-2xl border border-line-200 bg-paper-0 p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -2155,6 +2168,8 @@ function PublishPanel({ countryCode, compact }: { countryCode: string; compact: 
   const busy = signMut.isPending || activateMut.isPending || concludeMut.isPending;
 
   return (
+    <div className="grid gap-4">
+      {useMandatePresentMode() && <MandateRevisionTrail status={status} />}
     <section data-tour-anchor="mandate-publish-panel" className="grid gap-4 rounded-2xl border border-line-200 bg-paper-0 p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -2198,6 +2213,7 @@ function PublishPanel({ countryCode, compact }: { countryCode: string; compact: 
         />
       </label>
     </section>
+    </div>
   );
 }
 

@@ -87,8 +87,8 @@ export const savePackage = createServerFn({ method: "POST" })
         sector_code: data.sectorCode,
         name: data.name,
         summary: data.summary ?? null,
-        gates: data.gates as unknown as Json,
-        enabling_actions: data.enablingActions as unknown as Json,
+        gates: data.gates as unknown as NonNullable<Json>,
+        enabling_actions: data.enablingActions as unknown as NonNullable<Json>,
         target_gap_pct: data.targetGapPct ?? null,
         status: data.status,
         created_by: context.userId,
@@ -242,7 +242,7 @@ export const recordKpiActual = createServerFn({ method: "POST" })
       {
         kpi_id: data.kpiId,
         period: data.period,
-        figures: { actual: data.actual } as Json,
+        figures: { actual: data.actual } as NonNullable<Json>,
         commentary: data.commentary ?? null,
         status: "reported",
         created_by: context.userId,
@@ -333,7 +333,7 @@ export const createSession = createServerFn({ method: "POST" })
         country_code: data.countryCode,
         title: data.title,
         scheduled_for: data.scheduledFor ?? null,
-        agenda: data.agenda as unknown as Json,
+        agenda: data.agenda as unknown as NonNullable<Json>,
         classification: data.classification,
         created_by: context.userId,
       })

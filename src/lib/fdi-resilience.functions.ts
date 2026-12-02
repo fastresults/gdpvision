@@ -802,9 +802,9 @@ export const saveStrategy = createServerFn({ method: "POST" })
             entries: data.allocation.entries,
             currency: "pct_of_fdi",
             updated_at: new Date().toISOString(),
-          } as unknown as Json,
-          actions: data.actions as unknown as Json,
-          metrics: metrics as unknown as Json,
+          } as unknown as NonNullable<Json>,
+          actions: data.actions as unknown as NonNullable<Json>,
+          metrics: metrics as unknown as NonNullable<Json>,
           status: data.status,
         })
         .eq("id", data.id);
@@ -821,9 +821,9 @@ export const saveStrategy = createServerFn({ method: "POST" })
           entries: data.allocation.entries,
           currency: "pct_of_fdi",
           updated_at: new Date().toISOString(),
-        } as unknown as Json,
-        actions: data.actions as unknown as Json,
-        metrics: metrics as unknown as Json,
+        } as unknown as NonNullable<Json>,
+        actions: data.actions as unknown as NonNullable<Json>,
+        metrics: metrics as unknown as NonNullable<Json>,
         status: data.status,
         created_by: context.userId,
       })
@@ -855,8 +855,8 @@ export const promoteStrategyToPackages = createServerFn({ method: "POST" })
         { label: "Fiscal impact modelled", passed: false },
         { label: "Regulatory pathway", passed: false },
         { label: "Ministerial sponsor", passed: !!a.sponsor_ministry_slug },
-      ] as unknown as Json,
-      enabling_actions: [] as unknown as Json,
+      ] as unknown as NonNullable<Json>,
+      enabling_actions: [] as unknown as NonNullable<Json>,
       target_gap_pct: a.target_pp,
       status: "proposed",
       created_by: context.userId,
@@ -897,7 +897,7 @@ export const promoteStrategyToScenario = createServerFn({ method: "POST" })
         horizon_years: threat?.horizon_years ?? 5,
         model_version: "v1",
         status: "draft",
-        lever_settings: {} as unknown as Json,
+        lever_settings: {} as unknown as NonNullable<Json>,
         assumptions: {
           source_chamber: "04",
           source_strategy_id: strategy.id,
@@ -905,7 +905,7 @@ export const promoteStrategyToScenario = createServerFn({ method: "POST" })
           threat_name: threat?.name ?? null,
           allocation: strategy.allocation,
           actions: strategy.actions,
-        } as unknown as Json,
+        } as unknown as NonNullable<Json>,
       })
       .select("id")
       .single();

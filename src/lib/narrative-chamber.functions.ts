@@ -464,7 +464,7 @@ export const ingestSignalFromUrl = createServerFn({ method: "POST" })
           rationale: c.rationale,
           citations: cits,
           ingested_at: new Date().toISOString(),
-        } as unknown as Json,
+        } as unknown as NonNullable<Json>,
       })
       .select("id")
       .single();
@@ -516,7 +516,7 @@ export const redriveSignal = createServerFn({ method: "POST" })
           rationale: c.rationale,
           citations: cits,
           redriven_at: new Date().toISOString(),
-        } as unknown as Json,
+        } as unknown as NonNullable<Json>,
       })
       .eq("id", data.id);
     if (error) throw new Error(error.message);
@@ -649,8 +649,8 @@ export const generateStrategyDraft = createServerFn({ method: "POST" })
           call: parsed.call,
           talking_points: parsed.talking_points,
           risks: parsed.risks,
-        } as unknown as Json,
-        sources: citations.map((u, i) => ({ label: `Source ${i + 1}`, ref: u })) as unknown as Json,
+        } as unknown as NonNullable<Json>,
+        sources: citations.map((u, i) => ({ label: `Source ${i + 1}`, ref: u })) as unknown as NonNullable<Json>,
         status: "draft",
         version: 1,
         created_by: context.userId,

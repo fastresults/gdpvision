@@ -71,7 +71,7 @@ export const upsertMemoryObject = createServerFn({ method: "POST" })
         sector_code: data.sectorCode,
         kind: data.kind,
         title: data.title,
-        payload: data.payload as unknown as Json,
+        payload: data.payload as unknown as NonNullable<Json>,
         weight: data.weight,
         verified: data.verified,
         created_by: context.userId,
@@ -184,7 +184,7 @@ export const decideIntake = createServerFn({ method: "POST" })
           sector_code: item.sector_code,
           kind: data.promoteAsKind,
           title: item.topic,
-          payload: { summary: item.summary ?? null } as unknown as Json,
+          payload: { summary: item.summary ?? null } as unknown as NonNullable<Json>,
           weight: data.finalWeight ?? item.proposed_weight,
           verified: true,
           created_by: context.userId,
@@ -283,8 +283,8 @@ export const saveStrategy = createServerFn({ method: "POST" })
         .update({
           title: data.title,
           sector_code: data.sectorCode,
-          seven_part: data.sevenPart as unknown as Json,
-          sources: data.sources as unknown as Json,
+          seven_part: data.sevenPart as unknown as NonNullable<Json>,
+          sources: data.sources as unknown as NonNullable<Json>,
           status: data.status,
           version: (prev?.version ?? 1) + 1,
           updated_at: new Date().toISOString(),
@@ -299,8 +299,8 @@ export const saveStrategy = createServerFn({ method: "POST" })
         scope_key: data.scopeKey,
         sector_code: data.sectorCode,
         title: data.title,
-        seven_part: data.sevenPart as unknown as Json,
-        sources: data.sources as unknown as Json,
+        seven_part: data.sevenPart as unknown as NonNullable<Json>,
+        sources: data.sources as unknown as NonNullable<Json>,
         status: data.status,
         version: 1,
         created_by: context.userId,
@@ -448,7 +448,7 @@ export const approveComms = createServerFn({ method: "POST" })
 
     const patch = {
       draft_state: data.nextState,
-      approvals: [...prevApprovals, entry] as unknown as Json,
+      approvals: [...prevApprovals, entry] as unknown as NonNullable<Json>,
       updated_at: new Date().toISOString(),
       ...(data.nextState === "released" ? { released_at: new Date().toISOString() } : {}),
     };
@@ -832,13 +832,13 @@ export const transitionCommsState = createServerFn({ method: "POST" })
     const prior = Array.isArray(cur.approvals) ? (cur.approvals as Json[]) : [];
     const patch: {
       draft_state: string;
-      approvals: Json;
+      approvals: NonNullable<Json>;
       updated_at: string;
       released_at?: string | null;
       assigned_reviewers?: string[];
     } = {
       draft_state: data.to,
-      approvals: [...prior, entry as unknown as Json] as Json,
+      approvals: [...prior, entry as unknown as Json] as NonNullable<Json>,
       updated_at: new Date().toISOString(),
     };
     if (data.to === "released") patch.released_at = new Date().toISOString();

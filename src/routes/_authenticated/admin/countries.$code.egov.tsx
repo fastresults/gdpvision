@@ -11,6 +11,7 @@ import {
   EgovStudioBriefingCharts,
   useEgovPresentMode,
 } from "@/components/egov/EgovBriefingVisuals";
+import { EgovStoryBeatCard, EgovTakeawayCard } from "@/components/egov/EgovStoryCards";
 import { Explain } from "@/components/explain/Explain";
 import { deletePrd, listPrds, type PrdSummary } from "@/lib/egov/prd.functions";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,9 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/egov
 function EgovPage() {
   const { code } = Route.useParams();
   const presentMode = useEgovPresentMode();
+  const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
+  const storyId = presentMode ? searchParams?.get("story") : null;
+  const takeawayId = presentMode ? searchParams?.get("takeaway") : null;
   const qc = useQueryClient();
   const navigate = useNavigate();
   const fetchList = useServerFn(listPrds);
@@ -50,6 +54,9 @@ function EgovPage() {
   const [error, setError] = useState<string | null>(null);
 
   const data = q.data;
+
+  if (storyId) return <EgovStoryBeatCard id={storyId} />;
+  if (takeawayId) return <EgovTakeawayCard id={takeawayId} />;
 
   async function onDelete(p: PrdSummary) {
     setError(null);

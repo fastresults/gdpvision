@@ -30,7 +30,7 @@ function Swatch({ hex, label, role }: { hex: string; label: string; role?: strin
 
 export function BrandPreview({ brand }: { brand: BrandTokens }) {
   return (
-    <div>
+    <div data-tour-anchor="egov-brand">
       <div className={MICRO}>Brand tokens · {brand.country_code}</div>
       <p className="mt-1 max-w-2xl text-sm text-ink-700">
         Derived from the national flag under the house rules: light surfaces, colour in borders and

@@ -189,7 +189,7 @@ export function SectionEditor({
       )}
 
       {section.status !== "pending" && (
-        <aside className="mt-8 border-t border-line-200 pt-4" aria-label="Provenance">
+        <aside data-tour-anchor="egov-section-provenance" className="mt-8 border-t border-line-200 pt-4" aria-label="Provenance">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <div className={MICRO}>
               <Explain

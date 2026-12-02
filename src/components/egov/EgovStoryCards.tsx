@@ -30,8 +30,8 @@ const EGOV_STORY_BEATS: Record<string, EgovStoryBeat> = {
     eyebrow: "Chapter 03 · Living Specification",
     headline: "Ten corpus-grounded sections that flag themselves the moment an underlying national figure changes.",
     body: "From national context and government structure to citizen journeys and security, every requirement is cited to Second Brain 2.0 — turning months of contradictory drafts into days of sovereign review.",
-    attribution: "Antigua & Barbuda e-Government Platform Blueprint · 10/10 sections cited & approved",
-    stat: { value: "10/10", label: "Blueprint sections grounded in traceable sources" },
+    attribution: "Antigua & Barbuda e-Government Platform Blueprint · 10 of 11 sections written, 164 cited sources",
+    stat: { value: "10/11", label: "Blueprint sections written from traceable sources" },
   },
   "04_governance": {
     eyebrow: "Chapter 04 · Sovereign Control",
@@ -42,8 +42,8 @@ const EGOV_STORY_BEATS: Record<string, EgovStoryBeat> = {
   },
   "05_live_portal": {
     eyebrow: "Chapter 05 · Live National Platform",
-    headline: "From approved blueprint straight to atg.gdpvision.com — live, branded, and synced automatically.",
-    body: "Citizens, businesses, diaspora, investors, civil servants, and ministers each get a tailored front door backed by verified national figures stamped directly from GDPVision.",
+    headline: "From approved blueprint to atg.gdpvision.com — live, branded, and ready to connect.",
+    body: "Citizens, businesses, diaspora, investors, civil servants, and ministers each get a tailored front door backed by the figures in the approved plan, ready to refresh from GDPVision once the connection is switched on.",
     attribution: "Live portal: https://atg.gdpvision.com · 6 national audiences · 10 priority services",
     stat: { value: "6", label: "Dedicated national journeys served from one sovereign record" },
   },

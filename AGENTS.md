@@ -27,6 +27,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 - **Auth**: protected fns use `requireSupabaseAuth`; call from components (`useServerFn` + `useQuery`), never public loaders.
 - **Impersonation**: `useImpersonation()` → `viewAs.country_code` for super-admins.
 - **AI research**: go through the corpus gateway + fallback waterfall (`fallback.server.ts` → Perplexity → Gemini → infer); never call providers from components.
+- **Tour truthfulness**: tour briefing visuals and narration state only what saved rows or the live site show (counts, approval mode, connection state); hard-coded claims drifted from reality in Chamber 09 v3.
 - **Briefing**: `/present` layout and viewer-preload rules live in `src/components/present/AGENTS.md`.
 - **Briefing data**: `/present` gives public visitors only aggregate counts or anonymous shape (`getCorpusSnapshot`, `getCountryBrainShape`), never titles or text; real rows only for signed-in admins via protected fns. `CorpusMark` is the default Second Brain drawing in briefing circuits; the sovereign-corpus circuit intentionally uses the compact Elevating GDP puzzle mark.
 

@@ -74,7 +74,7 @@ export function ApprovalPanel({
   }
 
   return (
-    <aside className="border-t border-line-200 pt-4" aria-label="Approval">
+    <aside data-tour-anchor="egov-approval" className="border-t border-line-200 pt-4" aria-label="Approval">
       <div className={MICRO}>Approval</div>
       <div className={cn("mt-1 text-sm", meta.text)}>
         <span

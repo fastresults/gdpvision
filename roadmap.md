@@ -10,4 +10,4 @@
 - [ ] **Step 4 — Batch 2 (S4, S5, C02 + link C01 v3)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
 - [ ] **Step 5 — Batch 3 (C03, C04, C05)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
 - [ ] **Step 6 — Batch 4 (C06, C07, C08)**: capture, Puck voice, review stills, render 1080p, upload, register, verify playback.
-- [ ] **Step 7 — Batch 5 (C09, C10 + final verification)**: capture, Puck voice, review stills, render 1080p, upload, register, verify all 15 play and seek cleanly.
+- [ ] **Step 7 — Batch 5 (C09 v4 "The 2030 Promise" done 2 Dec; C10 + final verification of all 15 pending)**: capture, Puck voice, review stills, render 1080p, upload, register, verify all 15 play and seek cleanly.

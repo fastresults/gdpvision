@@ -12,6 +12,7 @@ import {
   useEgovPresentMode,
 } from "@/components/egov/EgovBriefingVisuals";
 import { EgovStoryBeatCard, EgovTakeawayCard } from "@/components/egov/EgovStoryCards";
+import { EgovStoryScene } from "@/components/egov/EgovStoryV4";
 import { Explain } from "@/components/explain/Explain";
 import { deletePrd, listPrds, type PrdSummary } from "@/lib/egov/prd.functions";
 import { cn } from "@/lib/utils";
@@ -42,6 +43,7 @@ function EgovPage() {
   const searchParams = typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
   const storyId = presentMode ? searchParams?.get("story") : null;
   const takeawayId = presentMode ? searchParams?.get("takeaway") : null;
+  const sceneId = presentMode ? searchParams?.get("scene") : null;
   const qc = useQueryClient();
   const navigate = useNavigate();
   const fetchList = useServerFn(listPrds);
@@ -55,6 +57,14 @@ function EgovPage() {
 
   const data = q.data;
 
+  if (sceneId)
+    return (
+      <EgovStoryScene
+        scene={sceneId}
+        step={Number(searchParams?.get("step") ?? "0") || 0}
+        n={searchParams?.get("n") ?? ""}
+      />
+    );
   if (storyId) return <EgovStoryBeatCard id={storyId} />;
   if (takeawayId) return <EgovTakeawayCard id={takeawayId} />;
 
@@ -173,8 +183,8 @@ function EgovPage() {
       {presentMode && data && (
         <>
           <EgovBlueprintPipeline
-            drafted={data.prds[0]?.drafted ?? 10}
-            total={data.prds[0]?.total ?? 10}
+            drafted={data.prds[0]?.drafted ?? 0}
+            total={data.prds[0]?.total ?? 0}
           />
           <EgovStudioBriefingCharts />
         </>

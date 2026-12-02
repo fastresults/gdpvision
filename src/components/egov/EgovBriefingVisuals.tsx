@@ -12,11 +12,11 @@ export function useEgovPresentMode() {
 
 export function EgovBlueprintPipeline({ drafted, total }: { drafted: number; total: number }) {
   const stages = [
-    { step: "01", label: "Second Brain 2.0", value: "29 sources", sub: "Verified national corpus" },
+    { step: "01", label: "Second Brain 2.0", value: "Country record", sub: "Verified national corpus" },
     { step: "02", label: "Sovereign Blueprint", value: `${drafted}/${total} sections`, sub: "Cited requirements" },
-    { step: "03", label: "Two-Person Sign-Off", value: "Approved v1", sub: "Full audit trail" },
+    { step: "03", label: "Two-Person Sign-Off", value: "Named approver", sub: "Full audit trail" },
     { step: "04", label: "Public API v1", value: "Scoped keys", sub: "Read-only sync" },
-    { step: "05", label: "Live National Site", value: "atg.gdpvision.com", sub: "Auto-produced portal" },
+    { step: "05", label: "Live National Site", value: "atg.gdpvision.com", sub: "Produced from the approved plan" },
   ];
 
   return (
@@ -56,10 +56,11 @@ export function EgovBlueprintPipeline({ drafted, total }: { drafted: number; tot
 
 export function EgovStudioBriefingCharts() {
   const serviceTypes = [
-    { label: "Information & Guidance", count: 10, pct: 100, note: "All 10 priority services" },
-    { label: "Online Applications", count: 8, pct: 80, note: "Jobs, visas, permits, licences" },
-    { label: "Digital Payments", count: 6, pct: 60, note: "Fees, renewals & filings" },
-    { label: "Unified Registration", count: 5, pct: 50, note: "Single citizen & firm record" },
+    // Counted from the "First ten services" list published on atg.gdpvision.com (2 Dec 2026).
+    { label: "Information & Guidance", count: 7, pct: 70, note: "Visas, social programmes, incentives, land, tenders, festivals, clinics" },
+    { label: "Online Applications", count: 4, pct: 40, note: "Civil service jobs, visas, permits, trade licences" },
+    { label: "Digital Payments", count: 3, pct: 30, note: "Visas, permits, trade licences" },
+    { label: "Registration, Renewal, Request & Submission", count: 4, pct: 40, note: "One service each" },
   ];
 
   const audiences = [
@@ -91,7 +92,7 @@ export function EgovStudioBriefingCharts() {
                 First Ten Services · Rollout Mix
               </p>
               <h3 className="mt-0.5 text-sm font-semibold text-ink-950">
-                Live Capabilities on atg.gdpvision.com
+                Published on atg.gdpvision.com
               </h3>
             </div>
             <span className="font-mono text-[11px] text-ink-500">10 Priority Services</span>
@@ -122,11 +123,11 @@ export function EgovStudioBriefingCharts() {
                 Live Data Lineage · Public API v1
               </p>
               <h3 className="mt-0.5 text-sm font-semibold text-ink-950">
-                Figures Stamped "Figures from GDPVision"
+                Headline Figures in the Approved Plan
               </h3>
             </div>
             <span className="rounded-full border border-line-200 bg-paper-50 px-2 py-0.5 text-[10px] font-medium text-ink-600">
-              Auto-Synced
+              Connection ready · not yet switched on
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2.5">
@@ -172,9 +173,16 @@ export function EgovStudioBriefingCharts() {
 
 export function EgovSectionReadinessGrid({
   statuses,
+  citationCount,
 }: {
   statuses: Map<string, string>;
+  citationCount: number;
 }) {
+  const total = EGOV_STAGES.length;
+  const written = EGOV_STAGES.filter((s) => {
+    const st = statuses.get(s.key) ?? "pending";
+    return st !== "pending" && st !== "gap";
+  }).length;
   return (
     <section
       data-tour-anchor="egov-section-readiness"
@@ -186,16 +194,16 @@ export function EgovSectionReadinessGrid({
             Blueprint Readiness Matrix
           </p>
           <h3 className="mt-0.5 text-sm font-semibold text-ink-950">
-            Ten Corpus-Grounded Sections · Every Requirement Cited
+            {total} Sections Drafted from Second Brain 2.0 · {citationCount} Cited Sources
           </h3>
         </div>
         <span className="rounded-full border border-line-200 bg-paper-50 px-2.5 py-0.5 text-[11px] font-medium text-ink-700">
-          10/10 Grounded
+          {written} of {total} written · {total - written} waiting
         </span>
       </div>
-      <div className="grid grid-cols-5 gap-2.5">
+      <div className="grid grid-cols-6 gap-2.5">
         {EGOV_STAGES.map((s) => {
-          const st = statuses.get(s.key) ?? "drafted";
+          const st = statuses.get(s.key) ?? "pending";
           const ready = st !== "pending" && st !== "gap";
           return (
             <div key={s.key} className="rounded-xl border border-line-100 bg-paper-50 p-2.5">
@@ -210,7 +218,7 @@ export function EgovSectionReadinessGrid({
                       : "rounded-full bg-paper-0 px-1.5 py-0.5 text-[10px] font-medium text-signal-caution"
                   }
                 >
-                  {ready ? "Cited" : st}
+                  {ready ? "Written" : st === "gap" ? "Gap" : "Waiting"}
                 </span>
               </div>
               <p className="mt-1 text-xs font-medium text-ink-950">{s.short}</p>

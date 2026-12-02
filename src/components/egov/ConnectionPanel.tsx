@@ -92,7 +92,7 @@ export function ConnectionPanel({
   const base = q.data?.baseUrl ?? "https://gdpvision.com/api/public/v1";
 
   return (
-    <aside className="border-t border-line-200 pt-4" aria-label="Platform connection">
+    <aside data-tour-anchor="egov-connection" className="border-t border-line-200 pt-4" aria-label="Platform connection">
       <div className={MICRO}>Platform connection</div>
       <p className="mt-1 text-xs text-ink-700">
         The e-government platform built from this PRD reads GDPVision through a keyed, read-only

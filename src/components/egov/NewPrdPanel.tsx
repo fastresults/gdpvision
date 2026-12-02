@@ -58,7 +58,7 @@ export function NewPrdPanel({
   }
 
   return (
-    <form onSubmit={onSubmit} className="border-l-2 border-gold-500 pl-5" aria-label="New PRD">
+    <form onSubmit={onSubmit} data-tour-anchor="egov-scope-form" className="border-l-2 border-gold-500 pl-5" aria-label="New PRD">
       <div className={MICRO}>New PRD · {code}</div>
       <h2 className="mt-1 font-display text-2xl text-ink-950">Set the scope</h2>
       <p className="mt-1 max-w-2xl text-sm text-ink-700">
@@ -99,7 +99,7 @@ export function NewPrdPanel({
           />
         </label>
 
-        <fieldset>
+        <fieldset data-tour-anchor="egov-scope-audiences">
           <legend className={MICRO}>Audiences</legend>
           <div className="mt-2 space-y-1.5">
             {AUDIENCE_OPTIONS.map((a) => (
@@ -114,7 +114,7 @@ export function NewPrdPanel({
             ))}
           </div>
         </fieldset>
-        <fieldset>
+        <fieldset data-tour-anchor="egov-scope-priorities">
           <legend className={MICRO}>Priorities</legend>
           <div className="mt-2 space-y-1.5">
             {PRIORITY_OPTIONS.map((p) => (

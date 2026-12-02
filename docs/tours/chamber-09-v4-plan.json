@@ -1,0 +1,770 @@
+{
+ "frames_dir": "frames",
+ "audio_dir": "audio",
+ "check_dir": "check_frames",
+ "music_bed": "audio/music_bed.mp3",
+ "poster_segment": "s01",
+ "out_video": "chamber_09_v4_tour_1080.mp4",
+ "out_poster": "chamber_09_v4_tour_poster.jpg",
+ "out_chapters": "segments_chapters.json",
+ "segments": [
+  {
+   "id": "s01",
+   "img": "ranking.png",
+   "audio": "s01.wav",
+   "chapter": {
+    "title": "1. The ranking \u2014 129th, and a 2030 deadline",
+    "press": "The moment",
+    "result": "Why digital government is urgent now",
+    "ch": 1
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-headline",
+     "rect": [
+      80,
+      270,
+      808,
+      572
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 9.97,
+     "anchor": "egov4-ladder",
+     "rect": [
+      952,
+      302,
+      888,
+      508
+     ],
+     "zoom": 1.0,
+     "spokenAt": 10.12,
+     "phrase": "behind nine Caribbean"
+    },
+    {
+     "at": 12.57,
+     "anchor": "egov4-scores",
+     "rect": [
+      80,
+      600,
+      808,
+      242
+     ],
+     "zoom": 1.0,
+     "spokenAt": 12.72,
+     "phrase": "But look closer"
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "img": "deadline.png",
+   "audio": "s02.wav",
+   "chapter": {
+    "title": "1. The ranking \u2014 129th, and a 2030 deadline",
+    "press": "The moment",
+    "result": "Why digital government is urgent now",
+    "ch": 1
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-timeline",
+     "rect": [
+      80,
+      214,
+      1760,
+      254
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 8.15,
+     "anchor": "egov4-needs",
+     "rect": [
+      80,
+      508,
+      934,
+      271
+     ],
+     "zoom": 1.0,
+     "spokenAt": 8.3,
+     "phrase": "the ICT Minister has said"
+    }
+   ]
+  },
+  {
+   "id": "t1",
+   "img": "take1.png",
+   "audio": "t1.wav",
+   "chapter": {
+    "title": "1. The ranking \u2014 129th, and a 2030 deadline",
+    "press": "The moment",
+    "result": "Why digital government is urgent now",
+    "ch": 1
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-takeaway",
+     "rect": [
+      80,
+      473,
+      1760,
+      167
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "img": "how0.png",
+   "audio": "s03.wav",
+   "chapter": {
+    "title": "2. Meet Chamber 09 \u2014 what it does, in one sentence",
+    "press": "Chamber 09 \u00b7 Digital Government Studio",
+    "result": "Four steps from data to a live national website",
+    "ch": 2
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-how-sentence",
+     "rect": [
+      80,
+      270,
+      1152,
+      240
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 16.89,
+     "anchor": "egov4-how",
+     "rect": [
+      80,
+      566,
+      1760,
+      228
+     ],
+     "zoom": 1.0,
+     "spokenAt": 17.04,
+     "phrase": "Four steps"
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "img": "how1.png",
+   "audio": "s04.wav",
+   "chapter": {
+    "title": "3. Step 1 \u2014 Who it serves, what comes first",
+    "press": "New PRD \u00b7 Set the scope",
+    "result": "Six audiences and first priorities agreed",
+    "ch": 3
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-how-step-1",
+     "rect": [
+      80,
+      566,
+      422,
+      228
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s05",
+   "img": "scope.png",
+   "audio": "s05.wav",
+   "chapter": {
+    "title": "3. Step 1 \u2014 Who it serves, what comes first",
+    "press": "New PRD \u00b7 Set the scope",
+    "result": "Six audiences and first priorities agreed",
+    "ch": 3
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov-scope-form",
+     "rect": [
+      240,
+      302,
+      1440,
+      677
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 5.25,
+     "anchor": "egov-scope-audiences",
+     "rect": [
+      262,
+      593,
+      699,
+      173
+     ],
+     "zoom": 1.0,
+     "spokenAt": 5.4,
+     "phrase": "who is this for"
+    },
+    {
+     "at": 16.11,
+     "anchor": "egov-scope-priorities",
+     "rect": [
+      981,
+      593,
+      699,
+      173
+     ],
+     "zoom": 1.0,
+     "spokenAt": 16.26,
+     "phrase": "what comes first"
+    },
+    {
+     "at": 22.07,
+     "anchor": "egov-scope-form",
+     "rect": [
+      240,
+      302,
+      1440,
+      677
+     ],
+     "zoom": 1.0,
+     "spokenAt": 22.22,
+     "phrase": "That's the whole setup"
+    }
+   ]
+  },
+  {
+   "id": "t3",
+   "img": "take3.png",
+   "audio": "t3.wav",
+   "chapter": {
+    "title": "3. Step 1 \u2014 Who it serves, what comes first",
+    "press": "New PRD \u00b7 Set the scope",
+    "result": "Six audiences and first priorities agreed",
+    "ch": 3
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-takeaway",
+     "rect": [
+      80,
+      473,
+      1760,
+      167
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "img": "how2.png",
+   "audio": "s06.wav",
+   "chapter": {
+    "title": "4. Step 2 \u2014 A plan built on your own facts",
+    "press": "Plan sections \u00b7 Provenance",
+    "result": "11 sections, 164 cited sources, gaps shown honestly",
+    "ch": 4
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-how-step-2",
+     "rect": [
+      526,
+      566,
+      422,
+      228
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "img": "plan.png",
+   "audio": "s07.wav",
+   "chapter": {
+    "title": "4. Step 2 \u2014 A plan built on your own facts",
+    "press": "Plan sections \u00b7 Provenance",
+    "result": "11 sections, 164 cited sources, gaps shown honestly",
+    "ch": 4
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov-section-readiness",
+     "rect": [
+      240,
+      207,
+      1440,
+      228
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 15.47,
+     "anchor": "egov-prd-header",
+     "rect": [
+      240,
+      83,
+      1440,
+      100
+     ],
+     "zoom": 1.0,
+     "spokenAt": 15.62,
+     "phrase": "Ten are written"
+    },
+    {
+     "at": 23.03,
+     "anchor": "egov-section-readiness",
+     "rect": [
+      240,
+      207,
+      1440,
+      228
+     ],
+     "zoom": 1.0,
+     "spokenAt": 23.18,
+     "phrase": "Across the whole plan"
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "img": "provenance.png",
+   "audio": "s08.wav",
+   "chapter": {
+    "title": "4. Step 2 \u2014 A plan built on your own facts",
+    "press": "Plan sections \u00b7 Provenance",
+    "result": "11 sections, 164 cited sources, gaps shown honestly",
+    "ch": 4
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov-section-provenance",
+     "rect": [
+      452,
+      90,
+      969,
+      990
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t4",
+   "img": "take4.png",
+   "audio": "t4.wav",
+   "chapter": {
+    "title": "4. Step 2 \u2014 A plan built on your own facts",
+    "press": "Plan sections \u00b7 Provenance",
+    "result": "11 sections, 164 cited sources, gaps shown honestly",
+    "ch": 4
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-takeaway",
+     "rect": [
+      80,
+      473,
+      1760,
+      167
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "img": "how3.png",
+   "audio": "s09.wav",
+   "chapter": {
+    "title": "5. Step 3 \u2014 Signed, owned and on-brand",
+    "press": "Brand tokens \u00b7 Approval",
+    "result": "Two-person rule with an honest record",
+    "ch": 5
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-how-step-3",
+     "rect": [
+      972,
+      566,
+      422,
+      228
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "img": "brand.png",
+   "audio": "s10.wav",
+   "chapter": {
+    "title": "5. Step 3 \u2014 Signed, owned and on-brand",
+    "press": "Brand tokens \u00b7 Approval",
+    "result": "Two-person rule with an honest record",
+    "ch": 5
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov-brand",
+     "rect": [
+      512,
+      90,
+      864,
+      990
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s11",
+   "img": "approval.png",
+   "audio": "s11.wav",
+   "chapter": {
+    "title": "5. Step 3 \u2014 Signed, owned and on-brand",
+    "press": "Brand tokens \u00b7 Approval",
+    "result": "Two-person rule with an honest record",
+    "ch": 5
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov-approval",
+     "rect": [
+      1421,
+      90,
+      435,
+      520
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t5",
+   "img": "take5.png",
+   "audio": "t5.wav",
+   "chapter": {
+    "title": "5. Step 3 \u2014 Signed, owned and on-brand",
+    "press": "Brand tokens \u00b7 Approval",
+    "result": "Two-person rule with an honest record",
+    "ch": 5
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-takeaway",
+     "rect": [
+      80,
+      473,
+      1760,
+      167
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s12",
+   "img": "how4.png",
+   "audio": "s12.wav",
+   "chapter": {
+    "title": "6. Step 4 \u2014 Records that talk to each other",
+    "press": "Platform connection",
+    "result": "Approved information only, keys you control",
+    "ch": 6
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-how-step-4",
+     "rect": [
+      1418,
+      566,
+      422,
+      228
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s13",
+   "img": "exchange.png",
+   "audio": "s13.wav",
+   "chapter": {
+    "title": "6. Step 4 \u2014 Records that talk to each other",
+    "press": "Platform connection",
+    "result": "Approved information only, keys you control",
+    "ch": 6
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-before",
+     "rect": [
+      80,
+      486,
+      860,
+      349
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 13.73,
+     "anchor": "egov4-with",
+     "rect": [
+      980,
+      486,
+      860,
+      349
+     ],
+     "zoom": 1.0,
+     "spokenAt": 13.88,
+     "phrase": "With GDP vision, customs"
+    }
+   ]
+  },
+  {
+   "id": "s14",
+   "img": "connection.png",
+   "audio": "s14.wav",
+   "chapter": {
+    "title": "6. Step 4 \u2014 Records that talk to each other",
+    "press": "Platform connection",
+    "result": "Approved information only, keys you control",
+    "ch": 6
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov-connection",
+     "rect": [
+      1421,
+      90,
+      435,
+      526
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t6",
+   "img": "take6.png",
+   "audio": "t6.wav",
+   "chapter": {
+    "title": "6. Step 4 \u2014 Records that talk to each other",
+    "press": "Platform connection",
+    "result": "Approved information only, keys you control",
+    "ch": 6
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-takeaway",
+     "rect": [
+      80,
+      473,
+      1760,
+      167
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s15",
+   "img": "atg_home.png",
+   "audio": "s15.wav",
+   "chapter": {
+    "title": "7. The live front door \u2014 atg.gdpvision.com",
+    "press": "National service platform",
+    "result": "One front door for every audience",
+    "ch": 7
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "atg-hero",
+     "rect": [
+      0,
+      72,
+      1920,
+      621
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 17.47,
+     "anchor": "atg-figures",
+     "rect": [
+      0,
+      693,
+      1920,
+      215
+     ],
+     "zoom": 1.0,
+     "spokenAt": 17.62,
+     "phrase": "Today, its headline figures"
+    }
+   ]
+  },
+  {
+   "id": "s16",
+   "img": "atg_audiences.png",
+   "audio": "s16.wav",
+   "chapter": {
+    "title": "7. The live front door \u2014 atg.gdpvision.com",
+    "press": "National service platform",
+    "result": "One front door for every audience",
+    "ch": 7
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "atg-audiences",
+     "rect": [
+      352,
+      90,
+      1216,
+      892
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s17",
+   "img": "atg_services.png",
+   "audio": "s17.wav",
+   "chapter": {
+    "title": "7. The live front door \u2014 atg.gdpvision.com",
+    "press": "National service platform",
+    "result": "One front door for every audience",
+    "ch": 7
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "atg-services",
+     "rect": [
+      0,
+      90,
+      1920,
+      990
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "t7",
+   "img": "take7.png",
+   "audio": "t7.wav",
+   "chapter": {
+    "title": "7. The live front door \u2014 atg.gdpvision.com",
+    "press": "National service platform",
+    "result": "One front door for every audience",
+    "ch": 7
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-takeaway",
+     "rect": [
+      80,
+      473,
+      1760,
+      167
+     ],
+     "zoom": 1.0
+    }
+   ]
+  },
+  {
+   "id": "s18",
+   "img": "desks.png",
+   "audio": "s18.wav",
+   "chapter": {
+    "title": "8. What changes for your government",
+    "press": "Whole administration",
+    "result": "The plan, the proof and the platform",
+    "ch": 8
+   },
+   "beats": [
+    {
+     "at": 0,
+     "anchor": "egov4-desks",
+     "rect": [
+      80,
+      628,
+      1760,
+      170
+     ],
+     "zoom": 1.0
+    },
+    {
+     "at": 6.03,
+     "anchor": "egov4-desk-2",
+     "rect": [
+      436,
+      628,
+      336,
+      170
+     ],
+     "zoom": 1.0,
+     "spokenAt": 6.18,
+     "phrase": "Finance gets"
+    },
+    {
+     "at": 13.77,
+     "anchor": "egov4-desk-4",
+     "rect": [
+      1148,
+      628,
+      336,
+      170
+     ],
+     "zoom": 1.0,
+     "spokenAt": 13.92,
+     "phrase": "Line ministries"
+    },
+    {
+     "at": 21.69,
+     "anchor": "egov4-result",
+     "rect": [
+      80,
+      256,
+      1760,
+      542
+     ],
+     "zoom": 1.0,
+     "spokenAt": 21.84,
+     "phrase": "129th is where"
+    }
+   ]
+  }
+ ]
+}

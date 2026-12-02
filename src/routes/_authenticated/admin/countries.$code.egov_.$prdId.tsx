@@ -260,6 +260,7 @@ function PrdPage() {
           {presentMode && (
             <EgovSectionReadinessGrid
               statuses={new Map(sections.map((s) => [s.stage_key, s.status]))}
+              citationCount={data.citations.length}
             />
           )}
 

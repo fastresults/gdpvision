@@ -1,0 +1,118 @@
+{
+ "s01": [
+  {
+   "phrase": "behind nine Caribbean",
+   "spokenAt": 10.12,
+   "arrive": 9.97,
+   "match": 0.67
+  },
+  {
+   "phrase": "But look closer",
+   "spokenAt": 12.72,
+   "arrive": 12.57,
+   "match": 1.0
+  }
+ ],
+ "s02": [
+  {
+   "phrase": "the ICT Minister has said",
+   "spokenAt": 8.3,
+   "arrive": 8.15,
+   "match": 1.0
+  }
+ ],
+ "t1": [],
+ "s03": [
+  {
+   "phrase": "Four steps",
+   "spokenAt": 17.04,
+   "arrive": 16.89,
+   "match": 1.0
+  }
+ ],
+ "s04": [],
+ "s05": [
+  {
+   "phrase": "who is this for",
+   "spokenAt": 5.4,
+   "arrive": 5.25,
+   "match": 1.0
+  },
+  {
+   "phrase": "what comes first",
+   "spokenAt": 16.26,
+   "arrive": 16.11,
+   "match": 1.0
+  },
+  {
+   "phrase": "That's the whole setup",
+   "spokenAt": 22.22,
+   "arrive": 22.07,
+   "match": 1.0
+  }
+ ],
+ "t3": [],
+ "s06": [],
+ "s07": [
+  {
+   "phrase": "Ten are written",
+   "spokenAt": 15.62,
+   "arrive": 15.47,
+   "match": 0.67
+  },
+  {
+   "phrase": "Across the whole plan",
+   "spokenAt": 23.18,
+   "arrive": 23.03,
+   "match": 1.0
+  }
+ ],
+ "s08": [],
+ "t4": [],
+ "s09": [],
+ "s10": [],
+ "s11": [],
+ "t5": [],
+ "s12": [],
+ "s13": [
+  {
+   "phrase": "With GDP vision, customs",
+   "spokenAt": 13.88,
+   "arrive": 13.73,
+   "match": 1.0
+  }
+ ],
+ "s14": [],
+ "t6": [],
+ "s15": [
+  {
+   "phrase": "Today, its headline figures",
+   "spokenAt": 17.62,
+   "arrive": 17.47,
+   "match": 1.0
+  }
+ ],
+ "s16": [],
+ "s17": [],
+ "t7": [],
+ "s18": [
+  {
+   "phrase": "Finance gets",
+   "spokenAt": 6.18,
+   "arrive": 6.03,
+   "match": 1.0
+  },
+  {
+   "phrase": "Line ministries",
+   "spokenAt": 13.92,
+   "arrive": 13.77,
+   "match": 1.0
+  },
+  {
+   "phrase": "129th is where",
+   "spokenAt": 21.84,
+   "arrive": 21.69,
+   "match": 1.0
+  }
+ ]
+}

@@ -199,7 +199,7 @@ export const runAutorunTick = createServerFn({ method: "POST" })
     // 1. Load & check cancellation
     const { data: row } = await loadDraft(supabase, draftId);
     if (!row) throw new Error("Draft not found");
-    const draft = row as DraftLockRow;
+    const draft = row as unknown as DraftLockRow;
     const currentStatus = (draft.autorun_status as AutorunStatus | null) ?? null;
     if (currentStatus?.status === "canceled") {
       return { done: true, canceled: true, nextPhase: null };

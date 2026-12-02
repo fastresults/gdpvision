@@ -417,7 +417,7 @@ export const submitScorecard = createServerFn({ method: "POST" })
           {
             kpi_id: id,
             period: p.actual_period.trim(),
-            figures: { actual: p.actual } as Json,
+            figures: { actual: p.actual } as NonNullable<Json>,
             status: "reported",
             created_by: context.userId,
           },
@@ -432,7 +432,7 @@ export const submitScorecard = createServerFn({ method: "POST" })
         ministry_id: data.ministryId,
         step: 5,
         status: "submitted",
-        draft: draft as unknown as Json,
+        draft: draft as unknown as NonNullable<Json>,
         created_by: context.userId,
       },
       { onConflict: "country_code,ministry_id" },

@@ -4,7 +4,7 @@
 // the reason.
 
 import { Fragment, useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 
 import { CitedMarkdown } from "@/components/citations/CitedMarkdown";
 import { MD_CLASS } from "@/components/egov/SectionEditor";
@@ -33,6 +33,8 @@ export function SectorBoard({
   onRetire: (sector: string, note: string) => Promise<void>;
   onStartPlan: (sector: SectorSummary) => void;
 }) {
+  const location = useLocation();
+  const presentMode = new URLSearchParams(location.searchStr).get("present") === "1";
   const [mode, setMode] = useState<Mode>(null);
   const [text, setText] = useState("");
   const [exitRule, setExitRule] = useState("");
@@ -171,7 +173,7 @@ export function SectorBoard({
                     )}
                   </td>
                   <td className="py-3 text-right">
-                    <div className="flex flex-wrap justify-end gap-1">
+                    <div className={presentMode ? "hidden" : "flex flex-wrap justify-end gap-1"}>
                       {isPriority && !plan && (
                         <button
                           type="button"

@@ -89,7 +89,7 @@ export const CHAMBER_DEMOS: ChamberDemo[] = [
   },
   {
     index: "10",
-    path: `${base}/studio`,
+    path: `${base}/sector`,
     ask: "Which sectors can move growth?",
     stages: ["Rank from the data", "Head of Government's choice", "Roadmap"],
     output: "An accountable growth plan per sector",

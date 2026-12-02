@@ -48,14 +48,16 @@ function PerspectiveSurface({
   item,
   children,
   className,
+  anchor,
 }: {
   item: ExecutivePerspective;
   children: React.ReactNode;
   className?: string;
+  anchor?: string;
 }) {
   const bind = useExecutivePerspective(item);
   return (
-    <div {...bind} className={cn("cursor-default outline-none", className)}>
+    <div {...bind} data-tour-anchor={anchor} className={cn("cursor-default outline-none", className)}>
       {children}
     </div>
   );
@@ -179,7 +181,7 @@ function TargetTrajectory({
     "Planned targets are neither forecasts nor achieved results. Different units are not compared by vertical height.",
   );
   return (
-    <PerspectiveSurface item={item} className="min-w-0 lg:col-span-2">
+    <PerspectiveSurface item={item} anchor="sector-target-trajectory" className="min-w-0 lg:col-span-2">
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className={MICRO}>Target trajectory</div>
@@ -373,7 +375,7 @@ export function PlanVisualSummary({
 
   return (
     <ExecutivePerspectiveProvider>
-      <section className="mb-10 border-b border-line-200 pb-8" aria-labelledby="plan-at-a-glance">
+      <section data-tour-anchor="sector-plan-abstract" className="mb-10 border-b border-line-200 pb-8" aria-labelledby="plan-at-a-glance">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className={MICRO}>Executive visual abstract</div>
@@ -392,7 +394,7 @@ export function PlanVisualSummary({
             stale={summary.staleStages.includes("ambition")}
             onOpen={() => onOpenStage("ambition")}
           />
-          <div className="border-t border-line-200 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
+          <div data-tour-anchor="sector-plan-readiness" className="border-t border-line-200 pt-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6">
             <div className={MICRO}>
               <Explain id="sector.plan-readiness" ctx={summary.readiness}>
                 Plan readiness
@@ -400,7 +402,7 @@ export function PlanVisualSummary({
             </div>
             <ReadinessGauge {...summary.readiness} />
           </div>
-          <PerspectiveSurface item={deliveryItem} className="border-t border-line-200 pt-5">
+          <PerspectiveSurface item={deliveryItem} anchor="sector-project-portfolio" className="border-t border-line-200 pt-5">
             <div className="flex items-center justify-between">
               <div className={MICRO}>
                 <Explain
@@ -461,7 +463,7 @@ export function PlanVisualSummary({
                 : " · Flagship needs confirmation"}
             </p>
           </PerspectiveSurface>
-          <PerspectiveSurface item={roadmapItem} className="border-t border-line-200 pt-5">
+          <PerspectiveSurface item={roadmapItem} anchor="sector-achievement-path" className="border-t border-line-200 pt-5">
             <div className="flex items-center justify-between">
               <div className={MICRO}>Planned achievement path</div>
               <button
@@ -496,7 +498,7 @@ export function PlanVisualSummary({
               )}
             </div>
           </PerspectiveSurface>
-          <PerspectiveSurface item={evidenceItem} className="border-t border-line-200 pt-5">
+          <PerspectiveSurface item={evidenceItem} anchor="sector-evidence-composition" className="border-t border-line-200 pt-5">
             <div className={MICRO}>
               <Explain id="sector.evidence-composition" ctx={summary.evidence}>
                 Data and gaps

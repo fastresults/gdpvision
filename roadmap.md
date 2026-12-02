@@ -1,5 +1,7 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+- [x] **Current request — Chamber 10**: eight-chapter 7m13s Puck tour; real saved ATG draft, Light-mode charts, measured anchors and actual word timing; registered and verified homepage + `/present` playback and early/middle/final seeking. National records and approvals unchanged.
+
 - [x] **Current request — Chamber 01 motion refinement**: measured chart framing, Puck word-timed hold–glide–hold pacing, steady dimming, motion previews, nine reusable renderer tests, replacement assets, and homepage/briefing playback verification completed.
 
 - [x] **Step 1 — Story bible & live data scout**: `docs/tours/homepage-tour-story.md` drafted with all 15 films (S1–S5 + C01–C10), live ATG KPIs/sources, Puck voice spec, and quality gate. *(Waiting on user review before filming.)*

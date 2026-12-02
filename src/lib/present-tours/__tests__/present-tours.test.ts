@@ -32,6 +32,11 @@ describe("present-tours catalog & validation", () => {
     expect(res.valid).toBe(true);
   });
 
+  it("opens Chamber 10 in the Sector Growth and Delivery Studio", () => {
+    expect(PRESENT_TOUR_CATALOG.find((entry) => entry.cardKey === "present:chamber-10")?.routePattern)
+      .toBe("/admin/countries/ATG/sector");
+  });
+
   it("rejects non-increasing chapter timestamps", () => {
     const res = validateChapters(
       [

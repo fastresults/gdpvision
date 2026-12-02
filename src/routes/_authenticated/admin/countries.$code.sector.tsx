@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Illustration } from "@/components/marketing/Illustration";
 import chamber_10Art from "@/assets/illustrations/chamber-10.jpg.asset.json";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -9,6 +9,7 @@ import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import { MICRO, PLAN_META, formatWhen } from "@/components/sector/labels";
 import { NewPlanPanel } from "@/components/sector/NewPlanPanel";
 import { SectorBoard } from "@/components/sector/SectorBoard";
+import { SectorTourOverview } from "@/components/sector/SectorTourOverview";
 import {
   deletePlan,
   getSectorStudio,
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/sect
         content: `Sector development plans for ${params.code}: the Scout's shortlist, the national priorities, and a plan for each, written from the country's own corpus.`,
       },
       { property: "og:title", content: `Sector Studio · ${params.code}` },
+      { property: "og:description", content: `Evidence-backed sector priorities and accountable delivery plans for ${params.code} — GDPVision.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -37,6 +39,8 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/sect
 });
 
 function SectorStudioPage() {
+  const location = useLocation();
+  const presentMode = new URLSearchParams(location.searchStr).get("present") === "1";
   const { code } = Route.useParams();
   const qc = useQueryClient();
   const navigate = useNavigate();
@@ -100,7 +104,7 @@ function SectorStudioPage() {
         { label: "Sector Studio" },
       ]}
     >
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div data-tour-anchor="sector-studio-header" className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className={MICRO}>{code} · Chamber 10</div>
           <h1 className="mt-1 font-display text-3xl text-ink-950">Sector Studio</h1>
@@ -112,7 +116,7 @@ function SectorStudioPage() {
           </p>
         </div>
         <Illustration src={chamber_10Art.url} alt="Engraving of a drafting table with a sector development plan" variant="spot" className="hidden w-full max-w-[260px] md:block" />
-        <div className="flex items-center gap-2">
+        <div className={presentMode ? "hidden" : "flex items-center gap-2"}>
           <Link
             to="/admin/countries/$code/investments"
             params={{ code }}
@@ -187,6 +191,7 @@ function SectorStudioPage() {
 
       {data && (
         <>
+          {presentMode && <SectorTourOverview sectors={data.sectors} />}
           <p className="mb-4 text-xs text-ink-500">
             {data.scoutedAt
               ? `Scout last run ${formatWhen(data.scoutedAt)}${data.scoutModel ? ` · ${data.scoutModel}` : ""}.`
@@ -199,7 +204,7 @@ function SectorStudioPage() {
             code={code}
             sectors={data.sectors}
             plans={data.plans}
-            canChoose={data.capabilities.approve}
+            canChoose={!presentMode && data.capabilities.approve}
             onChoose={onChoose}
             onRetire={onRetire}
             onStartPlan={(s) => setStarting(s)}

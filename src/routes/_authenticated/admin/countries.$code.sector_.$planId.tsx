@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -7,6 +7,7 @@ import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import { ApprovalPanel } from "@/components/egov/ApprovalPanel";
 import { SectionEditor } from "@/components/egov/SectionEditor";
 import { Explain } from "@/components/explain/Explain";
+import { CitedMarkdown } from "@/components/citations/CitedMarkdown";
 import { MICRO, PLAN_META, SECTION_META, formatWhen } from "@/components/sector/labels";
 import { PlanVisualSummary } from "@/components/sector/PlanVisualSummary";
 import { useUrlState } from "@/lib/nav/url-state";
@@ -52,6 +53,8 @@ const AGENT_LABEL: Record<string, string> = {
 };
 
 function PlanPage() {
+  const location = useLocation();
+  const presentMode = new URLSearchParams(location.searchStr).get("present") === "1";
   const { code, planId } = Route.useParams();
   const qc = useQueryClient();
   const fetchPlan = useServerFn(getPlan);
@@ -198,7 +201,7 @@ function PlanPage() {
 
       {data && meta && (
         <>
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-200 pb-5">
+          <div data-tour-anchor="sector-plan-header" className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-200 pb-5">
             <div>
               <div className={MICRO}>
                 {code} · {data.sectorLabel} · Plan v{data.plan.version} ·{" "}
@@ -229,7 +232,7 @@ function PlanPage() {
                 )}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className={presentMode ? "hidden" : "flex flex-wrap items-center gap-2"}>
               {editable && data.aiAvailable && drafted < SECTOR_STAGES.length && (
                 <button
                   type="button"
@@ -280,9 +283,19 @@ function PlanPage() {
           )}
 
           <PlanVisualSummary sections={sections} citations={data.citations} onOpenStage={setView} />
+          {presentMode && <p className="mb-5 text-xs text-signal-caution">Saved draft · proposed targets, not forecasts or achieved results · unresolved evidence requires review</p>}
+          {presentMode && current && (
+            <section data-tour-anchor="sector-section-excerpt" className="mb-8 border-y border-line-200 py-5">
+              <div className="mb-3 flex items-baseline justify-between gap-4">
+                <h2 className="font-display text-2xl text-ink-950">{stageMeta.heading}</h2>
+                <span className="text-xs text-ink-500">Saved draft excerpt · {AGENT_LABEL[stageMeta.agent]}</span>
+              </div>
+              <CitedMarkdown source={current.body_md.split("\n\n").slice(0, 2).join("\n\n")} className="prose prose-sm max-w-none text-ink-700" />
+            </section>
+          )}
 
           <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)_17rem]">
-            <nav aria-label="Sections" className="lg:sticky lg:top-6 lg:self-start">
+            <nav data-tour-anchor="sector-section-index" aria-label="Sections" className="lg:sticky lg:top-6 lg:self-start">
               <div className={MICRO}>Sections</div>
               <ol className="mt-2 border-l border-line-200">
                 {SECTOR_STAGES.map((s) => {
@@ -333,7 +346,7 @@ function PlanPage() {
               </p>
             </nav>
 
-            <main className="min-w-0">
+            <main data-tour-anchor="sector-section-content" className="min-w-0">
               {current ? (
                 <>
                   <div className="mb-2 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-400">
@@ -343,8 +356,8 @@ function PlanPage() {
                     key={current.id}
                     section={current}
                     citations={data.citations.filter((c) => c.section_id === current.id)}
-                    canDraft={editable && data.aiAvailable}
-                    canEdit={true}
+                    canDraft={!presentMode && editable && data.aiAvailable}
+                    canEdit={!presentMode}
                     busy={busyStage === current.stage_key || busyStage === "all"}
                     blockedBy={blockedBy(current.stage_key)}
                     onDraft={() => onDraft(current.stage_key)}
@@ -374,8 +387,8 @@ function PlanPage() {
               ) : null}
             </main>
 
-            <div className="space-y-6">
-              <ApprovalPanel
+            <div data-tour-anchor="sector-governance" className="space-y-6">
+              {!presentMode && <ApprovalPanel
                 prd={data.plan}
                 capabilities={data.capabilities}
                 userId={data.userId}
@@ -385,7 +398,8 @@ function PlanPage() {
                 busy={busyStage != null}
                 onTransition={onTransition}
                 approvedNote="A Cabinet commitment to deliver it has been raised."
-              />
+              />}
+              {presentMode && <aside className="border-t border-line-200 pt-4"><div className={MICRO}>Review status</div><p className="mt-2 text-sm text-ink-700">{meta.label} · Independent review before Cabinet commitment. An eligible sole-admin exception is explicitly recorded.</p></aside>}
               {data.commitment && (
                 <aside className="border-t border-line-200 pt-4" aria-label="Cabinet commitment">
                   <div className={MICRO}>Cabinet commitment</div>

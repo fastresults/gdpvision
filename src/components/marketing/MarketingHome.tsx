@@ -512,6 +512,8 @@ export function MarketingHome() {
                               ? "present:chamber-07"
                             : c.index === "08"
                               ? "present:chamber-08"
+                            : c.index === "09"
+                              ? "present:chamber-09"
                       : undefined
                 }
                 tourLivePath={
@@ -531,6 +533,8 @@ export function MarketingHome() {
                               ? "/admin/countries/ATG/personas"
                             : c.index === "08"
                               ? "/admin/countries/ATG/mandate-compact"
+                            : c.index === "09"
+                              ? "/admin/countries/ATG/egov"
                       : undefined
                 }
               />

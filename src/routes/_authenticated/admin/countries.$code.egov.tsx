@@ -63,7 +63,7 @@ function EgovPage() {
         { label: "Digital Government Studio" },
       ]}
     >
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+      <div data-tour-anchor="egov-studio-header" className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <div className={MICRO}>{code} · Chamber 09</div>
           <h1 className="mt-1 font-display text-3xl text-ink-950">Digital Government Studio</h1>

@@ -178,7 +178,7 @@ function PrdPage() {
 
       {data && meta && (
         <>
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-200 pb-5">
+          <div data-tour-anchor="egov-prd-header" className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-line-200 pb-5">
             <div>
               <div className={MICRO}>
                 {code} · PRD v{data.prd.version} · <span className={meta.text}>{meta.label}</span>
@@ -253,7 +253,7 @@ function PrdPage() {
           )}
 
           <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)_17rem]">
-            <nav aria-label="Sections" className="lg:sticky lg:top-6 lg:self-start">
+            <nav data-tour-anchor="egov-prd-nav" aria-label="Sections" className="lg:sticky lg:top-6 lg:self-start">
               <div className={MICRO}>Sections</div>
               <ol className="mt-2 border-l border-line-200">
                 {EGOV_STAGES.map((s) => {
@@ -314,7 +314,7 @@ function PrdPage() {
               </ol>
             </nav>
 
-            <main className="min-w-0">
+            <main data-tour-anchor="egov-prd-editor" className="min-w-0">
               {view === "brand" ? (
                 <BrandPreview brand={data.brand} />
               ) : current ? (
@@ -332,7 +332,7 @@ function PrdPage() {
               ) : null}
             </main>
 
-            <div className="space-y-6">
+            <div data-tour-anchor="egov-prd-governance" className="space-y-6">
               <ApprovalPanel
                 prd={data.prd}
                 capabilities={data.capabilities}

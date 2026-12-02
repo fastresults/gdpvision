@@ -8,7 +8,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 
 - **Vault presentation**: separate the opening circuit from contained `Illustration` artwork and asset pointers; preserve data controls.
 
-- **Decision playback**: national and Chamber examples share `PlaybackStrip`; manual navigation pauses, replay restarts the example, and Chamber selection follows an explicitly sorted index so controls and story state stay aligned. Narrated playback in `DataDecisionFlow` is audio-paced; timed `STEP_MS` pacing runs only when narration is off.
+- **Decision playback**: national and Chamber examples share `PlaybackStrip`; manual navigation pauses, replay restarts the example, and Chamber selection follows an explicitly sorted index so controls and story state stay aligned. Narrated playback in both `DataDecisionFlow` and `ChamberDecisionJourneys` is audio-paced (act-paced in By Chamber, with visual beats spread across each clip's duration); timed `STEP_MS` / `BEAT_MS` pacing runs only when narration is off.
 
 - **Decision presentation copy**: keep scenario title keys and route edges stable; derive stage inputs from route source nodes rather than parsing display captions, so plain-language copy changes cannot break journey lookup or evidence assembly.
 

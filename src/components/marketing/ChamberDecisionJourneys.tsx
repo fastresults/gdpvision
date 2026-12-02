@@ -1,9 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PlaybackStrip } from "./journeys/PlaybackStrip";
 import { cn } from "@/lib/utils";
 import { CHAMBER_NAMES } from "./dataDecisionScenarios";
 import { CHAMBER_JOURNEYS, JOURNEY_ACTS, type ChamberJourney } from "./chamberDecisionJourneys";
+import {
+  CHAMBER_FLAGSHIP_ID_BY_CHAMBER,
+  CHAMBER_NARRATION_BY_ID,
+  CHAMBER_NARRATION_INTRO,
+  CHAMBER_NARRATION_OUTRO,
+} from "./journeys/chamberNarration";
+import type { NarrationClip } from "./journeys/narration";
 import { ChamberDossier } from "./journeys/ChamberDossier";
 import { ChamberRouter } from "./journeys/ChamberRouter";
 import { DecisionArrival } from "./journeys/DecisionArrival";
@@ -13,6 +20,7 @@ import { InquiryDesk } from "./journeys/InquiryDesk";
 import { visualAudit } from "./journeys/journeyVisuals";
 
 const BEAT_MS = [4200, 3800, 4200, 4800, 3800, 4200] as const;
+const NARRATION_GAP_MS = 800;
 const CHAMBER_INDICES = Object.keys(CHAMBER_NAMES).sort((a, b) => Number(a) - Number(b));
 
 function beatCount(act: number, journey: ChamberJourney) {
@@ -49,7 +57,13 @@ export function ChamberDecisionJourneys() {
   const [playing, setPlaying] = useState(true);
   const [cycle, setCycle] = useState(0);
   const [reduce, setReduce] = useState(false);
+  const [narrated, setNarrated] = useState(false);
+  const [narrationPhase, setNarrationPhase] = useState<"intro" | "acts" | "outro">("acts");
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const preloadRef = useRef<HTMLAudioElement | null>(null);
   const journey = CHAMBER_JOURNEYS[journeyIndex];
+  const journeyNarration = CHAMBER_NARRATION_BY_ID[journey.id];
+  const isFlagship = Boolean(journeyNarration);
   const chamberJourneys = useMemo(
     () => CHAMBER_JOURNEYS.filter((item) => item.chamber === chamber),
     [chamber],
@@ -57,9 +71,20 @@ export function ChamberDecisionJourneys() {
   const audit = useMemo(() => CHAMBER_JOURNEYS.every((item) => visualAudit(item).complete), []);
 
   useEffect(() => setReduce(window.matchMedia("(prefers-reduced-motion: reduce)").matches), []);
+
+  // Timed autoplay when narration is off; when narration is on, only spread visual beats within the current act.
   useEffect(() => {
     if (!playing || reduce) return;
     const count = beatCount(act, journey);
+    if (narrated) {
+      if (narrationPhase !== "acts" || beat >= count - 1) return;
+      const clip = journeyNarration?.acts[act];
+      const beatDelay = clip
+        ? Math.max(450, Math.floor((clip.durationSec * 1000 * 0.88) / count))
+        : Math.max(450, Math.floor(BEAT_MS[act] / count));
+      const timer = window.setTimeout(() => setBeat((b) => Math.min(count - 1, b + 1)), beatDelay);
+      return () => window.clearTimeout(timer);
+    }
     const timer = window.setTimeout(() => {
       if (beat < count - 1) setBeat((b) => b + 1);
       else if (act < JOURNEY_ACTS.length - 1) {
@@ -71,11 +96,140 @@ export function ChamberDecisionJourneys() {
       }
     }, BEAT_MS[act]);
     return () => window.clearTimeout(timer);
-  }, [act, beat, playing, reduce, cycle, journey]);
+  }, [act, beat, playing, reduce, cycle, journey, narrated, narrationPhase, journeyNarration]);
+
+  // Audio-paced narration controller: advances acts only when Puck finishes each line + 800ms breath.
+  useEffect(() => {
+    if (!narrated) {
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      return;
+    }
+
+    let currentClip: NarrationClip | undefined;
+    let nextClip: NarrationClip | undefined;
+    let advance: () => void = () => {};
+
+    if (narrationPhase === "intro") {
+      currentClip = CHAMBER_NARRATION_INTRO;
+      nextClip = journeyNarration?.acts[0];
+      advance = () => {
+        setNarrationPhase("acts");
+        setAct(0);
+        setBeat(0);
+      };
+    } else if (narrationPhase === "outro") {
+      currentClip = CHAMBER_NARRATION_OUTRO;
+      advance = () => {
+        setNarrated(false);
+        setNarrationPhase("acts");
+        setPlaying(false);
+      };
+    } else {
+      currentClip = journeyNarration?.acts[act];
+      nextClip =
+        act + 1 < JOURNEY_ACTS.length
+          ? journeyNarration?.acts[act + 1]
+          : CHAMBER_NARRATION_OUTRO;
+      advance = () => {
+        if (act + 1 < JOURNEY_ACTS.length) {
+          setAct((current) => current + 1);
+          setBeat(0);
+        } else {
+          setNarrationPhase("outro");
+        }
+      };
+    }
+
+    if (nextClip) {
+      if (!preloadRef.current) preloadRef.current = new Audio();
+      if (preloadRef.current.src !== new URL(nextClip.audioUrl, window.location.origin).href) {
+        preloadRef.current.preload = "auto";
+        preloadRef.current.src = nextClip.audioUrl;
+      }
+    }
+
+    if (!currentClip) {
+      if (!playing) return;
+      const fallback = window.setTimeout(advance, BEAT_MS[act]);
+      return () => window.clearTimeout(fallback);
+    }
+
+    if (!audioRef.current) audioRef.current = new Audio();
+    const audio = audioRef.current;
+    const targetSrc = new URL(currentClip.audioUrl, window.location.origin).href;
+    if (audio.src !== targetSrc) {
+      audio.src = currentClip.audioUrl;
+      audio.currentTime = 0;
+    }
+
+    let gapTimer: number | undefined;
+    let fallbackTimer: number | undefined;
+
+    const handleEnded = () => {
+      gapTimer = window.setTimeout(advance, NARRATION_GAP_MS);
+    };
+    const handleError = () => {
+      if (playing) {
+        fallbackTimer = window.setTimeout(advance, BEAT_MS[act]);
+      }
+    };
+
+    audio.addEventListener("ended", handleEnded);
+    audio.addEventListener("error", handleError);
+
+    if (playing) {
+      audio.play().catch(() => {
+        // Autoplay or audio error fallback
+      });
+    } else {
+      audio.pause();
+    }
+
+    return () => {
+      audio.removeEventListener("ended", handleEnded);
+      audio.removeEventListener("error", handleError);
+      if (gapTimer !== undefined) window.clearTimeout(gapTimer);
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer);
+    };
+  }, [narrated, narrationPhase, act, playing, journeyNarration]);
+
+  useEffect(() => {
+    return () => {
+      audioRef.current?.pause();
+    };
+  }, []);
+
+  const beginNarration = () => {
+    if (!CHAMBER_NARRATION_BY_ID[journey.id]) {
+      const flagshipId = CHAMBER_FLAGSHIP_ID_BY_CHAMBER[chamber];
+      const flagshipIndex = CHAMBER_JOURNEYS.findIndex((item) => item.id === flagshipId);
+      if (flagshipIndex >= 0) setJourneyIndex(flagshipIndex);
+    }
+    setAct(0);
+    setBeat(0);
+    setNarrationPhase("intro");
+    setNarrated(true);
+    setPlaying(true);
+  };
+
+  const stopNarration = () => {
+    audioRef.current?.pause();
+    setNarrated(false);
+    setNarrationPhase("acts");
+    setPlaying(false);
+  };
 
   const chooseJourney = (next: ChamberJourney) => {
     const index = CHAMBER_JOURNEYS.findIndex((item) => item.id === next.id);
     if (index < 0) return;
+    if (narrated) {
+      audioRef.current?.pause();
+      setNarrated(false);
+      setNarrationPhase("acts");
+    }
     setJourneyIndex(index);
     setChamber(next.chamber);
     setAct(0);
@@ -232,30 +386,60 @@ export function ChamberDecisionJourneys() {
             first={act === 0 && beat === 0}
             last={act === JOURNEY_ACTS.length - 1 && beat === beatsHere - 1}
             progress={`${act + 1} / ${JOURNEY_ACTS.length} · Step ${beat + 1} / ${beatsHere}`}
+            narrated={narrated}
+            narrationLabel={
+              narrationPhase === "intro"
+                ? "Narrating · Welcome"
+                : narrationPhase === "outro"
+                  ? "Narrating · Summary"
+                  : `Narrating · ${JOURNEY_ACTS[act]}`
+            }
+            onBeginNarration={beginNarration}
+            onStopNarration={stopNarration}
             onPrevious={() => {
+              if (narrated) {
+                audioRef.current?.pause();
+                setNarrationPhase("acts");
+              }
               setPlaying(false);
               stepBack();
             }}
             onNext={() => {
+              if (narrated) {
+                audioRef.current?.pause();
+                setNarrationPhase("acts");
+              }
               setPlaying(false);
               stepForward();
             }}
             onReplay={() => {
+              if (narrated) {
+                audioRef.current?.pause();
+                if (audioRef.current) audioRef.current.currentTime = 0;
+                setNarrationPhase("acts");
+              }
               goToAct(0);
-              setPlaying(!reduce);
+              setPlaying(narrated ? true : !reduce);
             }}
             onToggle={() => setPlaying((value) => !value)}
           />
-          <button
-            type="button"
-            className="btn-ghost text-[12px]"
-            onClick={() => {
-              goToAct(JOURNEY_ACTS.length - 1, beatCount(JOURNEY_ACTS.length - 1, journey) - 1);
-              setPlaying(false);
-            }}
-          >
-            Government value <ArrowUpRight className="h-4 w-4" />
-          </button>
+          <div className="flex items-center gap-3">
+            {!isFlagship && (
+              <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
+                Narration: flagship examples
+              </span>
+            )}
+            <button
+              type="button"
+              className="btn-ghost text-[12px]"
+              onClick={() => {
+                goToAct(JOURNEY_ACTS.length - 1, beatCount(JOURNEY_ACTS.length - 1, journey) - 1);
+                setPlaying(false);
+              }}
+            >
+              Government value <ArrowUpRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
         <p className="sr-only">
           Act {act + 1} of {JOURNEY_ACTS.length}: {JOURNEY_ACTS[act]}.{" "}

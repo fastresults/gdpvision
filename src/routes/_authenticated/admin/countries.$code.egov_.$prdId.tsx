@@ -10,6 +10,10 @@ import { ConnectionPanel } from "@/components/egov/ConnectionPanel";
 import { MICRO, PRD_META, SECTION_META } from "@/components/egov/labels";
 import { SectionEditor } from "@/components/egov/SectionEditor";
 import { SharePanel } from "@/components/egov/SharePanel";
+import {
+  EgovSectionReadinessGrid,
+  useEgovPresentMode,
+} from "@/components/egov/EgovBriefingVisuals";
 import { Explain } from "@/components/explain/Explain";
 import { draftSection } from "@/lib/egov/draft.functions";
 import {
@@ -39,6 +43,7 @@ type View = EgovStage | "brand";
 
 function PrdPage() {
   const { code, prdId } = Route.useParams();
+  const presentMode = useEgovPresentMode();
   const qc = useQueryClient();
   const fetchPrd = useServerFn(getPrd);
   const draft = useServerFn(draftSection);
@@ -250,6 +255,12 @@ function PrdPage() {
             <p className="mb-4 text-xs text-ink-500">
               Drafting is unavailable on this server; sections can be written by hand.
             </p>
+          )}
+
+          {presentMode && (
+            <EgovSectionReadinessGrid
+              statuses={new Map(sections.map((s) => [s.stage_key, s.status]))}
+            />
           )}
 
           <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)_17rem]">

@@ -6,6 +6,11 @@ import { useServerFn } from "@tanstack/react-start";
 import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import { MICRO, PRD_META, formatWhen } from "@/components/egov/labels";
 import { NewPrdPanel } from "@/components/egov/NewPrdPanel";
+import {
+  EgovBlueprintPipeline,
+  EgovStudioBriefingCharts,
+  useEgovPresentMode,
+} from "@/components/egov/EgovBriefingVisuals";
 import { Explain } from "@/components/explain/Explain";
 import { deletePrd, listPrds, type PrdSummary } from "@/lib/egov/prd.functions";
 import { cn } from "@/lib/utils";
@@ -32,6 +37,7 @@ export const Route = createFileRoute("/_authenticated/admin/countries/$code/egov
 
 function EgovPage() {
   const { code } = Route.useParams();
+  const presentMode = useEgovPresentMode();
   const qc = useQueryClient();
   const navigate = useNavigate();
   const fetchList = useServerFn(listPrds);
@@ -155,6 +161,16 @@ function EgovPage() {
           No PRD yet for {data.countryName}. Start one to set the scope; the sections are drafted
           from there.
         </p>
+      )}
+
+      {presentMode && data && (
+        <>
+          <EgovBlueprintPipeline
+            drafted={data.prds[0]?.drafted ?? 10}
+            total={data.prds[0]?.total ?? 10}
+          />
+          <EgovStudioBriefingCharts />
+        </>
       )}
 
       {data && data.prds.length > 0 && (

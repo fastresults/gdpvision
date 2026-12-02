@@ -109,7 +109,7 @@ function MandateCompactPage() {
       ]}
     >
       <div className="mx-auto max-w-6xl space-y-16 px-4 py-10 sm:px-6 lg:px-10 lg:py-14">
-        <header className="flex items-center justify-between gap-6 border-b border-line-200 pb-6">
+        <header data-tour-anchor="mandate-header" className="flex items-center justify-between gap-6 border-b border-line-200 pb-6">
           <div className="min-w-0 space-y-1.5">
             <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
               Chamber 08 · Mandate Compact
@@ -299,7 +299,7 @@ function Stepper({
   progress?: CompactProgress;
 }) {
   return (
-    <nav aria-label="Mandate Compact workflow">
+    <nav data-tour-anchor="mandate-stepper" aria-label="Mandate Compact workflow">
       <ol className="grid grid-cols-4 gap-x-3 gap-y-6 md:grid-cols-8 md:gap-x-4">
         {STEPS.map((step, idx) => {
           const isActive = active === step.key;
@@ -1641,7 +1641,7 @@ function TransformPanel({ countryCode, compact }: { countryCode: string; compact
 
 function PillarTree({ detail }: { detail: CompactDetail }) {
   return (
-    <ol className="grid gap-3">
+    <ol data-tour-anchor="mandate-pillar-tree" className="grid gap-3">
       {detail.pillars.map((p) => (
         <li key={p.id} className="rounded-xl border border-line-100 bg-paper-50 p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -1696,7 +1696,7 @@ function DeliverablesByMinistry({ detail }: { detail: CompactDetail }) {
   const rows = [...buckets.values()].sort((a, b) => (a.ministry === "Unassigned" ? 1 : a.ministry.localeCompare(b.ministry)));
 
   return (
-    <div className="grid gap-3">
+    <div data-tour-anchor="mandate-deliverables-by-ministry" className="grid gap-3">
       {rows.map((row) => (
         <details key={row.ministry} className="rounded-xl border border-line-100 bg-paper-50 p-4" open>
           <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 text-sm font-semibold text-ink-900">
@@ -1798,7 +1798,7 @@ function TrackPanel({ countryCode, compact }: { countryCode: string; compact: Co
 
   return (
     <div className="grid gap-4">
-      <section className="grid gap-4 rounded-2xl border border-line-200 bg-paper-0 p-5">
+      <section data-tour-anchor="mandate-report-card" className="grid gap-4 rounded-2xl border border-line-200 bg-paper-0 p-5">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-semibold text-ink-900">PM Report Card</h2>
@@ -1855,7 +1855,7 @@ function ReportCardSummary({ report }: { report: PmReportCard }) {
   const pct = (n: number) => `${n.toFixed(1)}%`;
   return (
     <div className="grid gap-4">
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-6">
+      <div data-tour-anchor="mandate-report-kpis" className="grid grid-cols-2 gap-2 md:grid-cols-6">
         <BigStat label="Deliverables" value={`${t.deliverables_reported}/${t.deliverables_total}`} sub="reported / total" tone="ink" />
         <BigStat label="Weighted" value={pct(t.weighted_progress)} sub="progress score" tone="gold" />
         <BigStat label="Delivered" value={pct(t.delivered_pct)} tone="green" />
@@ -1865,7 +1865,7 @@ function ReportCardSummary({ report }: { report: PmReportCard }) {
       </div>
 
       {report.ministries.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-line-100">
+        <div data-tour-anchor="mandate-report-table" className="overflow-hidden rounded-xl border border-line-100">
           <table className="w-full text-sm">
             <thead className="bg-paper-50 text-[10px] uppercase tracking-wide text-ink-500">
               <tr>
@@ -2016,7 +2016,7 @@ function StatusUpdateBoard({
   }
 
   return (
-    <section className="grid gap-3 rounded-2xl border border-line-200 bg-paper-0 p-5">
+    <section data-tour-anchor="mandate-status-board" className="grid gap-3 rounded-2xl border border-line-200 bg-paper-0 p-5">
       <header>
         <h3 className="text-sm font-semibold text-ink-900">Record status for {period}</h3>
         <p className="mt-1 text-xs text-ink-500">
@@ -2155,7 +2155,7 @@ function PublishPanel({ countryCode, compact }: { countryCode: string; compact: 
   const busy = signMut.isPending || activateMut.isPending || concludeMut.isPending;
 
   return (
-    <section className="grid gap-4 rounded-2xl border border-line-200 bg-paper-0 p-5">
+    <section data-tour-anchor="mandate-publish-panel" className="grid gap-4 rounded-2xl border border-line-200 bg-paper-0 p-5">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-base font-semibold text-ink-900">Publish the compact</h2>

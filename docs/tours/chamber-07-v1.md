@@ -1,0 +1,18 @@
+# Chamber 07 — Policy & Leadership Persona Lab (v1)
+
+- **Tour key**: `present:chamber-07`
+- **Narrator**: `google/gemini-2.5-pro-tts` · **Puck · Bright & energetic**
+- **Audience**: Whole administration — Cabinet, Finance, line ministries, legal & communications offices
+- **Data**: Live Antigua & Barbuda (`ATG`) Persona Lab + Caribbean Tourism & Aviation Ideal Minister (50/50 cast, 45 context lines, 18 cited research findings across 17 countries) + Stakeholder Concern Heat Strip (Illustrative Synthesis)
+
+## Chapter 1 · Anticipate Friction Before Policy Launches (`01_portfolio_board`)
+> Your government is preparing major tourism and investment reforms for Antigua and Barbuda — and before any proposal reaches Parliament or the press, your ministries need to know where policy lands cleanly and where friction builds first. Before GDPVision, governments discovered resistance only after an announcement sparked backlash. With GDPVision's Economic Growth and Development Engine, Chamber 07 — the Policy and Leadership Persona Lab — gives your team an illustrative synthesis across fifty tourism personas in minutes: eighty-two percent alignment among local suppliers and farms, seventy-four percent among hoteliers, and fifty-four percent among Barbuda residents, where coastal resilience and equity must be addressed first. Below, the Ideal Minister board maps leadership standards across every portfolio, from Finance and Tourism to the Prime Minister.
+
+## Chapter 2 · The Ideal Minister Profile & Skill Stack (`02_ideal_profile`)
+> Strong policy depends on leadership built for the moment. Here is the Ideal Minister Profile for Tourism and Aviation, grounded in forty-five context lines, eighteen cited research findings across seventeen countries, and fifty composite personas — all held under your government's sovereign control of data in Second Brain 2.0. Before GDPVision, leadership standards were informal and scattered. With GDPVision, your Cabinet sees measurable personality bands — conscientiousness at eighty to ninety-five and neuroticism at fifteen to thirty-five — paired with a tiered skill stack led by private-sector partnership at twenty-two of fifty and negotiation at eighteen of fifty.
+
+## Chapter 3 · Fifty Sourced Composite Personas (`04_fifty_cast`)
+> Nothing here is a black box. Open the cast and your ministries can inspect all fifty composite personas — from Arthur Wallace, the Veteran Diplomat, and Brenda Richardson, the Austerity-Era Negotiator, to Dr. Kenrick Lowe, the Evidence-Led Analyst, and Michelle Edwards, the Rebuilder. Every persona is quality-checked and scored against one transparent taxonomy aligned with global measuring bodies — giving Cabinet, Finance, and line ministries a shared benchmark to recruit, develop, and rehearse against, never an assessment of any real office holder.
+
+## Chapter 4 · Rehearse High-Stakes Policy Debates (`05_persona_detail`)
+> When a high-stakes question hits — like the European Union's call to wind down Citizenship-by-Investment — your communications and legal teams don't have to guess how critics will respond. Here, Kamal Joseph, a Sovereignty-First Barrister from St. John's, answers that exact question through live scenario modelling, drawing on traceable sources inside Second Brain 2.0. Simulated findings are not public opinion polls — they are a disciplined rehearsal room. In minutes instead of months, your administration anticipates concerns, refines proposals, and steps into the public arena prepared.

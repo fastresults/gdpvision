@@ -124,13 +124,17 @@ function PortfoliosPage() {
       )}
 
       {data && tab === "board" && (
-        <PortfolioBoard code={code} data={data} busy={busy} onCreate={onCreate} />
+        <div data-tour-anchor="portfolio-board-section">
+          <PortfolioBoard code={code} data={data} busy={busy} onCreate={onCreate} />
+        </div>
       )}
       {data && tab === "mapping" && (
-        <MinistryMapping
-          data={data}
-          onChanged={() => void qc.invalidateQueries({ queryKey: key })}
-        />
+        <div data-tour-anchor="ministry-mapping-section">
+          <MinistryMapping
+            data={data}
+            onChanged={() => void qc.invalidateQueries({ queryKey: key })}
+          />
+        </div>
       )}
     </div>
   );

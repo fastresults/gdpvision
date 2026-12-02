@@ -175,7 +175,7 @@ export function IdealProfileView({
 
   return (
     <div className="space-y-10">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header data-tour-anchor="ideal-profile-header" className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-3xl">
           {editing ? (
             <>
@@ -265,7 +265,7 @@ export function IdealProfileView({
         </section>
       )}
 
-      <section className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
+      <section data-tour-anchor="ideal-profile-ocean" className="grid gap-8 lg:grid-cols-[1.2fr_1fr]">
         <div>
           <div className={MICRO}>
             <Explain id="ministers.ocean.band">Personality</Explain>
@@ -343,7 +343,7 @@ export function IdealProfileView({
         </div>
       </section>
 
-      <section>
+      <section data-tour-anchor="ideal-profile-skills">
         <div className={MICRO}>
           <Explain id="ministers.skill.weight">The skill stack</Explain>
         </div>

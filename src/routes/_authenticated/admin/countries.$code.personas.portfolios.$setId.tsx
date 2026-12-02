@@ -267,14 +267,16 @@ function PortfolioSetPage() {
                   </button>
                 </p>
               )}
-              <PersonaGrid
-                personas={d.personas}
-                skills={d.skills}
-                axes={axes}
-                canRegenerate={set.kind === "regional" && editable && d.canWrite}
-                onChanged={refresh}
-                focusSkill={focusSkill}
-              />
+              <div data-tour-anchor="portfolio-set-cast">
+                <PersonaGrid
+                  personas={d.personas}
+                  skills={d.skills}
+                  axes={axes}
+                  canRegenerate={set.kind === "regional" && editable && d.canWrite}
+                  onChanged={refresh}
+                  focusSkill={focusSkill}
+                />
+              </div>
             </>
           )}
           {active === "skills" && (

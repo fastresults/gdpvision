@@ -170,7 +170,7 @@ function PersonasIndex() {
   if (!activeProjectId) {
     return (
       <div className="space-y-6">
-        <header>
+        <header data-tour-anchor="persona-lab-header">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">Chamber 07 · Research portfolio</p>
           <h2 className="mt-1 font-serif text-3xl text-ink-950">Research projects</h2>
           <p className="mt-2 max-w-2xl text-sm text-ink-600">Resume active work, review completed evidence, or commission a new synthetic or field programme.</p>
@@ -201,7 +201,7 @@ function PersonasIndex() {
 
 
 
-      <header>
+      <header data-tour-anchor="persona-lab-header">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
           Stage 01 · Cast the room
         </p>
@@ -213,7 +213,7 @@ function PersonasIndex() {
       </header>
 
       {/* Journey board */}
-      <section>
+      <section data-tour-anchor="persona-lab-journey">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">Studio journey</p>
         <div className="mt-2 grid grid-cols-1 gap-3 md:grid-cols-3">
           <JourneyCard

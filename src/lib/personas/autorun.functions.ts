@@ -139,7 +139,7 @@ export const getAutorunStatus = createServerFn({ method: "POST" })
     const { data: row, error } = await loadDraft(context.supabase, data.draftId);
     if (error) throw new Error(error.message);
     if (!row) throw new Error("Draft not found");
-    const draft = row as DraftLockRow;
+    const draft = row as unknown as DraftLockRow;
     // Ignore any legacy autorun_status shape (pre-refactor rows without a `status` key).
     const rawStatus = draft.autorun_status as (AutorunStatus & Record<string, unknown>) | null;
     const status: AutorunStatus =
@@ -173,7 +173,7 @@ export const cancelAutorun = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const now = new Date().toISOString();
     const { data: row } = await loadDraft(context.supabase, data.draftId);
-    const draft = row as DraftLockRow | null;
+    const draft = row as unknown as DraftLockRow | null;
     const prev = (draft?.autorun_status as AutorunStatus | null) ?? { status: "queued", next_phase: null, updated_at: now };
     const next: AutorunStatus = { ...prev, status: "canceled", updated_at: now, message: "Canceled by user" };
     await context.supabase
@@ -276,7 +276,7 @@ export const runAutorunTick = createServerFn({ method: "POST" })
       log.push(entry);
       // Recompute next phase from the post-phase state.
       const { data: after } = await loadDraft(supabase, draftId);
-      const afterDraft = after as DraftLockRow | null;
+      const afterDraft = after as unknown as DraftLockRow | null;
       const newNext = afterDraft ? deriveNextPhase({
         brief_scope: afterDraft.brief_scope,
         outcome_blueprint: afterDraft.outcome_blueprint,

@@ -461,6 +461,6 @@ export async function fetchRulingContext(
   return { rulingLine, pledges };
 }
 
-export function toJson<T>(v: T): Json {
-  return v as unknown as Json;
+export function toJson<T>(v: T): NonNullable<Json> {
+  return v as unknown as NonNullable<Json>;
 }

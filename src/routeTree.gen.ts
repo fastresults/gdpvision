@@ -38,6 +38,7 @@ import { Route as ETokenRouteImport } from './routes/e.$token'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as EventsHostRouteImport } from './routes/events.host'
+import { Route as EventsLiveRouteImport } from './routes/events.live'
 import { Route as FTokenRouteImport } from './routes/f.$token'
 import { Route as ITokenRouteImport } from './routes/i.$token'
 import { Route as KioskIndexRouteImport } from './routes/kiosk.index'
@@ -355,6 +356,11 @@ const EventsSlugRoute = EventsSlugRouteImport.update({
 const EventsHostRoute = EventsHostRouteImport.update({
   id: '/host',
   path: '/host',
+  getParentRoute: () => EventsRoute,
+} as any)
+const EventsLiveRoute = EventsLiveRouteImport.update({
+  id: '/live',
+  path: '/live',
   getParentRoute: () => EventsRoute,
 } as any)
 const FTokenRoute = FTokenRouteImport.update({
@@ -1376,6 +1382,7 @@ export interface FileRoutesByFullPath {
   '/e/$token': typeof ETokenRoute
   '/events/$slug': typeof EventsSlugRoute
   '/events/host': typeof EventsHostRoute
+  '/events/live': typeof EventsLiveRoute
   '/f/$token': typeof FTokenRoute
   '/i/$token': typeof ITokenRoute
   '/kiosk/admin': typeof KioskAdminRoute
@@ -1570,6 +1577,7 @@ export interface FileRoutesByTo {
   '/e/$token': typeof ETokenRoute
   '/events/$slug': typeof EventsSlugRoute
   '/events/host': typeof EventsHostRoute
+  '/events/live': typeof EventsLiveRoute
   '/f/$token': typeof FTokenRoute
   '/i/$token': typeof ITokenRoute
   '/kiosk/admin': typeof KioskAdminRoute
@@ -1767,6 +1775,7 @@ export interface FileRoutesById {
   '/e/$token': typeof ETokenRoute
   '/events/$slug': typeof EventsSlugRoute
   '/events/host': typeof EventsHostRoute
+  '/events/live': typeof EventsLiveRoute
   '/f/$token': typeof FTokenRoute
   '/i/$token': typeof ITokenRoute
   '/kiosk/admin': typeof KioskAdminRoute
@@ -1969,6 +1978,7 @@ export interface FileRouteTypes {
     | '/e/$token'
     | '/events/$slug'
     | '/events/host'
+    | '/events/live'
     | '/f/$token'
     | '/i/$token'
     | '/kiosk/admin'
@@ -2163,6 +2173,7 @@ export interface FileRouteTypes {
     | '/e/$token'
     | '/events/$slug'
     | '/events/host'
+    | '/events/live'
     | '/f/$token'
     | '/i/$token'
     | '/kiosk/admin'
@@ -2359,6 +2370,7 @@ export interface FileRouteTypes {
     | '/e/$token'
     | '/events/$slug'
     | '/events/host'
+    | '/events/live'
     | '/f/$token'
     | '/i/$token'
     | '/kiosk/admin'
@@ -2783,6 +2795,13 @@ declare module '@tanstack/react-router' {
       path: '/host'
       fullPath: '/events/host'
       preLoaderRoute: typeof EventsHostRouteImport
+      parentRoute: typeof EventsRoute
+    }
+    '/events/live': {
+      id: '/events/live'
+      path: '/live'
+      fullPath: '/events/live'
+      preLoaderRoute: typeof EventsLiveRouteImport
       parentRoute: typeof EventsRoute
     }
     '/f/$token': {
@@ -4533,6 +4552,7 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 interface EventsRouteChildren {
   EventsSlugRoute: typeof EventsSlugRoute
   EventsHostRoute: typeof EventsHostRoute
+  EventsLiveRoute: typeof EventsLiveRoute
   EventsIndexRoute: typeof EventsIndexRoute
   EventsSeriesSlugRoute: typeof EventsSeriesSlugRoute
 }
@@ -4540,6 +4560,7 @@ interface EventsRouteChildren {
 const EventsRouteChildren: EventsRouteChildren = {
   EventsSlugRoute: EventsSlugRoute,
   EventsHostRoute: EventsHostRoute,
+  EventsLiveRoute: EventsLiveRoute,
   EventsIndexRoute: EventsIndexRoute,
   EventsSeriesSlugRoute: EventsSeriesSlugRoute,
 }

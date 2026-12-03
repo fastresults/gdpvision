@@ -29,7 +29,7 @@ export const LIVE_EVENT_SITES: readonly LiveEventSite[] = [
   { slug: "energy", title: "Energy", domain: "energy.gdpvision.com", url: "https://energy.gdpvision.com", colour: "mango", icon: "zap" },
   { slug: "ai", title: "AI", domain: "aidiweek.com", url: "https://aidiweek.com", colour: "sea", icon: "cpu" },
   { slug: "agriculture", title: "Agriculture", domain: "agriculture.gdpvision.com", url: "https://agriculture.gdpvision.com", colour: "palm", icon: "sprout" },
-  { slug: "public-works", title: "Public Works", domain: "cis27.com", url: "https://cis27.com", colour: "coral", icon: "landmark" },
+  { slug: "public-works", title: "Public Works", domain: "public-works.gdpvision.com", url: "https://public-works.gdpvision.com", colour: "coral", icon: "landmark" },
 ] as const;
 
 export const DEFAULT_LIVE_SITE: LiveEventSite = LIVE_EVENT_SITES[0]!;

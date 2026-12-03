@@ -101,6 +101,7 @@
   --color-gold-500: var(--gold-500);
   --color-gold-300: var(--gold-300);
   --color-gold-hover: var(--gold-hover);
+  --color-gate-crimson: var(--gate-crimson);
   --color-signal-positive: var(--signal-positive);
   --color-signal-negative: var(--signal-negative);
   --color-signal-caution: var(--signal-caution);
@@ -168,6 +169,7 @@
   --gold-500: #b98a2f;
   --gold-300: #d9b866;
   --gold-hover: #a37826;
+  --gate-crimson: #9e2422;
 
   /* Semantic */
   --signal-positive: #2e7d5b;

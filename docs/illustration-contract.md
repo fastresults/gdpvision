@@ -7,6 +7,8 @@ site, and any exported document (Mandate Compact PDF, briefing packs, decks).
 
 **Second exception:** the `/present` closing slide ("Build the floor first. Then measure.") uses `variant="plate"`: one full-bleed 16:9 engraving with deliberate red ink accents. Do not reuse `plate` anywhere else.
 
+**Third exception:** the homepage password gate (`src/components/site-gate/GateArtwork.tsx`, "The Nation Rising") uses a full-bleed pen-and-hatch engraving with a restrained crimson ink thread (`--gate-crimson`) and a portrait mobile plate.
+
 ---
 
 ## 1. The style

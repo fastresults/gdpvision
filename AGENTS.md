@@ -16,7 +16,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 - **Buttons**: `btn-primary`/`btn-secondary`/`btn-ghost`/`btn-accent` from `src/styles.css`; never inline `bg-ink-* text-paper-*`. Only `@theme inline` colour tokens exist.
 - **Measuring-body logos**: use static official assets via `src/assets/measuring-bodies/*.asset.json`, with provenance in `sources.md` and a fixed contain-fit slot in `IndexBand`; this keeps institutional identity accurate without runtime lookup or layout shifts.
 - **JSON in UI**: `<PrettyJson>`; raw `JSON.stringify` only in `<textarea>`/collapsed `<details>`.
-- **Illustrations**: monochrome engraved graphite via `<Illustration>`; variants `mark`/`spot`/`aside`/`rule`, one per section, never full-bleed. Exceptions: marketing hero, and the `/present` closing `plate`. Spec: `docs/illustration-contract.md`.
+- **Illustrations**: monochrome engraved graphite via `<Illustration>`; variants `mark`/`spot`/`aside`/`rule`, one per section, never full-bleed. Exceptions: marketing hero, `/present` closing `plate`, and the homepage password gate (`GateArtwork`). Spec: `docs/illustration-contract.md`.
 - **Header logo**: Wordmark links call `scrollToTop()`.
 - **Home gate**: `/` content renders only after server-checked `SITE_PASSWORD` (session cookie, `site-gate/`); the form also posts natively to `/api/site-unlock` so unlocking never depends on client JS loading.
 - **Second brain no-dup**: every ingest/commit path upserts on a normalized key (`docs/map/corpus.md`).

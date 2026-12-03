@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import gateDesktop from "@/assets/illustrations/gate-nation-rising.jpg.asset.json";
 import gatePortrait from "@/assets/illustrations/gate-nation-rising-portrait.jpg.asset.json";
 
@@ -13,13 +13,6 @@ export function GateArtwork({ wrongFromForm, onUnlock, onRevealed }: GateArtwork
   const [error, setError] = useState(wrongFromForm);
   const [busy, setBusy] = useState(false);
   const [revealing, setRevealing] = useState(false);
-  const [entered, setEntered] = useState(false);
-
-  useEffect(() => {
-    const id = requestAnimationFrame(() => setEntered(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (busy || revealing) return;
@@ -56,9 +49,7 @@ export function GateArtwork({ wrongFromForm, onUnlock, onRevealed }: GateArtwork
         className={`pointer-events-none fixed inset-0 h-full w-full transition-all duration-1000 ease-out motion-reduce:transition-none ${
           revealing
             ? "scale-[1.03] opacity-30 brightness-110"
-            : entered
-              ? "scale-100 opacity-100"
-              : "scale-[1.015] opacity-0"
+            : "scale-100 opacity-100"
         }`}
       >
         <source media="(max-width: 767px)" srcSet={gatePortrait.url} />
@@ -88,11 +79,7 @@ export function GateArtwork({ wrongFromForm, onUnlock, onRevealed }: GateArtwork
       <section
         aria-label="Site access"
         className={`relative z-10 flex w-full max-w-sm flex-col items-center rounded-xl border border-line-200/90 bg-paper-0/92 px-7 py-8 text-center shadow-sm backdrop-blur-[2px] transition-all duration-700 motion-reduce:transition-none ${
-          revealing
-            ? "scale-95 opacity-0"
-            : entered
-              ? "translate-y-0 opacity-100"
-              : "translate-y-2 opacity-0"
+          revealing ? "scale-95 opacity-0" : "translate-y-0 opacity-100"
         }`}
       >
         <p className="font-serif text-2xl font-semibold tracking-[0.18em] text-ink-950 uppercase">
@@ -114,9 +101,6 @@ export function GateArtwork({ wrongFromForm, onUnlock, onRevealed }: GateArtwork
             stroke="currentColor"
             strokeWidth="1.25"
             strokeLinecap="round"
-            strokeDasharray="152"
-            strokeDashoffset={entered ? 0 : 152}
-            className="transition-[stroke-dashoffset] duration-1000 ease-out motion-reduce:transition-none"
           />
           <circle cx="80" cy="4" r="2.2" fill="currentColor" />
         </svg>

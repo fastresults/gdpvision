@@ -3,20 +3,13 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 import { MinisterOfficeView } from "@/components/office/MinisterOfficeView";
 import { getMinisterOffice } from "@/lib/office/office.functions";
-import { getOfficeTheme } from "@/lib/office/theme.functions";
+import { officeThemeQuery } from "@/lib/office/theme.functions";
 
 const officeQuery = (code: string, ministry: string) =>
   queryOptions({
     queryKey: ["minister-office", code, ministry],
     queryFn: () => getMinisterOffice({ data: { country_code: code, ministry_slug: ministry } }),
     staleTime: 30_000,
-  });
-
-const officeThemeQuery = () =>
-  queryOptions({
-    queryKey: ["office-theme"],
-    queryFn: () => getOfficeTheme(),
-    staleTime: 0,
   });
 
 export const Route = createFileRoute("/_authenticated/console/$code/office/$ministry")({

@@ -5,20 +5,13 @@ import { useState } from "react";
 
 import { OfficeThemeToggle } from "@/components/office/OfficeThemeToggle";
 import { listMinisterOffices } from "@/lib/office/office.functions";
-import { getOfficeTheme, type OfficeTheme } from "@/lib/office/theme.functions";
+import { officeThemeQuery, type OfficeTheme } from "@/lib/office/theme.functions";
 
 const officesQuery = (code: string) =>
   queryOptions({
     queryKey: ["minister-offices", code],
     queryFn: () => listMinisterOffices({ data: { country_code: code } }),
     staleTime: 30_000,
-  });
-
-const officeThemeQuery = () =>
-  queryOptions({
-    queryKey: ["office-theme"],
-    queryFn: () => getOfficeTheme(),
-    staleTime: 0,
   });
 
 export const Route = createFileRoute("/_authenticated/console/$code/office/")({

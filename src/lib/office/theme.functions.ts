@@ -2,6 +2,7 @@
 // @tables none
 // @ui src/routes/_authenticated/console.$code.office.index.tsx; src/routes/_authenticated/console.$code.office.$ministry.tsx
 
+import { queryOptions } from "@tanstack/react-query";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 
@@ -25,3 +26,10 @@ export const getOfficeTheme = createServerFn({ method: "GET" }).handler(async ()
   const cookieHeader = getRequestHeader("cookie");
   return parseOfficeThemeCookie(cookieHeader);
 });
+
+export const officeThemeQuery = () =>
+  queryOptions({
+    queryKey: ["office-theme"],
+    queryFn: () => getOfficeTheme(),
+    staleTime: 0,
+  });

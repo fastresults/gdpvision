@@ -76,6 +76,8 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/console/$code/brief` | `src/routes/_authenticated/console.$code.brief.tsx` |
 | `/_authenticated/console/$code/chamber/$chamber` | `src/routes/_authenticated/console.$code.chamber.$chamber.tsx` |
 | `/_authenticated/console/$code/mandate` | `src/routes/_authenticated/console.$code.mandate.tsx` |
+| `/_authenticated/console/$code/office/` | `src/routes/_authenticated/console.$code.office.index.tsx` |
+| `/_authenticated/console/$code/office/$ministry` | `src/routes/_authenticated/console.$code.office.$ministry.tsx` |
 | `/_authenticated/console/$code/request/new` | `src/routes/_authenticated/console.$code.request.new.tsx` |
 | `/_authenticated/console/$code/requests/` | `src/routes/_authenticated/console.$code.requests.index.tsx` |
 | `/_authenticated/console/$code/requests/$id` | `src/routes/_authenticated/console.$code.requests.$id.tsx` |

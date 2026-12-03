@@ -7502,6 +7502,52 @@ export type Database = {
           },
         ]
       }
+      ministry_assignments: {
+        Row: {
+          country_code: string
+          created_at: string
+          created_by: string | null
+          id: string
+          ministry_id: string
+          title_override: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          country_code: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id: string
+          title_override?: string | null
+          user_id: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          ministry_id?: string
+          title_override?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ministry_assignments_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ministry_assignments_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ministry_deep_dive_items: {
         Row: {
           citations: NonNullable<Json>
@@ -12938,6 +12984,10 @@ export type Database = {
             }
             Returns: boolean
           }
+      has_ministry_access: {
+        Args: { _country_code: string; _ministry_id: string; _user_id: string }
+        Returns: boolean
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

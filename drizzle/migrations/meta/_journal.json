@@ -421,6 +421,13 @@
       "when": 1796249131712,
       "tag": "0059_tighten_security_findings_rls_and_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1796325409070,
+      "tag": "0060_create_ministry_assignments",
+      "breakpoints": true
     }
   ]
 }

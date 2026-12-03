@@ -64,6 +64,9 @@ function EventsIndex() {
           {next && (
             <div className="ev-rise mt-8 flex flex-wrap items-center gap-6" style={{ animationDelay: "360ms" }}>
               <Countdown iso={next.starts_at} />
+              <Link to="/events/live" className="ev-btn-primary">
+                View live
+              </Link>
               <Link to="/events/$slug" params={{ slug: next.slug }} className="ev-btn-dark">
                 Next: {next.title}
               </Link>

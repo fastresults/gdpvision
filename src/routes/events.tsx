@@ -17,6 +17,7 @@ export const Route = createFileRoute("/events")({
 });
 
 const LINKS = [
+  { to: "/events/live", hash: undefined, label: "Live summits" },
   { to: "/events", hash: undefined, label: "Upcoming" },
   { to: "/events", hash: "past", label: "Past & recordings" },
   { to: "/events/host", hash: undefined, label: "Host an event" },

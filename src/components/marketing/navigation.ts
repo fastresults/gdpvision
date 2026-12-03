@@ -67,6 +67,7 @@ export const NAV_GROUPS: NavGroup[] = [
     intro: "Summits, roundtables and briefings across the region.",
     events: true,
     links: [
+      { to: "/events/live", label: "Live summits", description: "Preview all nine live GDP summit websites in one place." },
       { to: "/events", label: "All summits", description: "Every GDP summit, with dates, venues and details." },
       { to: "/events/blue-economy-2026", label: "Blue Economy Summit", description: "22–23 Oct 2026 · Antigua" },
       { to: "/events/cgdps-2026", label: "CGDPS '26 · GDP Summit", description: "11–12 Nov 2026 · Saint Lucia" },

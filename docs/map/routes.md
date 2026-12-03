@@ -18,6 +18,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/events/` | `src/routes/events.index.tsx` |
 | `/events/$slug` | `src/routes/events.$slug.tsx` |
 | `/events/host` | `src/routes/events.host.tsx` |
+| `/events/live` | `src/routes/events.live.tsx` |
 | `/events/series/$slug` | `src/routes/events.series.$slug.tsx` |
 | `/f/$token` | `src/routes/f.$token.tsx` |
 | `/i/$token` | `src/routes/i.$token.tsx` |

@@ -8,7 +8,7 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
 import { SovereignDecisionCircuit } from "@/components/marketing/SovereignDecisionCircuit";
 import { Illustration } from "@/components/marketing/Illustration";
-import { SecondBrainFeed } from "@/components/present/SecondBrainFeed";
+import { SovereignVaultDiagram } from "@/components/vault/SovereignVaultDiagram";
 import { TourPlayer } from "@/components/present/TourPlayer";
 import {
   VaultApprovalTimeline,
@@ -168,11 +168,12 @@ function VaultPage() {
             title="Public knowledge in. Government records stay home."
           />
           <p className="mt-4 max-w-[70ch] text-[16px] leading-relaxed text-ink-700">
-            Public sources feed the Second Brain; ministry records stay on government premises; the
-            Chambers turn both into approved reports.
+            Public global sources stream one-way into the Sovereign Firewall. Inside the
+            government-held server, private records, the Second Brain, and all calculations stay
+            protected — and only findings approved by two named officials ever cross out.
           </p>
           <div className="mt-10 overflow-x-auto">
-            <SecondBrainFeed context="vault" className="mx-auto min-w-[680px] max-w-[1160px]" />
+            <SovereignVaultDiagram className="mx-auto min-w-[760px] max-w-[1200px]" />
           </div>
         </div>
       </section>

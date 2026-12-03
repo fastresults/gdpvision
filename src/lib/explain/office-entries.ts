@@ -49,6 +49,28 @@ const ENTRIES: Array<Rationale<Record<string, number | string | undefined>>> = [
     basis: "Chambers 01 (Ledger), 08 (Mandate Delivery), and 05 (Signal Radar).",
     caveat: "Summarises recorded status for rapid triage; open each section for underlying evidence.",
   },
+  {
+    key: "office.weekly_decisions",
+    title: "Decisions for you this week",
+    short: "Top three urgent items ranked across overdue pledges, red KPIs, flagged P1 press signals, and pending Cabinet items.",
+    formula: "Urgency order: off-track pledges (100) → red KPIs (92) → flagged P1 press (88) → pending Cabinet items (80) → at-risk pledges (72).",
+    basis: "Chambers 01, 05, 06, and 08 records for this ministry.",
+  },
+  {
+    key: "office.kpi_pace",
+    title: "Distance to target & pace",
+    short: "Gap between the latest recorded value and target, plus whether recent periods are moving toward that target.",
+    formula: "Gap = |target − latest|. On pace when recent sparkline slope moves toward the target; off pace otherwise.",
+    basis: "Chamber 01 National Data Ledger time series and Caribbean peer benchmarks.",
+  },
+  {
+    key: "office.pipeline_at_risk",
+    title: "Investment value at risk",
+    short: "Total capital in projects that are not yet lender-ready or sit in early/stalled approval stages.",
+    formula: "Sum of capex_usd for ministry projects where lenderReady is false.",
+    basis: "Chamber 04 Investment & Resilience Studio readiness gate.",
+    caveat: "Includes illustrative sample projects when marked (illustrative).",
+  },
 ];
 
 registerRationales(ENTRIES as Array<Rationale<never>>);

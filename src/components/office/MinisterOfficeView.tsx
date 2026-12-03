@@ -3,6 +3,7 @@ import { ArrowLeft, Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { MinisterWorkbench, type WorkbenchTab } from "@/components/office/MinisterWorkbench";
+import { OfficeThemeToggle } from "@/components/office/OfficeThemeToggle";
 import { BriefAndPledges } from "@/components/office/sections/BriefAndPledges";
 import { HeroBand } from "@/components/office/sections/HeroBand";
 import { KpiTiles } from "@/components/office/sections/KpiTiles";
@@ -10,10 +11,13 @@ import { KpiTrendChart } from "@/components/office/sections/KpiTrendChart";
 import { PipelineFunnel } from "@/components/office/sections/PipelineFunnel";
 import { PressPulse } from "@/components/office/sections/PressPulse";
 import { ProblemsAndCabinet } from "@/components/office/sections/ProblemsAndCabinet";
+import { WeeklyDecisionsStrip } from "@/components/office/sections/WeeklyDecisionsStrip";
 import { WhatIfGauge } from "@/components/office/sections/WhatIfGauge";
 import "@/lib/explain/office-entries";
 import { computeMinistryHealth, pickMinistryAccent } from "@/lib/office/health-score";
 import type { MinisterOfficePayload } from "@/lib/office/office.functions";
+import { computeWeeklyDecisions } from "@/lib/office/priorities";
+import type { OfficeTheme } from "@/lib/office/theme.functions";
 
 const JUMP_LINKS = [
   { href: "#brief", label: "Brief" },
@@ -23,10 +27,17 @@ const JUMP_LINKS = [
   { href: "#press", label: "Press" },
 ] as const;
 
-export function MinisterOfficeView({ office }: { office: MinisterOfficePayload }) {
+export function MinisterOfficeView({
+  office,
+  initialTheme = "light",
+}: {
+  office: MinisterOfficePayload;
+  initialTheme?: OfficeTheme;
+}) {
   const [wbOpen, setWbOpen] = useState(true);
   const [wbTab, setWbTab] = useState<WorkbenchTab>("ask");
   const [shockPct, setShockPct] = useState(5);
+  const [theme, setTheme] = useState<OfficeTheme>(initialTheme);
 
   const openWorkbench = (tab: WorkbenchTab) => {
     setWbTab(tab);
@@ -44,9 +55,16 @@ export function MinisterOfficeView({ office }: { office: MinisterOfficePayload }
   const lenderReadyCount = office.investments.filter((i) => i.lenderReady).length;
   const accent = pickMinistryAccent(office.ministry.slug, office.ministry.sectorCodes);
   const health = computeMinistryHealth(office);
+  const weeklyDecisions = computeWeeklyDecisions(office, 3);
 
   return (
-    <div className="space-y-6">
+    <div
+      className={
+        theme === "dark"
+          ? "theme-office-dark -mx-4 -my-4 min-h-[calc(100vh-4rem)] space-y-6 p-4 transition-colors sm:-mx-6 sm:p-6"
+          : "space-y-6 transition-colors"
+      }
+    >
       {/* TOP BAR + STICKY JUMP STRIP */}
       <div className="sticky top-14 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-line-200 bg-paper-0/95 py-2.5 backdrop-blur">
         <Link
@@ -67,6 +85,7 @@ export function MinisterOfficeView({ office }: { office: MinisterOfficePayload }
               {item.label}
             </a>
           ))}
+          <OfficeThemeToggle theme={theme} onChange={setTheme} />
           <button
             type="button"
             onClick={() => openWorkbench("ask")}
@@ -79,6 +98,8 @@ export function MinisterOfficeView({ office }: { office: MinisterOfficePayload }
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1 space-y-6">
+          <WeeklyDecisionsStrip items={weeklyDecisions} onOpenWorkbench={openWorkbench} />
+
           <HeroBand
             office={office}
             accent={accent}
@@ -91,6 +112,7 @@ export function MinisterOfficeView({ office }: { office: MinisterOfficePayload }
           <KpiTiles
             countryCode={office.countryCode}
             kpis={office.kpis}
+            benchmarks={office.benchmarks}
             accent={accent}
             onOpenAsk={() => openWorkbench("ask")}
           />

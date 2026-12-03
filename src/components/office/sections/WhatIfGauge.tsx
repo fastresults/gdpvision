@@ -14,7 +14,7 @@ export function WhatIfGauge({ sectorSharePct, shockPct, onShockChange, accent }:
   const isPos = gdpDelta >= 0;
 
   return (
-    <section className="office-enter flex flex-col justify-between border border-line-200 bg-paper-0 p-5">
+    <section className="office-panel office-enter flex flex-col justify-between border border-line-200 bg-paper-0 p-5">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
@@ -36,7 +36,7 @@ export function WhatIfGauge({ sectorSharePct, shockPct, onShockChange, accent }:
           <div className="relative h-6 w-full overflow-hidden rounded-full bg-paper-100">
             <div className="absolute inset-y-0 left-1/2 w-0.5 bg-ink-400" aria-hidden="true" />
             <div
-              className="absolute inset-y-0 transition-all duration-200"
+              className="office-glow absolute inset-y-0 transition-all duration-200"
               style={{
                 left: isPos ? "50%" : `${50 - fillPct}%`,
                 width: `${fillPct}%`,

@@ -22,7 +22,17 @@ const STATUS_CHIP: Record<MinistryHealthResult["status"], string> = {
   act_now: "border-[var(--signal-negative)]/30 bg-[var(--signal-negative)]/10 text-[var(--signal-negative)]",
 };
 
-function HealthRing({ health, accent }: { health: MinistryHealthResult; accent: string }) {
+function HealthRing({
+  health,
+  accent,
+  pipelineCount,
+  lenderReadyCount,
+}: {
+  health: MinistryHealthResult;
+  accent: string;
+  pipelineCount: number;
+  lenderReadyCount: number;
+}) {
   const r = 42;
   const circ = 2 * Math.PI * r;
   const dash = circ * (1 - health.score / 100);
@@ -33,10 +43,17 @@ function HealthRing({ health, accent }: { health: MinistryHealthResult; accent: 
         ? accent
         : "var(--signal-negative)";
 
+  const drivers = [
+    { label: "KPIs", value: health.components.kpiScore !== null ? `${health.components.kpiScore}` : "—", href: "#kpis" },
+    { label: "Pledges", value: health.components.pledgeScore !== null ? `${health.components.pledgeScore}` : "—", href: "#pledges" },
+    { label: "Press", value: health.components.pressScore !== null ? `${health.components.pressScore}` : "—", href: "#press" },
+    { label: "Pipeline", value: `${lenderReadyCount}/${pipelineCount}`, href: "#investment" },
+  ];
+
   return (
     <div className="flex flex-col items-center">
       <Explain id="office.health_score">
-        <div className="relative grid h-28 w-28 place-items-center">
+        <div className="office-glow relative grid h-28 w-28 place-items-center">
           <svg viewBox="0 0 100 100" className="h-28 w-28 -rotate-90" aria-hidden="true">
             <circle cx="50" cy="50" r={r} fill="none" stroke="var(--line-200)" strokeWidth="7" />
             <circle
@@ -65,6 +82,18 @@ function HealthRing({ health, accent }: { health: MinistryHealthResult; accent: 
       >
         {health.statusLabel}
       </span>
+      <div className="mt-2.5 grid grid-cols-2 gap-1.5">
+        {drivers.map((d) => (
+          <a
+            key={d.label}
+            href={d.href}
+            className="flex items-center justify-between gap-2 rounded border border-line-200 bg-paper-100/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-600 transition-colors hover:border-ink-500 hover:text-ink-950"
+          >
+            <span>{d.label}</span>
+            <span className="tabular-nums text-ink-950">{d.value}</span>
+          </a>
+        ))}
+      </div>
     </div>
   );
 }
@@ -85,7 +114,7 @@ export function HeroBand({ office, accent, health, onTrackPct, pipelineUsd, onOp
 
   return (
     <section
-      className="office-enter relative overflow-hidden border border-line-200 bg-paper-0 p-6 sm:p-7"
+      className="office-panel office-enter relative overflow-hidden border border-line-200 bg-paper-0 p-6 sm:p-7"
       style={{
         backgroundImage: `linear-gradient(135deg, color-mix(in oklab, ${accent} 12%, var(--paper-0)) 0%, var(--paper-0) 58%, color-mix(in oklab, var(--gold-500) 8%, var(--paper-0)) 100%)`,
       }}
@@ -127,7 +156,12 @@ export function HeroBand({ office, accent, health, onTrackPct, pipelineUsd, onOp
         </div>
 
         <div className="shrink-0 self-start md:self-center">
-          <HealthRing health={health} accent={accent} />
+          <HealthRing
+            health={health}
+            accent={accent}
+            pipelineCount={office.investments.length}
+            lenderReadyCount={office.investments.filter((i) => i.lenderReady).length}
+          />
         </div>
       </div>
 

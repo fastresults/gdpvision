@@ -23,9 +23,11 @@ export function PipelineFunnel({ investments, pipelineUsd, lenderReadyCount, acc
     byStage.set(stage, cur);
   }
   const stageData = Array.from(byStage.values()).sort((a, b) => b.usdM - a.usdM);
+  const stalledInvestments = investments.filter((i) => !i.lenderReady);
+  const valueAtRiskUsd = stalledInvestments.reduce((sum, i) => sum + (i.capexUsd ?? 0), 0);
 
   return (
-    <section id="investment" className="office-enter scroll-mt-24 border border-line-200 bg-paper-0 p-5">
+    <section id="investment" className="office-panel office-enter scroll-mt-24 border border-line-200 bg-paper-0 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
           Investment Pipeline · Ch04 Studio
@@ -52,9 +54,18 @@ export function PipelineFunnel({ investments, pipelineUsd, lenderReadyCount, acc
         </div>
       ) : (
         <>
-          <p className="mt-1 font-serif text-2xl tabular-nums text-ink-950">
-            US${(pipelineUsd / 1_000_000).toFixed(2)}m total pipeline
-          </p>
+          <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
+            <p className="font-serif text-2xl tabular-nums text-ink-950">
+              US${(pipelineUsd / 1_000_000).toFixed(2)}m total pipeline
+            </p>
+            {valueAtRiskUsd > 0 && (
+              <Explain id="office.pipeline_at_risk">
+                <span className="inline-flex items-center rounded border border-[var(--signal-caution)]/40 bg-[var(--signal-caution)]/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[var(--signal-caution)]">
+                  US${(valueAtRiskUsd / 1_000_000).toFixed(2)}m at risk ({stalledInvestments.length} stalled)
+                </span>
+              </Explain>
+            )}
+          </div>
 
           <div className="mt-3 h-40 w-full">
             <ResponsiveContainer width="100%" height="100%">

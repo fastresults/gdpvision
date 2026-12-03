@@ -1,14 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 
+import { OfficeThemeToggle } from "@/components/office/OfficeThemeToggle";
 import { listMinisterOffices } from "@/lib/office/office.functions";
+import { getOfficeTheme, type OfficeTheme } from "@/lib/office/theme.functions";
 
 const officesQuery = (code: string) =>
   queryOptions({
     queryKey: ["minister-offices", code],
     queryFn: () => listMinisterOffices({ data: { country_code: code } }),
     staleTime: 30_000,
+  });
+
+const officeThemeQuery = () =>
+  queryOptions({
+    queryKey: ["office-theme"],
+    queryFn: () => getOfficeTheme(),
+    staleTime: 0,
   });
 
 export const Route = createFileRoute("/_authenticated/console/$code/office/")({
@@ -23,7 +33,12 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/")({
       { name: "robots", content: "noindex" },
     ],
   }),
-  loader: ({ params, context }) => context.queryClient.ensureQueryData(officesQuery(params.code)),
+  loader: async ({ params, context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(officesQuery(params.code)),
+      context.queryClient.ensureQueryData(officeThemeQuery()),
+    ]);
+  },
   errorComponent: ({ error }) => (
     <div className="border border-line-200 bg-paper-0 p-6 text-sm text-[var(--signal-negative)]">
       {error instanceof Error ? error.message : String(error)}
@@ -35,18 +50,29 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/")({
 
 function CabinetOfficeIndex() {
   const { code } = Route.useParams();
+  const { data: initialTheme } = useSuspenseQuery(officeThemeQuery());
+  const [theme, setTheme] = useState<OfficeTheme>(initialTheme);
   const { data: ministries } = useSuspenseQuery(officesQuery(code));
 
   return (
-    <div className="space-y-6">
-      <div>
-        <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-ink-500">
-          Cabinet · {code.toUpperCase()}
-        </p>
-        <h1 className="mt-1 font-serif text-3xl text-ink-950">Minister&apos;s Office</h1>
-        <p className="mt-1 max-w-2xl text-sm text-ink-600">
-          One workspace per minister — numbers, problems, pledges, investment, signals, and Second Brain drafting in one place.
-        </p>
+    <div
+      className={
+        theme === "dark"
+          ? "theme-office-dark -mx-4 -my-4 min-h-[calc(100vh-4rem)] space-y-6 p-4 transition-colors sm:-mx-6 sm:p-6"
+          : "space-y-6 transition-colors"
+      }
+    >
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="font-mono text-[10px] uppercase tracking-[0.26em] text-ink-500">
+            Cabinet · {code.toUpperCase()}
+          </p>
+          <h1 className="mt-1 font-serif text-3xl text-ink-950">Minister&apos;s Office</h1>
+          <p className="mt-1 max-w-2xl text-sm text-ink-600">
+            One workspace per minister — numbers, problems, pledges, investment, signals, and Second Brain drafting in one place.
+          </p>
+        </div>
+        <OfficeThemeToggle theme={theme} onChange={setTheme} />
       </div>
 
       {ministries.length === 0 ? (

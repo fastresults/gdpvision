@@ -3,12 +3,20 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 
 import { MinisterOfficeView } from "@/components/office/MinisterOfficeView";
 import { getMinisterOffice } from "@/lib/office/office.functions";
+import { getOfficeTheme } from "@/lib/office/theme.functions";
 
 const officeQuery = (code: string, ministry: string) =>
   queryOptions({
     queryKey: ["minister-office", code, ministry],
     queryFn: () => getMinisterOffice({ data: { country_code: code, ministry_slug: ministry } }),
     staleTime: 30_000,
+  });
+
+const officeThemeQuery = () =>
+  queryOptions({
+    queryKey: ["office-theme"],
+    queryFn: () => getOfficeTheme(),
+    staleTime: 0,
   });
 
 export const Route = createFileRoute("/_authenticated/console/$code/office/$ministry")({
@@ -23,7 +31,12 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/$mini
       { name: "robots", content: "noindex" },
     ],
   }),
-  loader: ({ params, context }) => context.queryClient.ensureQueryData(officeQuery(params.code, params.ministry)),
+  loader: async ({ params, context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(officeQuery(params.code, params.ministry)),
+      context.queryClient.ensureQueryData(officeThemeQuery()),
+    ]);
+  },
   errorComponent: ({ error }) => (
     <div className="border border-line-200 bg-paper-0 p-6 text-sm text-[var(--signal-negative)]">
       {error instanceof Error ? error.message : String(error)}
@@ -37,6 +50,7 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/$mini
 
 function MinisterOfficePage() {
   const { code, ministry } = Route.useParams();
+  const { data: initialTheme } = useSuspenseQuery(officeThemeQuery());
   const { data } = useSuspenseQuery(officeQuery(code, ministry));
-  return <MinisterOfficeView office={data} />;
+  return <MinisterOfficeView office={data} initialTheme={initialTheme} />;
 }

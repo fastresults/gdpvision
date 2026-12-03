@@ -3,13 +3,16 @@ import { ArrowDownRight, ArrowUpRight, Minus } from "lucide-react";
 import { Area, AreaChart, ResponsiveContainer } from "recharts";
 
 import ledgerSpot from "@/assets/illustrations/bc-arithmometer.jpg.asset.json";
+import { Explain } from "@/components/explain/Explain";
 import { Illustration } from "@/components/marketing/Illustration";
 import { AnimatedNumber } from "@/components/office/sections/AnimatedNumber";
-import type { OfficeKpi } from "@/lib/office/office.functions";
+import type { OfficeKpi, OfficePeerBenchmark } from "@/lib/office/office.functions";
+import { computeKpiPace } from "@/lib/office/pace";
 
 interface Props {
   countryCode: string;
   kpis: OfficeKpi[];
+  benchmarks: OfficePeerBenchmark[];
   accent: string;
   onOpenAsk: () => void;
 }
@@ -37,7 +40,7 @@ const RAG_CHIP: Record<OfficeKpi["rag"], { label: string; cls: string; stroke: s
   },
 };
 
-export function KpiTiles({ countryCode, kpis, accent, onOpenAsk }: Props) {
+export function KpiTiles({ countryCode, kpis, benchmarks, accent, onOpenAsk }: Props) {
   return (
     <section id="kpis" className="office-enter scroll-mt-24 space-y-3">
       <div className="flex items-center justify-between gap-2">
@@ -78,11 +81,12 @@ export function KpiTiles({ countryCode, kpis, accent, onOpenAsk }: Props) {
               k.latestValue !== null && k.target !== null && k.target !== 0
                 ? Math.max(0, Math.min(100, Math.round((k.latestValue / k.target) * 100)))
                 : null;
+            const pace = computeKpiPace(k, benchmarks);
 
             return (
               <div
                 key={k.id}
-                className="flex flex-col justify-between border border-line-200 bg-paper-0 p-4 transition-colors hover:border-ink-400"
+                className="office-panel flex flex-col justify-between border border-line-200 bg-paper-0 p-4 transition-colors hover:border-ink-400"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="text-xs font-medium leading-snug text-ink-900">{k.label}</p>
@@ -112,7 +116,7 @@ export function KpiTiles({ countryCode, kpis, accent, onOpenAsk }: Props) {
                   </div>
 
                   {pts.length >= 2 && (
-                    <div className="h-11 w-24 shrink-0" aria-hidden="true">
+                    <div className="office-glow h-11 w-24 shrink-0" aria-hidden="true">
                       <ResponsiveContainer width="100%" height="100%">
                         <AreaChart data={pts} margin={{ top: 2, right: 2, bottom: 2, left: 2 }}>
                           <Area
@@ -143,6 +147,29 @@ export function KpiTiles({ countryCode, kpis, accent, onOpenAsk }: Props) {
                     <span>{k.latestPeriod ?? "Latest"}</span>
                     {k.target !== null && <span>Target {k.target.toFixed(2)}</span>}
                   </div>
+                  {(pace.distanceLabel || pace.benchmarkRankLabel) && (
+                    <div className="flex flex-wrap items-center justify-between gap-1 border-t border-line-100 pt-1.5 font-mono text-[10px] tabular-nums">
+                      {pace.distanceLabel && (
+                        <Explain id="office.kpi_pace">
+                          <span
+                            className={
+                              pace.status === "off_pace"
+                                ? "text-[var(--signal-negative)]"
+                                : "text-[var(--signal-positive)]"
+                            }
+                          >
+                            {pace.distanceLabel}
+                            {pace.paceLabel && pace.status !== "met" ? ` · ${pace.paceLabel}` : ""}
+                          </span>
+                        </Explain>
+                      )}
+                      {pace.benchmarkRankLabel && (
+                        <span className="rounded bg-paper-100 px-1.5 py-0.5 text-[9px] text-ink-700">
+                          {pace.benchmarkRankLabel}
+                        </span>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             );

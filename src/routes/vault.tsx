@@ -8,7 +8,7 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
 import { SovereignDecisionCircuit } from "@/components/marketing/SovereignDecisionCircuit";
 import { Illustration } from "@/components/marketing/Illustration";
-import { SovereignVaultDiagram } from "@/components/vault/SovereignVaultDiagram";
+import { VaultDiagramTour } from "@/components/vault/VaultDiagramTour";
 import { TourPlayer } from "@/components/present/TourPlayer";
 import {
   VaultApprovalTimeline,
@@ -172,9 +172,7 @@ function VaultPage() {
             government-held server, private records, the Second Brain, and all calculations stay
             protected — and only findings approved by two named officials ever cross out.
           </p>
-          <div className="mt-10 overflow-x-auto">
-            <SovereignVaultDiagram className="mx-auto min-w-[760px] max-w-[1200px]" />
-          </div>
+          <VaultDiagramTour />
         </div>
       </section>
 

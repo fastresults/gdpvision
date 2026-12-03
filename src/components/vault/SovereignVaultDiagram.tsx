@@ -8,6 +8,15 @@ import {
 } from "@/components/present/second-brain-tooltips";
 import { cn } from "@/lib/utils";
 
+export type VaultTourStepId =
+  | "promise"
+  | "sources"
+  | "firewall"
+  | "private"
+  | "brain"
+  | "chambers"
+  | "gate";
+
 const W = 1600;
 const H = 760;
 const FW_X = 344;
@@ -52,7 +61,13 @@ function curve(x1: number, y1: number, x2: number, y2: number) {
   return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
 }
 
-export function SovereignVaultDiagram({ className }: { className?: string }) {
+export function SovereignVaultDiagram({
+  className,
+  activeStep = null,
+}: {
+  className?: string;
+  activeStep?: VaultTourStepId | null;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -82,6 +97,15 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
   const privY = (i: number) => 170 + (i * 450) / (PRIVATE_FEEDS.length - 1);
   const chamberY = (i: number) => 148 + i * 54;
 
+  const groupOpacity = (group: VaultTourStepId | "blocked" | "approved") => {
+    if (!activeStep || activeStep === "promise") return 1;
+    if (activeStep === group) return 1;
+    if (activeStep === "gate" && (group === "blocked" || group === "approved")) return 1;
+    if (group === "firewall") return 0.45;
+    return 0.25;
+  };
+  const firewallGlow = activeStep === "promise" || activeStep === "firewall";
+
   return (
     <div
       ref={ref}
@@ -108,53 +132,61 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
           </marker>
         </defs>
 
-        {/* ZONE 1 HEADER: OUTSIDE — PUBLIC GLOBAL SOURCES */}
-        <text x={24} y={44} fill="var(--ink-500)" fontSize="11" fontFamily="var(--font-mono)" letterSpacing="0.16em">
-          OUTSIDE · PUBLIC SOURCES
-        </text>
-        <text x={24} y={64} fill="var(--ink-700)" fontSize="12.5" fontFamily="var(--font-sans)">
-          Inbound only · nothing flows back
-        </text>
-
         {/* ZONE 2: SOVEREIGN FIREWALL PERIMETER */}
-        <rect
-          x={FW_X}
-          y={FW_Y}
-          width={FW_W}
-          height={FW_H}
-          rx={16}
-          fill="var(--paper-0)"
-          stroke="var(--ink-950)"
-          strokeWidth={2.2}
-        />
-        <rect
-          x={FW_X + 7}
-          y={FW_Y + 7}
-          width={FW_W - 14}
-          height={FW_H - 14}
-          rx={11}
-          fill="none"
-          stroke="var(--gold-500)"
-          strokeWidth={1.2}
-          strokeDasharray="6 6"
-        />
+        <g
+          id="vault-group-firewall"
+          style={{ opacity: groupOpacity("firewall"), transition: "opacity 400ms ease" }}
+        >
+          <rect
+            x={FW_X}
+            y={FW_Y}
+            width={FW_W}
+            height={FW_H}
+            rx={16}
+            fill="var(--paper-0)"
+            stroke={firewallGlow ? "var(--gold-500)" : "var(--ink-950)"}
+            strokeWidth={firewallGlow ? 3.4 : 2.2}
+          />
+          <rect
+            x={FW_X + 7}
+            y={FW_Y + 7}
+            width={FW_W - 14}
+            height={FW_H - 14}
+            rx={11}
+            fill="none"
+            stroke="var(--gold-500)"
+            strokeWidth={firewallGlow ? 1.8 : 1.2}
+            strokeDasharray="6 6"
+          />
 
-        {/* Firewall header bar */}
-        <g>
-          <rect x={FW_X + 24} y={FW_Y + 20} width={16} height={13} rx={2.5} fill="none" stroke="var(--gold-500)" strokeWidth={1.6} />
-          <path d={`M ${FW_X + 27.5} ${FW_Y + 20} v -3.5 a 4.5 4.5 0 0 1 9 0 v 3.5`} fill="none" stroke="var(--gold-500)" strokeWidth={1.6} />
-          <text x={FW_X + 50} y={FW_Y + 31} fill="var(--ink-950)" fontSize="12.5" fontWeight="600" fontFamily="var(--font-mono)" letterSpacing="0.14em">
-            SOVEREIGN FIREWALL · GOVERNMENT-HELD VAULT SERVER
-          </text>
-          <rect x={FW_RIGHT - 282} y={FW_Y + 14} width={258} height={26} rx={13} fill="var(--paper-50)" stroke="var(--line-200)" strokeWidth={1} />
-          <text x={FW_RIGHT - 153} y={FW_Y + 31} textAnchor="middle" fill="var(--ink-700)" fontSize="10.5" fontFamily="var(--font-mono)" letterSpacing="0.12em">
-            ON-PREMISES · ZERO EXTERNAL ACCESS
-          </text>
-          <line x1={FW_X + 24} y1={FW_Y + 52} x2={FW_RIGHT - 24} y2={FW_Y + 52} stroke="var(--line-200)" strokeWidth={1} />
+          {/* Firewall header bar */}
+          <g>
+            <rect x={FW_X + 24} y={FW_Y + 20} width={16} height={13} rx={2.5} fill="none" stroke="var(--gold-500)" strokeWidth={1.6} />
+            <path d={`M ${FW_X + 27.5} ${FW_Y + 20} v -3.5 a 4.5 4.5 0 0 1 9 0 v 3.5`} fill="none" stroke="var(--gold-500)" strokeWidth={1.6} />
+            <text x={FW_X + 50} y={FW_Y + 31} fill="var(--ink-950)" fontSize="12.5" fontWeight="600" fontFamily="var(--font-mono)" letterSpacing="0.14em">
+              SOVEREIGN FIREWALL · GOVERNMENT-HELD VAULT SERVER
+            </text>
+            <rect x={FW_RIGHT - 282} y={FW_Y + 14} width={258} height={26} rx={13} fill="var(--paper-50)" stroke="var(--line-200)" strokeWidth={1} />
+            <text x={FW_RIGHT - 153} y={FW_Y + 31} textAnchor="middle" fill="var(--ink-700)" fontSize="10.5" fontFamily="var(--font-mono)" letterSpacing="0.12em">
+              ON-PREMISES · ZERO EXTERNAL ACCESS
+            </text>
+            <line x1={FW_X + 24} y1={FW_Y + 52} x2={FW_RIGHT - 24} y2={FW_Y + 52} stroke="var(--line-200)" strokeWidth={1} />
+          </g>
         </g>
 
-        {/* PUBLIC SOURCES → INBOUND STREAMS CROSSING FIREWALL */}
-        {PUBLIC_SOURCES.map((source, i) => {
+        {/* ZONE 1: OUTSIDE — PUBLIC GLOBAL SOURCES & INBOUND STREAMS */}
+        <g
+          id="vault-group-sources"
+          style={{ opacity: groupOpacity("sources"), transition: "opacity 400ms ease" }}
+        >
+          <text x={24} y={44} fill="var(--ink-500)" fontSize="11" fontFamily="var(--font-mono)" letterSpacing="0.16em">
+            OUTSIDE · PUBLIC SOURCES
+          </text>
+          <text x={24} y={64} fill="var(--ink-700)" fontSize="12.5" fontFamily="var(--font-sans)">
+            Inbound only · nothing flows back
+          </text>
+
+          {PUBLIC_SOURCES.map((source, i) => {
           const y = pubY(i);
           const targetY = BRAIN_CY + (i - (PUBLIC_SOURCES.length - 1) / 2) * 14;
           const d = curve(278, y, BRAIN_CX - BRAIN_R - 14, targetY);
@@ -181,9 +213,14 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
               onFocus={showTip}
               onBlur={() => setTip(null)}
             >
-              <path d={d} fill="none" stroke="var(--line-200)" strokeWidth={1.25} />
+              <path
+                d={d}
+                fill="none"
+                stroke={activeStep === "sources" ? "var(--gold-500)" : "var(--line-200)"}
+                strokeWidth={activeStep === "sources" ? 1.8 : 1.25}
+              />
               {animate && (
-                <circle r={2.6} fill="var(--ink-700)">
+                <circle r={activeStep === "sources" ? 3.2 : 2.6} fill={activeStep === "sources" ? "var(--gold-500)" : "var(--ink-700)"}>
                   <animateMotion dur={`${4.4 + (i % 4) * 0.55}s`} repeatCount="indefinite" begin={`${(i * 0.35).toFixed(2)}s`} path={d} />
                 </circle>
               )}
@@ -202,8 +239,13 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
             INBOUND →
           </text>
         </g>
+        </g>
 
         {/* INSIDE COLUMN 1: PRIVATE SOVEREIGN DATA */}
+        <g
+          id="vault-group-private"
+          style={{ opacity: groupOpacity("private"), transition: "opacity 400ms ease" }}
+        >
         <text x={372} y={108} fill="var(--ink-500)" fontSize="10.5" fontFamily="var(--font-mono)" letterSpacing="0.15em">
           PRIVATE SOVEREIGN DATA
         </text>
@@ -255,9 +297,13 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
             </g>
           );
         })}
+        </g>
 
         {/* INSIDE COLUMN 2: SECOND BRAIN & LOCAL AI */}
-        <g>
+        <g
+          id="vault-group-brain"
+          style={{ opacity: groupOpacity("brain"), transition: "opacity 400ms ease" }}
+        >
           <rect
             x={BRAIN_CX - BRAIN_R - 22}
             y={BRAIN_CY - BRAIN_R - 86}
@@ -265,8 +311,8 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
             height={(BRAIN_R + 22) * 2 + 134}
             rx={14}
             fill="var(--paper-50)"
-            stroke="var(--ink-700)"
-            strokeWidth={1.3}
+            stroke={activeStep === "brain" ? "var(--gold-500)" : "var(--ink-700)"}
+            strokeWidth={activeStep === "brain" ? 2.4 : 1.3}
           />
           <text x={BRAIN_CX} y={BRAIN_CY - BRAIN_R - 58} textAnchor="middle" fill="var(--ink-950)" fontSize="11.5" fontWeight="600" fontFamily="var(--font-mono)" letterSpacing="0.14em">
             SECOND BRAIN &amp; LOCAL AI
@@ -283,6 +329,10 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
         </g>
 
         {/* INSIDE COLUMN 3: CHAMBER 01-10 OUTPUTS & INTERNAL REPORTS */}
+        <g
+          id="vault-group-chambers"
+          style={{ opacity: groupOpacity("chambers"), transition: "opacity 400ms ease" }}
+        >
         <text x={972} y={108} fill="var(--ink-500)" fontSize="10.5" fontFamily="var(--font-mono)" letterSpacing="0.15em">
           CHAMBER 01–10 OUTPUTS
         </text>
@@ -332,8 +382,13 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
             </g>
           );
         })}
+        </g>
 
         {/* OUTBOUND CONNECTOR THROUGH RELEASE GATE */}
+        <g
+          id="vault-group-gate"
+          style={{ opacity: groupOpacity("gate"), transition: "opacity 400ms ease" }}
+        >
         <path d={`M 1208 320 L ${FW_RIGHT + 62} 320`} fill="none" stroke="var(--gold-500)" strokeWidth={2} markerEnd="url(#vault-arrow-gold)" />
         <path d={curve(FW_RIGHT + 62, 320, 1372, 268)} fill="none" stroke="var(--gold-500)" strokeWidth={1.6} markerEnd="url(#vault-arrow-gold)" />
         <path d={curve(FW_RIGHT + 62, 320, 1372, 382)} fill="none" stroke="var(--gold-500)" strokeWidth={1.6} markerEnd="url(#vault-arrow-gold)" />
@@ -383,9 +438,12 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
             only
           </text>
         </g>
+        </g>
 
         {/* BLOCKED INDICATOR ON RIGHT FIREWALL WALL */}
         <g
+          id="vault-group-blocked"
+          style={{ opacity: groupOpacity("blocked"), transition: "opacity 400ms ease" }}
           tabIndex={0}
           role="button"
           aria-label="Blocked at firewall — raw rows, models and methods never exit"
@@ -428,6 +486,10 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
         </g>
 
         {/* ZONE 3: OUTSIDE RIGHT — APPROVED RELEASES */}
+        <g
+          id="vault-group-approved"
+          style={{ opacity: groupOpacity("approved"), transition: "opacity 400ms ease" }}
+        >
         <text x={1372} y={44} fill="var(--ink-500)" fontSize="11" fontFamily="var(--font-mono)" letterSpacing="0.16em">
           OUTSIDE · APPROVED ONLY
         </text>
@@ -468,18 +530,20 @@ export function SovereignVaultDiagram({ className }: { className?: string }) {
             </g>
           );
         })}
+        </g>
       </svg>
 
       {/* Interactive SignatureRing centered inside the Second Brain & Local AI box */}
       <Link
         to="/record"
         aria-label="Explore the live Second Brain record"
-        className="absolute flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
+        className="absolute flex items-center justify-center rounded-full transition-opacity duration-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500"
         style={{
           left: `${((BRAIN_CX - BRAIN_R) / W) * 100}%`,
           top: `${((BRAIN_CY - BRAIN_R) / H) * 100}%`,
           width: `${((BRAIN_R * 2) / W) * 100}%`,
           height: `${((BRAIN_R * 2) / H) * 100}%`,
+          opacity: groupOpacity("brain"),
         }}
         onMouseEnter={() =>
           setTip({

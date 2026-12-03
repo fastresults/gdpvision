@@ -1,5 +1,6 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Play, X } from "lucide-react";
 
 import { BriefingForm } from "@/components/marketing/BriefingForm";
 import { FloatingBackToTop } from "@/components/marketing/FloatingBackToTop";
@@ -7,6 +8,13 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
 import { SovereignDecisionCircuit } from "@/components/marketing/SovereignDecisionCircuit";
 import { Illustration } from "@/components/marketing/Illustration";
+import { TourPlayer } from "@/components/present/TourPlayer";
+import {
+  VaultApprovalTimeline,
+  VaultFlowDiagram,
+  VaultRolesStrip,
+  VaultWorryContrast,
+} from "@/components/vault/VaultBriefingVisuals";
 import foundationArt from "@/assets/illustrations/vault-foundation.jpg.asset.json";
 import boundaryArt from "@/assets/illustrations/vault-boundary.jpg.asset.json";
 import progressArt from "@/assets/illustrations/vault-progress.jpg.asset.json";
@@ -84,6 +92,14 @@ const SERVICE = [
 ];
 
 function VaultPage() {
+  const [tourOpen, setTourOpen] = useState(false);
+  const [isPresentMode, setIsPresentMode] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setIsPresentMode(params.get("present") === "1");
+  }, []);
+
   return (
     <MarketingShell>
       {/* HERO */}
@@ -97,7 +113,7 @@ function VaultPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> Sovereignty
           </Link>
           <div className="mt-8 grid gap-10 md:grid-cols-[1.15fr_1fr] md:items-center md:gap-14">
-            <div className="min-w-0">
+            <div className="min-w-0" data-tour-anchor="vault-hero">
               <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
                 Government-held data · National advantage
               </div>
@@ -116,6 +132,15 @@ function VaultPage() {
                 may be shared.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => setTourOpen(true)}
+                  className="btn-accent inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+                  aria-label="Play Sovereign Vault guided tour"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                  <span>Play tour</span>
+                </button>
                 <a href="#vault-briefing" className="btn-primary px-5 py-2.5 text-xs">
                   Request a briefing on the Vault
                 </a>
@@ -124,7 +149,7 @@ function VaultPage() {
                 </Link>
               </div>
             </div>
-            <div className="flex min-w-0 justify-center md:justify-end">
+            <div className="flex min-w-0 justify-center md:justify-end" data-tour-anchor="vault-circuit">
               <SovereignDecisionCircuit />
             </div>
           </div>
@@ -134,7 +159,7 @@ function VaultPage() {
       {/* WHAT ARRIVES */}
       <section className="border-b border-line-200">
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1fr_1.2fr] md:gap-16 md:px-10 md:py-24">
-          <div className="min-w-0">
+          <div className="min-w-0" data-tour-anchor="vault-foundation">
             <SectionHeader
               eyebrow="The national foundation"
               title="A secure foundation for better national decisions."
@@ -154,6 +179,7 @@ function VaultPage() {
               country’s deployment specification. The purpose is simple: make valuable information
               useful without surrendering control of it.
             </p>
+            {isPresentMode ? <VaultWorryContrast /> : null}
           </div>
         </div>
       </section>
@@ -166,7 +192,8 @@ function VaultPage() {
             title="Use more data. Share only what government approves."
           />
           <Illustration src={boundaryArt.url} variant="rule" className="mx-auto mt-8" />
-          <div className="mt-8 grid gap-8 md:grid-cols-3">
+          {isPresentMode ? <VaultFlowDiagram /> : null}
+          <div className="mt-8 grid gap-8 md:grid-cols-3" data-tour-anchor="vault-rules">
             {RULES.map((r, i) => (
               <div key={r.head} className="border-t-2 border-gold-500 pt-5">
                 <div className={MICRO}>{String(i + 1).padStart(2, "0")}</div>
@@ -181,7 +208,7 @@ function VaultPage() {
       {/* WHY IT MOVES GDP */}
       <section className="border-b border-line-200">
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1fr_1.2fr] md:gap-16 md:px-10 md:py-24">
-          <div className="min-w-0">
+          <div className="min-w-0" data-tour-anchor="vault-advantage">
             <SectionHeader
               eyebrow="The economic advantage"
               title="Act sooner. Invest more wisely. Build progress that lasts."
@@ -205,12 +232,17 @@ function VaultPage() {
             <Illustration src={progressArt.url} variant="aside" />
           </div>
         </div>
+        {isPresentMode ? (
+          <div className="mx-auto max-w-[1280px] px-5 pb-14 sm:px-6 md:px-10">
+            <VaultRolesStrip />
+          </div>
+        ) : null}
       </section>
 
       {/* SECURITY */}
       <section className="border-b border-line-200">
         <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1fr_1.2fr] md:gap-16 md:px-10 md:py-24">
-          <div className="min-w-0">
+          <div className="min-w-0" data-tour-anchor="vault-security-intro">
             <SectionHeader
               eyebrow="Security you can inspect"
               title="Protect national trust—and the freedom to act."
@@ -218,7 +250,7 @@ function VaultPage() {
             />
             <Illustration src={custodyArt.url} variant="aside" className="mt-8" />
           </div>
-          <ul className="divide-y divide-line-200 border-y border-line-200">
+          <ul className="divide-y divide-line-200 border-y border-line-200" data-tour-anchor="vault-security-list">
             {SECURITY.map((s) => (
               <li key={s} className="py-4 text-[15px] leading-relaxed text-ink-700">
                 {s}
@@ -241,7 +273,7 @@ function VaultPage() {
               <Illustration src={workbenchArt.url} variant="aside" />
             </div>
           </div>
-          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-tour-anchor="vault-service-steps">
             {SERVICE.map((s, i) => (
               <div key={s.head} className="border-t border-line-200 pt-5">
                 <div className={MICRO}>0{i + 1}</div>
@@ -250,12 +282,16 @@ function VaultPage() {
               </div>
             ))}
           </div>
+          {isPresentMode ? <VaultApprovalTimeline /> : null}
         </div>
       </section>
 
       {/* BRIEFING */}
       <section id="vault-briefing" className="border-b border-line-200">
-        <div className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1fr_1.2fr] md:gap-16 md:px-10 md:py-24">
+        <div
+          className="mx-auto grid max-w-[1280px] gap-10 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1fr_1.2fr] md:gap-16 md:px-10 md:py-24"
+          data-tour-anchor="vault-briefing-cta"
+        >
           <div className="min-w-0">
             <SectionHeader
               eyebrow="Request a briefing"
@@ -274,6 +310,41 @@ function VaultPage() {
           and are confirmed in each country’s agreed project specification.
         </p>
       </div>
+      {tourOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/70 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Sovereign Vault guided tour"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setTourOpen(false);
+          }}
+        >
+          <div className="relative w-full max-w-5xl overflow-hidden border border-line-200 bg-paper-0 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-line-200 px-4 py-3">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-600">
+                The Sovereign Vault · Your Data Never Leaves Home · Guided Tour
+              </span>
+              <button
+                type="button"
+                onClick={() => setTourOpen(false)}
+                className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
+                aria-label="Close tour"
+              >
+                <X className="h-4 w-4" aria-hidden />
+                <span>Close</span>
+              </button>
+            </div>
+            <div className="p-3 sm:p-5">
+              <TourPlayer
+                cardKey="present:vault"
+                livePath="/vault"
+                title="The Sovereign Vault — Your Data Never Leaves Home"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
       <FloatingBackToTop />
     </MarketingShell>
   );

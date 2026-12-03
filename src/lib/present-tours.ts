@@ -392,6 +392,45 @@ export const PRESENT_TOUR_CATALOG: readonly PresentTourCatalogEntry[] = [
       },
     },
   },
+  {
+    cardKey: "present:vault",
+    section: "sovereignty",
+    label: "The Sovereign Vault · Your Data Never Leaves Home",
+    routePattern: "/vault",
+    defaultScript: {
+      hook: "In 2026, Antigua and Barbuda launched its Digital Transformation Strategy through 2030 alongside its first Government Cyber Incident Response Team—calling for a culture of trust in every digital system.",
+      steps: [
+        {
+          title: "The moment · Trust & speed together",
+          target: "vault-hero",
+          press: "Explore the Sovereign Vault",
+          result: "Shows how government keeps private records on premises while acting faster.",
+          narration: "Instead of choosing between speed and security, the Sovereign Vault gives your government both, right on your own premises.",
+        },
+        {
+          title: "Three clear boundaries",
+          target: "vault-rules",
+          press: "Inspect the three boundaries",
+          result: "Private records stay inside, public data comes in, only approved findings go out.",
+          narration: "Private records stay inside, public data comes in, and only findings approved by two named officials go out.",
+        },
+        {
+          title: "Security you can inspect",
+          target: "vault-security-list",
+          press: "Review the six safeguards",
+          result: "Government-held keys, no inbound connections, local AI, and tamper-resistant audit trail.",
+          narration: "Instead of trusting a black box, your ICT and cybersecurity teams inspect every safeguard.",
+        },
+      ],
+      outcome: "Your government uses more of its national data while keeping every private record safely at home.",
+      voiceover: {
+        presetId: "bright-advisor",
+        model: TOUR_VOICE_PRESETS[1]!.model,
+        voice: TOUR_VOICE_PRESETS[1]!.voice,
+        direction: TOUR_VOICE_PRESETS[1]!.direction,
+      },
+    },
+  },
 ];
 
 export function getCatalogEntry(cardKey: string): PresentTourCatalogEntry | undefined {

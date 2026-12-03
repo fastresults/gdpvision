@@ -163,6 +163,8 @@ import { Route as AuthenticatedAdminCountriesCodeStandardsRouteImport } from './
 import { Route as AuthenticatedAdminCountriesCodeStudioRouteImport } from './routes/_authenticated/admin/countries.$code.studio'
 import { Route as AuthenticatedAdminCountriesCodeVizRouteImport } from './routes/_authenticated/admin/countries.$code.viz'
 import { Route as AuthenticatedConsoleCodeChamberChamberRouteImport } from './routes/_authenticated/console.$code.chamber.$chamber'
+import { Route as AuthenticatedConsoleCodeOfficeIndexRouteImport } from './routes/_authenticated/console.$code.office.index'
+import { Route as AuthenticatedConsoleCodeOfficeMinistryRouteImport } from './routes/_authenticated/console.$code.office.$ministry'
 import { Route as AuthenticatedConsoleCodeRequestNewRouteImport } from './routes/_authenticated/console.$code.request.new'
 import { Route as AuthenticatedConsoleCodeRequestsIndexRouteImport } from './routes/_authenticated/console.$code.requests.index'
 import { Route as AuthenticatedConsoleCodeRequestsIdRouteImport } from './routes/_authenticated/console.$code.requests.$id'
@@ -1078,6 +1080,18 @@ const AuthenticatedConsoleCodeChamberChamberRoute =
     path: '/$code/chamber/$chamber',
     getParentRoute: () => AuthenticatedConsoleRoute,
   } as any)
+const AuthenticatedConsoleCodeOfficeIndexRoute =
+  AuthenticatedConsoleCodeOfficeIndexRouteImport.update({
+    id: '/$code/office/',
+    path: '/$code/office/',
+    getParentRoute: () => AuthenticatedConsoleRoute,
+  } as any)
+const AuthenticatedConsoleCodeOfficeMinistryRoute =
+  AuthenticatedConsoleCodeOfficeMinistryRouteImport.update({
+    id: '/$code/office/$ministry',
+    path: '/$code/office/$ministry',
+    getParentRoute: () => AuthenticatedConsoleRoute,
+  } as any)
 const AuthenticatedConsoleCodeRequestNewRoute =
   AuthenticatedConsoleCodeRequestNewRouteImport.update({
     id: '/$code/request/new',
@@ -1508,11 +1522,13 @@ export interface FileRoutesByFullPath {
   '/admin/countries/$code/studio': typeof AuthenticatedAdminCountriesCodeStudioRouteWithChildren
   '/admin/countries/$code/viz': typeof AuthenticatedAdminCountriesCodeVizRoute
   '/console/$code/chamber/$chamber': typeof AuthenticatedConsoleCodeChamberChamberRoute
+  '/console/$code/office/$ministry': typeof AuthenticatedConsoleCodeOfficeMinistryRoute
   '/console/$code/request/new': typeof AuthenticatedConsoleCodeRequestNewRoute
   '/console/$code/requests/$id': typeof AuthenticatedConsoleCodeRequestsIdRoute
   '/api/public/v2/events/$slug': typeof ApiPublicV2EventsSlugRouteWithChildren
   '/api/public/v2/events/series': typeof ApiPublicV2EventsSeriesRoute
   '/api/public/v2/indices/$index': typeof ApiPublicV2IndicesIndexRoute
+  '/console/$code/office/': typeof AuthenticatedConsoleCodeOfficeIndexRoute
   '/console/$code/requests/': typeof AuthenticatedConsoleCodeRequestsIndexRoute
   '/admin/countries/$code/egov/$prdId': typeof AuthenticatedAdminCountriesCodeEgovPrdIdRoute
   '/admin/countries/$code/investments/$id': typeof AuthenticatedAdminCountriesCodeInvestmentsIdRouteWithChildren
@@ -1698,11 +1714,13 @@ export interface FileRoutesByTo {
   '/admin/countries/$code/standards': typeof AuthenticatedAdminCountriesCodeStandardsRoute
   '/admin/countries/$code/viz': typeof AuthenticatedAdminCountriesCodeVizRoute
   '/console/$code/chamber/$chamber': typeof AuthenticatedConsoleCodeChamberChamberRoute
+  '/console/$code/office/$ministry': typeof AuthenticatedConsoleCodeOfficeMinistryRoute
   '/console/$code/request/new': typeof AuthenticatedConsoleCodeRequestNewRoute
   '/console/$code/requests/$id': typeof AuthenticatedConsoleCodeRequestsIdRoute
   '/api/public/v2/events/$slug': typeof ApiPublicV2EventsSlugRouteWithChildren
   '/api/public/v2/events/series': typeof ApiPublicV2EventsSeriesRoute
   '/api/public/v2/indices/$index': typeof ApiPublicV2IndicesIndexRoute
+  '/console/$code/office': typeof AuthenticatedConsoleCodeOfficeIndexRoute
   '/console/$code/requests': typeof AuthenticatedConsoleCodeRequestsIndexRoute
   '/admin/countries/$code/egov/$prdId': typeof AuthenticatedAdminCountriesCodeEgovPrdIdRoute
   '/admin/countries/$code/investments/$id': typeof AuthenticatedAdminCountriesCodeInvestmentsIdRouteWithChildren
@@ -1901,11 +1919,13 @@ export interface FileRoutesById {
   '/_authenticated/admin/countries/$code/studio': typeof AuthenticatedAdminCountriesCodeStudioRouteWithChildren
   '/_authenticated/admin/countries/$code/viz': typeof AuthenticatedAdminCountriesCodeVizRoute
   '/_authenticated/console/$code/chamber/$chamber': typeof AuthenticatedConsoleCodeChamberChamberRoute
+  '/_authenticated/console/$code/office/$ministry': typeof AuthenticatedConsoleCodeOfficeMinistryRoute
   '/_authenticated/console/$code/request/new': typeof AuthenticatedConsoleCodeRequestNewRoute
   '/_authenticated/console/$code/requests/$id': typeof AuthenticatedConsoleCodeRequestsIdRoute
   '/api/public/v2/events/$slug': typeof ApiPublicV2EventsSlugRouteWithChildren
   '/api/public/v2/events/series': typeof ApiPublicV2EventsSeriesRoute
   '/api/public/v2/indices/$index': typeof ApiPublicV2IndicesIndexRoute
+  '/_authenticated/console/$code/office/': typeof AuthenticatedConsoleCodeOfficeIndexRoute
   '/_authenticated/console/$code/requests/': typeof AuthenticatedConsoleCodeRequestsIndexRoute
   '/_authenticated/admin/countries/$code/egov_/$prdId': typeof AuthenticatedAdminCountriesCodeEgovPrdIdRoute
   '/_authenticated/admin/countries/$code/investments/$id': typeof AuthenticatedAdminCountriesCodeInvestmentsIdRouteWithChildren
@@ -2104,11 +2124,13 @@ export interface FileRouteTypes {
     | '/admin/countries/$code/studio'
     | '/admin/countries/$code/viz'
     | '/console/$code/chamber/$chamber'
+    | '/console/$code/office/$ministry'
     | '/console/$code/request/new'
     | '/console/$code/requests/$id'
     | '/api/public/v2/events/$slug'
     | '/api/public/v2/events/series'
     | '/api/public/v2/indices/$index'
+    | '/console/$code/office/'
     | '/console/$code/requests/'
     | '/admin/countries/$code/egov/$prdId'
     | '/admin/countries/$code/investments/$id'
@@ -2294,11 +2316,13 @@ export interface FileRouteTypes {
     | '/admin/countries/$code/standards'
     | '/admin/countries/$code/viz'
     | '/console/$code/chamber/$chamber'
+    | '/console/$code/office/$ministry'
     | '/console/$code/request/new'
     | '/console/$code/requests/$id'
     | '/api/public/v2/events/$slug'
     | '/api/public/v2/events/series'
     | '/api/public/v2/indices/$index'
+    | '/console/$code/office'
     | '/console/$code/requests'
     | '/admin/countries/$code/egov/$prdId'
     | '/admin/countries/$code/investments/$id'
@@ -2496,11 +2520,13 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/countries/$code/studio'
     | '/_authenticated/admin/countries/$code/viz'
     | '/_authenticated/console/$code/chamber/$chamber'
+    | '/_authenticated/console/$code/office/$ministry'
     | '/_authenticated/console/$code/request/new'
     | '/_authenticated/console/$code/requests/$id'
     | '/api/public/v2/events/$slug'
     | '/api/public/v2/events/series'
     | '/api/public/v2/indices/$index'
+    | '/_authenticated/console/$code/office/'
     | '/_authenticated/console/$code/requests/'
     | '/_authenticated/admin/countries/$code/egov_/$prdId'
     | '/_authenticated/admin/countries/$code/investments/$id'
@@ -3672,6 +3698,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConsoleCodeChamberChamberRouteImport
       parentRoute: typeof AuthenticatedConsoleRoute
     }
+    '/_authenticated/console/$code/office/': {
+      id: '/_authenticated/console/$code/office/'
+      path: '/$code/office'
+      fullPath: '/console/$code/office/'
+      preLoaderRoute: typeof AuthenticatedConsoleCodeOfficeIndexRouteImport
+      parentRoute: typeof AuthenticatedConsoleRoute
+    }
+    '/_authenticated/console/$code/office/$ministry': {
+      id: '/_authenticated/console/$code/office/$ministry'
+      path: '/$code/office/$ministry'
+      fullPath: '/console/$code/office/$ministry'
+      preLoaderRoute: typeof AuthenticatedConsoleCodeOfficeMinistryRouteImport
+      parentRoute: typeof AuthenticatedConsoleRoute
+    }
     '/_authenticated/console/$code/request/new': {
       id: '/_authenticated/console/$code/request/new'
       path: '/$code/request/new'
@@ -4471,8 +4511,10 @@ interface AuthenticatedConsoleRouteChildren {
   AuthenticatedConsoleCodeStudyRoute: typeof AuthenticatedConsoleCodeStudyRoute
   AuthenticatedConsoleCodeIndexRoute: typeof AuthenticatedConsoleCodeIndexRoute
   AuthenticatedConsoleCodeChamberChamberRoute: typeof AuthenticatedConsoleCodeChamberChamberRoute
+  AuthenticatedConsoleCodeOfficeMinistryRoute: typeof AuthenticatedConsoleCodeOfficeMinistryRoute
   AuthenticatedConsoleCodeRequestNewRoute: typeof AuthenticatedConsoleCodeRequestNewRoute
   AuthenticatedConsoleCodeRequestsIdRoute: typeof AuthenticatedConsoleCodeRequestsIdRoute
+  AuthenticatedConsoleCodeOfficeIndexRoute: typeof AuthenticatedConsoleCodeOfficeIndexRoute
   AuthenticatedConsoleCodeRequestsIndexRoute: typeof AuthenticatedConsoleCodeRequestsIndexRoute
 }
 
@@ -4484,10 +4526,14 @@ const AuthenticatedConsoleRouteChildren: AuthenticatedConsoleRouteChildren = {
   AuthenticatedConsoleCodeIndexRoute: AuthenticatedConsoleCodeIndexRoute,
   AuthenticatedConsoleCodeChamberChamberRoute:
     AuthenticatedConsoleCodeChamberChamberRoute,
+  AuthenticatedConsoleCodeOfficeMinistryRoute:
+    AuthenticatedConsoleCodeOfficeMinistryRoute,
   AuthenticatedConsoleCodeRequestNewRoute:
     AuthenticatedConsoleCodeRequestNewRoute,
   AuthenticatedConsoleCodeRequestsIdRoute:
     AuthenticatedConsoleCodeRequestsIdRoute,
+  AuthenticatedConsoleCodeOfficeIndexRoute:
+    AuthenticatedConsoleCodeOfficeIndexRoute,
   AuthenticatedConsoleCodeRequestsIndexRoute:
     AuthenticatedConsoleCodeRequestsIndexRoute,
 }

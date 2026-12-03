@@ -2229,6 +2229,27 @@
   letter-spacing: -0.01em;
   line-height: 0.88;
 }
+
+@keyframes officeFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.office-enter {
+  animation: officeFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .office-enter {
+    animation: none;
+  }
+}
 @utility ev-btn {
   display: inline-flex;
   align-items: center;

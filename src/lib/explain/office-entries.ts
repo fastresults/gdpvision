@@ -41,6 +41,14 @@ const ENTRIES: Array<Rationale<Record<string, number | string | undefined>>> = [
     short: "Count of recent media items and communications drafts linked to this ministry.",
     basis: "Chamber 05 National Confidence & Communications radar and library.",
   },
+  {
+    key: "office.health_score",
+    title: "Ministry Health Score",
+    short: "Combined 0–100 pulse of KPI performance, mandate pledge delivery, and 30-day press tone.",
+    formula: "45% KPI status + 35% pledges on track + 20% press pulse (re-normalised when a dimension has no records).",
+    basis: "Chambers 01 (Ledger), 08 (Mandate Delivery), and 05 (Signal Radar).",
+    caveat: "Summarises recorded status for rapid triage; open each section for underlying evidence.",
+  },
 ];
 
 registerRationales(ENTRIES as Array<Rationale<never>>);

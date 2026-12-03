@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, ExternalLink } from "lucide-react";
 import { LIVE_COLOUR_BG, LIVE_COLOUR_TEXT, type LiveEventSite } from "@/lib/events/live-sites";
 import { LiveSiteGlyph } from "@/components/events/LiveEventStage";
 import { cn } from "@/lib/utils";
@@ -59,11 +59,13 @@ function RibbonCard({
   onSelect: (slug: string) => void;
 }) {
   return (
-    <button
-      type="button"
+    <a
+      href={site.url}
+      target="_blank"
+      rel="noopener noreferrer"
       onClick={() => onSelect(site.slug)}
-      aria-pressed={active}
-      aria-label={`Preview ${site.title} (${site.domain})`}
+      aria-current={active ? "true" : undefined}
+      aria-label={`Open ${site.title} (${site.domain}) in a new tab`}
       className={cn(
         "group flex w-[244px] shrink-0 flex-col gap-2 rounded-2xl border-4 border-ev-ink p-2.5 text-left transition-transform duration-200 motion-reduce:transition-none",
         active
@@ -84,11 +86,14 @@ function RibbonCard({
         </span>
         <div className="min-w-0 flex-1">
           <div className="ev-display truncate text-[19px] leading-none">{site.title}</div>
-          <div className="truncate text-[11px] font-semibold opacity-75">{site.domain}</div>
+          <div className="flex items-center gap-1 text-[11px] font-semibold opacity-75">
+            <span className="truncate">{site.domain}</span>
+            <ExternalLink size={11} className="shrink-0" aria-hidden />
+          </div>
         </div>
         {active && <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ev-ink bg-ev-coral" aria-hidden />}
       </div>
-    </button>
+    </a>
   );
 }
 
@@ -112,7 +117,7 @@ export function LiveEventRibbon({
           <span className="h-2.5 w-2.5 rounded-full bg-ev-coral" aria-hidden />
           <span className="ev-display text-[22px] tracking-wide text-ev-mango">Live summit stream</span>
           <span className="hidden text-[12px] font-semibold text-ev-paper/75 sm:inline">
-            Hover to pause · Click any summit to load
+            Hover to pause · Click any summit to open its site
           </span>
         </div>
         <div className="flex items-center gap-2">

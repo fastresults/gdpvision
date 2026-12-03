@@ -8225,6 +8225,127 @@ export type Database = {
           },
         ]
       }
+      office_task_events: {
+        Row: {
+          actor_id: string | null
+          country_code: string
+          created_at: string
+          detail: NonNullable<Json>
+          event_type: string
+          id: string
+          ministry_id: string
+          task_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          country_code: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type: string
+          id?: string
+          ministry_id: string
+          task_id: string
+        }
+        Update: {
+          actor_id?: string | null
+          country_code?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type?: string
+          id?: string
+          ministry_id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_task_events_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "office_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_tasks: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          chamber: string
+          country_code: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          ministry_id: string
+          output_ref: string | null
+          plan_summary: string | null
+          request_text: string
+          requires_approval: boolean
+          result_payload: NonNullable<Json>
+          result_summary: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          chamber: string
+          country_code: string
+          created_at?: string
+          created_by: string
+          id?: string
+          kind: string
+          ministry_id: string
+          output_ref?: string | null
+          plan_summary?: string | null
+          request_text: string
+          requires_approval?: boolean
+          result_payload?: NonNullable<Json>
+          result_summary?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          chamber?: string
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          ministry_id?: string
+          output_ref?: string | null
+          plan_summary?: string | null
+          request_text?: string
+          requires_approval?: boolean
+          result_payload?: NonNullable<Json>
+          result_summary?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_tasks_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "office_tasks_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       onboarding_citations: {
         Row: {
           created_at: string

@@ -7,6 +7,7 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import type { Plugin } from "vite";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
+import { liveVoiceDev } from "./live-vite-plugin";
 
 // Some build environments inject `define` entries shaped like
 // `(globalThis.process.env.X ?? ("fallback"))`. esbuild rejects any define value that is
@@ -38,7 +39,7 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [stripInvalidDefines, mcpPlugin()],
+    plugins: [stripInvalidDefines, mcpPlugin(), liveVoiceDev()],
     // Pre-bundle deps Vite otherwise discovers late; a mid-session re-optimise leaves open tabs
     // with two React copies ("Cannot read properties of null (reading 'use')" → blank screen).
     optimizeDeps: {

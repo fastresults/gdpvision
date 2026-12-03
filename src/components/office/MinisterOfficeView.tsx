@@ -1,9 +1,14 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import { useState } from "react";
 
+import { ChamberDock } from "@/components/office/ChamberDock";
+import { ChiefOfStaffPanel } from "@/components/office/ChiefOfStaffPanel";
 import { MinisterWorkbench, type WorkbenchTab } from "@/components/office/MinisterWorkbench";
 import { OfficeThemeToggle } from "@/components/office/OfficeThemeToggle";
+import { WorkBoardPanel } from "@/components/office/WorkBoardPanel";
 import { BriefAndPledges } from "@/components/office/sections/BriefAndPledges";
 import { HeroBand } from "@/components/office/sections/HeroBand";
 import { KpiTiles } from "@/components/office/sections/KpiTiles";
@@ -17,10 +22,16 @@ import "@/lib/explain/office-entries";
 import { computeMinistryHealth, pickMinistryAccent } from "@/lib/office/health-score";
 import type { MinisterOfficePayload } from "@/lib/office/office.functions";
 import { computeWeeklyDecisions } from "@/lib/office/priorities";
+import {
+  approveOfficeTask,
+  cancelOfficeTask,
+  listOfficeTasks,
+} from "@/lib/office/tasks.functions";
 import type { OfficeTheme } from "@/lib/office/theme.functions";
 
 const JUMP_LINKS = [
-  { href: "#brief", label: "Brief" },
+  { href: "#agent", label: "Chief of Staff" },
+  { href: "#evidence", label: "Evidence" },
   { href: "#kpis", label: "KPIs" },
   { href: "#pledges", label: "Pledges" },
   { href: "#investment", label: "Investment" },
@@ -34,10 +45,47 @@ export function MinisterOfficeView({
   office: MinisterOfficePayload;
   initialTheme?: OfficeTheme;
 }) {
-  const [wbOpen, setWbOpen] = useState(true);
+  const queryClient = useQueryClient();
+  const fetchTasks = useServerFn(listOfficeTasks);
+  const approveTask = useServerFn(approveOfficeTask);
+  const cancelTask = useServerFn(cancelOfficeTask);
+
+  const [wbOpen, setWbOpen] = useState(false);
   const [wbTab, setWbTab] = useState<WorkbenchTab>("ask");
   const [shockPct, setShockPct] = useState(5);
   const [theme, setTheme] = useState<OfficeTheme>(initialTheme);
+  const [busyTaskId, setBusyTaskId] = useState<string | null>(null);
+
+  const tasksQueryKey = ["office-tasks", office.countryCode, office.ministry.id] as const;
+  const { data: tasks = [], isLoading: tasksLoading } = useQuery({
+    queryKey: tasksQueryKey,
+    queryFn: () =>
+      fetchTasks({ data: { countryCode: office.countryCode, ministryId: office.ministry.id } }),
+  });
+
+  const refreshTasks = () => {
+    void queryClient.invalidateQueries({ queryKey: tasksQueryKey });
+  };
+
+  const handleApproveTask = async (taskId: string) => {
+    setBusyTaskId(taskId);
+    try {
+      await approveTask({ data: { taskId } });
+      refreshTasks();
+    } finally {
+      setBusyTaskId(null);
+    }
+  };
+
+  const handleCancelTask = async (taskId: string) => {
+    setBusyTaskId(taskId);
+    try {
+      await cancelTask({ data: { taskId } });
+      refreshTasks();
+    } finally {
+      setBusyTaskId(null);
+    }
+  };
 
   const openWorkbench = (tab: WorkbenchTab) => {
     setWbTab(tab);
@@ -98,7 +146,33 @@ export function MinisterOfficeView({
 
       <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1 space-y-6">
-          <WeeklyDecisionsStrip items={weeklyDecisions} onOpenWorkbench={openWorkbench} />
+          {/* AI-FIRST CHIEF OF STAFF + WORK BOARD + CHAMBER DOCK */}
+          <section id="agent" className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+            <div className="xl:col-span-6">
+              <ChiefOfStaffPanel
+                office={office}
+                urgentCount={
+                  weeklyDecisions.length +
+                  tasks.filter((t) => t.status === "awaiting_approval").length
+                }
+                onTasksChanged={refreshTasks}
+              />
+            </div>
+            <div className="space-y-4 xl:col-span-6">
+              <WorkBoardPanel
+                tasks={tasks}
+                loading={tasksLoading}
+                busyTaskId={busyTaskId}
+                onApprove={(id) => void handleApproveTask(id)}
+                onCancel={(id) => void handleCancelTask(id)}
+              />
+              <ChamberDock countryCode={office.countryCode} ministrySlug={office.ministry.slug} />
+            </div>
+          </section>
+
+          <div id="evidence">
+            <WeeklyDecisionsStrip items={weeklyDecisions} onOpenWorkbench={openWorkbench} />
+          </div>
 
           <HeroBand
             office={office}

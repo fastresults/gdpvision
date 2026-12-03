@@ -428,6 +428,13 @@
       "when": 1796325409070,
       "tag": "0060_create_ministry_assignments",
       "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "7",
+      "when": 1796332528508,
+      "tag": "0061_create_office_tasks_and_events",
+      "breakpoints": true
     }
   ]
 }

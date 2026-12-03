@@ -38,7 +38,13 @@ function curve(x1: number, y1: number, x2: number, y2: number) {
   return `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
 }
 
-export function SecondBrainFeed({ className }: { className?: string }) {
+export function SecondBrainFeed({
+  className,
+  context = "present",
+}: {
+  className?: string;
+  context?: "present" | "vault";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [on, setOn] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -532,42 +538,85 @@ export function SecondBrainFeed({ className }: { className?: string }) {
         </div>
       </div>
 
-      {/* Clickable overlay for The Vault AI data server */}
-      <Link
-        to="/vault"
-        aria-label="Open The Vault — In-Country AI Data Server"
-        className="absolute rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
-        style={{
-          left: `${(vaultX / W) * 100}%`,
-          top: `${(vaultY / H) * 100}%`,
-          width: `${(vaultW / W) * 100}%`,
-          height: `${(vaultH / H) * 100}%`,
-        }}
-        onMouseEnter={() =>
-          setTip({
-            eyebrow: VAULT_DETAIL.subtitle,
-            title: VAULT_DETAIL.title,
-            body: VAULT_DETAIL.summary,
-            footer: VAULT_DETAIL.cta,
-            xPct: ((vaultX - 16) / W) * 100,
-            yPct: (CY / H) * 100,
-            side: "left",
-          })
-        }
-        onMouseLeave={() => setTip(null)}
-        onFocus={() =>
-          setTip({
-            eyebrow: VAULT_DETAIL.subtitle,
-            title: VAULT_DETAIL.title,
-            body: VAULT_DETAIL.summary,
-            footer: VAULT_DETAIL.cta,
-            xPct: ((vaultX - 16) / W) * 100,
-            yPct: (CY / H) * 100,
-            side: "left",
-          })
-        }
-        onBlur={() => setTip(null)}
-      />
+      {/* Overlay for The Vault AI data server */}
+      {context === "vault" ? (
+        <div
+          role="region"
+          tabIndex={0}
+          aria-label="The Vault — In-Country AI Data Server (current page)"
+          className="absolute rounded-lg ring-2 ring-gold-500/80 ring-offset-2 ring-offset-paper-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+          style={{
+            left: `${(vaultX / W) * 100}%`,
+            top: `${(vaultY / H) * 100}%`,
+            width: `${(vaultW / W) * 100}%`,
+            height: `${(vaultH / H) * 100}%`,
+          }}
+          onMouseEnter={() =>
+            setTip({
+              eyebrow: VAULT_DETAIL.subtitle,
+              title: VAULT_DETAIL.title,
+              body: VAULT_DETAIL.summary,
+              footer: "You are here — Sovereign Vault",
+              xPct: ((vaultX - 16) / W) * 100,
+              yPct: (CY / H) * 100,
+              side: "left",
+            })
+          }
+          onMouseLeave={() => setTip(null)}
+          onFocus={() =>
+            setTip({
+              eyebrow: VAULT_DETAIL.subtitle,
+              title: VAULT_DETAIL.title,
+              body: VAULT_DETAIL.summary,
+              footer: "You are here — Sovereign Vault",
+              xPct: ((vaultX - 16) / W) * 100,
+              yPct: (CY / H) * 100,
+              side: "left",
+            })
+          }
+          onBlur={() => setTip(null)}
+        >
+          <span className="pointer-events-none absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-gold-500 px-2 py-0.5 font-mono text-[9px] font-medium uppercase tracking-[0.14em] text-ink-950 shadow-sm">
+            You are here
+          </span>
+        </div>
+      ) : (
+        <Link
+          to="/vault"
+          aria-label="Open The Vault — In-Country AI Data Server"
+          className="absolute rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500"
+          style={{
+            left: `${(vaultX / W) * 100}%`,
+            top: `${(vaultY / H) * 100}%`,
+            width: `${(vaultW / W) * 100}%`,
+            height: `${(vaultH / H) * 100}%`,
+          }}
+          onMouseEnter={() =>
+            setTip({
+              eyebrow: VAULT_DETAIL.subtitle,
+              title: VAULT_DETAIL.title,
+              body: VAULT_DETAIL.summary,
+              footer: VAULT_DETAIL.cta,
+              xPct: ((vaultX - 16) / W) * 100,
+              yPct: (CY / H) * 100,
+              side: "left",
+            })
+          }
+          onMouseLeave={() => setTip(null)}
+          onFocus={() =>
+            setTip({
+              eyebrow: VAULT_DETAIL.subtitle,
+              title: VAULT_DETAIL.title,
+              body: VAULT_DETAIL.summary,
+              footer: VAULT_DETAIL.cta,
+              xPct: ((vaultX - 16) / W) * 100,
+              yPct: (CY / H) * 100,
+              side: "left",
+            })
+          }
+          onBlur={() => setTip(null)}
+        />
+      )}
 
       {/* Floating data-detail tooltip */}
       {tip && (

@@ -8,6 +8,7 @@ import { MarketingShell } from "@/components/marketing/MarketingShell";
 import { SectionHeader } from "@/components/marketing/SectionHeader";
 import { SovereignDecisionCircuit } from "@/components/marketing/SovereignDecisionCircuit";
 import { Illustration } from "@/components/marketing/Illustration";
+import { SecondBrainFeed } from "@/components/present/SecondBrainFeed";
 import { TourPlayer } from "@/components/present/TourPlayer";
 import {
   VaultApprovalTimeline,
@@ -152,6 +153,26 @@ function VaultPage() {
             <div className="flex min-w-0 justify-center md:justify-end" data-tour-anchor="vault-circuit">
               <SovereignDecisionCircuit />
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* PUBLIC KNOWLEDGE IN · GOVERNMENT RECORDS STAY HOME */}
+      <section className="border-b border-line-200 bg-paper-50">
+        <div
+          className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-24"
+          data-tour-anchor="vault-feed"
+        >
+          <SectionHeader
+            eyebrow="How data flows"
+            title="Public knowledge in. Government records stay home."
+          />
+          <p className="mt-4 max-w-[70ch] text-[16px] leading-relaxed text-ink-700">
+            Public sources feed the Second Brain; ministry records stay on government premises; the
+            Chambers turn both into approved reports.
+          </p>
+          <div className="mt-10 overflow-x-auto">
+            <SecondBrainFeed context="vault" className="mx-auto min-w-[680px] max-w-[1160px]" />
           </div>
         </div>
       </section>

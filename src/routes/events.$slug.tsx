@@ -3,9 +3,8 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowUpRight, CalendarDays, MapPin, Users } from "lucide-react";
 import { getPublicEvent } from "@/lib/events/events.functions";
 import { FORMAT_LABEL, placesLeft, registrationWindow, isUpcoming } from "@/lib/events/rules";
-import { COLOUR_BG, COLOUR_TEXT, Countdown, formatEventDate, PlaceholderBadge } from "@/components/events/EventParts";
+import { Countdown, formatEventDate, PlaceholderBadge } from "@/components/events/EventParts";
 import { RegisterForm } from "@/components/events/RegisterForm";
-import { cn } from "@/lib/utils";
 
 const SITE_URL = "https://gdpvision.com";
 const detailQuery = (slug: string) =>
@@ -37,8 +36,8 @@ export const Route = createFileRoute("/events/$slug")({
   },
   notFoundComponent: () => (
     <div className="mx-auto max-w-3xl px-5 py-24 text-center">
-      <h1 className="ev-display text-[72px]">Event not found</h1>
-      <Link to="/events" className="ev-btn-dark mt-8">All events</Link>
+      <h1 className="font-serif text-[40px] text-ink-950">Event not found</h1>
+      <Link to="/events" className="btn-primary mt-8 inline-flex">All events</Link>
     </div>
   ),
   component: EventPage,
@@ -59,8 +58,6 @@ function linkTarget(l: { kind: string; ref: string }) {
   }
 }
 
-const TILE_COLOURS = ["bg-ev-sea", "bg-ev-mango", "bg-ev-palm text-ev-paper", "bg-ev-coral"];
-
 function EventPage() {
   const { slug } = Route.useParams();
   const { data } = useSuspenseQuery(detailQuery(slug));
@@ -73,26 +70,25 @@ function EventPage() {
 
   return (
     <>
-      <section className={cn("relative border-b-4 border-ev-ink", COLOUR_BG[ev.colour], COLOUR_TEXT[ev.colour])}>
+      <section className="relative border-b border-line-200 bg-paper-0 text-ink-950">
         {ev.hero_url && (
-          <div className="relative h-[46vh] min-h-[320px] overflow-hidden border-b-4 border-ev-ink">
+          <div className="relative h-[46vh] min-h-[320px] overflow-hidden border-b border-line-200 bg-paper-100">
             <img src={ev.hero_url} alt="" width={1600} height={912} className="h-full w-full object-cover" />
-            <div aria-hidden className={cn("absolute inset-0 opacity-30 mix-blend-multiply", COLOUR_BG[ev.colour])} />
             {ev.is_placeholder && (
               <div className="absolute left-5 top-5"><PlaceholderBadge /></div>
             )}
           </div>
         )}
         <div className="mx-auto max-w-[1400px] px-5 py-12 md:px-8">
-          <div className="text-[13px] font-bold uppercase tracking-wider">
+          <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">
             {FORMAT_LABEL[ev.format]}{ev.theme ? ` · ${ev.theme}` : ""}
           </div>
-          <h1 className="ev-display ev-rise mt-3 max-w-[16ch] text-[64px] md:text-[120px]">{ev.title}</h1>
-          {ev.tagline && <p className="mt-5 max-w-2xl text-[20px] font-semibold">{ev.tagline}</p>}
-          <div className="mt-8 flex flex-wrap items-center gap-6 text-[15px] font-semibold">
-            <span className="flex items-center gap-2"><CalendarDays size={18} /> {formatEventDate(ev.starts_at, ev.starts_at ? { weekday: "short" } : {})}{ev.ends_at && ev.starts_at && formatEventDate(ev.ends_at) !== formatEventDate(ev.starts_at) ? ` – ${formatEventDate(ev.ends_at)}` : ""}</span>
-            {(ev.venue || ev.city) && <span className="flex items-center gap-2"><MapPin size={18} /> {[ev.venue, ev.city].filter(Boolean).join(", ")}</span>}
-            {left != null && upcoming && <span className="flex items-center gap-2"><Users size={18} /> {left > 0 ? `${left} places left` : "Full · waitlist open"}</span>}
+          <h1 className="mt-3 max-w-[18ch] font-serif text-[42px] leading-[1.08] text-ink-950 md:text-[60px]">{ev.title}</h1>
+          {ev.tagline && <p className="mt-4 max-w-2xl text-[18px] leading-relaxed text-ink-700">{ev.tagline}</p>}
+          <div className="mt-7 flex flex-wrap items-center gap-6 text-[14px] text-ink-700">
+            <span className="flex items-center gap-2"><CalendarDays size={16} className="text-gold-500" /> {formatEventDate(ev.starts_at, ev.starts_at ? { weekday: "short" } : {})}{ev.ends_at && ev.starts_at && formatEventDate(ev.ends_at) !== formatEventDate(ev.starts_at) ? ` – ${formatEventDate(ev.ends_at)}` : ""}</span>
+            {(ev.venue || ev.city) && <span className="flex items-center gap-2"><MapPin size={16} className="text-gold-500" /> {[ev.venue, ev.city].filter(Boolean).join(", ")}</span>}
+            {left != null && upcoming && <span className="flex items-center gap-2"><Users size={16} className="text-gold-500" /> {left > 0 ? `${left} places left` : "Full · waitlist open"}</span>}
           </div>
           {upcoming && <div className="mt-8"><Countdown iso={ev.starts_at} /></div>}
         </div>
@@ -102,9 +98,9 @@ function EventPage() {
         <div className="space-y-16">
           {(ev.summary || ev.body) && (
             <section>
-              {ev.summary && <p className="text-[22px] font-semibold leading-snug">{ev.summary}</p>}
+              {ev.summary && <p className="font-serif text-[22px] leading-snug text-ink-950">{ev.summary}</p>}
               {ev.body && (
-                <div className="mt-5 space-y-2 text-[17px] leading-relaxed">
+                <div className="mt-5 space-y-2.5 text-[16px] leading-relaxed text-ink-700">
                   {ev.body.replace(/\*\*/g, "").split(/\n+/).filter((l) => l.trim()).map((l, i) => (
                     <p key={i}>{l.replace(/^-\s+/, "• ")}</p>
                   ))}
@@ -115,17 +111,18 @@ function EventPage() {
 
           {sessions.length > 0 && (
             <section>
-              <h2 className="ev-display text-[56px]">Agenda</h2>
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Schedule</div>
+              <h2 className="mt-1 font-serif text-[32px] text-ink-950">Agenda</h2>
               <ol className="mt-6 space-y-4">
                 {sessions.map((s, i) => (
-                  <li key={s.id} className="ev-rise flex gap-5 rounded-3xl border-4 border-ev-ink bg-ev-paper p-5" style={{ animationDelay: `${i * 80}ms` }}>
-                    <div className="ev-display w-20 shrink-0 text-[32px] text-ev-coral">
+                  <li key={s.id} className="flex gap-5 border border-line-200 bg-paper-0 p-5">
+                    <div className="w-20 shrink-0 font-mono text-[14px] font-bold tabular-nums text-gold-500">
                       {s.starts_at ? new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(new Date(s.starts_at)) : String(i + 1).padStart(2, "0")}
                     </div>
                     <div>
-                      <h3 className="text-[19px] font-bold">{s.title}</h3>
-                      {s.description && <p className="mt-1 text-[15px]">{s.description}</p>}
-                      {s.speaker_names.length > 0 && <p className="mt-2 text-[13px] font-semibold opacity-70">{s.speaker_names.join(", ")}</p>}
+                      <h3 className="font-serif text-[19px] text-ink-950">{s.title}</h3>
+                      {s.description && <p className="mt-1 text-[14px] text-ink-700">{s.description}</p>}
+                      {s.speaker_names.length > 0 && <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-500">{s.speaker_names.join(", ")}</p>}
                     </div>
                   </li>
                 ))}
@@ -135,12 +132,13 @@ function EventPage() {
 
           {speakers.length > 0 && (
             <section>
-              <h2 className="ev-display text-[56px]">Speakers</h2>
-              <ul className="mt-6 grid gap-5 sm:grid-cols-2 md:grid-cols-3">
-                {speakers.map((sp, i) => (
-                  <li key={sp.id} className={cn("rounded-3xl border-4 border-ev-ink p-5", TILE_COLOURS[i % TILE_COLOURS.length])}>
-                    <div className="ev-display text-[30px]">{sp.name}</div>
-                    <div className="mt-1 text-[14px] font-semibold">{[sp.role, sp.organisation].filter(Boolean).join(" · ")}</div>
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Voices</div>
+              <h2 className="mt-1 font-serif text-[32px] text-ink-950">Speakers</h2>
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+                {speakers.map((sp) => (
+                  <li key={sp.id} className="border border-line-200 bg-paper-0 p-5">
+                    <div className="font-serif text-[20px] text-ink-950">{sp.name}</div>
+                    <div className="mt-1 text-[13px] text-ink-600">{[sp.role, sp.organisation].filter(Boolean).join(" · ")}</div>
                   </li>
                 ))}
               </ul>
@@ -149,7 +147,8 @@ function EventPage() {
 
           {partners.length > 0 && (
             <section>
-              <h2 className="ev-display text-[56px]">Partners</h2>
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Institutions</div>
+              <h2 className="mt-1 font-serif text-[32px] text-ink-950">Partners</h2>
               <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
                 {partners.map((p) => {
                   const inner = (
@@ -157,12 +156,12 @@ function EventPage() {
                       <div className="flex h-16 items-center justify-center">
                         {p.logo_url ? <img src={p.logo_url} alt={p.name} loading="lazy" className="max-h-16 max-w-full object-contain" /> : <span className="text-center text-[15px] font-bold">{p.name}</span>}
                       </div>
-                      <div className="mt-3 text-center text-[13px] font-semibold">{p.name}</div>
-                      {p.tier && <div className="text-center text-[11px] font-bold uppercase tracking-wider opacity-60">{p.tier}</div>}
+                      <div className="mt-3 text-center text-[13px] font-medium text-ink-950">{p.name}</div>
+                      {p.tier && <div className="text-center font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">{p.tier}</div>}
                     </>
                   );
                   return (
-                    <li key={p.id} className="rounded-2xl border-4 border-ev-ink bg-ev-paper p-4">
+                    <li key={p.id} className="border border-line-200 bg-paper-0 p-4">
                       {p.url ? <a href={p.url} target="_blank" rel="noreferrer" className="block">{inner}</a> : inner}
                     </li>
                   );
@@ -173,19 +172,20 @@ function EventPage() {
 
           {links.length > 0 && (
             <section>
-              <h2 className="ev-display text-[56px]">From the Second Brain</h2>
-              <p className="mt-2 max-w-xl text-[15px]">The Chambers, indexes and records this event draws on.</p>
-              <ul className="mt-6 grid gap-5 sm:grid-cols-2">
-                {links.map((l, i) => {
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Evidence</div>
+              <h2 className="mt-1 font-serif text-[32px] text-ink-950">From the Second Brain</h2>
+              <p className="mt-2 max-w-xl text-[14px] text-ink-600">The Chambers, indexes and records this event draws on.</p>
+              <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+                {links.map((l) => {
                   const t = linkTarget(l);
                   return (
                     <li key={l.id}>
-                      <a href={t.href} className={cn("ev-tile group flex h-full items-start justify-between gap-4 rounded-3xl border-4 border-ev-ink p-5", TILE_COLOURS[i % TILE_COLOURS.length])}>
+                      <a href={t.href} className="group flex h-full items-start justify-between gap-4 border border-line-200 bg-paper-0 p-5 transition-colors hover:border-gold-500">
                         <span>
-                          <span className="block text-[12px] font-bold uppercase tracking-wider opacity-80">{t.kicker}</span>
-                          <span className="ev-display mt-2 block text-[30px]">{l.label ?? l.ref}</span>
+                          <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">{t.kicker}</span>
+                          <span className="mt-2 block font-serif text-[20px] text-ink-950">{l.label ?? l.ref}</span>
                         </span>
-                        <ArrowUpRight size={24} className="shrink-0" />
+                        <ArrowUpRight size={20} className="shrink-0 text-ink-400 group-hover:text-gold-500" />
                       </a>
                     </li>
                   );
@@ -196,29 +196,30 @@ function EventPage() {
 
           {ev.hosts.length > 0 && (
             <section>
-              <h2 className="ev-display text-[40px]">Hosted by</h2>
-              <p className="mt-2 text-[17px] font-semibold">{ev.hosts.join(" · ")}</p>
+              <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Hosts</div>
+              <h2 className="mt-1 font-serif text-[26px] text-ink-950">Hosted by</h2>
+              <p className="mt-2 text-[16px] text-ink-700">{ev.hosts.join(" · ")}</p>
             </section>
           )}
         </div>
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
           {upcoming && ev.registration_url ? (
-            <div className="rounded-3xl border-4 border-ev-ink bg-ev-paper p-6">
-              <h3 className="ev-display text-[36px]">Join this summit</h3>
-              <p className="mt-2 text-[15px]">Registration is handled on the official summit website.</p>
-              <a href={ev.registration_url} target="_blank" rel="noreferrer" className="ev-btn-primary mt-5">Register on the summit site <ArrowUpRight size={18} /></a>
-              {ev.site_url && <a href={ev.site_url} target="_blank" rel="noreferrer" className="mt-4 block text-[15px] font-bold underline">Visit summit site</a>}
+            <div className="border border-line-200 bg-paper-0 p-6">
+              <h3 className="font-serif text-[24px] text-ink-950">Join this summit</h3>
+              <p className="mt-2 text-[14px] text-ink-600">Registration is handled on the official summit website.</p>
+              <a href={ev.registration_url} target="_blank" rel="noreferrer" className="btn-primary mt-5 inline-flex items-center gap-2">Register on the summit site <ArrowUpRight size={16} /></a>
+              {ev.site_url && <a href={ev.site_url} target="_blank" rel="noreferrer" className="mt-4 block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-700 underline decoration-line-200 underline-offset-4 hover:text-ink-950">Visit summit site</a>}
             </div>
           ) : upcoming ? (
             <RegisterForm slug={ev.slug} open={regOpen} />
           ) : (
-            <div className="rounded-3xl border-4 border-ev-ink bg-ev-paper p-6">
-              <h3 className="ev-display text-[36px]">This event has finished</h3>
+            <div className="border border-line-200 bg-paper-0 p-6">
+              <h3 className="font-serif text-[24px] text-ink-950">This event has finished</h3>
               {ev.recording_url ? (
-                <a href={ev.recording_url} target="_blank" rel="noreferrer" className="ev-btn-primary mt-5">Watch the recording</a>
+                <a href={ev.recording_url} target="_blank" rel="noreferrer" className="btn-primary mt-5 inline-flex">Watch the recording</a>
               ) : (
-                <p className="mt-2 text-[15px]">A recording is available on request.</p>
+                <p className="mt-2 text-[14px] text-ink-600">A recording is available on request.</p>
               )}
             </div>
           )}

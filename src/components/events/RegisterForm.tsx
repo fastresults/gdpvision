@@ -26,9 +26,9 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
 
   if (!open) {
     return (
-      <div className="rounded-3xl border-4 border-ev-ink bg-ev-paper p-6">
-        <h3 className="ev-display text-[36px]">Registration closed</h3>
-        <p className="mt-2 text-[15px]">Registration for this event is no longer open.</p>
+      <div className="border border-line-200 bg-paper-0 p-6">
+        <h3 className="font-serif text-[24px] text-ink-950">Registration closed</h3>
+        <p className="mt-2 text-[14px] text-ink-600">Registration for this event is no longer open.</p>
       </div>
     );
   }
@@ -37,11 +37,11 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
     const key = result.outcome === "ok" ? result.status : result.outcome;
     const m = MESSAGES[key] ?? MESSAGES.invalid;
     return (
-      <div role="status" className="ev-rise rounded-3xl border-4 border-ev-ink bg-ev-mango p-6">
-        <h3 className="ev-display text-[44px]">{m.title}</h3>
-        <p className="mt-2 text-[15px] font-medium">{m.body}</p>
+      <div role="status" className="border border-gold-500 bg-paper-0 p-6">
+        <h3 className="font-serif text-[26px] text-ink-950">{m.title}</h3>
+        <p className="mt-2 text-[14px] text-ink-700">{m.body}</p>
         {result.outcome !== "ok" && (
-          <button type="button" className="ev-btn-outline mt-5" onClick={() => setResult(null)}>
+          <button type="button" className="btn-secondary mt-5" onClick={() => setResult(null)}>
             Back to the form
           </button>
         )}
@@ -51,15 +51,15 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
 
   return (
     <form
-      className="rounded-3xl border-4 border-ev-ink bg-ev-paper p-6"
+      className="border border-line-200 bg-paper-0 p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
         mut.mutate(Object.fromEntries(Array.from(fd.entries()).map(([k, v]) => [k, String(v)])));
       }}
     >
-      <h3 className="ev-display text-[40px]">Register</h3>
-      <p className="mt-1 text-[14px]">Free to attend. No account needed.</p>
+      <h3 className="font-serif text-[26px] text-ink-950">Register</h3>
+      <p className="mt-1 text-[13px] text-ink-600">Free to attend. No account needed.</p>
       <div className="mt-5 grid gap-4">
         <Field name="name" label="Full name" required autoComplete="name" />
         <Field name="email" label="Email" type="email" required autoComplete="email" />
@@ -68,13 +68,13 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
           <Field name="role" label="Role" autoComplete="organization-title" />
         </div>
         <Field name="country" label="Country" autoComplete="country-name" />
-        <label className="grid gap-1.5 text-[13px] font-bold uppercase tracking-wide">
+        <label className="grid gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-600">
           Dietary or access needs
-          <textarea name="needs" rows={2} maxLength={1000} className="rounded-xl border-[3px] border-ev-ink bg-ev-paper px-3 py-2 text-[15px] font-normal normal-case tracking-normal focus:outline-none focus:ring-4 focus:ring-ev-mango" />
+          <textarea name="needs" rows={2} maxLength={1000} className="border border-line-200 bg-paper-50 px-3 py-2 font-sans text-[14px] normal-case tracking-normal text-ink-950 focus:border-ink-950 focus:outline-hidden" />
         </label>
       </div>
-      {mut.error && <p role="alert" className="mt-4 text-[14px] font-bold text-ev-coral">{(mut.error as Error).message}</p>}
-      <button type="submit" disabled={mut.isPending} className="ev-btn-primary mt-6 w-full justify-center">
+      {mut.error && <p role="alert" className="mt-4 text-[13px] font-medium text-signal-red">{(mut.error as Error).message}</p>}
+      <button type="submit" disabled={mut.isPending} className="btn-primary mt-6 w-full justify-center">
         {mut.isPending ? "Saving…" : "Save my place"}
       </button>
     </form>
@@ -83,13 +83,13 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
 
 function Field({ label, ...props }: { label: string } & React.InputHTMLAttributes<HTMLInputElement>) {
   return (
-    <label className="grid gap-1.5 text-[13px] font-bold uppercase tracking-wide">
+    <label className="grid gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-600">
       {label}
       {props.required && <span className="sr-only"> (required)</span>}
       <input
         {...props}
         maxLength={props.type === "email" ? 320 : 200}
-        className="rounded-xl border-[3px] border-ev-ink bg-ev-paper px-3 py-2.5 text-[15px] font-normal normal-case tracking-normal focus:outline-none focus:ring-4 focus:ring-ev-mango"
+        className="border border-line-200 bg-paper-50 px-3 py-2 font-sans text-[14px] normal-case tracking-normal text-ink-950 focus:border-ink-950 focus:outline-hidden"
       />
     </label>
   );

@@ -68,7 +68,7 @@ function LiveEventsPage() {
   }, [handlePrev, handleNext]);
 
   return (
-    <div className="bg-ev-paper">
+    <div className="bg-paper-50">
       <h1 className="sr-only">GDP Events — Live Summit Showcase</h1>
       <LiveEventStage site={activeSite} index={activeIndex} total={LIVE_EVENT_SITES.length} />
       <LiveEventRibbon

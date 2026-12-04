@@ -52,13 +52,13 @@ export function LiveEventStage({ site, index, total }: { site: LiveEventSite; in
 
   return (
     <section aria-label={`Live preview of ${site.title}`} className="mx-auto w-full max-w-[1440px] px-3 pt-3 sm:px-5 md:px-8">
-      <div className="overflow-hidden rounded-3xl border-4 border-ev-ink bg-ev-paper shadow-[8px_10px_0_0_var(--ev-ink)]">
+      <div className="overflow-hidden border border-line-200 bg-paper-0">
         {/* Browser chrome bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-4 border-ev-ink bg-ev-night px-4 py-2.5 text-ev-paper">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line-200 bg-paper-100 px-4 py-2.5 text-ink-950">
           <div className="flex min-w-0 items-center gap-3">
             <span
               className={cn(
-                "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-ev-paper/30",
+                "inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line-200",
                 LIVE_COLOUR_BG[site.colour],
                 LIVE_COLOUR_TEXT[site.colour],
               )}
@@ -67,12 +67,12 @@ export function LiveEventStage({ site, index, total }: { site: LiveEventSite; in
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="ev-display truncate text-[22px] leading-none tracking-wide text-ev-paper">{site.title}</span>
-                <span className="rounded-full bg-ev-paper/15 px-2 py-0.5 text-[11px] font-bold tabular-nums text-ev-mango">
+                <span className="truncate font-serif text-[18px] leading-none text-ink-950">{site.title}</span>
+                <span className="border border-line-200 bg-paper-0 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-gold-500">
                   {index + 1} / {total}
                 </span>
               </div>
-              <div className="truncate text-[12px] font-medium text-ev-paper/75">{site.domain}</div>
+              <div className="truncate font-mono text-[11px] text-ink-500">{site.domain}</div>
             </div>
           </div>
 
@@ -81,7 +81,7 @@ export function LiveEventStage({ site, index, total }: { site: LiveEventSite; in
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
               aria-label={`Reload ${site.title} preview`}
-              className="inline-flex items-center gap-1.5 rounded-full border-2 border-ev-paper/30 px-3 py-1.5 text-[12px] font-bold text-ev-paper transition-colors hover:border-ev-mango hover:text-ev-mango"
+              className="btn-secondary !px-3 !py-1.5 !text-[12px]"
             >
               <RefreshCw size={13} aria-hidden />
               <span className="hidden sm:inline">Reload</span>
@@ -90,7 +90,7 @@ export function LiveEventStage({ site, index, total }: { site: LiveEventSite; in
               href={site.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="ev-btn-primary !border-2 !border-ev-paper/20 !px-4 !py-1.5 !text-[13px]"
+              className="btn-primary !px-3.5 !py-1.5 !text-[12px]"
             >
               Open site <ExternalLink size={13} aria-hidden />
             </a>
@@ -98,31 +98,31 @@ export function LiveEventStage({ site, index, total }: { site: LiveEventSite; in
         </div>
 
         {/* Live viewport */}
-        <div className="relative h-[58vh] min-h-[380px] w-full bg-ev-paper md:h-[64vh] md:min-h-[460px]">
+        <div className="relative h-[58vh] min-h-[380px] w-full bg-paper-50 md:h-[64vh] md:min-h-[460px]">
           {status === "loading" && (
-            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-ev-paper/95 p-6 text-center">
-              <div className={cn("h-2 w-40 overflow-hidden rounded-full border-2 border-ev-ink bg-ev-paper")}>
-                <div className={cn("h-full w-1/2 animate-pulse", LIVE_COLOUR_BG[site.colour])} />
+            <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-paper-50/95 p-6 text-center">
+              <div className="h-1.5 w-40 overflow-hidden border border-line-200 bg-paper-100">
+                <div className="h-full w-1/2 animate-pulse bg-gold-500" />
               </div>
-              <div className="ev-display text-[28px] text-ev-ink">Loading {site.title}</div>
-              <div className="text-[13px] font-semibold text-ev-ink/70">{site.domain}</div>
+              <div className="font-serif text-[22px] text-ink-950">Loading {site.title}</div>
+              <div className="font-mono text-[11px] text-ink-500">{site.domain}</div>
             </div>
           )}
 
           {status === "fallback" ? (
-            <div className={cn("flex h-full flex-col items-center justify-center gap-5 p-8 text-center", LIVE_COLOUR_BG[site.colour], LIVE_COLOUR_TEXT[site.colour])}>
-              <span className="inline-flex h-16 w-16 items-center justify-center rounded-full border-4 border-ev-ink bg-ev-paper text-ev-ink">
-                <LiveSiteGlyph icon={site.icon} size={30} />
+            <div className="flex h-full flex-col items-center justify-center gap-4 bg-paper-50 p-8 text-center text-ink-950">
+              <span className="inline-flex h-14 w-14 items-center justify-center border border-line-200 bg-paper-0 text-ink-950">
+                <LiveSiteGlyph icon={site.icon} size={26} />
               </span>
-              <div className="ev-display text-[48px] leading-none">{site.title}</div>
-              <p className="max-w-md text-[15px] font-semibold opacity-90">
+              <div className="font-serif text-[32px] leading-none">{site.title}</div>
+              <p className="max-w-md text-[14px] text-ink-600">
                 {site.domain} took too long to respond inside the preview window. You can open the live site directly.
               </p>
               <div className="flex flex-wrap justify-center gap-3">
-                <a href={site.url} target="_blank" rel="noopener noreferrer" className="ev-btn-dark">
+                <a href={site.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
                   Open {site.domain} <ExternalLink size={15} aria-hidden />
                 </a>
-                <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="ev-btn-outline">
+                <button type="button" onClick={() => setReloadKey((k) => k + 1)} className="btn-secondary">
                   Try again
                 </button>
               </div>

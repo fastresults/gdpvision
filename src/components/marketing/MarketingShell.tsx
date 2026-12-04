@@ -72,7 +72,7 @@ function MegaMenu({ signedIn }: { signedIn: boolean }) {
               g.events && "text-ink-950",
             )}
           >
-            {g.events && <span aria-hidden className="h-2 w-2 rounded-full bg-ev-coral" />}
+            {g.events && <span aria-hidden className="h-2 w-2 rounded-full bg-gold-500" />}
             {g.label}
             <ChevronDown
               size={13}
@@ -144,13 +144,11 @@ function FeaturedCard({ group, onNavigate }: { group: NavGroup; onNavigate?: () 
         to={f.to}
         hash={f.hash}
         onClick={onNavigate}
-        className="ev-tile relative block overflow-hidden rounded-2xl bg-ev-night p-6 font-ev-body text-ev-paper"
+        className="relative block overflow-hidden border border-line-200 bg-charcoal p-6 text-paper-0 transition-colors hover:border-gold-500"
       >
-        <span aria-hidden className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-ev-coral" />
-        <span aria-hidden className="absolute -bottom-10 right-10 h-20 w-20 rounded-full bg-ev-mango" />
-        <span className="relative block font-mono text-[11px] uppercase tracking-[0.18em] text-ev-mango">{f.eyebrow}</span>
-        <span className="ev-display relative mt-3 block text-[34px]">{f.title}</span>
-        <span className="relative mt-3 block max-w-[24ch] text-[14px] leading-relaxed">{f.body}</span>
+        <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-gold-300">{f.eyebrow}</span>
+        <span className="mt-3 block font-serif text-[26px] leading-tight">{f.title}</span>
+        <span className="mt-3 block max-w-[24ch] text-[14px] leading-relaxed text-paper-100/80">{f.body}</span>
       </Link>
     );
   }
@@ -185,7 +183,7 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
               className="flex w-full items-center justify-between py-4 text-left font-serif text-[22px] text-ink-950"
             >
               <span className="flex items-center gap-2">
-                {g.events && <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-ev-coral" />}
+                {g.events && <span aria-hidden className="h-2 w-2 rounded-full bg-gold-500" />}
                 {g.label}
               </span>
               <ChevronDown size={18} className={cn("transition-transform", section === g.id && "rotate-180")} />

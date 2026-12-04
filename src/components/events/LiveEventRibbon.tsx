@@ -28,7 +28,7 @@ function ThumbnailPreview({ site }: { site: LiveEventSite }) {
   }, []);
 
   return (
-    <div ref={hostRef} className="relative h-[92px] w-[224px] overflow-hidden rounded-xl border-2 border-ev-ink bg-ev-paper">
+    <div ref={hostRef} className="relative h-[92px] w-[224px] overflow-hidden border border-line-200 bg-paper-50">
       {visible ? (
         <iframe
           src={site.url}
@@ -67,17 +67,17 @@ function RibbonCard({
       aria-current={active ? "true" : undefined}
       aria-label={`Open ${site.title} (${site.domain}) in a new tab`}
       className={cn(
-        "group flex w-[244px] shrink-0 flex-col gap-2 rounded-2xl border-4 border-ev-ink p-2.5 text-left transition-transform duration-200 motion-reduce:transition-none",
+        "group flex w-[244px] shrink-0 flex-col gap-2 border p-2.5 text-left transition-colors",
         active
-          ? "bg-ev-mango text-ev-ink shadow-[5px_5px_0_0_var(--ev-ink)] -translate-y-0.5"
-          : "bg-ev-paper text-ev-ink hover:-translate-y-0.5 hover:bg-ev-paper/95",
+          ? "border-gold-500 bg-paper-0 text-ink-950"
+          : "border-line-200 bg-paper-50 text-ink-950 hover:border-ink-400 hover:bg-paper-0",
       )}
     >
       <ThumbnailPreview site={site} />
       <div className="flex items-center gap-2 px-0.5">
         <span
           className={cn(
-            "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 border-ev-ink",
+            "inline-flex h-6 w-6 shrink-0 items-center justify-center border border-line-200",
             LIVE_COLOUR_BG[site.colour],
             LIVE_COLOUR_TEXT[site.colour],
           )}
@@ -85,13 +85,13 @@ function RibbonCard({
           <LiveSiteGlyph icon={site.icon} size={13} />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="ev-display truncate text-[19px] leading-none">{site.title}</div>
-          <div className="flex items-center gap-1 text-[11px] font-semibold opacity-75">
+          <div className="truncate font-serif text-[15px] leading-tight text-ink-950">{site.title}</div>
+          <div className="flex items-center gap-1 font-mono text-[10px] text-ink-500">
             <span className="truncate">{site.domain}</span>
             <ExternalLink size={11} className="shrink-0" aria-hidden />
           </div>
         </div>
-        {active && <span className="h-2.5 w-2.5 shrink-0 rounded-full border-2 border-ev-ink bg-ev-coral" aria-hidden />}
+        {active && <span className="h-2 w-2 shrink-0 rounded-full bg-gold-500" aria-hidden />}
       </div>
     </a>
   );
@@ -111,12 +111,12 @@ export function LiveEventRibbon({
   onNext: () => void;
 }) {
   return (
-    <section aria-label="All live GDP summit websites" className="mt-4 border-t-4 border-ev-ink bg-ev-night py-4 text-ev-paper">
+    <section aria-label="All live GDP summit websites" className="mt-4 border-t border-line-200 bg-paper-100 py-4 text-ink-950">
       <div className="mx-auto mb-3 flex max-w-[1440px] items-center justify-between gap-4 px-3 sm:px-5 md:px-8">
         <div className="flex items-center gap-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-ev-coral" aria-hidden />
-          <span className="ev-display text-[22px] tracking-wide text-ev-mango">Live summit stream</span>
-          <span className="hidden text-[12px] font-semibold text-ev-paper/75 sm:inline">
+          <span className="h-2 w-2 rounded-full bg-gold-500" aria-hidden />
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-950">Live summit stream</span>
+          <span className="hidden text-[12px] text-ink-500 sm:inline">
             Hover to pause · Click any summit to open its site
           </span>
         </div>
@@ -125,7 +125,7 @@ export function LiveEventRibbon({
             type="button"
             onClick={onPrev}
             aria-label="Previous summit"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ev-paper/35 text-ev-paper transition-colors hover:border-ev-mango hover:text-ev-mango"
+            className="btn-secondary !h-8 !w-8 !p-0 justify-center"
           >
             <ChevronLeft size={18} aria-hidden />
           </button>
@@ -133,7 +133,7 @@ export function LiveEventRibbon({
             type="button"
             onClick={onNext}
             aria-label="Next summit"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-ev-paper/35 text-ev-paper transition-colors hover:border-ev-mango hover:text-ev-mango"
+            className="btn-secondary !h-8 !w-8 !p-0 justify-center"
           >
             <ChevronRight size={18} aria-hidden />
           </button>
@@ -141,8 +141,8 @@ export function LiveEventRibbon({
       </div>
 
       {/* Desktop: continuous gentle marquee that pauses on hover/focus */}
-      <div className="ev-marquee-wrap hidden overflow-hidden py-1 md:block">
-        <div className="ev-marquee flex w-max gap-4 px-4" style={{ animationDuration: "55s" }}>
+      <div className="events-marquee-wrap hidden overflow-hidden py-1 md:block">
+        <div className="events-marquee flex w-max gap-4 px-4" style={{ animationDuration: "55s" }}>
           {[...sites, ...sites].map((site, idx) => (
             <RibbonCard
               key={`${site.slug}-${idx}`}

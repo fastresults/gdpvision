@@ -3,7 +3,7 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { listPublicEvents, listPublicSeries } from "@/lib/events/events.functions";
 import { isUpcoming, FORMAT_LABEL } from "@/lib/events/rules";
-import { COLOUR_BG, COLOUR_TEXT, Countdown, EventTile, formatEventDate, PlaceholderBadge, SiteLink } from "@/components/events/EventParts";
+import { Countdown, EventTile, formatEventDate, PlaceholderBadge, SiteLink } from "@/components/events/EventParts";
 import { cn } from "@/lib/utils";
 
 const eventsQuery = queryOptions({ queryKey: ["events", "public"], queryFn: () => listPublicEvents() });
@@ -43,31 +43,25 @@ function EventsIndex() {
   return (
     <>
       {/* HERO */}
-      <section className="relative overflow-hidden border-b-4 border-ev-ink">
-        <div aria-hidden className="absolute inset-0 grid grid-cols-4">
-          <span className="bg-ev-sea" />
-          <span className="bg-ev-coral" />
-          <span className="bg-ev-mango" />
-          <span className="bg-ev-palm" />
-        </div>
-        <div className="relative mx-auto max-w-[1400px] px-5 py-16 md:px-8 md:py-24">
-          <div className="ev-rise inline-block rounded-full border-4 border-ev-ink bg-ev-paper px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider">
+      <section className="border-b border-line-200 bg-paper-0">
+        <div className="mx-auto max-w-[1400px] px-5 py-16 md:px-8 md:py-24">
+          <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
             GDPVision · Events
           </div>
-          <h1 className="ev-display ev-rise mt-6 max-w-[14ch] text-[72px] text-ev-ink sm:text-[110px] md:text-[150px]" style={{ animationDelay: "120ms" }}>
+          <h1 className="mt-4 max-w-[16ch] font-serif text-[48px] leading-[1.05] text-ink-950 sm:text-[64px] md:text-[76px]">
             Decide it together.
           </h1>
-          <p className="ev-rise mt-6 max-w-xl rounded-2xl border-4 border-ev-ink bg-ev-paper p-5 text-[17px] font-medium leading-relaxed" style={{ animationDelay: "240ms" }}>
+          <p className="mt-5 max-w-xl text-[17px] leading-relaxed text-ink-700">
             Summits, roundtables and public briefings where governments, investors and citizens test national economic
             choices with live data from the Second Brain.
           </p>
           {next && (
-            <div className="ev-rise mt-8 flex flex-wrap items-center gap-6" style={{ animationDelay: "360ms" }}>
+            <div className="mt-8 flex flex-wrap items-center gap-5">
               <Countdown iso={next.starts_at} />
-              <Link to="/events/live" className="ev-btn-primary">
+              <Link to="/events/live" className="btn-accent">
                 View live
               </Link>
-              <Link to="/events/$slug" params={{ slug: next.slug }} className="ev-btn-dark">
+              <Link to="/events/$slug" params={{ slug: next.slug }} className="btn-primary">
                 Next: {next.title}
               </Link>
             </div>
@@ -76,11 +70,11 @@ function EventsIndex() {
       </section>
 
       {/* MARQUEE */}
-      <div className="ev-marquee-wrap overflow-hidden border-b-4 border-ev-ink bg-ev-night py-3 text-ev-mango" aria-hidden>
-        <div className="ev-marquee flex w-max gap-10 whitespace-nowrap">
+      <div className="events-marquee-wrap overflow-hidden border-b border-line-200 bg-charcoal py-3 text-paper-0" aria-hidden>
+        <div className="events-marquee flex w-max gap-10 whitespace-nowrap">
           {[...upcoming, ...upcoming, ...upcoming, ...upcoming].map((e, i) => (
-            <span key={i} className="ev-display text-[28px]">
-              {e.title} · {formatEventDate(e.starts_at)} ✦
+            <span key={i} className="font-mono text-[12px] uppercase tracking-[0.16em] text-paper-100">
+              {e.title} <span className="text-gold-300">· {formatEventDate(e.starts_at)}</span>
             </span>
           ))}
         </div>
@@ -88,23 +82,24 @@ function EventsIndex() {
 
       {/* SERIES */}
       <section id="series" className="mx-auto max-w-[1400px] scroll-mt-24 px-5 pt-16 md:px-8">
-        <h2 className="ev-display text-[64px] md:text-[88px]">The summits</h2>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Series</div>
+        <h2 className="mt-1 font-serif text-[36px] text-ink-950 md:text-[44px]">The summits</h2>
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {series.map((s) => {
             const eds = events.filter((e) => e.series_id === s.id);
             const nextEd = eds.find((e) => isUpcoming(e));
             return (
               <div
                 key={s.slug}
-                className={cn("ev-tile relative flex min-h-[220px] flex-col justify-between gap-3 rounded-3xl border-4 border-ev-ink p-5", COLOUR_BG[s.colour], COLOUR_TEXT[s.colour])}
+                className="relative flex min-h-[210px] flex-col justify-between gap-3 border border-line-200 bg-paper-0 p-5 text-ink-950 transition-colors hover:border-gold-500"
               >
-                <div className="text-[12px] font-bold uppercase tracking-wider opacity-80">{s.short_name} · {s.sector}</div>
-                <h3 className="ev-display text-[30px] leading-[0.95]">
-                  <Link to="/events/series/$slug" params={{ slug: s.slug }} className="after:absolute after:inset-0 after:rounded-3xl after:content-['']">
+                <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">{s.short_name} · {s.sector}</div>
+                <h3 className="font-serif text-[22px] leading-snug text-ink-950">
+                  <Link to="/events/series/$slug" params={{ slug: s.slug }} className="after:absolute after:inset-0 after:content-['']">
                     {s.name}
                   </Link>
                 </h3>
-                <div className="text-[13px] font-semibold">
+                <div className="text-[13px] text-ink-600">
                   {nextEd ? `Next: ${formatEventDate(nextEd.starts_at)}` : eds.length ? `${eds.length} edition${eds.length > 1 ? "s" : ""}` : "Announcing soon"}
                 </div>
                 <SiteLink url={s.site_url} name={s.name} />
@@ -117,14 +112,17 @@ function EventsIndex() {
       {/* UPCOMING */}
       <section id="upcoming" className="mx-auto max-w-[1400px] scroll-mt-24 px-5 py-16 md:px-8">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <h2 className="ev-display text-[64px] md:text-[88px]">Upcoming</h2>
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Calendar</div>
+            <h2 className="mt-1 font-serif text-[36px] text-ink-950 md:text-[44px]">Upcoming</h2>
+          </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Filter events">
             {["all", "in_person", "hybrid", "online"].map((f) => (
               <FilterChip key={f} active={format === f} onClick={() => setFormat(f)}>
                 {f === "all" ? "Every format" : FORMAT_LABEL[f]}
               </FilterChip>
             ))}
-            <span className="mx-1 w-[3px] bg-ev-ink" aria-hidden />
+            <span className="mx-1 w-px bg-line-200" aria-hidden />
             <FilterChip active={theme === "all"} onClick={() => setTheme("all")}>Every theme</FilterChip>
             {themes.map((t) => (
               <FilterChip key={t} active={theme === t} onClick={() => setTheme(t)}>{t}</FilterChip>
@@ -132,7 +130,7 @@ function EventsIndex() {
           </div>
         </div>
         {filtered.length === 0 ? (
-          <p className="mt-10 rounded-3xl border-4 border-dashed border-ev-ink p-10 text-center text-[17px] font-medium">
+          <p className="mt-10 border border-dashed border-line-200 bg-paper-0 p-10 text-center text-[15px] text-ink-600">
             No upcoming events match these filters yet.
           </p>
         ) : (
@@ -145,24 +143,25 @@ function EventsIndex() {
       </section>
 
       {/* PAST */}
-      <section id="past" className="scroll-mt-24 border-y-4 border-ev-ink bg-ev-mango">
+      <section id="past" className="scroll-mt-24 border-y border-line-200 bg-paper-100">
         <div className="mx-auto max-w-[1400px] px-5 py-16 md:px-8">
-          <h2 className="ev-display text-[64px] md:text-[88px]">Past &amp; recordings</h2>
+          <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Archive</div>
+          <h2 className="mt-1 font-serif text-[36px] text-ink-950 md:text-[44px]">Past &amp; recordings</h2>
           {past.length === 0 ? (
-            <p className="mt-6 text-[17px] font-medium">Past events will appear here.</p>
+            <p className="mt-6 text-[15px] text-ink-600">Past events will appear here.</p>
           ) : (
-            <ul className="mt-8 divide-y-4 divide-ev-ink border-y-4 border-ev-ink">
+            <ul className="mt-8 divide-y divide-line-200 border-y border-line-200">
               {past.map((e) => (
-                <li key={e.slug} className="flex flex-wrap items-center gap-4 hover:bg-ev-paper/40">
+                <li key={e.slug} className="flex flex-wrap items-center gap-4 transition-colors hover:bg-paper-0/70">
                   <Link
                     to="/events/$slug"
                     params={{ slug: e.slug }}
                     className="group flex flex-1 flex-wrap items-center justify-between gap-4 py-5"
                   >
-                    <span className="ev-display text-[36px] md:text-[48px] group-hover:translate-x-2 transition-transform motion-reduce:transition-none">
+                    <span className="font-serif text-[24px] text-ink-950 transition-colors group-hover:text-gold-500 md:text-[28px]">
                       {e.title}
                     </span>
-                    <span className="flex items-center gap-3 text-[14px] font-semibold">
+                    <span className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-600">
                       {e.is_placeholder && <PlaceholderBadge />}
                       {formatEventDate(e.starts_at)} · {FORMAT_LABEL[e.format]}
                     </span>
@@ -177,9 +176,12 @@ function EventsIndex() {
 
       {/* HOST CTA */}
       <section className="mx-auto max-w-[1400px] px-5 py-20 md:px-8">
-        <div className="grid items-center gap-8 rounded-[2rem] border-4 border-ev-ink bg-ev-coral p-8 md:grid-cols-[2fr_1fr] md:p-14">
-          <h2 className="ev-display text-[56px] md:text-[84px]">Bring GDP Events to your country.</h2>
-          <Link to="/events/host" className="ev-btn-dark justify-self-start md:justify-self-end">
+        <div className="grid items-center gap-8 border border-line-200 bg-paper-0 p-8 md:grid-cols-[2fr_1fr] md:p-14">
+          <div>
+            <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Host</div>
+            <h2 className="mt-2 font-serif text-[34px] leading-tight text-ink-950 md:text-[44px]">Bring GDP Events to your country.</h2>
+          </div>
+          <Link to="/events/host" className="btn-primary justify-self-start md:justify-self-end">
             Host an event
           </Link>
         </div>
@@ -195,8 +197,8 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "rounded-full border-[3px] border-ev-ink px-4 py-1.5 text-[14px] font-bold transition-colors",
-        active ? "bg-ev-ink text-ev-paper" : "bg-ev-paper hover:bg-ev-mango",
+        "border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors",
+        active ? "border-ink-950 bg-ink-950 text-paper-0" : "border-line-200 bg-paper-0 text-ink-700 hover:border-ink-950 hover:text-ink-950",
       )}
     >
       {children}

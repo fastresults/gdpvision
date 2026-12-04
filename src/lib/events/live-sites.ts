@@ -40,17 +40,17 @@ export function resolveLiveSite(slug: string | undefined): LiveEventSite {
 }
 
 export const LIVE_COLOUR_BG: Record<LiveSiteColour, string> = {
-  sea: "bg-ev-sea",
-  coral: "bg-ev-coral",
-  mango: "bg-ev-mango",
-  palm: "bg-ev-palm",
-  night: "bg-ev-night",
+  sea: "bg-paper-100",
+  coral: "bg-paper-100",
+  mango: "bg-paper-100",
+  palm: "bg-paper-100",
+  night: "bg-ink-950",
 };
 
 export const LIVE_COLOUR_TEXT: Record<LiveSiteColour, string> = {
-  sea: "text-ev-paper",
-  coral: "text-ev-paper",
-  mango: "text-ev-ink",
-  palm: "text-ev-paper",
-  night: "text-ev-paper",
+  sea: "text-ink-950",
+  coral: "text-ink-950",
+  mango: "text-ink-950",
+  palm: "text-ink-950",
+  night: "text-paper-0",
 };

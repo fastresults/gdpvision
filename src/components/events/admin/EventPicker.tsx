@@ -7,12 +7,12 @@ export function EventPicker({ value, onChange }: { value: string; onChange: (id:
   const fn = useServerFn(adminListEvents);
   const q = useQuery({ queryKey: ["admin", "events"], queryFn: () => fn() });
   return (
-    <label className="flex flex-wrap items-center gap-3 text-[14px] font-semibold">
+    <label className="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-600">
       Edition
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="min-w-[320px] rounded-lg border-2 border-ev-ink bg-ev-paper px-3 py-2 text-[14px]"
+        className="min-w-[280px] border border-line-200 bg-paper-0 px-3 py-2 font-sans text-[14px] normal-case tracking-normal text-ink-950 focus:border-ink-950 focus:outline-hidden"
       >
         <option value="">Choose an edition…</option>
         {(q.data ?? []).map((e) => (

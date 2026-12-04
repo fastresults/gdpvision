@@ -51,6 +51,8 @@ function mapSection(row: SectionRow): MinisterPlanSectionDTO {
     content: {
       whereWeStand: content.whereWeStand ?? "",
       regionalComparison: content.regionalComparison ?? "",
+      growthOutcome: content.growthOutcome ?? "",
+      progressMeasure: content.progressMeasure ?? "",
       recommendedIntention: content.recommendedIntention ?? "",
       moves: Array.isArray(content.moves) ? content.moves : [],
       talkingPoints: Array.isArray(content.talkingPoints) ? content.talkingPoints : [],
@@ -79,6 +81,7 @@ export function mapPlan(row: PlanRow, sections: SectionRow[]): MinisterPlanDTO {
     status: (row.status as PlanStatus) || "draft",
     governingMessage: row.governing_message,
     summary: {
+      ...(summary.growthThesis ? { growthThesis: summary.growthThesis } : {}),
       headlineRecommendations: Array.isArray(summary.headlineRecommendations) ? summary.headlineRecommendations : [],
       ...(summary.generatedAt ? { generatedAt: summary.generatedAt } : {}),
       ...(summary.evidenceCounts ? { evidenceCounts: summary.evidenceCounts } : {}),
@@ -134,6 +137,8 @@ const SECTION_SCHEMA: Record<string, unknown> = {
   required: [
     "whereWeStand",
     "regionalComparison",
+    "growthOutcome",
+    "progressMeasure",
     "recommendedIntention",
     "moves",
     "talkingPoints",
@@ -144,6 +149,8 @@ const SECTION_SCHEMA: Record<string, unknown> = {
   properties: {
     whereWeStand: { type: "string" },
     regionalComparison: { type: "string" },
+    growthOutcome: { type: "string" },
+    progressMeasure: { type: "string" },
     recommendedIntention: { type: "string" },
     moves: {
       type: "array",
@@ -170,9 +177,10 @@ const SECTION_SCHEMA: Record<string, unknown> = {
 const SUMMARY_SCHEMA: Record<string, unknown> = {
   type: "object",
   additionalProperties: false,
-  required: ["governingMessage", "headlineRecommendations"],
+  required: ["governingMessage", "growthThesis", "headlineRecommendations"],
   properties: {
     governingMessage: { type: "string" },
+    growthThesis: { type: "string" },
     headlineRecommendations: { type: "array", items: { type: "string" } },
   },
 };
@@ -371,7 +379,7 @@ export async function buildMinisterPlan(opts: {
 
       const sectionContent = await streamStructuredJson<PlanSectionContent>({
         instructions:
-          "You are a senior McKinsey partner drafting an executive ministerial growth plan. Write in crisp, decisive, plain-language prose (answer first, then support). Never invent statistics; use only the provided baseline, proposed target, and evidence. Reference evidence inline using [1], [2], etc. matching the provided citation list. Provide exactly 3 concrete moves and exactly 5 sharp talking points.",
+          "You are a senior McKinsey partner drafting an executive ministerial plan for inclusive economic growth, national development, and demonstrable progress. This must be an action plan, not a status report. For every KPI, name the economic or social growth outcome it should advance, the measurable improvement sought, and how leadership will review progress. Write in crisp, decisive, plain-language prose (answer first, then support). Never invent statistics; use only the provided baseline, proposed target, and evidence. Reference evidence inline using [1], [2], etc. matching the provided citation list. Provide exactly 3 concrete moves with owners and measurable 90-day, 1-year, and 3-year milestones, plus exactly 5 sharp talking points. In growthOutcome, explain the intended benefit for growth, jobs, livelihoods, resilience, or service delivery as appropriate. In progressMeasure, state the indicator movement, evidence to review, and a monthly or quarterly review cadence. Treat targets as proposals to test and adjust, never as forecasts or guaranteed outcomes.",
         prompt: [
           `Country: ${countryName} (${countryCode})`,
           `Ministry: ${ministryName}`,
@@ -409,7 +417,7 @@ export async function buildMinisterPlan(opts: {
         .eq("kpi_id", kpi.id);
 
       completedSummaries.push(
-        `${kpi.label}: ${sectionContent.recommendedIntention} Moves: ${sectionContent.moves.map((m) => m.title).join("; ")}`,
+        `${kpi.label}: ${sectionContent.recommendedIntention} Growth outcome: ${sectionContent.growthOutcome} Progress measure: ${sectionContent.progressMeasure} Moves: ${sectionContent.moves.map((m) => m.title).join("; ")}`,
       );
     }
 
@@ -421,10 +429,11 @@ export async function buildMinisterPlan(opts: {
 
     const summaryOut = await streamStructuredJson<{
       governingMessage: string;
+      growthThesis: string;
       headlineRecommendations: string[];
     }>({
       instructions:
-        "You are a senior McKinsey partner writing the governing message and 3 to 5 headline recommendations for a Minister's Growth Plan. Answer first, decisive, plain language, zero jargon.",
+        "You are a senior McKinsey partner writing the governing message, growth thesis, and 3 to 5 headline recommendations for a Minister's Growth and Progress Plan. Lead with how the ministry will convert evidence into measurable economic and social progress through the selected KPIs. Make the growthThesis a concise, integrated explanation of the ministry's contribution to growth, livelihoods, resilience, and delivery. Every recommendation must name an action and the progress it is intended to produce. Answer first, use decisive plain language with zero jargon, and never promise or forecast guaranteed growth.",
       prompt: [
         `Country: ${countryName}`,
         `Ministry: ${ministryName}`,
@@ -436,6 +445,7 @@ export async function buildMinisterPlan(opts: {
     });
 
     const summaryPayload: PlanSummary = {
+      growthThesis: summaryOut.growthThesis,
       headlineRecommendations: summaryOut.headlineRecommendations.slice(0, 5),
       generatedAt: new Date().toISOString(),
       evidenceCounts: {

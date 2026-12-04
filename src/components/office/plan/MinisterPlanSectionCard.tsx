@@ -148,6 +148,26 @@ export function MinisterPlanSectionCard({
                     &ldquo;{section.ministerIntention || section.content.recommendedIntention}&rdquo;
                   </p>
                 )}
+                {(section.content.growthOutcome || section.content.progressMeasure) && (
+                  <div className="mt-3 grid gap-3 border-t border-gold-500/30 pt-3 sm:grid-cols-2">
+                    {section.content.growthOutcome && (
+                      <div>
+                        <h5 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-500">
+                          Growth outcome
+                        </h5>
+                        <p className="mt-1 text-sm leading-relaxed text-ink-800">{section.content.growthOutcome}</p>
+                      </div>
+                    )}
+                    {section.content.progressMeasure && (
+                      <div>
+                        <h5 className="text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-500">
+                          How we will measure progress
+                        </h5>
+                        <p className="mt-1 text-sm leading-relaxed text-ink-800">{section.content.progressMeasure}</p>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

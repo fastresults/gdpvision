@@ -232,7 +232,7 @@ export function MinisterPlanPaper({
             className="btn-primary text-xs"
           >
             {building ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
-            {plan ? "Refresh research" : "Build Growth Plan"}
+            {plan ? "Rebuild growth plan" : "Build Growth Plan"}
           </button>
         </div>
       </div>
@@ -255,8 +255,9 @@ export function MinisterPlanPaper({
           <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-gold-500">Executive Growth Paper</p>
           <h2 className="mt-1 font-serif text-2xl text-ink-950">{office.ministry.name}</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm text-ink-600">
-            Build a McKinsey-style executive plan grounded in your Second Brain, Ministry Library documents, and
-            independent deep research — with recommended targets, 90-day to 3-year moves, and talking points for every KPI.
+            Build a McKinsey-style executive plan for economic growth and measurable national progress, grounded in your
+            Second Brain, Ministry Library documents, and independent deep research — with growth outcomes, recommended
+            targets, 90-day to 3-year milestones, progress reviews, and talking points for every KPI.
           </p>
           <button type="button" disabled={building} onClick={runGenerate} className="btn-primary mt-5">
             <Sparkles size={14} /> {building ? "Building plan…" : "Build Growth Plan"}
@@ -272,7 +273,7 @@ export function MinisterPlanPaper({
                   {office.countryCode} · {office.ministry.name} · Version {plan.version}
                 </p>
                 <h1 className="mt-2 font-serif text-2xl leading-tight text-ink-950 md:text-3xl">
-                  Minister&apos;s Growth Plan
+                  Minister&apos;s Growth &amp; Progress Plan
                 </h1>
                 <p className="mt-4 border-l-2 border-ink-950 pl-4 font-serif text-base leading-relaxed text-ink-900 md:text-lg">
                   {plan.governingMessage || "Executive summary is being drafted."}
@@ -281,11 +282,20 @@ export function MinisterPlanPaper({
               <Illustration src={PLAN_ILLUSTRATIONS.cover.url} variant={mode === "full" ? "spot" : "mark"} />
             </div>
 
+            {plan.summary.growthThesis && (
+              <div className="mt-6 border-t border-line-100 pt-5">
+                <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-500">
+                  Growth &amp; progress mandate
+                </h2>
+                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-ink-800">{plan.summary.growthThesis}</p>
+              </div>
+            )}
+
             {/* Headline Recommendations */}
             {plan.summary.headlineRecommendations.length > 0 && (
               <div className="mt-6 border-t border-line-100 pt-5">
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500">
-                  Headline recommendations
+                  Growth priorities
                 </h2>
                 <ol className="mt-3 grid gap-2.5 md:grid-cols-2">
                   {plan.summary.headlineRecommendations.map((rec, idx) => (
@@ -302,7 +312,7 @@ export function MinisterPlanPaper({
             <div className="mt-6 border-t border-line-100 pt-5">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500">
-                  KPI scorecard &amp; targets
+                  Growth &amp; progress scorecard
                 </h2>
                 <Explain id="office.plan_proposed_target">How proposed targets work</Explain>
               </div>
@@ -349,7 +359,7 @@ export function MinisterPlanPaper({
           <section className="border border-line-200 bg-paper-0 print:border-0">
             <div className="border-b border-line-200 bg-paper-50 px-5 py-2.5 print:bg-transparent print:px-0">
               <h2 className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-600">
-                Detailed KPI plans ({plan.sections.length})
+                Detailed growth &amp; progress plans ({plan.sections.length})
               </h2>
             </div>
             {plan.sections.map((section, idx) => (

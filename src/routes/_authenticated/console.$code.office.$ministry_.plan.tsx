@@ -15,10 +15,10 @@ const officeQuery = (code: string, ministry: string) =>
 export const Route = createFileRoute("/_authenticated/console/$code/office/$ministry_/plan")({
   head: ({ params }) => ({
     meta: [
-      { title: `${params.ministry} · Growth Plan (${params.code}) — GDPVision` },
-      { name: "description", content: `Executive growth plan and talking points for ${params.ministry} (${params.code}).` },
-      { property: "og:title", content: `${params.ministry} · Growth Plan (${params.code}) — GDPVision` },
-      { property: "og:description", content: `Executive growth plan and talking points for ${params.ministry} (${params.code}).` },
+      { title: `${params.ministry} · Growth & Progress Plan (${params.code}) — GDPVision` },
+      { name: "description", content: `Executive growth and measurable progress plan for ${params.ministry} (${params.code}).` },
+      { property: "og:title", content: `${params.ministry} · Growth & Progress Plan (${params.code}) — GDPVision` },
+      { property: "og:description", content: `Executive growth and measurable progress plan for ${params.ministry} (${params.code}).` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

@@ -99,7 +99,7 @@ const ENTRIES: Array<Rationale<Record<string, number | string | undefined>>> = [
     short: "Recommended target when no official target is recorded in the National Data Ledger.",
     formula: "15% reduction for lower-is-better KPIs; +5 pp (when <10%) or +15% step-up for higher-is-better percentages; 20% gap closure toward 1.0 for 0–1 indices.",
     basis: "Current Chamber 01 baseline and standard 3-year ministry planning horizon.",
-    caveat: "Marked as a recommendation until the minister accepts or adjusts it.",
+    caveat: "A measurable progress proposal, not a forecast or guaranteed outcome; the minister may accept or adjust it.",
   },
   {
     key: "office.plan_confidence",

@@ -51,6 +51,8 @@ export type PlanMove = {
 export type PlanSectionContent = {
   whereWeStand: string;
   regionalComparison: string;
+  growthOutcome: string;
+  progressMeasure: string;
   recommendedIntention: string;
   moves: PlanMove[];
   talkingPoints: string[];
@@ -61,6 +63,7 @@ export type PlanSectionContent = {
 };
 
 export type PlanSummary = {
+  growthThesis?: string;
   headlineRecommendations: string[];
   generatedAt?: string;
   evidenceCounts?: {
@@ -175,7 +178,7 @@ export function proposeKpiTarget(
   return {
     target: round2(proposed),
     isProposed: true,
-    rationale: `Recommended 3-year target (${direction === "down" ? "15% reduction" : "ambitious step-up"} from current baseline) for the minister to accept or adjust.`,
+    rationale: `Recommended 3-year progress target (${direction === "down" ? "15% reduction" : "ambitious step-up"} from current baseline) for the minister to accept or adjust; it is a planning proposal, not a forecast or guaranteed outcome.`,
   };
 }
 

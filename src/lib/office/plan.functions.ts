@@ -183,7 +183,7 @@ export const savePlanToLibrary = createServerFn({ method: "POST" })
 
     const dto = mapPlan(planRow, sections ?? []);
     const markdown = [
-      `# ${data.ministryName} — Growth Plan (v${dto.version})`,
+      `# ${data.ministryName} — Growth & Progress Plan (v${dto.version})`,
       "",
       `## Governing Message`,
       dto.governingMessage,
@@ -196,6 +196,8 @@ export const savePlanToLibrary = createServerFn({ method: "POST" })
         `- Current: ${s.currentValue ?? "—"} ${s.kpiUnit ?? ""}`,
         `- Target: ${s.targetValue ?? s.proposedTarget ?? "—"} ${s.kpiUnit ?? ""}`,
         `- Intention: ${s.ministerIntention || s.content.recommendedIntention}`,
+        `- Growth outcome: ${s.content.growthOutcome || "Not stated in this version"}`,
+        `- Progress measure: ${s.content.progressMeasure || "Not stated in this version"}`,
         `- Talking points:`,
         ...s.content.talkingPoints.map((tp) => `  - ${tp}`),
         "",

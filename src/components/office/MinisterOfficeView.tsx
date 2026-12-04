@@ -379,7 +379,7 @@ export function MinisterOfficeView({
       <DeskDrawer open={drawer?.type === "kpi"} title={drawer?.type === "kpi" ? drawer.kpi.label : ""} onClose={() => setDrawer(null)}>
         {drawer?.type === "kpi" && (
           <>
-            <KpiTrendChart kpis={[drawer.kpi]} accent={accent} />
+            <KpiTrendChart kpis={[drawer.kpi]} accent={accent} benchmarks={office.benchmarks} />
             <button type="button" onClick={() => ask(`Why is ${drawer.kpi.label} moving the way it is, and what can I do about it?`)} className="btn-accent gap-1.5 px-3 py-1.5 text-xs">
               <Sparkles size={13} /> Ask why it is moving
             </button>

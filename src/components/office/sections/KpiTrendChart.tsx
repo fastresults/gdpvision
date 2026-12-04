@@ -3,17 +3,20 @@ import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Too
 
 import chartSpot from "@/assets/illustrations/bc-instrument.jpg.asset.json";
 import { Illustration } from "@/components/marketing/Illustration";
-import type { OfficeKpi } from "@/lib/office/office.functions";
+import { computePeerSummary } from "@/lib/office/kpi-visual";
+import type { OfficeKpi, OfficePeerBenchmark } from "@/lib/office/office.functions";
 
 interface Props {
   kpis: OfficeKpi[];
   accent: string;
+  benchmarks?: OfficePeerBenchmark[];
 }
 
-export function KpiTrendChart({ kpis, accent }: Props) {
+export function KpiTrendChart({ kpis, accent, benchmarks = [] }: Props) {
   const chartable = kpis.filter((k) => k.sparkline.length >= 2);
   const [selectedId, setSelectedId] = useState<string>(chartable[0]?.id ?? "");
   const active = chartable.find((k) => k.id === selectedId) ?? chartable[0];
+  const peer = active ? computePeerSummary(active, benchmarks) : null;
 
   return (
     <section className="office-enter border border-line-200 bg-paper-0 p-5">
@@ -21,11 +24,18 @@ export function KpiTrendChart({ kpis, accent }: Props) {
         <h2 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
           KPI Trajectory · Multi-Period Trend
         </h2>
-        {active?.target !== null && active?.target !== undefined && (
-          <span className="office-num text-[10px] text-gold-500">
-            Target: {active.target.toFixed(2)} {active.unit ?? ""}
-          </span>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          {peer?.peerAverage !== null && peer?.peerAverage !== undefined && (
+            <span className="office-num text-[10px] text-ink-500">
+              Caribbean avg: {peer.peerAverage.toFixed(2)} {active?.unit ?? ""}
+            </span>
+          )}
+          {active?.target !== null && active?.target !== undefined && (
+            <span className="office-num text-[10px] text-gold-500">
+              Target: {active.target.toFixed(2)} {active.unit ?? ""}
+            </span>
+          )}
+        </div>
       </div>
 
       {!active ? (
@@ -73,6 +83,14 @@ export function KpiTrendChart({ kpis, accent }: Props) {
                     fontSize: "12px",
                   }}
                 />
+                {peer?.peerAverage !== null && peer?.peerAverage !== undefined && (
+                  <ReferenceLine
+                    y={peer.peerAverage}
+                    stroke="var(--ink-400)"
+                    strokeDasharray="3 3"
+                    strokeWidth={1.25}
+                  />
+                )}
                 {active.target !== null && (
                   <ReferenceLine
                     y={active.target}
@@ -91,6 +109,22 @@ export function KpiTrendChart({ kpis, accent }: Props) {
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          {peer && peer.dots.length > 1 && (
+            <div className="mt-3 flex items-center justify-between border-t border-line-100 pt-2.5 text-xs text-ink-500">
+              <span className="flex items-center gap-1.5">
+                <span>Caribbean position</span>
+                {peer.dots.slice(0, 12).map((d, i) => (
+                  <span
+                    key={`${d.label}-${i}`}
+                    title={`${d.label}: ${d.value.toFixed(2)}`}
+                    className={d.isSelf ? "size-2.5 rounded-full" : "size-1.5 rounded-full bg-ink-300"}
+                    style={d.isSelf ? { background: accent } : undefined}
+                  />
+                ))}
+              </span>
+              {peer.rankLabel && <span className="office-num text-ink-700">{peer.rankLabel}</span>}
+            </div>
+          )}
         </>
       )}
     </section>

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { BarChart3, Briefcase, FileText, Landmark, Layers, Mic2, ScrollText } from "lucide-react";
+import { BarChart3, Briefcase, FileText, FolderOpen, Landmark, Layers, Mic2, ScrollText } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { OFFICE_CHAMBERS } from "@/lib/office/tasks";
@@ -51,6 +51,12 @@ export function ToolRail({
               {t.label}
             </button>
           ))}
+          <Link
+            to={`/console/${countryCode}/office/${ministrySlug}/library` as never}
+            className="btn-secondary gap-1.5 px-3 py-1.5 text-xs"
+          >
+            <FolderOpen size={14} /> Library
+          </Link>
           <button type="button" onClick={onDeepDive} className="btn-ghost gap-1.5 px-3 py-1.5 text-xs">
             <Layers size={14} /> Deep dive
           </button>

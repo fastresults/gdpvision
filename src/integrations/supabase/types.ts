@@ -7612,6 +7612,175 @@ export type Database = {
           },
         ]
       }
+      ministry_asset_events: {
+        Row: {
+          actor_id: string
+          asset_id: string
+          country_code: string
+          created_at: string
+          detail: NonNullable<Json>
+          event_type: string
+          id: string
+          ministry_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id: string
+          asset_id: string
+          country_code: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type: string
+          id?: string
+          ministry_id: string
+        }
+        Update: {
+          actor_id?: string
+          asset_id?: string
+          country_code?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          event_type?: string
+          id?: string
+          ministry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ministry_asset_events_asset_id_fkey"
+            columns: ["asset_id"]
+            isOneToOne: false
+            referencedRelation: "ministry_assets"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ministry_asset_events_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ministry_asset_events_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ministry_assets: {
+        Row: {
+          archived_at: string | null
+          brain_source_id: string | null
+          brain_status: string
+          chamber_refs: string[]
+          country_code: string
+          created_at: string
+          file_name: string
+          folder: string
+          id: string
+          kind: string
+          mime_type: string
+          ministry_id: string
+          ministry_slug: string
+          notes: string | null
+          parent_asset_id: string | null
+          sensitivity: string
+          sha256: string
+          size_bytes: number
+          starred: boolean
+          storage_path: string
+          tags: string[]
+          thumbnail_path: string | null
+          title: string
+          updated_at: string
+          uploaded_by: string
+          uploaded_by_name: string | null
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          brain_source_id?: string | null
+          brain_status?: string
+          chamber_refs?: string[]
+          country_code: string
+          created_at?: string
+          file_name: string
+          folder?: string
+          id?: string
+          kind?: string
+          mime_type?: string
+          ministry_id: string
+          ministry_slug: string
+          notes?: string | null
+          parent_asset_id?: string | null
+          sensitivity?: string
+          sha256: string
+          size_bytes?: number
+          starred?: boolean
+          storage_path: string
+          tags?: string[]
+          thumbnail_path?: string | null
+          title: string
+          updated_at?: string
+          uploaded_by: string
+          uploaded_by_name?: string | null
+          version?: number
+        }
+        Update: {
+          archived_at?: string | null
+          brain_source_id?: string | null
+          brain_status?: string
+          chamber_refs?: string[]
+          country_code?: string
+          created_at?: string
+          file_name?: string
+          folder?: string
+          id?: string
+          kind?: string
+          mime_type?: string
+          ministry_id?: string
+          ministry_slug?: string
+          notes?: string | null
+          parent_asset_id?: string | null
+          sensitivity?: string
+          sha256?: string
+          size_bytes?: number
+          starred?: boolean
+          storage_path?: string
+          tags?: string[]
+          thumbnail_path?: string | null
+          title?: string
+          updated_at?: string
+          uploaded_by?: string
+          uploaded_by_name?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ministry_assets_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "ministry_assets_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ministry_assets_parent_asset_id_fkey"
+            columns: ["parent_asset_id"]
+            isOneToOne: false
+            referencedRelation: "ministry_assets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ministry_assignments: {
         Row: {
           country_code: string
@@ -13431,6 +13600,14 @@ export type Database = {
           }
       has_ministry_access: {
         Args: { _country_code: string; _ministry_id: string; _user_id: string }
+        Returns: boolean
+      }
+      has_ministry_slug_access: {
+        Args: {
+          _country_code: string
+          _ministry_slug: string
+          _user_id: string
+        }
         Returns: boolean
       }
       has_role: {

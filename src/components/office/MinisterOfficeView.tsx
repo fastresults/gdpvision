@@ -17,6 +17,7 @@ import { NumbersWall } from "@/components/office/desk/NumbersWall";
 import { OutgoingColumn } from "@/components/office/desk/OutgoingColumn";
 import { TodayStrip, type DeskFilter } from "@/components/office/desk/TodayStrip";
 import { ToolRail } from "@/components/office/desk/ToolRail";
+import { LibraryDeskStrip } from "@/components/office/library/LibraryDeskStrip";
 import { BriefAndPledges } from "@/components/office/sections/BriefAndPledges";
 import { KpiTrendChart } from "@/components/office/sections/KpiTrendChart";
 import { PipelineFunnel } from "@/components/office/sections/PipelineFunnel";
@@ -213,6 +214,12 @@ export function MinisterOfficeView({
             {comms}
           </div>
           <div className="hidden lg:block">{reputation}</div>
+
+          <LibraryDeskStrip
+            countryCode={office.countryCode}
+            ministryId={office.ministry.id}
+            ministrySlug={office.ministry.slug}
+          />
 
           {/* Phone & tablet: the same areas as tabs */}
           <div className="lg:hidden">

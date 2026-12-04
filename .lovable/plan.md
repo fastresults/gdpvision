@@ -49,14 +49,15 @@ The same five verbs (Know, Plan, Invest, Decide, Communicate) label Chamber grou
 
 A "Reputation" panel on the Minister's Desk plus a full page under Communicate.
 
-1. **Mentions feed** — press stories already collected by the media scan, filtered to the minister's name/aliases, plus social posts and comments from connected accounts. Each item: source, reach, sentiment, urgency, link.
+1. **Mentions feed** — every press story and public social post or comment naming the minister (name plus aliases and title variants), not only the ministry's own accounts. Scored and triaged the same way as Chamber 05's Signal Radar: P1–P4 priority, S1–S5 source tier, reach, sentiment, risk, and a **recommended action** (Respond, Correct the record, Amplify, Brief the minister, Monitor, Ignore), each with a one-line reason.
 2. **AI-first replies** — for each mention the AI drafts a reply in the ministry's approved voice, using the Second Brain for facts. Three modes per channel: *Suggest* (draft only), *Approve to send* (default), *Auto-send* only for low-risk categories (thanks, event info, service links). Anything negative, political, legal or about a crisis always needs a named official's approval. Every reply is logged.
 3. **Reputation score (0–100)** plus a **Net Sentiment score (−100 to +100)**, NPS-style: share of positive mentions minus share of negative, weighted by source reach and tier (S1–S5). Shown as a dial, a 30-day trend, top drivers (topics lifting or hurting the score) and comparison with the previous period. Each figure opens an Explain panel showing how it was calculated.
 4. **Alerts** — a sudden negative spike goes to "Needs you" on the Desk.
 
 ### What it depends on
 - **Press**: already available, but automatic scanning stays **off** as you asked; the feed fills only when you run or enable scans.
-- **Social media**: needs the ministry's own accounts connected (X, Facebook/Instagram, LinkedIn, YouTube). Public "listening" across all of social media normally needs a paid listening service (e.g. Brandwatch, Talkwalker, Meltwater). Recommendation: start with the ministry's own accounts and press, then add a listening service once a budget is chosen.
+- **Social media (all public mentions)**: X public search is available through a connector (read-only; posting replies on X needs a separate account connection). Facebook/Instagram/TikTok don't offer open search of all public posts, so full coverage there needs a social listening service (e.g. Meltwater, Brandwatch, Talkwalker) with its own subscription. Recommendation: press + X search first, then add one listening service for the other networks; the feed and scoring are built to accept any source.
+- **Sending replies** works only on accounts the ministry connects; for other mentions the AI prepares the reply for staff to post.
 
 ## Build order
 1. Public menu regroup.
@@ -65,13 +66,14 @@ A "Reputation" panel on the Minister's Desk plus a full page under Communicate.
 4. Reputation data, scoring rules + tests.
 5. Mentions feed + score on the Desk.
 6. AI reply drafts with approval flow.
-7. Social account connections (after you choose platforms).
+7. Connect X search, then a listening service and ministry accounts for sending.
 
 ## Technical details
 - `NAV_GROUPS` in `src/components/marketing/navigation.ts` stays the single source; events group derives "next 3" from published editions.
 - `SuperAdminShell.tsx` nav array becomes grouped `{ cluster, links[] }`.
 - New `src/components/country/CountryNav.tsx` driven by a shared chamber-to-verb map also used by `ChamberPanel`.
 - Tables: `minister_aliases`, `reputation_mentions` (source, channel, url, reach, tier, sentiment, risk, status; upsert on normalized url), `reputation_replies` (draft, mode, approver, sent_at), `reputation_channel_settings`. GRANTs + ministry-scoped RLS via existing access helpers.
+- Priority and recommended-action rules reuse Chamber 05 signal scoring (source tiers, weighted score) rather than a new formula.
 - Pure scoring in `src/lib/office/reputation.ts` with unit tests; registered Explain rationale.
 - Sentiment/reply drafting via Lovable AI Gateway default model, server-side only; sending via connectors with approval check server-side.
 

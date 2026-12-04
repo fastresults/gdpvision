@@ -7414,6 +7414,52 @@ export type Database = {
           },
         ]
       }
+      minister_aliases: {
+        Row: {
+          alias: string
+          country_code: string
+          created_at: string
+          created_by: string
+          id: string
+          kind: string
+          ministry_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          alias: string
+          country_code: string
+          created_at?: string
+          created_by: string
+          id?: string
+          kind?: string
+          ministry_id: string
+        }
+        Update: {
+          alias?: string
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          kind?: string
+          ministry_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "minister_aliases_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "minister_aliases_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       minister_backfill_country_runs: {
         Row: {
           attempted: number
@@ -10657,6 +10703,220 @@ export type Database = {
           version?: string | null
         }
         Relationships: []
+      }
+      reputation_channel_settings: {
+        Row: {
+          auto_send_categories: string[]
+          channel: string
+          country_code: string
+          id: string
+          ministry_id: string
+          reply_mode: string
+          updated_at: string
+          updated_by: string
+        }
+        ComputedFields: never
+        Insert: {
+          auto_send_categories?: string[]
+          channel: string
+          country_code: string
+          id?: string
+          ministry_id: string
+          reply_mode?: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          auto_send_categories?: string[]
+          channel?: string
+          country_code?: string
+          id?: string
+          ministry_id?: string
+          reply_mode?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reputation_channel_settings_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "reputation_channel_settings_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reputation_mentions: {
+        Row: {
+          action_reason: string | null
+          author_handle: string | null
+          channel: string
+          country_code: string
+          created_at: string
+          excerpt: string | null
+          id: string
+          ministry_id: string
+          normalized_url: string
+          priority: string
+          published_at: string
+          reach: number
+          recommended_action: string
+          risk_level: string
+          sentiment: string
+          sentiment_score: number
+          source_name: string
+          source_tier: string
+          status: string
+          title: string
+          topic: string | null
+          updated_at: string
+          url: string
+        }
+        ComputedFields: never
+        Insert: {
+          action_reason?: string | null
+          author_handle?: string | null
+          channel: string
+          country_code: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          ministry_id: string
+          normalized_url: string
+          priority?: string
+          published_at?: string
+          reach?: number
+          recommended_action?: string
+          risk_level?: string
+          sentiment?: string
+          sentiment_score?: number
+          source_name: string
+          source_tier?: string
+          status?: string
+          title: string
+          topic?: string | null
+          updated_at?: string
+          url: string
+        }
+        Update: {
+          action_reason?: string | null
+          author_handle?: string | null
+          channel?: string
+          country_code?: string
+          created_at?: string
+          excerpt?: string | null
+          id?: string
+          ministry_id?: string
+          normalized_url?: string
+          priority?: string
+          published_at?: string
+          reach?: number
+          recommended_action?: string
+          risk_level?: string
+          sentiment?: string
+          sentiment_score?: number
+          source_name?: string
+          source_tier?: string
+          status?: string
+          title?: string
+          topic?: string | null
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reputation_mentions_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "reputation_mentions_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reputation_replies: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          country_code: string
+          created_at: string
+          created_by: string
+          draft_text: string
+          id: string
+          mention_id: string
+          ministry_id: string
+          mode: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          country_code: string
+          created_at?: string
+          created_by: string
+          draft_text: string
+          id?: string
+          mention_id: string
+          ministry_id: string
+          mode?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          draft_text?: string
+          id?: string
+          mention_id?: string
+          ministry_id?: string
+          mode?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reputation_replies_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "reputation_replies_mention_id_fkey"
+            columns: ["mention_id"]
+            isOneToOne: false
+            referencedRelation: "reputation_mentions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reputation_replies_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       research_briefs: {
         Row: {

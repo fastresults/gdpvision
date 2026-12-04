@@ -134,6 +134,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/admin/countries/$code/portfolio` | `src/routes/_authenticated/admin/countries.$code.portfolio.tsx` |
 | `/_authenticated/admin/countries/$code/portfolio/` | `src/routes/_authenticated/admin/countries.$code.portfolio.index.tsx` |
 | `/_authenticated/admin/countries/$code/portfolio/$ministry` | `src/routes/_authenticated/admin/countries.$code.portfolio.$ministry.tsx` |
+| `/_authenticated/admin/countries/$code/reputation` | `src/routes/_authenticated/admin/countries.$code.reputation.tsx` |
 | `/_authenticated/admin/countries/$code/scenarios` | `src/routes/_authenticated/admin/countries.$code.scenarios.tsx` |
 | `/_authenticated/admin/countries/$code/scenarios/` | `src/routes/_authenticated/admin/countries.$code.scenarios.index.tsx` |
 | `/_authenticated/admin/countries/$code/scenarios/$id` | `src/routes/_authenticated/admin/countries.$code.scenarios.$id.tsx` |

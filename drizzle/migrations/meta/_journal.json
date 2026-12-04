@@ -442,6 +442,13 @@
       "when": 1796405542195,
       "tag": "0062_create_minister_agenda_items",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1796406512620,
+      "tag": "0063_create_reputation_desk_tables",
+      "breakpoints": true
     }
   ]
 }

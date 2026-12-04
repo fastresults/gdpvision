@@ -9,6 +9,7 @@ import { AgendaColumn } from "@/components/office/desk/AgendaColumn";
 import { CommsCentre } from "@/components/office/desk/CommsCentre";
 import { DeskDrawer } from "@/components/office/desk/DeskDrawer";
 import { AskBar, DeskTopBar } from "@/components/office/desk/DeskTopBar";
+import { ReputationPanel } from "@/components/office/desk/ReputationPanel";
 import { IncomingColumn } from "@/components/office/desk/IncomingColumn";
 import { NumbersWall } from "@/components/office/desk/NumbersWall";
 import { OutgoingColumn } from "@/components/office/desk/OutgoingColumn";
@@ -163,6 +164,14 @@ export function MinisterOfficeView({
   const outgoingCol = <OutgoingColumn items={outgoing} onOpen={(item) => setDrawer({ type: "outgoing", item })} />;
   const numbers = <NumbersWall kpis={office.kpis} benchmarks={office.benchmarks} onOpen={(kpi) => setDrawer({ type: "kpi", kpi })} />;
   const comms = <CommsCentre signals={office.signals} commsDrafts={office.commsDrafts} onAsk={ask} />;
+  const reputation = (
+    <ReputationPanel
+      countryCode={office.countryCode}
+      ministryId={office.ministry.id}
+      ministryName={office.ministry.name}
+      ministerName={office.ministry.ministerName}
+    />
+  );
 
   return (
     <div
@@ -190,6 +199,7 @@ export function MinisterOfficeView({
             <div id="desk-numbers" className="scroll-mt-24">{numbers}</div>
             {comms}
           </div>
+          <div className="hidden lg:block">{reputation}</div>
 
           {/* Phone & tablet: the same areas as tabs */}
           <div className="lg:hidden">

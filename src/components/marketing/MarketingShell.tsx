@@ -5,7 +5,7 @@ import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { Wordmark } from "./Wordmark";
 import { supabase } from "@/integrations/supabase/client";
 import { cn, scrollToTop } from "@/lib/utils";
-import { NAV_GROUPS, type NavGroup } from "./navigation";
+import { NAV_DIRECT_LINKS, NAV_GROUPS, type NavGroup } from "./navigation";
 
 interface MarketingShellProps {
   children: ReactNode;
@@ -80,6 +80,16 @@ function MegaMenu({ signedIn }: { signedIn: boolean }) {
               className={cn("transition-transform motion-reduce:transition-none", open === g.id && "rotate-180")}
             />
           </button>
+        ))}
+        {NAV_DIRECT_LINKS.map((l) => (
+          <Link
+            key={l.to}
+            to={l.to}
+            onMouseEnter={() => setOpen(null)}
+            className="rounded-full px-3 py-2 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500 transition-colors hover:text-ink-950"
+          >
+            {l.label}
+          </Link>
         ))}
       </nav>
       <div className="flex shrink-0 items-center gap-5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
@@ -192,6 +202,13 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
                 ))}
               </ul>
             )}
+          </div>
+        ))}
+        {NAV_DIRECT_LINKS.map((l) => (
+          <div key={l.to} className="border-b border-line-100">
+            <Link to={l.to} onClick={onClose} className="block py-4 font-serif text-[22px] text-ink-950">
+              {l.label}
+            </Link>
           </div>
         ))}
         <div className="py-5 font-mono text-[12px] uppercase tracking-[0.18em] text-ink-700">

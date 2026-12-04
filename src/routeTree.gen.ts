@@ -157,6 +157,7 @@ import { Route as AuthenticatedAdminCountriesCodeNarrativeRouteImport } from './
 import { Route as AuthenticatedAdminCountriesCodeOnboardRouteImport } from './routes/_authenticated/admin/countries.$code.onboard'
 import { Route as AuthenticatedAdminCountriesCodePersonasRouteImport } from './routes/_authenticated/admin/countries.$code.personas'
 import { Route as AuthenticatedAdminCountriesCodePortfolioRouteImport } from './routes/_authenticated/admin/countries.$code.portfolio'
+import { Route as AuthenticatedAdminCountriesCodeReputationRouteImport } from './routes/_authenticated/admin/countries.$code.reputation'
 import { Route as AuthenticatedAdminCountriesCodeScenariosRouteImport } from './routes/_authenticated/admin/countries.$code.scenarios'
 import { Route as AuthenticatedAdminCountriesCodeSectorRouteImport } from './routes/_authenticated/admin/countries.$code.sector'
 import { Route as AuthenticatedAdminCountriesCodeStandardsRouteImport } from './routes/_authenticated/admin/countries.$code.standards'
@@ -1044,6 +1045,12 @@ const AuthenticatedAdminCountriesCodePortfolioRoute =
     path: '/countries/$code/portfolio',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminCountriesCodeReputationRoute =
+  AuthenticatedAdminCountriesCodeReputationRouteImport.update({
+    id: '/countries/$code/reputation',
+    path: '/countries/$code/reputation',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminCountriesCodeScenariosRoute =
   AuthenticatedAdminCountriesCodeScenariosRouteImport.update({
     id: '/countries/$code/scenarios',
@@ -1516,6 +1523,7 @@ export interface FileRoutesByFullPath {
   '/admin/countries/$code/onboard': typeof AuthenticatedAdminCountriesCodeOnboardRoute
   '/admin/countries/$code/personas': typeof AuthenticatedAdminCountriesCodePersonasRouteWithChildren
   '/admin/countries/$code/portfolio': typeof AuthenticatedAdminCountriesCodePortfolioRouteWithChildren
+  '/admin/countries/$code/reputation': typeof AuthenticatedAdminCountriesCodeReputationRoute
   '/admin/countries/$code/scenarios': typeof AuthenticatedAdminCountriesCodeScenariosRouteWithChildren
   '/admin/countries/$code/sector': typeof AuthenticatedAdminCountriesCodeSectorRoute
   '/admin/countries/$code/standards': typeof AuthenticatedAdminCountriesCodeStandardsRoute
@@ -1710,6 +1718,7 @@ export interface FileRoutesByTo {
   '/admin/countries/$code/ledger': typeof AuthenticatedAdminCountriesCodeLedgerRoute
   '/admin/countries/$code/mandate-compact': typeof AuthenticatedAdminCountriesCodeMandateCompactRoute
   '/admin/countries/$code/onboard': typeof AuthenticatedAdminCountriesCodeOnboardRoute
+  '/admin/countries/$code/reputation': typeof AuthenticatedAdminCountriesCodeReputationRoute
   '/admin/countries/$code/sector': typeof AuthenticatedAdminCountriesCodeSectorRoute
   '/admin/countries/$code/standards': typeof AuthenticatedAdminCountriesCodeStandardsRoute
   '/admin/countries/$code/viz': typeof AuthenticatedAdminCountriesCodeVizRoute
@@ -1913,6 +1922,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/countries/$code/onboard': typeof AuthenticatedAdminCountriesCodeOnboardRoute
   '/_authenticated/admin/countries/$code/personas': typeof AuthenticatedAdminCountriesCodePersonasRouteWithChildren
   '/_authenticated/admin/countries/$code/portfolio': typeof AuthenticatedAdminCountriesCodePortfolioRouteWithChildren
+  '/_authenticated/admin/countries/$code/reputation': typeof AuthenticatedAdminCountriesCodeReputationRoute
   '/_authenticated/admin/countries/$code/scenarios': typeof AuthenticatedAdminCountriesCodeScenariosRouteWithChildren
   '/_authenticated/admin/countries/$code/sector': typeof AuthenticatedAdminCountriesCodeSectorRoute
   '/_authenticated/admin/countries/$code/standards': typeof AuthenticatedAdminCountriesCodeStandardsRoute
@@ -2118,6 +2128,7 @@ export interface FileRouteTypes {
     | '/admin/countries/$code/onboard'
     | '/admin/countries/$code/personas'
     | '/admin/countries/$code/portfolio'
+    | '/admin/countries/$code/reputation'
     | '/admin/countries/$code/scenarios'
     | '/admin/countries/$code/sector'
     | '/admin/countries/$code/standards'
@@ -2312,6 +2323,7 @@ export interface FileRouteTypes {
     | '/admin/countries/$code/ledger'
     | '/admin/countries/$code/mandate-compact'
     | '/admin/countries/$code/onboard'
+    | '/admin/countries/$code/reputation'
     | '/admin/countries/$code/sector'
     | '/admin/countries/$code/standards'
     | '/admin/countries/$code/viz'
@@ -2514,6 +2526,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/countries/$code/onboard'
     | '/_authenticated/admin/countries/$code/personas'
     | '/_authenticated/admin/countries/$code/portfolio'
+    | '/_authenticated/admin/countries/$code/reputation'
     | '/_authenticated/admin/countries/$code/scenarios'
     | '/_authenticated/admin/countries/$code/sector'
     | '/_authenticated/admin/countries/$code/standards'
@@ -3656,6 +3669,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminCountriesCodePortfolioRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/countries/$code/reputation': {
+      id: '/_authenticated/admin/countries/$code/reputation'
+      path: '/countries/$code/reputation'
+      fullPath: '/admin/countries/$code/reputation'
+      preLoaderRoute: typeof AuthenticatedAdminCountriesCodeReputationRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/countries/$code/scenarios': {
       id: '/_authenticated/admin/countries/$code/scenarios'
       path: '/countries/$code/scenarios'
@@ -4261,6 +4281,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminCountriesCodeOnboardRoute: typeof AuthenticatedAdminCountriesCodeOnboardRoute
   AuthenticatedAdminCountriesCodePersonasRoute: typeof AuthenticatedAdminCountriesCodePersonasRouteWithChildren
   AuthenticatedAdminCountriesCodePortfolioRoute: typeof AuthenticatedAdminCountriesCodePortfolioRouteWithChildren
+  AuthenticatedAdminCountriesCodeReputationRoute: typeof AuthenticatedAdminCountriesCodeReputationRoute
   AuthenticatedAdminCountriesCodeScenariosRoute: typeof AuthenticatedAdminCountriesCodeScenariosRouteWithChildren
   AuthenticatedAdminCountriesCodeSectorRoute: typeof AuthenticatedAdminCountriesCodeSectorRoute
   AuthenticatedAdminCountriesCodeStandardsRoute: typeof AuthenticatedAdminCountriesCodeStandardsRoute
@@ -4327,6 +4348,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
       AuthenticatedAdminCountriesCodePersonasRouteWithChildren,
     AuthenticatedAdminCountriesCodePortfolioRoute:
       AuthenticatedAdminCountriesCodePortfolioRouteWithChildren,
+    AuthenticatedAdminCountriesCodeReputationRoute:
+      AuthenticatedAdminCountriesCodeReputationRoute,
     AuthenticatedAdminCountriesCodeScenariosRoute:
       AuthenticatedAdminCountriesCodeScenariosRouteWithChildren,
     AuthenticatedAdminCountriesCodeSectorRoute:

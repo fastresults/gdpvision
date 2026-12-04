@@ -78,6 +78,21 @@ const ENTRIES: Array<Rationale<Record<string, number | string | undefined>>> = [
     formula: "Signature = assistant drafts and communications awaiting approval. Meetings = your diary meetings plus Cabinet items scheduled today. P1 press = flagged, escalated or pinned stories (last 30 days). KPIs off track = red KPIs (below 80% of target). Pledges = on-track deliverables ÷ all ministry deliverables.",
     basis: "Minister's diary, Work Board, Chambers 01, 05, 06 and 08 records for this ministry.",
   },
+  {
+    key: "office.reputation_score",
+    title: "Minister Reputation Score",
+    short: "0–100 brand health index across press and social mentions naming the minister over the last 30 days.",
+    formula: "Reputation Score = (Net Sentiment + 100) ÷ 2, where Net Sentiment weights each mention by source tier (S1–S5) and reach.",
+    basis: "Minister Reputation Desk mentions (press scan and connected social sources).",
+    caveat: "Press scan stays off until enabled; social coverage depends on connected accounts or listening services.",
+  },
+  {
+    key: "office.net_sentiment",
+    title: "Net Sentiment Score",
+    short: "NPS-style score (−100 to +100): weighted share of positive mentions minus weighted share of negative mentions.",
+    formula: "((Positive weight − Negative weight) ÷ Total weight) × 100, weighted by S1–S5 source tier and log10(reach).",
+    basis: "30-day press and social mentions matched to the minister's name and aliases.",
+  },
 ];
 
 registerRationales(ENTRIES as Array<Rationale<never>>);

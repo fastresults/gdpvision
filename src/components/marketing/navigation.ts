@@ -30,7 +30,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "record",
-    label: "Record & Proof",
+    label: "Proof",
     intro: "Where the numbers come from, and how they are checked.",
     links: [
       { to: "/record", label: "The National Record", description: "The public side of the Second Brain." },
@@ -72,12 +72,6 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/events/blue-economy-2026", label: "Blue Economy Summit", description: "22–23 Oct 2026 · Antigua" },
       { to: "/events/cgdps-2026", label: "CGDPS '26 · GDP Summit", description: "11–12 Nov 2026 · Saint Lucia" },
       { to: "/events/cadis-2026", label: "CADIS '26 · AI & Digital", description: "26–27 Nov 2026 · Antigua" },
-      { to: "/events/chis-2027", label: "CHIS '27 · Housing", description: "11–12 Feb 2027 · Antigua" },
-      { to: "/events/cafs-2027", label: "CAFS '27 · Agriculture", description: "18–19 Mar 2027 · Antigua" },
-      { to: "/events/ceis-2027", label: "CEIS '27 · Energy", description: "17–19 Jun 2027 · Antigua" },
-      { to: "/events/cbis-2027", label: "CBIS '27 · Business", description: "28–29 Sep 2027 · Antigua" },
-      { to: "/events/chwis-2027", label: "CHWIS '27 · Health", description: "Dates to be announced" },
-      { to: "/events/cis-2027", label: "CIS'27 · Investment Summit", description: "7–10 Apr 2027 · St Kitts" },
       { to: "/events/host", label: "Host an event", description: "Bring a GDPVision session to your country." },
     ],
     featured: {
@@ -87,4 +81,9 @@ export const NAV_GROUPS: NavGroup[] = [
       body: "22–23 October 2026, AUA Conference Center, Antigua.",
     },
   },
+];
+
+/** Direct top-level public links rendered beside the mega-menu groups. */
+export const NAV_DIRECT_LINKS: NavEntry[] = [
+  { to: "/present", label: "Briefing", description: "See GDPVision in one sitting, with live examples." },
 ];

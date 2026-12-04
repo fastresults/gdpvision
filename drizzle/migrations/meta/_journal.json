@@ -435,6 +435,13 @@
       "when": 1796332528508,
       "tag": "0061_create_office_tasks_and_events",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1796405542195,
+      "tag": "0062_create_minister_agenda_items",
+      "breakpoints": true
     }
   ]
 }

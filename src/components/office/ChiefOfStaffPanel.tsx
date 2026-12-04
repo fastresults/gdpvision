@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Mic, MicOff, PhoneOff, Send, Sparkles, Volume2 } from "lucide-react";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useLiveVoice, type LiveEvent } from "@/hooks/use-live-voice";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,10 +26,13 @@ export function ChiefOfStaffPanel({
   office,
   urgentCount,
   onTasksChanged,
+  initialRequest,
 }: {
   office: MinisterOfficePayload;
   urgentCount: number;
   onTasksChanged: () => void;
+  /** A request handed over from the desk's Ask bar or a tool button; `id` changes per request. */
+  initialRequest?: { id: number; prompt?: string; voice?: boolean } | null;
 }) {
   const runTurn = useServerFn(runChiefOfStaffTurn);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -121,6 +124,18 @@ export function ChiefOfStaffPanel({
       setBusy(false);
     }
   };
+
+  const handledRequest = useRef<number | null>(null);
+  useEffect(() => {
+    if (!initialRequest || handledRequest.current === initialRequest.id) return;
+    handledRequest.current = initialRequest.id;
+    if (initialRequest.voice) {
+      void voice.start();
+    } else if (initialRequest.prompt) {
+      void sendTyped(initialRequest.prompt);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialRequest]);
 
   const isCallActive = voice.status === "connecting" || voice.status === "connected";
 

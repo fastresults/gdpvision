@@ -71,6 +71,13 @@ const ENTRIES: Array<Rationale<Record<string, number | string | undefined>>> = [
     basis: "Chamber 04 Investment & Resilience Studio readiness gate.",
     caveat: "Includes illustrative sample projects when marked (illustrative).",
   },
+  {
+    key: "office.desk_counts",
+    title: "Today at a glance",
+    short: "Five live counts for the minister's desk: items needing your signature, meetings today, P1 press items, KPIs off track, and pledges on track.",
+    formula: "Signature = assistant drafts and communications awaiting approval. Meetings = your diary meetings plus Cabinet items scheduled today. P1 press = flagged, escalated or pinned stories (last 30 days). KPIs off track = red KPIs (below 80% of target). Pledges = on-track deliverables ÷ all ministry deliverables.",
+    basis: "Minister's diary, Work Board, Chambers 01, 05, 06 and 08 records for this ministry.",
+  },
 ];
 
 registerRationales(ENTRIES as Array<Rationale<never>>);

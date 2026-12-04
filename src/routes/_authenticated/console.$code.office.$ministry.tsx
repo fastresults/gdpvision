@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/$mini
   head: ({ params }) => ({
     meta: [
       { title: `${params.ministry} · Minister's Office (${params.code}) — GDPVision` },
-      { name: "description", content: `Ministerial dashboard, numbers, pledges, and Second Brain workbench for ${params.code}.` },
+      { name: "description", content: `Minister's Desk: incoming, outgoing, diary, numbers, comms and Chamber tools for ${params.code}.` },
       { property: "og:title", content: `${params.ministry} · Minister's Office (${params.code}) — GDPVision` },
-      { property: "og:description", content: `Ministerial dashboard, numbers, pledges, and Second Brain workbench for ${params.code}.` },
+      { property: "og:description", content: `Minister's Desk: incoming, outgoing, diary, numbers, comms and Chamber tools for ${params.code}.` },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },

@@ -7350,6 +7350,70 @@ export type Database = {
           },
         ]
       }
+      minister_agenda_items: {
+        Row: {
+          country_code: string
+          created_at: string
+          created_by: string
+          done_at: string | null
+          due_on: string | null
+          ends_at: string | null
+          id: string
+          kind: string
+          ministry_id: string
+          notes: string | null
+          starts_at: string | null
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          country_code: string
+          created_at?: string
+          created_by: string
+          done_at?: string | null
+          due_on?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          ministry_id: string
+          notes?: string | null
+          starts_at?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          done_at?: string | null
+          due_on?: string | null
+          ends_at?: string | null
+          id?: string
+          kind?: string
+          ministry_id?: string
+          notes?: string | null
+          starts_at?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "minister_agenda_items_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "minister_agenda_items_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       minister_backfill_country_runs: {
         Row: {
           attempted: number

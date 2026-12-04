@@ -20,7 +20,7 @@ import { Explain } from "@/components/explain/Explain";
 import { Illustration } from "@/components/marketing/Illustration";
 import "@/lib/explain/office-entries";
 import type { MinisterOfficePayload } from "@/lib/office/office.functions";
-import { getPlanCompletionIssue, PLAN_ILLUSTRATIONS } from "@/lib/office/plan";
+import { getPlanCompletionIssue, pickIllustrationKey, PLAN_ILLUSTRATIONS } from "@/lib/office/plan";
 import {
   approveMinisterPlan,
   generateMinisterPlan,
@@ -76,6 +76,11 @@ export function MinisterPlanPaper({
   const versions = data?.versions ?? [];
   const completionIssue = plan ? getPlanCompletionIssue(plan) : null;
   const planNeedsRepair = completionIssue !== null;
+  const primarySection = focusedKpi
+    ? plan?.sections.find((s) => s.kpiId === focusedKpi.id) ?? plan?.sections[0] ?? null
+    : null;
+  const coverArt = focusedKpi ? PLAN_ILLUSTRATIONS[pickIllustrationKey(focusedKpi.label, focusedKpi.unit)] : PLAN_ILLUSTRATIONS.cover;
+  const reportTitle = focusedKpi ? `${focusedKpi.label}` : `${office.ministry.name}`;
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["minister-plan", office.countryCode, office.ministry.id] });
@@ -264,8 +269,12 @@ export function MinisterPlanPaper({
               : planNeedsRepair
                 ? "Repair plan"
                 : plan
-                  ? "Rebuild growth plan"
-                  : "Build Growth Plan"}
+                  ? focusedKpi
+                    ? "Rebuild KPI brief"
+                    : "Rebuild growth plan"
+                  : focusedKpi
+                    ? "Build KPI Brief"
+                    : "Build Growth Plan"}
           </button>
         </div>
       </div>
@@ -291,36 +300,90 @@ export function MinisterPlanPaper({
       ) : !plan ? (
         <div className="mx-auto max-w-2xl border border-line-200 bg-paper-0 p-8 text-center">
           <div className="mx-auto flex justify-center">
-            <Illustration src={PLAN_ILLUSTRATIONS.cover.url} variant="spot" />
+            <Illustration src={coverArt.url} variant="spot" />
           </div>
-          <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-gold-500">Executive Growth Paper</p>
-          <h2 className="mt-1 font-serif text-2xl text-ink-950">{office.ministry.name}</h2>
-          <p className="mx-auto mt-2 max-w-lg text-sm text-ink-600">
-            Build a McKinsey-style executive plan for economic growth and measurable national progress, grounded in your
-            Second Brain, Ministry Library documents, and independent deep research — with growth outcomes, recommended
-            targets, 90-day to 3-year milestones, progress reviews, and talking points for every KPI.
+          <p className="mt-4 text-[11px] uppercase tracking-[0.18em] text-gold-500">
+            {focusedKpi ? `KPI Growth Brief · ${office.countryCode}` : `Executive Growth Paper · ${office.countryCode}`}
+          </p>
+          <h2 className="mt-1 font-serif text-2xl text-ink-950">{reportTitle}</h2>
+          {focusedKpi && (
+            <div className="mx-auto mt-4 grid max-w-lg gap-2 border-y border-line-100 py-3 text-left text-xs sm:grid-cols-2">
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-ink-400">Focus</span>
+                <span className="font-medium text-ink-900">
+                  {focusedKpi.label} (current: <span className="office-num">{fmt(focusedKpi.latestValue)}</span>
+                  {focusedKpi.unit ? ` ${focusedKpi.unit}` : ""})
+                </span>
+              </div>
+              <div>
+                <span className="block text-[10px] uppercase tracking-wider text-ink-400">Goal</span>
+                <span className="font-medium text-ink-900">
+                  {focusedKpi.target !== null
+                    ? `Reach ${fmt(focusedKpi.target)}${focusedKpi.unit ? ` ${focusedKpi.unit}` : ""}`
+                    : "Establish a measurable growth target & 90-day to 3-year delivery plan"}
+                </span>
+              </div>
+            </div>
+          )}
+          <p className="mx-auto mt-3 max-w-lg text-sm text-ink-600">
+            {focusedKpi
+              ? `Build a standalone McKinsey-style growth brief aligned specifically to ${focusedKpi.label}—grounded in your Second Brain, Ministry Library, and independent deep research.`
+              : "Build a McKinsey-style executive plan for economic growth and measurable national progress, grounded in your Second Brain, Ministry Library documents, and independent deep research."}
           </p>
           <button type="button" disabled={building} onClick={runGenerate} className="btn-primary mt-5">
-            <Sparkles size={14} /> {building ? "Building plan…" : "Build Growth Plan"}
+            <Sparkles size={14} /> {building ? "Building…" : focusedKpi ? "Build KPI Brief" : "Build Growth Plan"}
           </button>
         </div>
       ) : (
         <div className="space-y-6">
-          {/* Executive Summary Cover */}
-          <section className="border border-line-200 bg-paper-0 p-6 md:p-8 print:border-0 print:p-0">
+          {/* Title Page: Title, Focus, and Goal */}
+          <section className="border border-line-200 bg-paper-0 p-6 md:p-8 print:break-after-page print:border-0 print:p-0">
             <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_auto] md:items-start">
               <div>
                 <p className="text-[10px] font-medium uppercase tracking-[0.2em] text-gold-500">
-                  {office.countryCode} · {office.ministry.name} · Version {plan.version}
+                  {focusedKpi ? "KPI Growth & Progress Brief" : "Minister's Growth & Progress Plan"} · {office.countryCode} · Version {plan.version}
                 </p>
                 <h1 className="mt-2 font-serif text-2xl leading-tight text-ink-950 md:text-3xl">
-                  Minister&apos;s Growth &amp; Progress Plan
+                  {reportTitle}
                 </h1>
+                <p className="mt-1 text-xs text-ink-500">
+                  {office.ministry.name}
+                  {office.ministry.ministerName ? ` · ${office.ministry.ministerName}` : ""}
+                </p>
+
+                {/* Clear Title Page triad: Title · Focus · Goal */}
+                <dl className="mt-5 grid gap-3 border-y border-line-200 py-4 sm:grid-cols-3">
+                  <div>
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-500">Title</dt>
+                    <dd className="mt-1 text-xs font-medium leading-snug text-ink-950">
+                      {focusedKpi ? `${focusedKpi.label} Growth Brief` : `${office.ministry.name} Growth Plan`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-500">Focus</dt>
+                    <dd className="mt-1 text-xs leading-snug text-ink-800">
+                      {focusedKpi
+                        ? `${focusedKpi.label} · Current baseline ${fmt(primarySection?.currentValue ?? focusedKpi.latestValue)}${focusedKpi.unit ? ` ${focusedKpi.unit}` : ""}`
+                        : `${plan.sections.length} priority ministry KPIs across ${office.ministry.name}`}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-500">Goal</dt>
+                    <dd className="mt-1 text-xs leading-snug text-ink-800">
+                      {focusedKpi
+                        ? primarySection?.proposedTarget !== null && primarySection?.proposedTarget !== undefined
+                          ? `Reach ${fmt(primarySection.proposedTarget)}${focusedKpi.unit ? ` ${focusedKpi.unit}` : ""}${primarySection.content.growthOutcome ? ` — ${primarySection.content.growthOutcome}` : ""}`
+                          : primarySection?.content.growthOutcome || plan.summary.growthThesis || "Measurable improvement with quarterly progress reviews"
+                        : plan.summary.growthThesis || "Measurable economic growth and delivery across priority KPIs"}
+                    </dd>
+                  </div>
+                </dl>
+
                 <p className="mt-4 border-l-2 border-ink-950 pl-4 font-serif text-base leading-relaxed text-ink-900 md:text-lg">
                   {plan.governingMessage || "Executive summary is being drafted."}
                 </p>
               </div>
-              <Illustration src={PLAN_ILLUSTRATIONS.cover.url} variant={mode === "full" ? "spot" : "mark"} />
+              <Illustration src={coverArt.url} variant={mode === "full" ? "spot" : "mark"} />
             </div>
 
             {plan.summary.growthThesis && (

@@ -102,6 +102,7 @@ export type MinisterPlanDTO = {
   countryCode: string;
   ministryId: string;
   ministrySlug: string;
+  kpiId: string | null;
   version: number;
   status: PlanStatus;
   governingMessage: string;
@@ -115,6 +116,14 @@ export type MinisterPlanDTO = {
   createdAt: string;
   updatedAt: string;
   sections: MinisterPlanSectionDTO[];
+};
+
+export type KpiBriefSummary = {
+  planId: string;
+  status: PlanStatus;
+  generationStatus: "idle" | "running" | "completed" | "failed";
+  proposedTarget: number | null;
+  updatedAt: string;
 };
 
 export function pickIllustrationKey(kpiLabel: string, unit?: string | null): PlanIllustrationKey {

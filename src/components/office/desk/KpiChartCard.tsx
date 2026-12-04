@@ -5,6 +5,7 @@ import { Area, AreaChart, ReferenceLine, ResponsiveContainer, Tooltip, YAxis } f
 import { computeKpiDelta, computePeerSummary, pickKpiChartShape } from "@/lib/office/kpi-visual";
 import type { OfficeKpi, OfficePeerBenchmark } from "@/lib/office/office.functions";
 import { computeKpiPace } from "@/lib/office/pace";
+import type { KpiBriefSummary } from "@/lib/office/plan";
 
 const RAG_STROKE: Record<OfficeKpi["rag"], string> = {
   red: "var(--signal-negative)",
@@ -93,17 +94,21 @@ function HalfCircleGauge({
 export function KpiChartCard({
   kpi,
   benchmarks,
+  briefSummary,
   onOpen,
   onOpenPlan,
 }: {
   kpi: OfficeKpi;
   benchmarks: OfficePeerBenchmark[];
+  briefSummary?: KpiBriefSummary;
   onOpen: (kpi: OfficeKpi) => void;
   onOpenPlan?: (kpiId?: string) => void;
 }) {
   const gradId = useId();
   const reducedMotion = useReducedMotion();
-  const pace = computeKpiPace(kpi, benchmarks);
+  const effectiveTarget = kpi.target ?? briefSummary?.proposedTarget ?? null;
+  const effectiveKpi = effectiveTarget !== kpi.target ? { ...kpi, target: effectiveTarget } : kpi;
+  const pace = computeKpiPace(effectiveKpi, benchmarks);
   const shape = pickKpiChartShape(kpi);
   const delta = computeKpiDelta(kpi);
   const peer = computePeerSummary(kpi, benchmarks);
@@ -149,7 +154,7 @@ export function KpiChartCard({
           {kpi.unit && <span className="mt-1 block truncate text-[10px] text-ink-500">{kpi.unit}</span>}
         </span>
         {shape === "index_gauge" ? (
-          <HalfCircleGauge value={kpi.latestValue} target={kpi.target} peerAvg={peer.peerAverage} stroke={stroke} />
+          <HalfCircleGauge value={kpi.latestValue} target={effectiveTarget} peerAvg={peer.peerAverage} stroke={stroke} />
         ) : delta.formatted ? (
           <span className={`office-num inline-flex shrink-0 items-center gap-0.5 rounded-full bg-paper-100 px-1.5 py-0.5 text-[10px] ${deltaTone}`}>
             {delta.direction === "up" && <ArrowUpRight size={11} />}
@@ -171,11 +176,11 @@ export function KpiChartCard({
               style={{ left: `${clamp(peer.peerAverage, 0, 100)}%` }}
             />
           )}
-          {kpi.target !== null && (
+          {effectiveTarget !== null && (
             <span
-              title={`Target: ${fmt(kpi.target)}`}
+              title={`Target: ${fmt(effectiveTarget)}`}
               className="absolute -top-0.5 h-2.5 w-0.5 bg-gold-500"
-              style={{ left: `${clamp(kpi.target, 0, 100)}%` }}
+              style={{ left: `${clamp(effectiveTarget, 0, 100)}%` }}
             />
           )}
         </div>
@@ -209,8 +214,8 @@ export function KpiChartCard({
                   {peer.peerAverage !== null && (
                     <ReferenceLine y={peer.peerAverage} stroke="var(--ink-400)" strokeDasharray="2 2" strokeWidth={1} />
                   )}
-                  {kpi.target !== null && (
-                    <ReferenceLine y={kpi.target} stroke="var(--gold-500)" strokeDasharray="3 3" strokeWidth={1.25} />
+                  {effectiveTarget !== null && (
+                    <ReferenceLine y={effectiveTarget} stroke="var(--gold-500)" strokeDasharray="3 3" strokeWidth={1.25} />
                   )}
                   <Area
                     type="monotone"
@@ -265,23 +270,32 @@ export function KpiChartCard({
         </div>
       )}
 
-      {/* Footer: target pace or Set target link */}
+      {/* Footer: target pace + dedicated KPI brief status */}
       <div className="flex items-center justify-between gap-2 text-[11px]">
-        {pace.distanceLabel ? (
-          <button type="button" onClick={() => onOpen(kpi)} className={`truncate text-left ${RAG_TEXT[kpi.rag]}`}>
-            {pace.distanceLabel}
-            {pace.paceLabel ? ` · ${pace.paceLabel}` : ""}
-          </button>
-        ) : onOpenPlan ? (
+        <div className="min-w-0 flex-1 truncate">
+          {pace.distanceLabel ? (
+            <button type="button" onClick={() => onOpen(kpi)} className={`truncate text-left ${RAG_TEXT[kpi.rag]}`}>
+              {pace.distanceLabel}
+              {pace.paceLabel ? ` · ${pace.paceLabel}` : ""}
+            </button>
+          ) : (
+            <span className="text-ink-400">No target set</span>
+          )}
+        </div>
+        {onOpenPlan && (
           <button
             type="button"
             onClick={() => onOpenPlan(kpi.id)}
-            className="text-[11px] font-medium text-gold-500 hover:underline"
+            className="shrink-0 text-[10px] font-medium text-gold-500 hover:underline"
           >
-            Set target →
+            {briefSummary?.generationStatus === "completed"
+              ? briefSummary.status === "approved"
+                ? "Brief approved →"
+                : "Brief ready →"
+              : briefSummary
+                ? "Brief draft →"
+                : "Build brief →"}
           </button>
-        ) : (
-          <span className="text-ink-400">No target set</span>
         )}
       </div>
     </div>

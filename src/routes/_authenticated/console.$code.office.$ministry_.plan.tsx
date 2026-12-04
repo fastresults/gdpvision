@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
+import { z } from "zod";
 
 import { MinisterPlanPaper } from "@/components/office/plan/MinisterPlanPaper";
 import { getMinisterOffice } from "@/lib/office/office.functions";
@@ -13,6 +14,7 @@ const officeQuery = (code: string, ministry: string) =>
   });
 
 export const Route = createFileRoute("/_authenticated/console/$code/office/$ministry_/plan")({
+  validateSearch: z.object({ kpi: z.string().min(1).optional() }),
   head: ({ params }) => ({
     meta: [
       { title: `${params.ministry} · Growth & Progress Plan (${params.code}) — GDPVision` },
@@ -40,6 +42,7 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/$mini
 
 function MinisterPlanPage() {
   const { code, ministry } = Route.useParams();
+  const { kpi } = Route.useSearch();
   const { data: office } = useSuspenseQuery(officeQuery(code, ministry));
 
   return (
@@ -54,7 +57,7 @@ function MinisterPlanPage() {
             <ArrowLeft size={13} /> Back to Minister&apos;s Desk
           </Link>
         </div>
-        <MinisterPlanPaper office={office} mode="full" />
+        <MinisterPlanPaper office={office} {...(kpi ? { focusKpiId: kpi } : {})} mode="full" />
       </div>
     </div>
   );

@@ -23,6 +23,7 @@ import { BriefAndPledges } from "@/components/office/sections/BriefAndPledges";
 import { KpiTrendChart } from "@/components/office/sections/KpiTrendChart";
 import { PipelineFunnel } from "@/components/office/sections/PipelineFunnel";
 import { PressPulse } from "@/components/office/sections/PressPulse";
+import { getKpiBriefSummaries } from "@/lib/office/plan.functions";
 import { ProblemsAndCabinet } from "@/components/office/sections/ProblemsAndCabinet";
 import { WhatIfGauge } from "@/components/office/sections/WhatIfGauge";
 import "@/lib/explain/office-entries";
@@ -94,9 +95,15 @@ export function MinisterOfficeView({
   const scope = { countryCode: office.countryCode, ministryId: office.ministry.id };
   const tasksQueryKey = ["office-tasks", office.countryCode, office.ministry.id] as const;
   const agendaQueryKey = ["office-agenda", office.countryCode, office.ministry.id] as const;
+  const briefSummariesKey = ["kpi-brief-summaries", office.countryCode, office.ministry.id] as const;
+  const fetchBriefSummaries = useServerFn(getKpiBriefSummaries);
 
   const { data: tasks = [] } = useQuery({ queryKey: tasksQueryKey, queryFn: () => fetchTasks({ data: scope }) });
   const { data: agenda = [] } = useQuery({ queryKey: agendaQueryKey, queryFn: () => fetchAgenda({ data: scope }) });
+  const { data: briefSummaries = {} } = useQuery({
+    queryKey: briefSummariesKey,
+    queryFn: () => fetchBriefSummaries({ data: scope }),
+  });
 
   const refreshTasks = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: tasksQueryKey });
@@ -182,6 +189,7 @@ export function MinisterOfficeView({
     <NumbersWall
       kpis={office.kpis}
       benchmarks={office.benchmarks}
+      briefSummaries={briefSummaries}
       onOpen={(kpi) => setDrawer({ type: "kpi", kpi })}
       onOpenPlan={(kpiId) => setDrawer(kpiId ? { type: "plan", focusKpiId: kpiId } : { type: "plan" })}
     />
@@ -417,7 +425,13 @@ export function MinisterOfficeView({
       <DeskDrawer
         open={drawer?.type === "plan"}
         wide
-        title={`${office.ministry.name} · Growth Plan`}
+        title={
+          drawer?.type === "plan" && drawer.focusKpiId
+            ? `KPI Growth Brief · ${
+                office.kpis.find((k) => k.id === drawer.focusKpiId)?.label ?? office.ministry.name
+              }`
+            : `${office.ministry.name} · Growth Plan`
+        }
         onClose={() => setDrawer(null)}
       >
         {drawer?.type === "plan" && (

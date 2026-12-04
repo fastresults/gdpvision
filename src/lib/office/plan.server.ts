@@ -88,6 +88,7 @@ export function mapPlan(row: PlanRow, sections: SectionRow[]): MinisterPlanDTO {
     countryCode: row.country_code,
     ministryId: row.ministry_id,
     ministrySlug: row.ministry_slug,
+    kpiId: row.kpi_id ?? null,
     version: row.version,
     status: (row.status as PlanStatus) || "draft",
     governingMessage: row.governing_message,
@@ -214,10 +215,13 @@ export async function buildMinisterPlan(opts: {
   ministrySlug: string;
   ministryName: string;
   kpis: PlanKpiInput[];
+  kpiId?: string;
   planId?: string;
 }): Promise<MinisterPlanDTO> {
-  const { supabase, userId, countryCode, countryName, ministryId, ministrySlug, ministryName, kpis } = opts;
-  const selectedKpis = kpis.slice(0, 6);
+  const { supabase, userId, countryCode, countryName, ministryId, ministrySlug, ministryName, kpis, kpiId } = opts;
+  const selectedKpis = kpiId
+    ? kpis.filter((k) => k.id === kpiId).slice(0, 1)
+    : kpis.slice(0, 6);
   let planRow: PlanRow;
 
   if (opts.planId) {
@@ -228,13 +232,13 @@ export async function buildMinisterPlan(opts: {
     }
     planRow = data;
   } else {
-    const { data: prevPlans } = await supabase
+    let prevQuery = supabase
       .from("minister_plans")
       .select("version")
       .eq("country_code", countryCode)
-      .eq("ministry_id", ministryId)
-      .order("version", { ascending: false })
-      .limit(1);
+      .eq("ministry_id", ministryId);
+    prevQuery = kpiId ? prevQuery.eq("kpi_id", kpiId) : prevQuery.is("kpi_id", null);
+    const { data: prevPlans } = await prevQuery.order("version", { ascending: false }).limit(1);
     const nextVersion = (prevPlans?.[0]?.version ?? 0) + 1;
 
     const { data, error: createErr } = await supabase
@@ -243,6 +247,7 @@ export async function buildMinisterPlan(opts: {
         country_code: countryCode,
         ministry_id: ministryId,
         ministry_slug: ministrySlug,
+        kpi_id: kpiId ?? null,
         version: nextVersion,
         status: "draft",
         governing_message: "",

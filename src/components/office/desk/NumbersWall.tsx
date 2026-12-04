@@ -1,6 +1,7 @@
 import { BookOpenText, Gauge } from "lucide-react";
 
 import type { OfficeKpi, OfficePeerBenchmark } from "@/lib/office/office.functions";
+import type { KpiBriefSummary } from "@/lib/office/plan";
 
 import { DeskPanel, EmptyNote } from "./deskUi";
 import { KpiChartCard } from "./KpiChartCard";
@@ -10,11 +11,13 @@ const RAG_ORDER: Record<OfficeKpi["rag"], number> = { red: 0, amber: 1, green: 2
 export function NumbersWall({
   kpis,
   benchmarks,
+  briefSummaries = {},
   onOpen,
   onOpenPlan,
 }: {
   kpis: OfficeKpi[];
   benchmarks: OfficePeerBenchmark[];
+  briefSummaries?: Record<string, KpiBriefSummary>;
   onOpen: (kpi: OfficeKpi) => void;
   onOpenPlan?: (kpiId?: string) => void;
 }) {
@@ -47,7 +50,14 @@ export function NumbersWall({
       ) : (
         <div className="grid grid-cols-1 gap-3 p-3 sm:grid-cols-2 xl:grid-cols-3">
           {top.map((k) => (
-            <KpiChartCard key={k.id} kpi={k} benchmarks={benchmarks} onOpen={onOpen} onOpenPlan={onOpenPlan} />
+            <KpiChartCard
+              key={k.id}
+              kpi={k}
+              benchmarks={benchmarks}
+              {...(briefSummaries[k.id] ? { briefSummary: briefSummaries[k.id] } : {})}
+              onOpen={onOpen}
+              onOpenPlan={onOpenPlan}
+            />
           ))}
         </div>
       )}

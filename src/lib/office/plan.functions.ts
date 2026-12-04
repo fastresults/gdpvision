@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { canApprovePlan, canSubmitPlan, getPlanCompletionIssue, type MinisterPlanDTO } from "./plan";
+import { canApprovePlan, canSubmitPlan, getPlanCompletionIssue, type KpiBriefSummary, type MinisterPlanDTO, type PlanStatus } from "./plan";
 import { buildMinisterPlan, mapPlan } from "./plan.server";
 
 const scopeSchema = z.object({
@@ -17,15 +17,22 @@ const scopeSchema = z.object({
 
 export const getLatestMinisterPlan = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => scopeSchema.extend({ version: z.number().int().positive().optional() }).parse(d))
+  .inputValidator((d) =>
+    scopeSchema
+      .extend({
+        kpiId: z.string().min(1).optional(),
+        version: z.number().int().positive().optional(),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }): Promise<{ plan: MinisterPlanDTO | null; versions: Array<{ id: string; version: number; status: string; createdAt: string }> }> => {
-    const { data: allPlans, error } = await context.supabase
+    let q = context.supabase
       .from("minister_plans")
       .select("*")
       .eq("country_code", data.countryCode)
-      .eq("ministry_id", data.ministryId)
-      .order("version", { ascending: false })
-      .limit(20);
+      .eq("ministry_id", data.ministryId);
+    q = data.kpiId ? q.eq("kpi_id", data.kpiId) : q.is("kpi_id", null);
+    const { data: allPlans, error } = await q.order("version", { ascending: false }).limit(20);
 
     if (error) throw new Error(error.message);
     const rows = allPlans ?? [];
@@ -47,8 +54,57 @@ export const getLatestMinisterPlan = createServerFn({ method: "GET" })
     return { plan: mapPlan(target, sections ?? []), versions };
   });
 
+export const getKpiBriefSummaries = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => scopeSchema.parse(d))
+  .handler(async ({ data, context }): Promise<Record<string, KpiBriefSummary>> => {
+    const { data: plans, error } = await context.supabase
+      .from("minister_plans")
+      .select("id, kpi_id, status, generation_status, updated_at, version")
+      .eq("country_code", data.countryCode)
+      .eq("ministry_id", data.ministryId)
+      .not("kpi_id", "is", null)
+      .order("version", { ascending: false })
+      .limit(60);
+    if (error) throw new Error(error.message);
+
+    const latestByKpi = new Map<string, (typeof plans)[number]>();
+    for (const p of plans ?? []) {
+      if (p.kpi_id && !latestByKpi.has(p.kpi_id)) {
+        latestByKpi.set(p.kpi_id, p);
+      }
+    }
+    const planIds = [...latestByKpi.values()].map((p) => p.id);
+    const targetByPlan = new Map<string, number | null>();
+    if (planIds.length > 0) {
+      const { data: sections } = await context.supabase
+        .from("minister_plan_sections")
+        .select("plan_id, proposed_target")
+        .in("plan_id", planIds);
+      for (const s of sections ?? []) {
+        if (!targetByPlan.has(s.plan_id)) targetByPlan.set(s.plan_id, s.proposed_target);
+      }
+    }
+
+    const out: Record<string, KpiBriefSummary> = {};
+    for (const [kpiId, p] of latestByKpi) {
+      out[kpiId] = {
+        planId: p.id,
+        status: (p.status as PlanStatus) || "draft",
+        generationStatus:
+          p.generation_status === "running" || p.generation_status === "completed" || p.generation_status === "failed"
+            ? p.generation_status
+            : "idle",
+        proposedTarget: targetByPlan.get(p.id) ?? null,
+        updatedAt: p.updated_at,
+      };
+    }
+    return out;
+  });
+
 const generateSchema = scopeSchema.extend({
   planId: z.string().uuid().optional(),
+  kpiId: z.string().min(1).optional(),
   countryName: z.string().min(1),
   ministrySlug: z.string().min(1),
   ministryName: z.string().min(1),
@@ -73,6 +129,7 @@ export const generateMinisterPlan = createServerFn({ method: "POST" })
     return buildMinisterPlan({
       supabase: context.supabase,
       userId: context.userId,
+      ...(data.kpiId ? { kpiId: data.kpiId } : {}),
       ...(data.planId ? { planId: data.planId } : {}),
       countryCode: data.countryCode,
       countryName: data.countryName,

@@ -7663,6 +7663,7 @@ export type Database = {
           generation_step: string | null
           governing_message: string
           id: string
+          kpi_id: string | null
           ministry_id: string
           ministry_slug: string
           status: string
@@ -7682,6 +7683,7 @@ export type Database = {
           generation_step?: string | null
           governing_message?: string
           id?: string
+          kpi_id?: string | null
           ministry_id: string
           ministry_slug: string
           status?: string
@@ -7700,6 +7702,7 @@ export type Database = {
           generation_step?: string | null
           governing_message?: string
           id?: string
+          kpi_id?: string | null
           ministry_id?: string
           ministry_slug?: string
           status?: string

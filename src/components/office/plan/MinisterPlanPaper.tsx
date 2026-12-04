@@ -45,6 +45,7 @@ export function MinisterPlanPaper({
   focusKpiId?: string;
   mode?: "drawer" | "full";
 }) {
+  const focusedKpi = focusKpiId ? office.kpis.find((k) => k.id === focusKpiId) ?? null : null;
   const queryClient = useQueryClient();
   const getPlanFn = useServerFn(getLatestMinisterPlan);
   const generateFn = useServerFn(generateMinisterPlan);
@@ -56,7 +57,7 @@ export function MinisterPlanPaper({
   const [building, setBuilding] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
 
-  const queryKey = ["minister-plan", office.countryCode, office.ministry.id, selectedVersion ?? "latest"] as const;
+  const queryKey = ["minister-plan", office.countryCode, office.ministry.id, focusKpiId ?? "rollup", selectedVersion ?? "latest"] as const;
   const { data, isLoading } = useQuery({
     queryKey,
     queryFn: () =>
@@ -64,6 +65,7 @@ export function MinisterPlanPaper({
         data: {
           countryCode: office.countryCode,
           ministryId: office.ministry.id,
+          ...(focusKpiId ? { kpiId: focusKpiId } : {}),
           ...(selectedVersion ? { version: selectedVersion } : {}),
         },
       }),
@@ -77,17 +79,23 @@ export function MinisterPlanPaper({
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["minister-plan", office.countryCode, office.ministry.id] });
+    void queryClient.invalidateQueries({ queryKey: ["kpi-brief-summaries", office.countryCode, office.ministry.id] });
   };
 
   const runGenerate = async () => {
     setBuilding(true);
-    const kpis = office.kpis.slice(0, 6).map((k) => ({
+    const sourceKpis = focusedKpi ? [focusedKpi] : office.kpis.slice(0, 6);
+    const kpis = sourceKpis.map((k) => ({
       id: k.id,
       label: k.label,
       unit: k.unit,
       latestValue: k.latestValue,
       target: k.target,
     }));
+    if (kpis.length === 0) {
+      setBuilding(false);
+      return;
+    }
     const resuming = plan !== null && (plan.generationStatus !== "completed" || completionIssue !== null);
     let activePlanId = resuming ? plan.id : undefined;
     if (!resuming) setSelectedVersion(undefined);
@@ -102,6 +110,7 @@ export function MinisterPlanPaper({
             ministrySlug: office.ministry.slug,
             ministryName: office.ministry.name,
             kpis,
+            ...(focusKpiId ? { kpiId: focusKpiId } : {}),
             ...(activePlanId ? { planId: activePlanId } : {}),
           },
         });
@@ -113,7 +122,7 @@ export function MinisterPlanPaper({
         }
       }
       if (!completed) throw new Error("The plan paused with work remaining. Select Resume plan to continue.");
-      toast.success("Executive Growth & Progress Plan completed.");
+      toast.success(focusedKpi ? `Growth Brief for ${focusedKpi.label} completed.` : "Executive Growth & Progress Plan completed.");
       invalidate();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not generate plan. Completed sections are saved.");
@@ -202,6 +211,7 @@ export function MinisterPlanPaper({
             <Link
               to="/console/$code/office/$ministry/plan"
               params={{ code: office.countryCode, ministry: office.ministry.slug }}
+              search={{ ...(focusKpiId ? { kpi: focusKpiId } : {}) }}
               className="btn-secondary text-xs"
             >
               <Maximize2 size={12} /> Full paper

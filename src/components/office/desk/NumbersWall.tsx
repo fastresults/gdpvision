@@ -57,12 +57,14 @@ export function NumbersWall({
               >
                 <span className="flex items-center justify-between gap-2">
                   <span className="truncate text-[11px] text-ink-600">{k.label}</span>
-                  <span className={`size-1.5 shrink-0 rounded-full`} style={{ background: RAG_STROKE[k.rag] }} />
+                  <span className="size-1.5 shrink-0 rounded-full" style={{ background: RAG_STROKE[k.rag] }} />
                 </span>
                 <span className="flex items-end justify-between gap-2">
-                  <span className="text-right text-2xl font-semibold leading-none tabular-nums text-ink-950">
-                    {fmt(k.latestValue)}
-                    {k.unit && <span className="ml-1 text-[11px] font-normal text-ink-500">{k.unit}</span>}
+                  <span className="min-w-0">
+                    <span className="block text-right text-2xl font-semibold leading-none tabular-nums text-ink-950">
+                      {fmt(k.latestValue)}
+                    </span>
+                    {k.unit && <span className="mt-0.5 block truncate text-right text-[10px] text-ink-500">{k.unit}</span>}
                   </span>
                   <span className="h-8 w-20 shrink-0">
                     {k.sparkline.length > 1 && (

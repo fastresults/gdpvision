@@ -122,7 +122,7 @@ export function AgendaColumn({
                 {dayNumber(d.day)}
               </span>
               <span className="mt-0.5 flex h-1.5 gap-0.5">
-                {d.entries.slice(0, 4).map((e) => (
+                {d.entries.filter((e) => !e.done).slice(0, 4).map((e) => (
                   <span key={e.id} className={`size-1.5 rounded-full ${KIND_BAR[e.kind]}`} />
                 ))}
               </span>

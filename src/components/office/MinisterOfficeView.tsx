@@ -173,7 +173,7 @@ export function MinisterOfficeView({
       }
     >
       <div className="flex gap-5 lg:items-start">
-        <div className="min-w-0 flex-1 space-y-4 pb-24 lg:pb-4">
+        <div className="min-w-0 flex-1 space-y-4 pb-24">
           <DeskTopBar office={office} theme={theme} onThemeChange={setTheme} onAsk={ask} onTalk={talk} />
 
           <div className="pt-4">

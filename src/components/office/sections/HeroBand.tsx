@@ -70,7 +70,7 @@ function HealthRing({
             />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-serif text-3xl leading-none text-ink-950">
+            <span className="office-num text-3xl leading-none text-ink-950">
               <AnimatedNumber value={health.score} />
             </span>
             <span className="mt-0.5 font-mono text-[9px] uppercase tracking-[0.2em] text-ink-500">Health</span>
@@ -90,7 +90,7 @@ function HealthRing({
             className="flex items-center justify-between gap-2 rounded border border-line-200 bg-paper-100/80 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-ink-600 transition-colors hover:border-ink-500 hover:text-ink-950"
           >
             <span>{d.label}</span>
-            <span className="tabular-nums text-ink-950">{d.value}</span>
+            <span className="office-num text-ink-950">{d.value}</span>
           </a>
         ))}
       </div>
@@ -170,7 +170,7 @@ export function HeroBand({ office, accent, health, onTrackPct, pipelineUsd, onOp
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-500">GDP Share</p>
           <Explain id="office.sector_share">
-            <p className="mt-1 font-serif text-3xl text-ink-950 sm:text-4xl">
+            <p className="office-num mt-1 text-3xl text-ink-950 sm:text-4xl">
               <AnimatedNumber value={office.ministry.sectorSharePct} decimals={2} suffix="%" />
             </p>
           </Explain>
@@ -180,7 +180,7 @@ export function HeroBand({ office, accent, health, onTrackPct, pipelineUsd, onOp
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-500">Pledges On Track</p>
           <Explain id="office.pledge_ontrack">
-            <p className="mt-1 font-serif text-3xl text-ink-950 sm:text-4xl">
+            <p className="office-num mt-1 text-3xl text-ink-950 sm:text-4xl">
               <AnimatedNumber value={onTrackPct} suffix="%" />
             </p>
           </Explain>
@@ -190,7 +190,7 @@ export function HeroBand({ office, accent, health, onTrackPct, pipelineUsd, onOp
         <div>
           <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-ink-500">Investment Pipeline</p>
           <Explain id="office.lender_ready">
-            <p className="mt-1 font-serif text-3xl text-ink-950 sm:text-4xl">
+            <p className="office-num mt-1 text-3xl text-ink-950 sm:text-4xl">
               <AnimatedNumber value={pipelineUsd / 1_000_000} decimals={2} prefix="US$" suffix="m" />
             </p>
           </Explain>

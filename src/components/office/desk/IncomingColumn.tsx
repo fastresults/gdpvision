@@ -33,7 +33,7 @@ export function IncomingColumn({
     <DeskPanel
       title="Incoming"
       icon={<Inbox size={12} />}
-      aside={<span className="text-[11px] tabular-nums text-ink-400">{items.length} items</span>}
+      aside={<span className="office-num text-[11px] text-ink-400">{items.length} items</span>}
       className="h-full"
     >
       <TabPills

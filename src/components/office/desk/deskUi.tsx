@@ -87,7 +87,7 @@ export function TabPills<T extends string>({
           >
             {t.label}
             {typeof t.count === "number" && (
-              <span className={`ml-1 tabular-nums ${active ? "text-gold-500" : "text-ink-400"}`}>{t.count}</span>
+              <span className={`office-num ml-1 ${active ? "text-gold-500" : "text-ink-400"}`}>{t.count}</span>
             )}
           </button>
         );

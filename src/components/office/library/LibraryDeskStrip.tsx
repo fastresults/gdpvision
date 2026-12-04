@@ -55,9 +55,9 @@ export function LibraryDeskStrip({
           <div>
             <h2 className="text-sm font-semibold text-ink-950">Ministry Vault · Document Library</h2>
             <p className="text-xs text-ink-500">
-              <span className="font-mono tabular-nums text-ink-800">{stats?.totalCount ?? 0}</span> files ·{" "}
-              <span className="font-mono tabular-nums text-ink-800">{formatBytes(stats?.totalBytes ?? 0)}</span> used ·{" "}
-              <span className="font-mono tabular-nums text-ink-800">{stats?.addedThisWeek ?? 0}</span> added this week
+              <span className="office-num text-ink-800">{stats?.totalCount ?? 0}</span> files ·{" "}
+              <span className="office-num text-ink-800">{formatBytes(stats?.totalBytes ?? 0)}</span> used ·{" "}
+              <span className="office-num text-ink-800">{stats?.addedThisWeek ?? 0}</span> added this week
             </p>
           </div>
         </div>

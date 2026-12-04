@@ -61,7 +61,7 @@ export function NumbersWall({
                 </span>
                 <span className="flex items-end justify-between gap-2">
                   <span className="min-w-0">
-                    <span className="block text-right text-2xl font-semibold leading-none tabular-nums text-ink-950">
+                    <span className="office-num block text-right text-2xl leading-none text-ink-950">
                       {fmt(k.latestValue)}
                     </span>
                     {k.unit && <span className="mt-0.5 block truncate text-right text-[10px] text-ink-500">{k.unit}</span>}

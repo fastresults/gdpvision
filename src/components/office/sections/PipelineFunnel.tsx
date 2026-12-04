@@ -33,7 +33,7 @@ export function PipelineFunnel({ investments, pipelineUsd, lenderReadyCount, acc
           Investment Pipeline · Ch04 Studio
         </h2>
         <Explain id="office.lender_ready">
-          <span className="font-mono text-xs tabular-nums text-ink-800">
+          <span className="office-num text-xs text-ink-800">
             {lenderReadyCount}/{investments.length} lender-ready
           </span>
         </Explain>
@@ -55,12 +55,12 @@ export function PipelineFunnel({ investments, pipelineUsd, lenderReadyCount, acc
       ) : (
         <>
           <div className="mt-1 flex flex-wrap items-baseline justify-between gap-2">
-            <p className="font-serif text-2xl tabular-nums text-ink-950">
+            <p className="office-num text-2xl text-ink-950">
               US${(pipelineUsd / 1_000_000).toFixed(2)}m total pipeline
             </p>
             {valueAtRiskUsd > 0 && (
               <Explain id="office.pipeline_at_risk">
-                <span className="inline-flex items-center rounded border border-[var(--signal-caution)]/40 bg-[var(--signal-caution)]/10 px-2 py-0.5 font-mono text-[10px] tabular-nums text-[var(--signal-caution)]">
+                <span className="office-num inline-flex items-center rounded border border-[var(--signal-caution)]/40 bg-[var(--signal-caution)]/10 px-2 py-0.5 text-[10px] text-[var(--signal-caution)]">
                   US${(valueAtRiskUsd / 1_000_000).toFixed(2)}m at risk ({stalledInvestments.length} stalled)
                 </span>
               </Explain>
@@ -103,7 +103,7 @@ export function PipelineFunnel({ investments, pipelineUsd, lenderReadyCount, acc
                 <span className="truncate font-medium text-ink-950">
                   {inv.title} {inv.isSample ? <span className="text-ink-400">(illustrative)</span> : null}
                 </span>
-                <span className="shrink-0 font-mono tabular-nums text-ink-800">
+                <span className="office-num shrink-0 text-ink-800">
                   {inv.capexUsd !== null ? `US$${(inv.capexUsd / 1_000_000).toFixed(2)}m` : "—"}
                 </span>
               </li>

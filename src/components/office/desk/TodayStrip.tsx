@@ -40,7 +40,7 @@ export function TodayStrip({
             }`}
           >
             <span
-              className={`text-3xl font-semibold leading-none tabular-nums ${
+              className={`office-num text-3xl leading-none ${
                 t.alert ? "text-signal-negative" : "text-ink-950"
               }`}
             >

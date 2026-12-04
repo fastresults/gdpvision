@@ -39,7 +39,7 @@ export function AnimatedNumber({
   }, [value, durationMs]);
 
   return (
-    <span className={`tabular-nums ${className ?? ""}`}>
+    <span className={`office-num ${className ?? ""}`}>
       {prefix}
       {display.toFixed(decimals)}
       {suffix}

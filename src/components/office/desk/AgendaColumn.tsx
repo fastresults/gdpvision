@@ -118,7 +118,7 @@ export function AgendaColumn({
               }`}
             >
               <span className="text-[10px] uppercase tracking-[0.12em] text-ink-500">{weekdayShort(d.day)}</span>
-              <span className={`text-base font-semibold tabular-nums ${active ? "text-ink-950" : "text-ink-700"}`}>
+              <span className={`office-num text-base ${active ? "text-ink-950" : "text-ink-700"}`}>
                 {dayNumber(d.day)}
               </span>
               <span className="mt-0.5 flex h-1.5 gap-0.5">
@@ -165,7 +165,7 @@ export function AgendaColumn({
           <ol className="mt-3 space-y-1.5">
             {timed.map((e) => (
               <li key={e.id} className="group grid grid-cols-[52px_4px_minmax(0,1fr)_auto] items-center gap-2.5">
-                <span className="text-right text-[11px] tabular-nums text-ink-500">{timeLabel(e.time)}</span>
+                <span className="office-num text-right text-[11px] text-ink-500">{timeLabel(e.time)}</span>
                 <span className={`h-8 rounded-full ${KIND_BAR[e.kind]}`} />
                 <span className="min-w-0">
                   <span className="block truncate text-[13px] font-medium text-ink-950">{e.title}</span>
@@ -191,7 +191,7 @@ export function AgendaColumn({
         {/* To-do list */}
         <div className="mt-4 border-t border-line-100 pt-3">
           <h3 className="mb-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-500">
-            To-do <span className="tabular-nums text-ink-400">{openTodos.length}</span>
+            To-do <span className="office-num text-ink-400">{openTodos.length}</span>
           </h3>
           {openTodos.length === 0 ? (
             <p className="text-xs text-ink-500">All clear. Add a to-do to keep track of what you must do.</p>

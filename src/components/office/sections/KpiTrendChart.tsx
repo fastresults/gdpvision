@@ -22,7 +22,7 @@ export function KpiTrendChart({ kpis, accent }: Props) {
           KPI Trajectory · Multi-Period Trend
         </h2>
         {active?.target !== null && active?.target !== undefined && (
-          <span className="font-mono text-[10px] tabular-nums text-gold-500">
+          <span className="office-num text-[10px] text-gold-500">
             Target: {active.target.toFixed(2)} {active.unit ?? ""}
           </span>
         )}

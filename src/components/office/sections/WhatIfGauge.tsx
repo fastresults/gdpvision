@@ -22,7 +22,7 @@ export function WhatIfGauge({ sectorSharePct, shockPct, onShockChange, accent }:
           </h2>
           <Explain id="office.whatif_gdp">
             <span
-              className={`font-serif text-2xl tabular-nums ${
+              className={`office-num text-2xl ${
                 isPos ? "text-[var(--signal-positive)]" : "text-[var(--signal-negative)]"
               }`}
             >
@@ -53,7 +53,7 @@ export function WhatIfGauge({ sectorSharePct, shockPct, onShockChange, accent }:
       </div>
 
       <div className="mt-6 space-y-2 border-t border-line-100 pt-4">
-        <div className="flex items-center justify-between font-mono text-xs tabular-nums text-ink-800">
+        <div className="office-num flex items-center justify-between text-xs text-ink-800">
           <span>Sector output shift</span>
           <span>{shockPct > 0 ? `+${shockPct}%` : `${shockPct}%`}</span>
         </div>

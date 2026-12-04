@@ -20,7 +20,7 @@ export function ProblemsAndCabinet({ problems, cabinetItems, accent, onDraftSect
           <h2 className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">
             Sector Problems · Ch02 Dossiers
           </h2>
-          <span className="font-mono text-[10px] tabular-nums text-ink-500">{problems.length} tracked</span>
+          <span className="office-num text-[10px] text-ink-500">{problems.length} tracked</span>
         </div>
 
         {problems.length === 0 ? (
@@ -44,7 +44,7 @@ export function ProblemsAndCabinet({ problems, cabinetItems, accent, onDraftSect
                 <div key={p.id} className="border border-line-200 bg-paper-50 p-3">
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-sm font-medium text-ink-950">{p.title}</p>
-                    <span className="shrink-0 rounded-full bg-paper-0 px-2 py-0.5 font-mono text-[10px] tabular-nums text-ink-700">
+                    <span className="office-num shrink-0 rounded-full bg-paper-0 px-2 py-0.5 text-[10px] text-ink-700">
                       {p.evidenceCount} cites
                     </span>
                   </div>
@@ -89,7 +89,7 @@ export function ProblemsAndCabinet({ problems, cabinetItems, accent, onDraftSect
                     </p>
                   </div>
                   {c.readinessScore !== null && (
-                    <span className="shrink-0 rounded-full bg-paper-100 px-2.5 py-0.5 font-mono text-[10px] tabular-nums text-ink-800">
+                    <span className="office-num shrink-0 rounded-full bg-paper-100 px-2.5 py-0.5 text-[10px] text-ink-800">
                       {c.readinessScore}% ready
                     </span>
                   )}

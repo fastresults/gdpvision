@@ -65,7 +65,7 @@ export function BriefAndPledges({ office, onTrack, atRisk, offTrack, onTrackPct,
             Pledge Delivery · Ch08 Mandate
           </h2>
           <Explain id="office.pledge_ontrack">
-            <span className="font-mono text-xs tabular-nums text-ink-800">
+            <span className="office-num text-xs text-ink-800">
               {onTrackPct}% on track ({office.deliverables.length} total)
             </span>
           </Explain>
@@ -112,7 +112,7 @@ export function BriefAndPledges({ office, onTrack, atRisk, offTrack, onTrackPct,
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="font-serif text-2xl tabular-nums text-ink-950">{onTrackPct}%</span>
+                <span className="office-num text-2xl text-ink-950">{onTrackPct}%</span>
                 <span className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">On track</span>
               </div>
             </div>

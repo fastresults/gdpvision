@@ -52,7 +52,7 @@ export function PressPulse({ signals, commsDrafts, onDraftMessage }: Props) {
           Press Pulse · Ch05 Signal Radar
         </h2>
         <Explain id="office.signal_pulse">
-          <span className="font-mono text-xs tabular-nums text-ink-800">
+          <span className="office-num text-xs text-ink-800">
             {signals.length} signals · {commsDrafts.length} drafts
           </span>
         </Explain>

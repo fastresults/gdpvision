@@ -2352,3 +2352,11 @@
 .theme-office-dark .office-glow {
   filter: drop-shadow(0 0 8px color-mix(in oklab, var(--office-live, #38bdf8) 45%, transparent));
 }
+
+/* Consistent bold tabular number styling across the Minister's Desk & Library */
+@utility office-num {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.015em;
+}

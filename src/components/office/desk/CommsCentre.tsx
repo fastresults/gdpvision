@@ -63,7 +63,7 @@ export function CommsCentre({
         <div className="min-w-0">
           <div className="mb-1 flex items-baseline justify-between">
             <span className="text-[11px] text-ink-600">Coverage · last 14 days</span>
-            <span className="text-[11px] tabular-nums text-ink-400">{visible.length} stories</span>
+            <span className="office-num text-[11px] text-ink-400">{visible.length} stories</span>
           </div>
           <div className="h-16">
             <ResponsiveContainer width="100%" height="100%">

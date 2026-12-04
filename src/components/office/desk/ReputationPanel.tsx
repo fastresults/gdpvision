@@ -95,7 +95,7 @@ export function ReputationPanel({
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
             <Explain id="office.reputation_score">Reputation</Explain>
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums text-ink-950">
+          <div className="office-num mt-1 text-2xl text-ink-950">
             {summary ? `${summary.reputationScore}/100` : "—"}
           </div>
         </div>
@@ -103,7 +103,7 @@ export function ReputationPanel({
           <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
             <Explain id="office.net_sentiment">Net sentiment</Explain>
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums text-ink-950">
+          <div className="office-num mt-1 text-2xl text-ink-950">
             {summary ? `${summary.netSentiment > 0 ? "+" : ""}${summary.netSentiment}` : "—"}
           </div>
         </div>
@@ -111,7 +111,7 @@ export function ReputationPanel({
           <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
             30-day mentions
           </div>
-          <div className="mt-1 font-serif text-2xl tabular-nums text-ink-950">
+          <div className="office-num mt-1 text-2xl text-ink-950">
             {summary?.totalMentions ?? 0}
           </div>
         </div>

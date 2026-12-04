@@ -339,7 +339,7 @@ export function MinistryLibraryView({
                           <span className="truncate font-medium text-ink-950">{a.title}</span>
                           {a.starred && <Star size={12} className="shrink-0 fill-gold-500 text-gold-500" />}
                         </span>
-                        <span className="flex shrink-0 items-center gap-4 font-mono text-[11px] tabular-nums text-ink-500">
+                        <span className="office-num flex shrink-0 items-center gap-4 text-[11px] text-ink-500">
                           <span className="hidden sm:inline">{ASSET_FOLDERS.find((f) => f.id === a.folder)?.shortLabel}</span>
                           <span>{formatBytes(a.sizeBytes)}</span>
                           <span className="hidden md:inline">{new Date(a.createdAt).toLocaleDateString()}</span>
@@ -387,7 +387,7 @@ function FolderBtn({
         <Folder size={13} className={active ? "text-gold-500" : "text-ink-400"} />
         <span className="truncate">{label}</span>
       </span>
-      <span className="font-mono text-[10px] tabular-nums text-ink-500">{count}</span>
+      <span className="office-num text-[10px] text-ink-500">{count}</span>
     </button>
   );
 }

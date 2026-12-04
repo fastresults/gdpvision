@@ -97,12 +97,12 @@ export function KpiTiles({ countryCode, kpis, benchmarks, accent, onOpenAsk }: P
 
                 <div className="mt-3 flex items-end justify-between gap-2">
                   <div>
-                    <p className="font-serif text-2xl leading-none text-ink-950">
+                    <p className="office-num text-2xl leading-none text-ink-950">
                       {k.latestValue !== null ? <AnimatedNumber value={k.latestValue} decimals={2} /> : "—"}
                       {k.unit ? <span className="ml-1 font-sans text-xs text-ink-500">{k.unit}</span> : null}
                     </p>
                     {delta !== null && (
-                      <p className="mt-1 inline-flex items-center gap-0.5 font-mono text-[10px] tabular-nums text-ink-600">
+                      <p className="office-num mt-1 inline-flex items-center gap-0.5 text-[10px] text-ink-600">
                         {delta > 0 ? (
                           <ArrowUpRight size={12} className="text-[var(--signal-positive)]" />
                         ) : delta < 0 ? (

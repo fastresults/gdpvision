@@ -68,7 +68,7 @@ export function OutgoingColumn({
       title="Outgoing"
       icon={<Send size={12} />}
       aside={
-        <span className="text-[11px] tabular-nums text-ink-400">
+        <span className="office-num text-[11px] text-ink-400">
           {campaigns.length} {campaigns.length === 1 ? "campaign" : "campaigns"} ({items.length})
         </span>
       }
@@ -90,7 +90,7 @@ export function OutgoingColumn({
               }`}
             >
               {t.label}{" "}
-              <span className="tabular-nums opacity-75">
+              <span className="office-num opacity-75">
                 {stats.campaigns}
                 {stats.versions !== stats.campaigns ? ` (${stats.versions})` : ""}
               </span>

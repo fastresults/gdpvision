@@ -48,7 +48,7 @@ export function AssetStatsPanel({
                 ))}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="font-mono text-xl font-semibold tabular-nums text-ink-950">{stats.totalCount}</span>
+                <span className="office-num text-xl text-ink-950">{stats.totalCount}</span>
                 <span className="text-[10px] uppercase tracking-[0.12em] text-ink-500">files</span>
               </div>
             </div>
@@ -59,7 +59,7 @@ export function AssetStatsPanel({
                     <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: k.colorVar }} />
                     <span className="truncate">{k.label}</span>
                   </span>
-                  <span className="font-mono text-[11px] tabular-nums text-ink-500">
+                  <span className="office-num text-[11px] text-ink-500">
                     {k.count} {k.count > 0 ? `(${k.pct}%)` : ""}
                   </span>
                 </li>
@@ -76,7 +76,7 @@ export function AssetStatsPanel({
               <li key={f.folder} className="space-y-1">
                 <div className="flex items-center justify-between text-xs">
                   <span className="truncate text-ink-800">{f.label}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-ink-500">
+                  <span className="office-num text-[11px] text-ink-500">
                     {f.count} · {formatBytes(f.bytes)}
                   </span>
                 </div>
@@ -96,7 +96,7 @@ export function AssetStatsPanel({
           <div>
             <h3 className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500">Storage &amp; 90-day activity</h3>
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="font-mono text-lg font-semibold tabular-nums text-ink-950">{formatBytes(stats.totalBytes)}</span>
+              <span className="office-num text-lg text-ink-950">{formatBytes(stats.totalBytes)}</span>
               <span className="text-xs text-ink-500">of {formatBytes(stats.allowanceBytes)} ({stats.usedPct}%)</span>
             </div>
             <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-paper-100">
@@ -113,7 +113,7 @@ export function AssetStatsPanel({
           <div className="mt-5">
             <div className="mb-2 flex items-center justify-between text-[11px] text-ink-500">
               <span>Uploads (last 90 days)</span>
-              <span className="font-mono tabular-nums">{stats.addedThisWeek} this week</span>
+              <span className="office-num">{stats.addedThisWeek} this week</span>
             </div>
             <div className="grid h-20 grid-cols-6 items-end gap-2">
               {stats.activity90d.map((b) => (
@@ -170,7 +170,7 @@ function AssetMiniList({
                 className="flex w-full items-center justify-between gap-2 py-1.5 text-left text-xs text-ink-800 transition-colors hover:text-ink-950"
               >
                 <span className="truncate">{a.title}</span>
-                <span className="shrink-0 font-mono text-[10px] tabular-nums text-ink-500">
+                <span className="office-num shrink-0 text-[10px] text-ink-500">
                   {showSize ? formatBytes(a.sizeBytes) : a.kind.toUpperCase()}
                 </span>
               </button>

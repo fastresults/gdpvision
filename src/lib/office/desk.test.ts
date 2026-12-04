@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildAgenda, buildIncoming, buildOutgoing, computeDeskCounts, dayKey, type AgendaItem } from "./desk";
+import { buildAgenda, buildIncoming, buildOutgoing, computeDeskCounts, dayKey, groupOutgoing, type AgendaItem, type OutgoingItem } from "./desk";
 import type { MinisterOfficePayload } from "./office.functions";
 import type { OfficeTask } from "./tasks";
 
@@ -87,7 +87,23 @@ describe("buildIncoming", () => {
 
   it("treats a communication in review as an approval, not an outgoing item", () => {
     const office = makeOffice({
-      commsDrafts: [{ id: "c1", title: "Budget line", kind: "statement", channel: "press", draftState: "review", updatedAt: NOW.toISOString() }],
+      commsDrafts: [
+        {
+          id: "c1",
+          title: "Budget line",
+          kind: "statement",
+          channel: "press",
+          draftState: "review",
+          updatedAt: NOW.toISOString(),
+          strategyId: null,
+          signalId: null,
+          audience: null,
+          scheduledFor: null,
+          publishedUrl: null,
+          assignedReviewers: [],
+          body: null,
+        },
+      ],
     });
     expect(buildIncoming(office, [], NOW).map((i) => i.source)).toEqual(["approval"]);
     expect(buildOutgoing(office, [])).toEqual([]);
@@ -118,6 +134,56 @@ describe("buildOutgoing", () => {
       ["Drafting", "drafting"],
       ["Statement", "ready"],
     ]);
+  });
+});
+
+describe("groupOutgoing", () => {
+  const item = (over: Partial<OutgoingItem>): OutgoingItem => ({
+    id: "comms-1",
+    commsId: "1",
+    status: "draft",
+    title: "Protecting CBI stability",
+    detail: "social · linkedin",
+    chamber: "05",
+    at: "2026-07-30T18:16:00Z",
+    strategyId: "strat-1",
+    signalId: "sig-1",
+    channel: "linkedin",
+    kind: "social",
+    ...over,
+  });
+
+  it("groups channel versions sharing a strategyId into one campaign card with counts and stale flag", () => {
+    const campaigns = groupOutgoing(
+      [
+        item({ id: "comms-1", commsId: "1", channel: "linkedin", at: "2026-07-30T18:16:00Z" }),
+        item({ id: "comms-2", commsId: "2", channel: "x_thread", at: "2026-07-30T18:17:00Z" }),
+        item({ id: "comms-3", commsId: "3", channel: "press_release", status: "sent", at: "2026-07-30T18:18:00Z" }),
+      ],
+      NOW,
+    );
+    expect(campaigns).toHaveLength(1);
+    expect(campaigns[0]?.counts).toEqual({ total: 3, drafting: 0, awaitingApproval: 0, draft: 2, ready: 0, sent: 1 });
+    expect(campaigns[0]?.stale).toBe(true);
+    expect(campaigns[0]?.duplicateIds).toEqual([]);
+  });
+
+  it("falls back to signalId then normalized title, and detects duplicate channels keeping the newest", () => {
+    const campaigns = groupOutgoing(
+      [
+        item({ id: "comms-a", commsId: "a", strategyId: null, signalId: "sig-9", channel: "radio_60", at: "2026-12-03T12:00:00Z" }),
+        item({ id: "comms-b", commsId: "b", strategyId: null, signalId: "sig-9", channel: "radio_60", at: "2026-12-02T12:00:00Z" }),
+        item({ id: "comms-c", commsId: "c", strategyId: null, signalId: null, title: "Budget Brief — Press Release", channel: "press_release", at: "2026-12-04T09:00:00Z" }),
+        item({ id: "comms-d", commsId: "d", strategyId: null, signalId: null, title: "Budget Brief — LinkedIn", channel: "linkedin", at: "2026-12-04T08:00:00Z" }),
+      ],
+      NOW,
+    );
+    expect(campaigns).toHaveLength(2);
+    const budget = campaigns.find((c) => c.title === "Budget Brief");
+    expect(budget?.versions).toHaveLength(2);
+    expect(budget?.stale).toBe(false);
+    const sigGroup = campaigns.find((c) => c.signalId === "sig-9");
+    expect(sigGroup?.duplicateIds).toEqual(["b"]);
   });
 });
 

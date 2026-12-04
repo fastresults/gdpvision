@@ -1,3 +1,4 @@
+import { useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, ExternalLink, Sparkles, X } from "lucide-react";
@@ -6,6 +7,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ChiefOfStaffPanel } from "@/components/office/ChiefOfStaffPanel";
 import { MinisterWorkbench, type WorkbenchTab } from "@/components/office/MinisterWorkbench";
 import { AgendaColumn } from "@/components/office/desk/AgendaColumn";
+import { CampaignDrawer } from "@/components/office/desk/CampaignDrawer";
 import { CommsCentre } from "@/components/office/desk/CommsCentre";
 import { DeskDrawer } from "@/components/office/desk/DeskDrawer";
 import { AskBar, DeskTopBar } from "@/components/office/desk/DeskTopBar";
@@ -28,8 +30,8 @@ import {
   buildIncoming,
   buildOutgoing,
   computeDeskCounts,
+  groupOutgoing,
   type IncomingItem,
-  type OutgoingItem,
 } from "@/lib/office/desk";
 import { pickMinistryAccent } from "@/lib/office/health-score";
 import type { MinisterOfficePayload, OfficeKpi } from "@/lib/office/office.functions";
@@ -39,7 +41,7 @@ import type { OfficeTheme } from "@/lib/office/theme.functions";
 type DrawerState =
   | { type: "assistant" }
   | { type: "incoming"; item: IncomingItem }
-  | { type: "outgoing"; item: OutgoingItem }
+  | { type: "campaign"; key: string; focusVersionId?: string }
   | { type: "kpi"; kpi: OfficeKpi }
   | { type: "deep" }
   | null;
@@ -70,6 +72,7 @@ export function MinisterOfficeView({
   initialTheme?: OfficeTheme;
 }) {
   const queryClient = useQueryClient();
+  const router = useRouter();
   const fetchTasks = useServerFn(listOfficeTasks);
   const fetchAgenda = useServerFn(listAgendaItems);
   const approveTask = useServerFn(approveOfficeTask);
@@ -99,6 +102,7 @@ export function MinisterOfficeView({
 
   const incoming = useMemo(() => buildIncoming(office, tasks), [office, tasks]);
   const outgoing = useMemo(() => buildOutgoing(office, tasks), [office, tasks]);
+  const outgoingCampaigns = useMemo(() => groupOutgoing(outgoing), [outgoing]);
   const diary = useMemo(() => buildAgenda(office, agenda), [office, agenda]);
   const counts = computeDeskCounts(office, incoming, diary.days[0]?.entries ?? []);
   const accent = pickMinistryAccent(office.ministry.slug, office.ministry.sectorCodes);
@@ -145,9 +149,11 @@ export function MinisterOfficeView({
   const pipelineUsd = office.investments.reduce((s, i) => s + (i.capexUsd ?? 0), 0);
 
   const drawerTask =
-    drawer && (drawer.type === "incoming" || drawer.type === "outgoing") && drawer.item.taskId
+    drawer?.type === "incoming" && drawer.item.taskId
       ? tasks.find((t) => t.id === drawer.item.taskId)
       : undefined;
+  const drawerCampaign =
+    drawer?.type === "campaign" ? outgoingCampaigns.find((c) => c.key === drawer.key) : undefined;
 
   const incomingCol = (
     <IncomingColumn items={incoming} forcedTab={forcedIncomingTab} onOpen={(item) => setDrawer({ type: "incoming", item })} />
@@ -161,7 +167,14 @@ export function MinisterOfficeView({
       queryKey={agendaQueryKey}
     />
   );
-  const outgoingCol = <OutgoingColumn items={outgoing} onOpen={(item) => setDrawer({ type: "outgoing", item })} />;
+  const outgoingCol = (
+    <OutgoingColumn
+      items={outgoing}
+      onOpenCampaign={(campaign, version) =>
+        setDrawer(version ? { type: "campaign", key: campaign.key, focusVersionId: version.id } : { type: "campaign", key: campaign.key })
+      }
+    />
+  );
   const numbers = <NumbersWall kpis={office.kpis} benchmarks={office.benchmarks} onOpen={(kpi) => setDrawer({ type: "kpi", kpi })} />;
   const comms = <CommsCentre signals={office.signals} commsDrafts={office.commsDrafts} onAsk={ask} />;
   const reputation = (
@@ -277,11 +290,11 @@ export function MinisterOfficeView({
       </DeskDrawer>
 
       <DeskDrawer
-        open={drawer?.type === "incoming" || drawer?.type === "outgoing"}
-        title={drawer && (drawer.type === "incoming" || drawer.type === "outgoing") ? drawer.item.title : ""}
+        open={drawer?.type === "incoming"}
+        title={drawer?.type === "incoming" ? drawer.item.title : ""}
         onClose={() => setDrawer(null)}
       >
-        {drawer && (drawer.type === "incoming" || drawer.type === "outgoing") && (
+        {drawer?.type === "incoming" && (
           <div className="space-y-4">
             <p className="text-sm text-ink-700">{drawer.item.detail}</p>
             {drawerTask?.planSummary && (
@@ -316,23 +329,34 @@ export function MinisterOfficeView({
                   </button>
                 </>
               )}
-              {drawer.type === "incoming" && (
-                <button type="button" onClick={() => ask(PROMPT_FOR[drawer.item.source](drawer.item))} className="btn-accent gap-1.5 px-3 py-1.5 text-xs">
-                  <Sparkles size={13} /> {ACTION_FOR[drawer.item.source]}
-                </button>
-              )}
-              {drawer.type === "outgoing" && (
-                <button type="button" onClick={() => ask(`Improve and tighten "${drawer.item.title}".`)} className="btn-accent gap-1.5 px-3 py-1.5 text-xs">
-                  <Sparkles size={13} /> Improve this
-                </button>
-              )}
-              {drawer.type === "incoming" && drawer.item.url && (
+              <button type="button" onClick={() => ask(PROMPT_FOR[drawer.item.source](drawer.item))} className="btn-accent gap-1.5 px-3 py-1.5 text-xs">
+                <Sparkles size={13} /> {ACTION_FOR[drawer.item.source]}
+              </button>
+              {drawer.item.url && (
                 <a href={drawer.item.url} target="_blank" rel="noreferrer" className="btn-ghost gap-1.5 px-3 py-1.5 text-xs">
                   Read source <ExternalLink size={12} />
                 </a>
               )}
             </div>
           </div>
+        )}
+      </DeskDrawer>
+
+      <DeskDrawer
+        open={drawer?.type === "campaign" && Boolean(drawerCampaign)}
+        title={drawerCampaign?.title ?? "Campaign"}
+        onClose={() => setDrawer(null)}
+      >
+        {drawerCampaign && drawer?.type === "campaign" && (
+          <CampaignDrawer
+            countryCode={office.countryCode}
+            campaign={drawerCampaign}
+            focusVersionId={drawer.focusVersionId}
+            onChanged={() => {
+              void router.invalidate();
+            }}
+            onAsk={ask}
+          />
         )}
       </DeskDrawer>
 

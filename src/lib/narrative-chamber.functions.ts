@@ -799,23 +799,51 @@ export const generateChannelDraft = createServerFn({ method: "POST" })
       stratTitle ? `${stratTitle} — ${channelLabel}` : `${channelLabel} draft`
     ).slice(0, 140);
 
-    const { data: row, error } = await context.supabase
+    const { data: existing } = await context.supabase
       .from("comms_artifacts")
-      .insert({
-        scope_key: strat.scope_key,
-        strategy_id: strat.id,
-        signal_id: data.signalId ?? null,
-        kind: spec.kind,
-        audience: spec.audience,
-        channel: data.channel,
-        body,
-        title: autoTitle,
-        draft_state: "draft",
-        created_by: context.userId,
-      })
       .select("id")
-      .single();
-    if (error) throw new Error(error.message);
+      .eq("strategy_id", strat.id)
+      .eq("channel", data.channel)
+      .is("deleted_at", null)
+      .maybeSingle();
+
+    let row: { id: string };
+    if (existing) {
+      const { data: updated, error } = await context.supabase
+        .from("comms_artifacts")
+        .update({
+          body,
+          title: autoTitle,
+          audience: spec.audience,
+          kind: spec.kind,
+          signal_id: data.signalId ?? null,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existing.id)
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      row = updated;
+    } else {
+      const { data: inserted, error } = await context.supabase
+        .from("comms_artifacts")
+        .insert({
+          scope_key: strat.scope_key,
+          strategy_id: strat.id,
+          signal_id: data.signalId ?? null,
+          kind: spec.kind,
+          audience: spec.audience,
+          channel: data.channel,
+          body,
+          title: autoTitle,
+          draft_state: "draft",
+          created_by: context.userId,
+        })
+        .select("id")
+        .single();
+      if (error) throw new Error(error.message);
+      row = inserted;
+    }
 
     if (data.signalId) {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

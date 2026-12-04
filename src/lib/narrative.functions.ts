@@ -373,6 +373,20 @@ export const saveComms = createServerFn({ method: "POST" })
       if (error) throw new Error(error.message);
       return { id: data.id };
     }
+    if (data.strategyId) {
+      const { data: existing } = await context.supabase
+        .from("comms_artifacts")
+        .select("id")
+        .eq("strategy_id", data.strategyId)
+        .eq("channel", data.channel)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (existing) {
+        const { error } = await context.supabase.from("comms_artifacts").update(patch).eq("id", existing.id);
+        if (error) throw new Error(error.message);
+        return { id: existing.id };
+      }
+    }
     const { data: row, error } = await context.supabase
       .from("comms_artifacts")
       .insert({ ...patch, created_by: context.userId })

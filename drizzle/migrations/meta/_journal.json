@@ -449,6 +449,13 @@
       "when": 1796406512620,
       "tag": "0063_create_reputation_desk_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1796407481416,
+      "tag": "0064_unique_active_comms_strategy_channel",
+      "breakpoints": true
     }
   ]
 }

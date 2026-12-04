@@ -43,6 +43,36 @@ export interface OutgoingItem {
   at: string;
   taskId?: string;
   draftText?: string | null;
+  commsId?: string;
+  strategyId?: string | null;
+  signalId?: string | null;
+  channel?: string | null;
+  kind?: string | null;
+  audience?: string | null;
+  scheduledFor?: string | null;
+  publishedUrl?: string | null;
+  assignedReviewers?: string[];
+}
+
+export interface OutgoingCampaign {
+  key: string;
+  title: string;
+  chamber: string | null;
+  latestAt: string;
+  strategyId: string | null;
+  signalId: string | null;
+  versions: OutgoingItem[];
+  counts: {
+    total: number;
+    drafting: number;
+    awaitingApproval: number;
+    draft: number;
+    ready: number;
+    sent: number;
+  };
+  stale: boolean;
+  /** Older version IDs (commsId) that duplicate an active channel within this campaign. */
+  duplicateIds: string[];
 }
 
 export interface AgendaEntry {
@@ -236,10 +266,129 @@ export function buildOutgoing(
       detail: [c.kind, c.channel].filter(Boolean).join(" · ") || "Communication",
       chamber: "05",
       at: c.updatedAt,
+      draftText: c.body ?? null,
+      commsId: c.id,
+      strategyId: c.strategyId ?? null,
+      signalId: c.signalId ?? null,
+      channel: c.channel ?? null,
+      kind: c.kind ?? null,
+      audience: c.audience ?? null,
+      scheduledFor: c.scheduledFor ?? null,
+      publishedUrl: c.publishedUrl ?? null,
+      assignedReviewers: c.assignedReviewers ?? [],
     });
   }
 
   return items.sort((a, b) => b.at.localeCompare(a.at));
+}
+
+const CHANNEL_SHORT: Record<string, string> = {
+  press_release: "Press",
+  pm_statement: "PM statement",
+  x_thread: "X",
+  linkedin: "LinkedIn",
+  cabinet_memo: "Memo",
+  radio_60: "Radio",
+  op_ed_lede: "Op-ed",
+  op_ed: "Op-ed",
+  briefing: "Briefing",
+  speech: "Speech",
+  social: "Social",
+  memo: "Memo",
+};
+
+export function channelLabel(channel: string | null | undefined, kind?: string | null): string {
+  const key = (channel ?? kind ?? "").toLowerCase().trim();
+  if (!key) return "Draft";
+  return CHANNEL_SHORT[key] ?? key.replace(/_/g, " ");
+}
+
+function normalizeCampaignTitle(title: string): string {
+  return title
+    .replace(/\s+[—–-]\s+(?:press release|pm statement|x thread|linkedin|cabinet memo|radio 60s?|op-ed lede|op-ed|briefing|speech|social|memo)\s*$/i, "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
+}
+
+function cleanCampaignTitle(title: string): string {
+  return title
+    .replace(/\s+[—–-]\s+(?:press release|pm statement|x thread|linkedin|cabinet memo|radio 60s?|op-ed lede|op-ed|briefing|speech|social|memo)\s*$/i, "")
+    .trim();
+}
+
+const STALE_DAYS = 30;
+
+/**
+ * Group outgoing items into campaign cards by shared response plan (`strategyId`),
+ * falling back to shared story (`signalId`), then normalized title for comms drafts.
+ * Assistant tasks without a comms artifact remain individual entries.
+ */
+export function groupOutgoing(items: readonly OutgoingItem[], now: Date = new Date()): OutgoingCampaign[] {
+  const groups = new Map<string, OutgoingItem[]>();
+  for (const item of items) {
+    const key = item.strategyId
+      ? `strat:${item.strategyId}`
+      : item.signalId
+        ? `sig:${item.signalId}`
+        : item.commsId
+          ? `title:${normalizeCampaignTitle(item.title)}`
+          : `item:${item.id}`;
+    const list = groups.get(key) ?? [];
+    list.push(item);
+    groups.set(key, list);
+  }
+
+  const nowMs = now.getTime();
+  const campaigns: OutgoingCampaign[] = [];
+
+  for (const [key, rawVersions] of groups) {
+    const versions = [...rawVersions].sort((a, b) => b.at.localeCompare(a.at));
+    const first = versions[0];
+    if (!first) continue;
+
+    const counts = { total: versions.length, drafting: 0, awaitingApproval: 0, draft: 0, ready: 0, sent: 0 };
+    for (const v of versions) {
+      if (v.status === "drafting") counts.drafting += 1;
+      else if (v.status === "awaiting_approval") counts.awaitingApproval += 1;
+      else if (v.status === "draft") counts.draft += 1;
+      else if (v.status === "ready") counts.ready += 1;
+      else if (v.status === "sent") counts.sent += 1;
+    }
+
+    const unsent = versions.filter((v) => v.status !== "sent");
+    const stale =
+      unsent.length > 0 &&
+      unsent.every((v) => {
+        const t = new Date(v.at).getTime();
+        return !Number.isNaN(t) && nowMs - t > STALE_DAYS * DAY_MS;
+      });
+
+    // Detect true duplicates: same normalized channel appearing more than once (versions are newest-first)
+    const seenChannels = new Set<string>();
+    const duplicateIds: string[] = [];
+    for (const v of versions) {
+      if (!v.commsId || !v.channel) continue;
+      const ch = v.channel.toLowerCase().trim();
+      if (seenChannels.has(ch)) duplicateIds.push(v.commsId);
+      else seenChannels.add(ch);
+    }
+
+    campaigns.push({
+      key,
+      title: cleanCampaignTitle(first.title) || first.title,
+      chamber: first.chamber,
+      latestAt: first.at,
+      strategyId: versions.find((v) => v.strategyId)?.strategyId ?? null,
+      signalId: versions.find((v) => v.signalId)?.signalId ?? null,
+      versions,
+      counts,
+      stale,
+      duplicateIds,
+    });
+  }
+
+  return campaigns.sort((a, b) => b.latestAt.localeCompare(a.latestAt));
 }
 
 function timeOrder(iso: string | null): number {

@@ -93,6 +93,13 @@ export interface OfficeCommsDraft {
   channel: string | null;
   draftState: string | null;
   updatedAt: string;
+  strategyId: string | null;
+  signalId: string | null;
+  audience: string | null;
+  scheduledFor: string | null;
+  publishedUrl: string | null;
+  assignedReviewers: string[];
+  body: string | null;
 }
 
 export interface OfficeCabinetItem {
@@ -330,11 +337,13 @@ export const getMinisterOffice = createServerFn({ method: "POST" })
         .limit(20),
       supabase
         .from("comms_artifacts")
-        .select("id, title, kind, channel, draft_state, updated_at")
+        .select(
+          "id, title, kind, channel, draft_state, updated_at, strategy_id, signal_id, audience, scheduled_for, published_url, assigned_reviewers, body",
+        )
         .eq("scope_key", code)
         .is("deleted_at", null)
         .order("updated_at", { ascending: false })
-        .limit(12),
+        .limit(40),
       supabase
         .from("cabinet_agenda_items")
         .select("id, title, status, readiness_score, recommendation, session_id")
@@ -512,13 +521,20 @@ export const getMinisterOffice = createServerFn({ method: "POST" })
       state: s.state,
     }));
 
-    const commsDrafts: OfficeCommsDraft[] = (commsRes.data ?? []).slice(0, 5).map((c) => ({
+    const commsDrafts: OfficeCommsDraft[] = (commsRes.data ?? []).map((c) => ({
       id: c.id,
       title: c.title,
       kind: c.kind,
       channel: c.channel,
       draftState: c.draft_state,
       updatedAt: c.updated_at,
+      strategyId: c.strategy_id ?? null,
+      signalId: c.signal_id ?? null,
+      audience: c.audience ?? null,
+      scheduledFor: c.scheduled_for ?? null,
+      publishedUrl: c.published_url ?? null,
+      assignedReviewers: Array.isArray(c.assigned_reviewers) ? c.assigned_reviewers.filter((x): x is string => typeof x === "string") : [],
+      body: c.body ?? null,
     }));
 
     // Cabinet items + session dates
@@ -594,4 +610,83 @@ export const getMinisterOffice = createServerFn({ method: "POST" })
       benchmarks,
       allMinistries: allMinRes.data ?? [],
     };
+  });
+
+const OutgoingStatusInput = z.object({
+  countryCode: z.string().min(2).max(16),
+  ids: z.array(z.string().uuid()).min(1).max(50),
+  draftState: z.enum(["draft", "review", "released"]).optional(),
+  scheduledFor: z.string().nullable().optional(),
+  publishedUrl: z.string().url().nullable().optional(),
+});
+
+export const updateOutgoingStatus = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => OutgoingStatusInput.parse(data))
+  .handler(async ({ data, context }) => {
+    const code = data.countryCode.toUpperCase();
+    const now = new Date().toISOString();
+    const patch: {
+      updated_at: string;
+      draft_state?: string;
+      released_at?: string;
+      published_at?: string;
+      scheduled_for?: string | null;
+      published_url?: string | null;
+    } = { updated_at: now };
+    if (data.draftState) {
+      patch.draft_state = data.draftState;
+      if (data.draftState === "released") {
+        patch.released_at = now;
+        patch.published_at = now;
+      }
+    }
+    if (data.scheduledFor !== undefined) patch.scheduled_for = data.scheduledFor;
+    if (data.publishedUrl !== undefined) patch.published_url = data.publishedUrl;
+
+    const { error } = await context.supabase
+      .from("comms_artifacts")
+      .update(patch)
+      .eq("scope_key", code)
+      .in("id", data.ids)
+      .is("deleted_at", null);
+    if (error) throw new Error(error.message);
+    return { updated: data.ids.length };
+  });
+
+const ArchiveOutgoingInput = z.object({
+  countryCode: z.string().min(2).max(16),
+  ids: z.array(z.string().uuid()).min(1).max(50),
+});
+
+export const archiveOutgoing = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => ArchiveOutgoingInput.parse(data))
+  .handler(async ({ data, context }) => {
+    const code = data.countryCode.toUpperCase();
+    const now = new Date().toISOString();
+    const { error } = await context.supabase
+      .from("comms_artifacts")
+      .update({ deleted_at: now, updated_at: now })
+      .eq("scope_key", code)
+      .in("id", data.ids)
+      .is("deleted_at", null);
+    if (error) throw new Error(error.message);
+    return { archived: data.ids.length };
+  });
+
+export const archiveDuplicateVersions = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data: unknown) => ArchiveOutgoingInput.parse(data))
+  .handler(async ({ data, context }) => {
+    const code = data.countryCode.toUpperCase();
+    const now = new Date().toISOString();
+    const { error } = await context.supabase
+      .from("comms_artifacts")
+      .update({ deleted_at: now, updated_at: now })
+      .eq("scope_key", code)
+      .in("id", data.ids)
+      .is("deleted_at", null);
+    if (error) throw new Error(error.message);
+    return { archived: data.ids.length };
   });

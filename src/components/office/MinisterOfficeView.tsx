@@ -18,6 +18,7 @@ import { OutgoingColumn } from "@/components/office/desk/OutgoingColumn";
 import { TodayStrip, type DeskFilter } from "@/components/office/desk/TodayStrip";
 import { ToolRail } from "@/components/office/desk/ToolRail";
 import { LibraryDeskStrip } from "@/components/office/library/LibraryDeskStrip";
+import { MinisterPlanPaper } from "@/components/office/plan/MinisterPlanPaper";
 import { BriefAndPledges } from "@/components/office/sections/BriefAndPledges";
 import { KpiTrendChart } from "@/components/office/sections/KpiTrendChart";
 import { PipelineFunnel } from "@/components/office/sections/PipelineFunnel";
@@ -44,6 +45,7 @@ type DrawerState =
   | { type: "incoming"; item: IncomingItem }
   | { type: "campaign"; key: string; focusVersionId?: string }
   | { type: "kpi"; kpi: OfficeKpi }
+  | { type: "plan"; focusKpiId?: string }
   | { type: "deep" }
   | null;
 
@@ -176,7 +178,14 @@ export function MinisterOfficeView({
       }
     />
   );
-  const numbers = <NumbersWall kpis={office.kpis} benchmarks={office.benchmarks} onOpen={(kpi) => setDrawer({ type: "kpi", kpi })} />;
+  const numbers = (
+    <NumbersWall
+      kpis={office.kpis}
+      benchmarks={office.benchmarks}
+      onOpen={(kpi) => setDrawer({ type: "kpi", kpi })}
+      onOpenPlan={(kpiId) => setDrawer(kpiId ? { type: "plan", focusKpiId: kpiId } : { type: "plan" })}
+    />
+  );
   const comms = <CommsCentre signals={office.signals} commsDrafts={office.commsDrafts} onAsk={ask} />;
   const reputation = (
     <ReputationPanel
@@ -403,6 +412,21 @@ export function MinisterOfficeView({
           accent={accent}
           onDraftSectorBrief={() => openWorkbench("generate")}
         />
+      </DeskDrawer>
+
+      <DeskDrawer
+        open={drawer?.type === "plan"}
+        wide
+        title={`${office.ministry.name} · Growth Plan`}
+        onClose={() => setDrawer(null)}
+      >
+        {drawer?.type === "plan" && (
+          <MinisterPlanPaper
+            office={office}
+            mode="drawer"
+            {...(drawer.focusKpiId ? { focusKpiId: drawer.focusKpiId } : {})}
+          />
+        )}
       </DeskDrawer>
     </div>
   );

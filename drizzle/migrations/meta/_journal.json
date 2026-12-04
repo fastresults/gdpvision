@@ -463,6 +463,13 @@
       "when": 1796407932532,
       "tag": "0065_create_ministry_assets",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "7",
+      "when": 1796416653887,
+      "tag": "0066_create_minister_plans",
+      "breakpoints": true
     }
   ]
 }

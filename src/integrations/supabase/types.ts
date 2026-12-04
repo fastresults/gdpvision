@@ -7560,6 +7560,171 @@ export type Database = {
         }
         Relationships: []
       }
+      minister_plan_sections: {
+        Row: {
+          citations: NonNullable<Json>
+          confidence: string
+          content: NonNullable<Json>
+          country_code: string
+          created_at: string
+          current_value: number | null
+          direction: string
+          id: string
+          illustration_key: string
+          kpi_id: string
+          kpi_label: string
+          kpi_unit: string | null
+          minister_intention: string | null
+          ministry_id: string
+          plan_id: string
+          proposed_target: number | null
+          sort_order: number
+          status: string
+          target_value: number | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          citations?: NonNullable<Json>
+          confidence?: string
+          content?: NonNullable<Json>
+          country_code: string
+          created_at?: string
+          current_value?: number | null
+          direction?: string
+          id?: string
+          illustration_key?: string
+          kpi_id: string
+          kpi_label: string
+          kpi_unit?: string | null
+          minister_intention?: string | null
+          ministry_id: string
+          plan_id: string
+          proposed_target?: number | null
+          sort_order?: number
+          status?: string
+          target_value?: number | null
+          updated_at?: string
+        }
+        Update: {
+          citations?: NonNullable<Json>
+          confidence?: string
+          content?: NonNullable<Json>
+          country_code?: string
+          created_at?: string
+          current_value?: number | null
+          direction?: string
+          id?: string
+          illustration_key?: string
+          kpi_id?: string
+          kpi_label?: string
+          kpi_unit?: string | null
+          minister_intention?: string | null
+          ministry_id?: string
+          plan_id?: string
+          proposed_target?: number | null
+          sort_order?: number
+          status?: string
+          target_value?: number | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "minister_plan_sections_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "minister_plan_sections_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "minister_plan_sections_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "minister_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      minister_plans: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          country_code: string
+          created_at: string
+          created_by: string
+          generation_status: string
+          generation_step: string | null
+          governing_message: string
+          id: string
+          ministry_id: string
+          ministry_slug: string
+          status: string
+          submitted_by: string | null
+          summary: NonNullable<Json>
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          country_code: string
+          created_at?: string
+          created_by: string
+          generation_status?: string
+          generation_step?: string | null
+          governing_message?: string
+          id?: string
+          ministry_id: string
+          ministry_slug: string
+          status?: string
+          submitted_by?: string | null
+          summary?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          generation_status?: string
+          generation_step?: string | null
+          governing_message?: string
+          id?: string
+          ministry_id?: string
+          ministry_slug?: string
+          status?: string
+          submitted_by?: string | null
+          summary?: NonNullable<Json>
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "minister_plans_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "minister_plans_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ministries: {
         Row: {
           country_code: string
@@ -7676,6 +7841,7 @@ export type Database = {
           chamber_refs: string[]
           country_code: string
           created_at: string
+          extracted_text: string | null
           file_name: string
           folder: string
           id: string
@@ -7706,6 +7872,7 @@ export type Database = {
           chamber_refs?: string[]
           country_code: string
           created_at?: string
+          extracted_text?: string | null
           file_name: string
           folder?: string
           id?: string
@@ -7735,6 +7902,7 @@ export type Database = {
           chamber_refs?: string[]
           country_code?: string
           created_at?: string
+          extracted_text?: string | null
           file_name?: string
           folder?: string
           id?: string

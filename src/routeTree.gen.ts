@@ -191,6 +191,7 @@ import { Route as AuthenticatedAdminCountriesCodeScenariosNewRouteImport } from 
 import { Route as AuthenticatedAdminCountriesCodeSectorPlanIdRouteImport } from './routes/_authenticated/admin/countries.$code.sector_.$planId'
 import { Route as AuthenticatedAdminCountriesCodeStudioIndexRouteImport } from './routes/_authenticated/admin/countries.$code.studio.index'
 import { Route as AuthenticatedConsoleCodeOfficeMinistryLibraryRouteImport } from './routes/_authenticated/console.$code.office.$ministry_.library'
+import { Route as AuthenticatedConsoleCodeOfficeMinistryPlanRouteImport } from './routes/_authenticated/console.$code.office.$ministry_.plan'
 import { Route as ApiPublicV1CountriesCodeResourceRouteImport } from './routes/api/public/v1/countries.$code.$resource'
 import { Route as ApiPublicV2CountriesCodeResourceRouteImport } from './routes/api/public/v2/countries.$code.$resource'
 import { Route as ApiPublicV2EventsSlugContextRouteImport } from './routes/api/public/v2/events.$slug.context'
@@ -1247,6 +1248,12 @@ const AuthenticatedConsoleCodeOfficeMinistryLibraryRoute =
     path: '/$code/office/$ministry/library',
     getParentRoute: () => AuthenticatedConsoleRoute,
   } as any)
+const AuthenticatedConsoleCodeOfficeMinistryPlanRoute =
+  AuthenticatedConsoleCodeOfficeMinistryPlanRouteImport.update({
+    id: '/$code/office/$ministry_/plan',
+    path: '/$code/office/$ministry/plan',
+    getParentRoute: () => AuthenticatedConsoleRoute,
+  } as any)
 const ApiPublicV1CountriesCodeResourceRoute =
   ApiPublicV1CountriesCodeResourceRouteImport.update({
     id: '/api/public/v1/countries/$code/$resource',
@@ -1558,6 +1565,7 @@ export interface FileRoutesByFullPath {
   '/admin/countries/$code/scenarios/new': typeof AuthenticatedAdminCountriesCodeScenariosNewRoute
   '/admin/countries/$code/sector/$planId': typeof AuthenticatedAdminCountriesCodeSectorPlanIdRoute
   '/console/$code/office/$ministry/library': typeof AuthenticatedConsoleCodeOfficeMinistryLibraryRoute
+  '/console/$code/office/$ministry/plan': typeof AuthenticatedConsoleCodeOfficeMinistryPlanRoute
   '/api/public/v1/countries/$code/$resource': typeof ApiPublicV1CountriesCodeResourceRoute
   '/api/public/v2/countries/$code/$resource': typeof ApiPublicV2CountriesCodeResourceRoute
   '/api/public/v2/events/$slug/context': typeof ApiPublicV2EventsSlugContextRoute
@@ -1752,6 +1760,7 @@ export interface FileRoutesByTo {
   '/admin/countries/$code/scenarios/new': typeof AuthenticatedAdminCountriesCodeScenariosNewRoute
   '/admin/countries/$code/sector/$planId': typeof AuthenticatedAdminCountriesCodeSectorPlanIdRoute
   '/console/$code/office/$ministry/library': typeof AuthenticatedConsoleCodeOfficeMinistryLibraryRoute
+  '/console/$code/office/$ministry/plan': typeof AuthenticatedConsoleCodeOfficeMinistryPlanRoute
   '/api/public/v1/countries/$code/$resource': typeof ApiPublicV1CountriesCodeResourceRoute
   '/api/public/v2/countries/$code/$resource': typeof ApiPublicV2CountriesCodeResourceRoute
   '/api/public/v2/events/$slug/context': typeof ApiPublicV2EventsSlugContextRoute
@@ -1959,6 +1968,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/countries/$code/scenarios/new': typeof AuthenticatedAdminCountriesCodeScenariosNewRoute
   '/_authenticated/admin/countries/$code/sector_/$planId': typeof AuthenticatedAdminCountriesCodeSectorPlanIdRoute
   '/_authenticated/console/$code/office/$ministry_/library': typeof AuthenticatedConsoleCodeOfficeMinistryLibraryRoute
+  '/_authenticated/console/$code/office/$ministry_/plan': typeof AuthenticatedConsoleCodeOfficeMinistryPlanRoute
   '/api/public/v1/countries/$code/$resource': typeof ApiPublicV1CountriesCodeResourceRoute
   '/api/public/v2/countries/$code/$resource': typeof ApiPublicV2CountriesCodeResourceRoute
   '/api/public/v2/events/$slug/context': typeof ApiPublicV2EventsSlugContextRoute
@@ -2166,6 +2176,7 @@ export interface FileRouteTypes {
     | '/admin/countries/$code/scenarios/new'
     | '/admin/countries/$code/sector/$planId'
     | '/console/$code/office/$ministry/library'
+    | '/console/$code/office/$ministry/plan'
     | '/api/public/v1/countries/$code/$resource'
     | '/api/public/v2/countries/$code/$resource'
     | '/api/public/v2/events/$slug/context'
@@ -2360,6 +2371,7 @@ export interface FileRouteTypes {
     | '/admin/countries/$code/scenarios/new'
     | '/admin/countries/$code/sector/$planId'
     | '/console/$code/office/$ministry/library'
+    | '/console/$code/office/$ministry/plan'
     | '/api/public/v1/countries/$code/$resource'
     | '/api/public/v2/countries/$code/$resource'
     | '/api/public/v2/events/$slug/context'
@@ -2566,6 +2578,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/countries/$code/scenarios/new'
     | '/_authenticated/admin/countries/$code/sector_/$planId'
     | '/_authenticated/console/$code/office/$ministry_/library'
+    | '/_authenticated/console/$code/office/$ministry_/plan'
     | '/api/public/v1/countries/$code/$resource'
     | '/api/public/v2/countries/$code/$resource'
     | '/api/public/v2/events/$slug/context'
@@ -3920,6 +3933,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedConsoleCodeOfficeMinistryLibraryRouteImport
       parentRoute: typeof AuthenticatedConsoleRoute
     }
+    '/_authenticated/console/$code/office/$ministry_/plan': {
+      id: '/_authenticated/console/$code/office/$ministry_/plan'
+      path: '/$code/office/$ministry/plan'
+      fullPath: '/console/$code/office/$ministry/plan'
+      preLoaderRoute: typeof AuthenticatedConsoleCodeOfficeMinistryPlanRouteImport
+      parentRoute: typeof AuthenticatedConsoleRoute
+    }
     '/api/public/v1/countries/$code/$resource': {
       id: '/api/public/v1/countries/$code/$resource'
       path: '/api/public/v1/countries/$code/$resource'
@@ -4560,6 +4580,7 @@ interface AuthenticatedConsoleRouteChildren {
   AuthenticatedConsoleCodeOfficeIndexRoute: typeof AuthenticatedConsoleCodeOfficeIndexRoute
   AuthenticatedConsoleCodeRequestsIndexRoute: typeof AuthenticatedConsoleCodeRequestsIndexRoute
   AuthenticatedConsoleCodeOfficeMinistryLibraryRoute: typeof AuthenticatedConsoleCodeOfficeMinistryLibraryRoute
+  AuthenticatedConsoleCodeOfficeMinistryPlanRoute: typeof AuthenticatedConsoleCodeOfficeMinistryPlanRoute
 }
 
 const AuthenticatedConsoleRouteChildren: AuthenticatedConsoleRouteChildren = {
@@ -4582,6 +4603,8 @@ const AuthenticatedConsoleRouteChildren: AuthenticatedConsoleRouteChildren = {
     AuthenticatedConsoleCodeRequestsIndexRoute,
   AuthenticatedConsoleCodeOfficeMinistryLibraryRoute:
     AuthenticatedConsoleCodeOfficeMinistryLibraryRoute,
+  AuthenticatedConsoleCodeOfficeMinistryPlanRoute:
+    AuthenticatedConsoleCodeOfficeMinistryPlanRoute,
 }
 
 const AuthenticatedConsoleRouteWithChildren =

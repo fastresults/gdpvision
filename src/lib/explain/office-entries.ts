@@ -93,6 +93,21 @@ const ENTRIES: Array<Rationale<Record<string, number | string | undefined>>> = [
     formula: "((Positive weight − Negative weight) ÷ Total weight) × 100, weighted by S1–S5 source tier and log10(reach).",
     basis: "30-day press and social mentions matched to the minister's name and aliases.",
   },
+  {
+    key: "office.plan_proposed_target",
+    title: "Proposed 3-year target",
+    short: "Recommended target when no official target is recorded in the National Data Ledger.",
+    formula: "15% reduction for lower-is-better KPIs; +5 pp (when <10%) or +15% step-up for higher-is-better percentages; 20% gap closure toward 1.0 for 0–1 indices.",
+    basis: "Current Chamber 01 baseline and standard 3-year ministry planning horizon.",
+    caveat: "Marked as a recommendation until the minister accepts or adjusts it.",
+  },
+  {
+    key: "office.plan_confidence",
+    title: "Plan evidence confidence",
+    short: "Strength of the evidence backing a KPI's recommended plan.",
+    formula: "High = baseline recorded + at least 2 of 3 evidence sources (Second Brain, Ministry Library, Independent Research) with 3+ items; Medium = baseline + at least 1 source; Low = missing baseline or no cited evidence.",
+    basis: "Combined Second Brain, Ministry Library, and independent deep-research citations.",
+  },
 ];
 
 registerRationales(ENTRIES as Array<Rationale<never>>);

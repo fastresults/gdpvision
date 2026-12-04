@@ -8,6 +8,8 @@ export type NavGroup = {
   featured: { to: string; hash?: string; eyebrow: string; title: string; body: string };
   /** Panel is drawn in the GDP Events style language. */
   events?: boolean;
+  /** Render a horizontal thumbnail strip instead of the standard links grid. */
+  layout?: "thumbnails";
 };
 
 export const NAV_GROUPS: NavGroup[] = [
@@ -66,6 +68,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "GDP Events",
     intro: "Summits, roundtables and briefings across the region.",
     events: true,
+    layout: "thumbnails",
     links: [
       { to: "/events/live", label: "Live summits", description: "Preview all nine live GDP summit websites in one place." },
       { to: "/events", label: "All summits", description: "Every GDP summit, with dates, venues and details." },

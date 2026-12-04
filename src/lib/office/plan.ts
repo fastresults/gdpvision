@@ -60,6 +60,8 @@ export type PlanSectionContent = {
   whatWouldChangeOurMind: string;
   exhibitTitle: string;
   peerAverage?: number | null;
+  researchSummary?: string;
+  researchError?: string;
 };
 
 export type PlanSummary = {
@@ -207,10 +209,69 @@ export function numberCitations(raw: Array<Omit<PlanCitation, "index">>): PlanCi
   return out;
 }
 
+export function isPlanSectionContentComplete(
+  content: Partial<PlanSectionContent>,
+  citations: PlanCitation[],
+): boolean {
+  const movesComplete =
+    Array.isArray(content.moves) &&
+    content.moves.length === 3 &&
+    content.moves.every((move) =>
+      [move.title, move.owner, move.milestone90d, move.milestone1y, move.milestone3y].every(
+        (value) => typeof value === "string" && value.trim().length > 0,
+      ),
+    );
+  return Boolean(
+    content.whereWeStand?.trim() &&
+      content.growthOutcome?.trim() &&
+      content.progressMeasure?.trim() &&
+      content.recommendedIntention?.trim() &&
+      content.exhibitTitle?.trim() &&
+      movesComplete &&
+      Array.isArray(content.talkingPoints) &&
+      content.talkingPoints.length === 5 &&
+      content.talkingPoints.every((point) => point.trim().length > 0) &&
+      citations.some((citation) => citation.sourceType === "deep_research"),
+  );
+}
+
+export function getPlanCompletionIssue(
+  plan: Pick<MinisterPlanDTO, "generationStatus" | "sections">,
+): string | null {
+  if (plan.generationStatus !== "completed") return "Plan generation is not complete.";
+  if (plan.sections.length === 0) return "The plan has no KPI sections.";
+  const incomplete = plan.sections.find(
+    (section) =>
+      section.status !== "completed" || !isPlanSectionContentComplete(section.content, section.citations),
+  );
+  return incomplete ? `${incomplete.kpiLabel} is missing required research or plan content.` : null;
+}
+
+export function canSubmitPlan(plan: {
+  status: PlanStatus;
+  generationStatus: MinisterPlanDTO["generationStatus"];
+}): { allowed: boolean; reason?: string } {
+  if (plan.generationStatus !== "completed") {
+    return { allowed: false, reason: "Complete every researched KPI section and the executive summary before approval." };
+  }
+  if (plan.status !== "draft") {
+    return { allowed: false, reason: "Only a completed draft can be submitted for approval." };
+  }
+  return { allowed: true };
+}
+
 export function canApprovePlan(
-  plan: { createdBy: string; submittedBy: string | null; status: PlanStatus },
+  plan: {
+    createdBy: string;
+    submittedBy: string | null;
+    status: PlanStatus;
+    generationStatus: MinisterPlanDTO["generationStatus"];
+  },
   actorId: string,
 ): { allowed: boolean; reason?: string } {
+  if (plan.generationStatus !== "completed") {
+    return { allowed: false, reason: "An incomplete plan cannot be approved." };
+  }
   if (plan.status !== "in_review") {
     return { allowed: false, reason: "Submit the draft for review before approving." };
   }

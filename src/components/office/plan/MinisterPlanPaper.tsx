@@ -20,7 +20,7 @@ import { Explain } from "@/components/explain/Explain";
 import { Illustration } from "@/components/marketing/Illustration";
 import "@/lib/explain/office-entries";
 import type { MinisterOfficePayload } from "@/lib/office/office.functions";
-import { PLAN_ILLUSTRATIONS } from "@/lib/office/plan";
+import { getPlanCompletionIssue, PLAN_ILLUSTRATIONS } from "@/lib/office/plan";
 import {
   approveMinisterPlan,
   generateMinisterPlan,
@@ -72,6 +72,8 @@ export function MinisterPlanPaper({
 
   const plan = data?.plan ?? null;
   const versions = data?.versions ?? [];
+  const completionIssue = plan ? getPlanCompletionIssue(plan) : null;
+  const planNeedsRepair = completionIssue !== null;
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["minister-plan", office.countryCode, office.ministry.id] });
@@ -79,28 +81,43 @@ export function MinisterPlanPaper({
 
   const runGenerate = async () => {
     setBuilding(true);
+    const kpis = office.kpis.slice(0, 6).map((k) => ({
+      id: k.id,
+      label: k.label,
+      unit: k.unit,
+      latestValue: k.latestValue,
+      target: k.target,
+    }));
+    const resuming = plan !== null && (plan.generationStatus !== "completed" || completionIssue !== null);
+    let activePlanId = resuming ? plan.id : undefined;
+    if (!resuming) setSelectedVersion(undefined);
     try {
-      await generateFn({
-        data: {
-          countryCode: office.countryCode,
-          countryName: office.countryCode,
-          ministryId: office.ministry.id,
-          ministrySlug: office.ministry.slug,
-          ministryName: office.ministry.name,
-          kpis: office.kpis.slice(0, 6).map((k) => ({
-            id: k.id,
-            label: k.label,
-            unit: k.unit,
-            latestValue: k.latestValue,
-            target: k.target,
-          })),
-        },
-      });
-      setSelectedVersion(undefined);
-      toast.success("Executive Growth Plan drafted.");
+      let completed = false;
+      for (let step = 0; step < kpis.length + 2; step += 1) {
+        const result = await generateFn({
+          data: {
+            countryCode: office.countryCode,
+            countryName: office.countryCode,
+            ministryId: office.ministry.id,
+            ministrySlug: office.ministry.slug,
+            ministryName: office.ministry.name,
+            kpis,
+            ...(activePlanId ? { planId: activePlanId } : {}),
+          },
+        });
+        activePlanId = result.id;
+        invalidate();
+        if (result.generationStatus === "completed") {
+          completed = true;
+          break;
+        }
+      }
+      if (!completed) throw new Error("The plan paused with work remaining. Select Resume plan to continue.");
+      toast.success("Executive Growth & Progress Plan completed.");
       invalidate();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Could not generate plan.");
+      toast.error(err instanceof Error ? err.message : "Could not generate plan. Completed sections are saved.");
+      invalidate();
     } finally {
       setBuilding(false);
     }
@@ -190,7 +207,7 @@ export function MinisterPlanPaper({
               <Maximize2 size={12} /> Full paper
             </Link>
           )}
-          {plan && (
+          {plan && !planNeedsRepair && (
             <>
               <button type="button" onClick={() => window.print()} className="btn-ghost text-xs">
                 <FileDown size={12} /> Download PDF
@@ -232,16 +249,30 @@ export function MinisterPlanPaper({
             className="btn-primary text-xs"
           >
             {building ? <Loader2 size={12} className="animate-spin" /> : <RefreshCw size={12} />}
-            {plan ? "Rebuild growth plan" : "Build Growth Plan"}
+            {building
+              ? "Building…"
+              : planNeedsRepair
+                ? "Repair plan"
+                : plan
+                  ? "Rebuild growth plan"
+                  : "Build Growth Plan"}
           </button>
         </div>
       </div>
 
-      {/* Live progress bar when building */}
-      {(building || plan?.generationStatus === "running") && (
+      {/* Resumable progress: completed research and KPI sections remain saved after an interruption. */}
+      {(building || planNeedsRepair) && (
         <div className="flex items-center gap-3 border border-gold-500/40 bg-paper-0 px-4 py-3 text-xs text-ink-800 print:hidden">
-          <Loader2 size={14} className="shrink-0 animate-spin text-gold-500" />
-          <span>{plan?.generationStep ?? "Gathering Second Brain, Ministry Library, and independent research…"}</span>
+          {building ? (
+            <Loader2 size={14} className="shrink-0 animate-spin text-gold-500" />
+          ) : (
+            <RefreshCw size={14} className="shrink-0 text-gold-500" />
+          )}
+          <span>
+            {building
+              ? (plan?.generationStep ?? "Gathering Second Brain, Ministry Library, and independent research…")
+              : `${completionIssue} Select Repair plan to fill the gaps without repeating complete sections.`}
+          </span>
         </div>
       )}
 

@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
-import { canApprovePlan, type MinisterPlanDTO } from "./plan";
+import { canApprovePlan, canSubmitPlan, getPlanCompletionIssue, type MinisterPlanDTO } from "./plan";
 import { buildMinisterPlan, mapPlan } from "./plan.server";
 
 const scopeSchema = z.object({
@@ -48,18 +48,22 @@ export const getLatestMinisterPlan = createServerFn({ method: "GET" })
   });
 
 const generateSchema = scopeSchema.extend({
+  planId: z.string().uuid().optional(),
   countryName: z.string().min(1),
   ministrySlug: z.string().min(1),
   ministryName: z.string().min(1),
-  kpis: z.array(
-    z.object({
-      id: z.string().min(1),
-      label: z.string().min(1),
-      unit: z.string().nullable(),
-      latestValue: z.number().nullable(),
-      target: z.number().nullable(),
-    }),
-  ),
+  kpis: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().min(1),
+        unit: z.string().nullable(),
+        latestValue: z.number().nullable(),
+        target: z.number().nullable(),
+      }),
+    )
+    .min(1)
+    .max(6),
 });
 
 export const generateMinisterPlan = createServerFn({ method: "POST" })
@@ -69,6 +73,7 @@ export const generateMinisterPlan = createServerFn({ method: "POST" })
     return buildMinisterPlan({
       supabase: context.supabase,
       userId: context.userId,
+      ...(data.planId ? { planId: data.planId } : {}),
       countryCode: data.countryCode,
       countryName: data.countryName,
       ministryId: data.ministryId,
@@ -108,6 +113,25 @@ export const submitPlanForApproval = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ planId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => {
+    const { data: row, error: readErr } = await context.supabase
+      .from("minister_plans")
+      .select("*")
+      .eq("id", data.planId)
+      .single();
+    if (readErr || !row) throw new Error("Plan not found.");
+    const { data: sections } = await context.supabase
+      .from("minister_plan_sections")
+      .select("*")
+      .eq("plan_id", data.planId)
+      .order("sort_order", { ascending: true });
+    const completionIssue = getPlanCompletionIssue(mapPlan(row, sections ?? []));
+    if (completionIssue) throw new Error(`${completionIssue} Repair the plan before approval.`);
+    const check = canSubmitPlan({
+      status: row.status as "draft" | "in_review" | "approved" | "archived",
+      generationStatus: row.generation_status as MinisterPlanDTO["generationStatus"],
+    });
+    if (!check.allowed) throw new Error(check.reason ?? "This plan cannot be submitted.");
+
     const { error } = await context.supabase
       .from("minister_plans")
       .update({
@@ -126,16 +150,24 @@ export const approveMinisterPlan = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: row, error: readErr } = await context.supabase
       .from("minister_plans")
-      .select("id, created_by, submitted_by, status")
+      .select("*")
       .eq("id", data.planId)
       .single();
     if (readErr || !row) throw new Error("Plan not found.");
+    const { data: sections } = await context.supabase
+      .from("minister_plan_sections")
+      .select("*")
+      .eq("plan_id", data.planId)
+      .order("sort_order", { ascending: true });
+    const completionIssue = getPlanCompletionIssue(mapPlan(row, sections ?? []));
+    if (completionIssue) throw new Error(`${completionIssue} Repair the plan before approval.`);
 
     const check = canApprovePlan(
       {
         createdBy: row.created_by,
         submittedBy: row.submitted_by,
         status: row.status as "draft" | "in_review" | "approved" | "archived",
+        generationStatus: row.generation_status as MinisterPlanDTO["generationStatus"],
       },
       context.userId,
     );
@@ -182,6 +214,8 @@ export const savePlanToLibrary = createServerFn({ method: "POST" })
       .order("sort_order", { ascending: true });
 
     const dto = mapPlan(planRow, sections ?? []);
+    const completionIssue = getPlanCompletionIssue(dto);
+    if (completionIssue) throw new Error(`${completionIssue} Repair the plan before saving it to the Library.`);
     const markdown = [
       `# ${data.ministryName} — Growth & Progress Plan (v${dto.version})`,
       "",

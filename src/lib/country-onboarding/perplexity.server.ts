@@ -57,6 +57,7 @@ export async function callSonar(opts: {
   responseSchema?: Record<string, unknown>;
   maxTokens?: number;
   noDomainFilter?: boolean;
+  timeoutMs?: number;
 }): Promise<SonarResult> {
   const key = process.env.PERPLEXITY_API_KEY;
   if (!key) throw new Error("PERPLEXITY_API_KEY not configured");
@@ -92,8 +93,8 @@ export async function callSonar(opts: {
 
   const doFetch = async (payload: Record<string, unknown>) => {
     const ctrl = new AbortController();
-    // sonar-reasoning-pro / sonar-deep-research can take 2-4 minutes; give them room.
-    const timeout = setTimeout(() => ctrl.abort(), 240_000);
+    // Reasoning and deep-research models retain the 4-minute default; fast per-item jobs can set a shorter bound.
+    const timeout = setTimeout(() => ctrl.abort(), opts.timeoutMs ?? 240_000);
     try {
       const r = await perplexityFetch({
         method: "POST",

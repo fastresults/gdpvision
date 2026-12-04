@@ -6,6 +6,7 @@ import { callSonar } from "@/lib/country-onboarding/perplexity.server";
 import {
   computeSectionConfidence,
   inferKpiDirection,
+  isPlanSectionContentComplete,
   numberCitations,
   pickIllustrationKey,
   proposeKpiTarget,
@@ -32,9 +33,17 @@ export type PlanKpiInput = {
   target: number | null;
 };
 
+function sectionContent(row: SectionRow): Partial<PlanSectionContent> {
+  return (row.content && typeof row.content === "object" ? row.content : {}) as Partial<PlanSectionContent>;
+}
+
+function sectionCitations(row: SectionRow): PlanCitation[] {
+  return Array.isArray(row.citations) ? (row.citations as unknown as PlanCitation[]) : [];
+}
+
 function mapSection(row: SectionRow): MinisterPlanSectionDTO {
-  const content = (row.content && typeof row.content === "object" ? row.content : {}) as Partial<PlanSectionContent>;
-  const citations = Array.isArray(row.citations) ? (row.citations as unknown as PlanCitation[]) : [];
+  const content = sectionContent(row);
+  const citations = sectionCitations(row);
   return {
     id: row.id,
     planId: row.plan_id,
@@ -60,6 +69,8 @@ function mapSection(row: SectionRow): MinisterPlanSectionDTO {
       whatWouldChangeOurMind: content.whatWouldChangeOurMind ?? "",
       exhibitTitle: content.exhibitTitle ?? `Exhibit — ${row.kpi_label}`,
       peerAverage: typeof content.peerAverage === "number" ? content.peerAverage : null,
+      ...(content.researchSummary ? { researchSummary: content.researchSummary } : {}),
+      ...(content.researchError ? { researchError: content.researchError } : {}),
     },
     citations,
     ministerIntention: row.minister_intention,
@@ -72,7 +83,7 @@ function mapSection(row: SectionRow): MinisterPlanSectionDTO {
 
 export function mapPlan(row: PlanRow, sections: SectionRow[]): MinisterPlanDTO {
   const summary = (row.summary && typeof row.summary === "object" ? row.summary : {}) as Partial<PlanSummary>;
-  const result: MinisterPlanDTO = {
+  return {
     id: row.id,
     countryCode: row.country_code,
     ministryId: row.ministry_id,
@@ -99,7 +110,6 @@ export function mapPlan(row: PlanRow, sections: SectionRow[]): MinisterPlanDTO {
     updatedAt: row.updated_at,
     sections: sections.map(mapSection).sort((a, b) => a.sortOrder - b.sortOrder),
   };
-  return result;
 }
 
 async function streamStructuredJson<T>(opts: {
@@ -185,6 +195,16 @@ const SUMMARY_SCHEMA: Record<string, unknown> = {
   },
 };
 
+async function readPlan(supabase: Client, planId: string): Promise<MinisterPlanDTO> {
+  const [{ data: plan, error: planError }, { data: sections, error: sectionsError }] = await Promise.all([
+    supabase.from("minister_plans").select("*").eq("id", planId).single(),
+    supabase.from("minister_plan_sections").select("*").eq("plan_id", planId).order("sort_order", { ascending: true }),
+  ]);
+  if (planError || !plan) throw new Error("Plan not found.");
+  if (sectionsError) throw new Error(sectionsError.message);
+  return mapPlan(plan, sections ?? []);
+}
+
 export async function buildMinisterPlan(opts: {
   supabase: Client;
   userId: string;
@@ -194,64 +214,48 @@ export async function buildMinisterPlan(opts: {
   ministrySlug: string;
   ministryName: string;
   kpis: PlanKpiInput[];
+  planId?: string;
 }): Promise<MinisterPlanDTO> {
   const { supabase, userId, countryCode, countryName, ministryId, ministrySlug, ministryName, kpis } = opts;
   const selectedKpis = kpis.slice(0, 6);
+  let planRow: PlanRow;
 
-  // Determine next version number
-  const { data: prevPlans } = await supabase
-    .from("minister_plans")
-    .select("version")
-    .eq("country_code", countryCode)
-    .eq("ministry_id", ministryId)
-    .order("version", { ascending: false })
-    .limit(1);
-  const nextVersion = (prevPlans?.[0]?.version ?? 0) + 1;
+  if (opts.planId) {
+    const { data, error } = await supabase.from("minister_plans").select("*").eq("id", opts.planId).single();
+    if (error || !data) throw new Error("Plan not found.");
+    if (data.country_code !== countryCode || data.ministry_id !== ministryId) {
+      throw new Error("The plan does not belong to this ministry.");
+    }
+    planRow = data;
+  } else {
+    const { data: prevPlans } = await supabase
+      .from("minister_plans")
+      .select("version")
+      .eq("country_code", countryCode)
+      .eq("ministry_id", ministryId)
+      .order("version", { ascending: false })
+      .limit(1);
+    const nextVersion = (prevPlans?.[0]?.version ?? 0) + 1;
 
-  const { data: planRow, error: createErr } = await supabase
-    .from("minister_plans")
-    .insert({
-      country_code: countryCode,
-      ministry_id: ministryId,
-      ministry_slug: ministrySlug,
-      version: nextVersion,
-      status: "draft",
-      governing_message: "",
-      summary: {} as NonNullable<Json>,
-      generation_status: "running",
-      generation_step: "Reading Second Brain and Ministry Library…",
-      created_by: userId,
-    })
-    .select()
-    .single();
+    const { data, error: createErr } = await supabase
+      .from("minister_plans")
+      .insert({
+        country_code: countryCode,
+        ministry_id: ministryId,
+        ministry_slug: ministrySlug,
+        version: nextVersion,
+        status: "draft",
+        governing_message: "",
+        summary: {} as NonNullable<Json>,
+        generation_status: "running",
+        generation_step: "Reading Second Brain and Ministry Library…",
+        created_by: userId,
+      })
+      .select()
+      .single();
+    if (createErr || !data) throw new Error(createErr?.message ?? "Could not create plan record.");
+    planRow = data;
 
-  if (createErr || !planRow) {
-    throw new Error(createErr?.message ?? "Could not create plan record.");
-  }
-
-  try {
-    // 1. Gather Second Brain memory objects + Ministry Library documents
-    const [{ data: brainRows }, { data: libraryRows }] = await Promise.all([
-      supabase
-        .from("memory_objects")
-        .select("id, title, payload, kind")
-        .eq("owner_country_code", countryCode)
-        .order("updated_at", { ascending: false })
-        .limit(18),
-      supabase
-        .from("ministry_assets")
-        .select("id, title, notes, tags, extracted_text")
-        .eq("country_code", countryCode)
-        .eq("ministry_id", ministryId)
-        .is("archived_at", null)
-        .order("created_at", { ascending: false })
-        .limit(12),
-    ]);
-
-    const brainItems = brainRows ?? [];
-    const libraryItems = libraryRows ?? [];
-
-    // Pre-create pending section rows so progress is visible
     const sectionSeeds = selectedKpis.map((k, idx) => {
       const direction = inferKpiDirection(k.label);
       const targetInfo = proposeKpiTarget(k.latestValue, k.target, direction, k.unit);
@@ -272,177 +276,286 @@ export async function buildMinisterPlan(opts: {
         status: "pending",
       };
     });
-
     if (sectionSeeds.length > 0) {
-      await supabase.from("minister_plan_sections").insert(sectionSeeds);
+      const { error } = await supabase.from("minister_plan_sections").insert(sectionSeeds);
+      if (error) throw new Error(error.message);
     }
+  }
 
-    let totalResearchCitations = 0;
-    const completedSummaries: string[] = [];
+  try {
+    const [{ data: brainRows }, { data: libraryRows }, { data: sectionRows, error: sectionsError }] = await Promise.all([
+      supabase
+        .from("memory_objects")
+        .select("id, title, payload, kind")
+        .eq("owner_country_code", countryCode)
+        .order("updated_at", { ascending: false })
+        .limit(18),
+      supabase
+        .from("ministry_assets")
+        .select("id, title, notes, tags, extracted_text")
+        .eq("country_code", countryCode)
+        .eq("ministry_id", ministryId)
+        .is("archived_at", null)
+        .order("created_at", { ascending: false })
+        .limit(12),
+      supabase.from("minister_plan_sections").select("*").eq("plan_id", planRow.id).order("sort_order", { ascending: true }),
+    ]);
+    if (sectionsError) throw new Error(sectionsError.message);
 
-    // 2. Process each KPI sequentially and save immediately
-    for (let i = 0; i < selectedKpis.length; i++) {
-      const kpi = selectedKpis[i];
-      if (!kpi) continue;
+    const brainItems = brainRows ?? [];
+    const libraryItems = libraryRows ?? [];
+    const sections = sectionRows ?? [];
+    if (sections.length === 0) throw new Error("No KPIs are available for this plan. Add KPIs on the Minister's Desk first.");
+
+    // One invocation completes at most one KPI. Completed, fully evidenced sections are never repeated.
+    const nextSection = sections.find(
+      (section) => !isPlanSectionContentComplete(sectionContent(section), sectionCitations(section)),
+    );
+
+    if (nextSection) {
+      const kpi: PlanKpiInput = {
+        id: nextSection.kpi_id,
+        label: nextSection.kpi_label,
+        unit: nextSection.kpi_unit,
+        latestValue: nextSection.current_value !== null ? Number(nextSection.current_value) : null,
+        target: nextSection.target_value !== null ? Number(nextSection.target_value) : null,
+      };
+      const sectionIndex = sections.findIndex((section) => section.id === nextSection.id);
       const direction = inferKpiDirection(kpi.label);
       const targetInfo = proposeKpiTarget(kpi.latestValue, kpi.target, direction, kpi.unit);
+      const existingContent = sectionContent(nextSection);
+      const priorCitations = sectionCitations(nextSection);
+      const rawCitations: Array<Omit<PlanCitation, "index">> = priorCitations.map(({ index: _index, ...citation }) => citation);
+      let researchSummary = existingContent.researchSummary?.trim() ?? "";
+      const hasIndependentResearch = priorCitations.some((citation) => citation.sourceType === "deep_research");
 
       await supabase
         .from("minister_plans")
-        .update({ generation_step: `Researching ${kpi.label} (${i + 1}/${selectedKpis.length})…` })
+        .update({
+          generation_status: "running",
+          generation_step: `Researching ${kpi.label} (${sectionIndex + 1}/${sections.length})…`,
+          updated_at: new Date().toISOString(),
+        })
         .eq("id", planRow.id);
+      await supabase.from("minister_plan_sections").update({ status: "running" }).eq("id", nextSection.id);
 
-      await supabase
-        .from("minister_plan_sections")
-        .update({ status: "running" })
-        .eq("plan_id", planRow.id)
-        .eq("kpi_id", kpi.id);
-
-      // Independent deep research via Perplexity Sonar (graceful fallback if unavailable)
-      let researchSummary = "";
-      const rawCitations: Array<Omit<PlanCitation, "index">> = [];
-
-      try {
-        const sonar = await callSonar({
-          model: "sonar-pro",
-          system:
-            "You are an independent economic policy researcher. Provide concise, factual peer-country benchmarks and proven policy programmes for the given national KPI. Cite real sources.",
-          user: `Country: ${countryName} (${countryCode}). Ministry: ${ministryName}. KPI: ${kpi.label} (current: ${kpi.latestValue ?? "not recorded"} ${kpi.unit ?? ""}). Find Caribbean/OECS peer benchmarks and 2–3 proven government programmes that improved this indicator.`,
-          recency: "year",
-          noDomainFilter: true,
-          maxTokens: 700,
-        });
-        researchSummary = sonar.content.slice(0, 1800);
-        for (const c of sonar.citations.slice(0, 4)) {
-          rawCitations.push({
-            sourceType: "deep_research",
-            title: c.title || c.url,
-            url: c.url,
+      if (!hasIndependentResearch) {
+        try {
+          const sonar = await callSonar({
+            model: "sonar-pro",
+            system:
+              "You are an independent economic policy researcher. Provide concise, factual peer-country benchmarks and proven policy programmes for the given national KPI. Cite real sources.",
+            user: `Country: ${countryName} (${countryCode}). Ministry: ${ministryName}. KPI: ${kpi.label} (current: ${kpi.latestValue ?? "not recorded"} ${kpi.unit ?? ""}). Find Caribbean/OECS peer benchmarks and 2–3 proven government programmes that improved this indicator.`,
+            recency: "year",
+            noDomainFilter: true,
+            maxTokens: 700,
+            timeoutMs: 45_000,
           });
+          researchSummary = sonar.content.slice(0, 1800);
+          for (const citation of sonar.citations.slice(0, 4)) {
+            rawCitations.push({ sourceType: "deep_research", title: citation.title || citation.url, url: citation.url });
+          }
+          if (!researchSummary || !rawCitations.some((citation) => citation.sourceType === "deep_research")) {
+            throw new Error("Research returned no usable sources.");
+          }
+        } catch {
+          const message = "Independent research could not be completed. Select Resume plan to retry; completed sections are saved.";
+          await supabase
+            .from("minister_plan_sections")
+            .update({
+              status: "failed",
+              content: { ...existingContent, researchError: message } as unknown as NonNullable<Json>,
+              updated_at: new Date().toISOString(),
+            })
+            .eq("id", nextSection.id);
+          throw new Error(`${kpi.label}: ${message}`);
         }
-        totalResearchCitations += sonar.citations.length;
-      } catch {
-        researchSummary = "Independent web search unavailable for this run; relying on Second Brain and Ministry Library.";
+      } else if (!researchSummary) {
+        researchSummary = [
+          "Independent research and its sources were saved in an earlier attempt. Reuse those sources without inventing findings.",
+          ...priorCitations
+            .filter((citation) => citation.sourceType === "deep_research")
+            .map((citation) => `- ${citation.title}${citation.url ? ` — ${citation.url}` : ""}`),
+          existingContent.whereWeStand ? `Earlier baseline analysis: ${existingContent.whereWeStand}` : "",
+          existingContent.regionalComparison ? `Earlier peer comparison: ${existingContent.regionalComparison}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
       }
 
-      // Match relevant Second Brain & Library items
       const keywords = kpi.label
         .toLowerCase()
         .split(/\W+/)
-        .filter((w) => w.length > 3);
-      const summarizePayload = (p: Json | null): string => {
-        if (!p || typeof p !== "object") return "";
-        const rec = p as Record<string, unknown>;
-        const s = rec["summary"] ?? rec["description"] ?? rec["text"] ?? rec["note"];
-        return typeof s === "string" ? s : JSON.stringify(p).slice(0, 260);
+        .filter((word) => word.length > 3);
+      const summarizePayload = (payload: Json | null): string => {
+        if (!payload || typeof payload !== "object") return "";
+        const record = payload as Record<string, unknown>;
+        const value = record["summary"] ?? record["description"] ?? record["text"] ?? record["note"];
+        return typeof value === "string" ? value : JSON.stringify(payload).slice(0, 260);
       };
       const matchedBrain = brainItems
-        .filter((b) => keywords.some((kw) => `${b.title} ${summarizePayload(b.payload)}`.toLowerCase().includes(kw)))
+        .filter((item) =>
+          keywords.some((keyword) => `${item.title} ${summarizePayload(item.payload)}`.toLowerCase().includes(keyword)),
+        )
         .slice(0, 4);
-      const brainContext = (matchedBrain.length > 0 ? matchedBrain : brainItems.slice(0, 3)).map((b) => {
-        const snippet = summarizePayload(b.payload);
+      const brainContext = (matchedBrain.length > 0 ? matchedBrain : brainItems.slice(0, 3)).map((item) => {
+        const snippet = summarizePayload(item.payload);
         rawCitations.push({
           sourceType: "second_brain",
-          title: b.title,
+          title: item.title,
           ...(snippet ? { snippet: snippet.slice(0, 180) } : {}),
         });
-        return `- [Second Brain] ${b.title}: ${snippet.slice(0, 260)}`;
+        return `- [Second Brain] ${item.title}: ${snippet.slice(0, 260)}`;
       });
-
       const matchedLibrary = libraryItems
-        .filter((l) =>
-          keywords.some((kw) => `${l.title} ${l.notes ?? ""} ${l.extracted_text ?? ""}`.toLowerCase().includes(kw)),
+        .filter((item) =>
+          keywords.some((keyword) =>
+            `${item.title} ${item.notes ?? ""} ${item.extracted_text ?? ""}`.toLowerCase().includes(keyword),
+          ),
         )
         .slice(0, 3);
-      const libraryContext = (matchedLibrary.length > 0 ? matchedLibrary : libraryItems.slice(0, 2)).map((l) => {
+      const libraryContext = (matchedLibrary.length > 0 ? matchedLibrary : libraryItems.slice(0, 2)).map((item) => {
         rawCitations.push({
           sourceType: "library",
-          title: l.title,
-          ...(l.notes ? { snippet: l.notes.slice(0, 180) } : {}),
+          title: item.title,
+          ...(item.notes ? { snippet: item.notes.slice(0, 180) } : {}),
         });
-        const body = (l.extracted_text ?? l.notes ?? "").slice(0, 400);
-        return `- [Ministry Library] ${l.title}${body ? `: ${body}` : ""}`;
+        const body = (item.extracted_text ?? item.notes ?? "").slice(0, 400);
+        return `- [Ministry Library] ${item.title}${body ? `: ${body}` : ""}`;
       });
 
       const numberedCitations = numberCitations(rawCitations);
       const confidence = computeSectionConfidence({
         brain: brainContext.length,
         library: libraryContext.length,
-        research: numberedCitations.filter((c) => c.sourceType === "deep_research").length,
+        research: numberedCitations.filter((citation) => citation.sourceType === "deep_research").length,
         hasCurrentValue: kpi.latestValue !== null,
       });
 
+      // Persist research and citations before drafting so an interrupted writer never causes another research call.
+      await supabase
+        .from("minister_plan_sections")
+        .update({
+          content: { ...existingContent, researchSummary, researchError: "" } as unknown as NonNullable<Json>,
+          citations: numberedCitations as unknown as NonNullable<Json>,
+          confidence,
+          status: "running",
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", nextSection.id);
       await supabase
         .from("minister_plans")
-        .update({ generation_step: `Drafting plan for ${kpi.label} (${i + 1}/${selectedKpis.length})…` })
+        .update({ generation_step: `Drafting ${kpi.label} (${sectionIndex + 1}/${sections.length})…` })
         .eq("id", planRow.id);
 
-      const sectionContent = await streamStructuredJson<PlanSectionContent>({
-        instructions:
-          "You are a senior McKinsey partner drafting an executive ministerial plan for inclusive economic growth, national development, and demonstrable progress. This must be an action plan, not a status report. For every KPI, name the economic or social growth outcome it should advance, the measurable improvement sought, and how leadership will review progress. Write in crisp, decisive, plain-language prose (answer first, then support). Never invent statistics; use only the provided baseline, proposed target, and evidence. Reference evidence inline using [1], [2], etc. matching the provided citation list. Provide exactly 3 concrete moves with owners and measurable 90-day, 1-year, and 3-year milestones, plus exactly 5 sharp talking points. In growthOutcome, explain the intended benefit for growth, jobs, livelihoods, resilience, or service delivery as appropriate. In progressMeasure, state the indicator movement, evidence to review, and a monthly or quarterly review cadence. Treat targets as proposals to test and adjust, never as forecasts or guaranteed outcomes.",
-        prompt: [
-          `Country: ${countryName} (${countryCode})`,
-          `Ministry: ${ministryName}`,
-          `KPI: ${kpi.label}`,
-          `Current baseline: ${kpi.latestValue !== null ? `${kpi.latestValue} ${kpi.unit ?? ""}` : "Not recorded"}`,
-          `Target: ${targetInfo.target !== null ? `${targetInfo.target} ${kpi.unit ?? ""} (${targetInfo.isProposed ? "Proposed 3-year recommendation" : "Official ledger target"})` : "None"}`,
-          `Desired direction: ${direction === "down" ? "Reduce" : "Increase"}`,
-          "",
-          "Citations available (use [index] inline):",
-          ...numberedCitations.map((c) => `[${c.index}] (${c.sourceType}) ${c.title}${c.url ? ` — ${c.url}` : ""}`),
-          "",
-          "Second Brain notes:",
-          ...(brainContext.length > 0 ? brainContext : ["None recorded."]),
-          "",
-          "Ministry Library documents:",
-          ...(libraryContext.length > 0 ? libraryContext : ["No library documents uploaded yet."]),
-          "",
-          "Independent deep research:",
-          researchSummary,
-        ].join("\n"),
-        schemaName: "minister_plan_section",
-        schema: SECTION_SCHEMA,
-      });
+      let generated: PlanSectionContent;
+      try {
+        generated = await streamStructuredJson<PlanSectionContent>({
+          instructions:
+            "You are a senior McKinsey partner drafting an executive ministerial plan for inclusive economic growth, national development, and demonstrable progress. This must be an action plan, not a status report. For every KPI, name the economic or social growth outcome it should advance, the measurable improvement sought, and how leadership will review progress. Write in crisp, decisive, plain-language prose (answer first, then support). Never invent statistics; use only the provided baseline, proposed target, and evidence. Reference evidence inline using [1], [2], etc. matching the provided citation list. Provide exactly 3 concrete moves with owners and measurable 90-day, 1-year, and 3-year milestones, plus exactly 5 sharp talking points. In growthOutcome, explain the intended benefit for growth, jobs, livelihoods, resilience, or service delivery as appropriate. In progressMeasure, state the indicator movement, evidence to review, and a monthly or quarterly review cadence. Treat targets as proposals to test and adjust, never as forecasts or guaranteed outcomes.",
+          prompt: [
+            `Country: ${countryName} (${countryCode})`,
+            `Ministry: ${ministryName}`,
+            `KPI: ${kpi.label}`,
+            `Current baseline: ${kpi.latestValue !== null ? `${kpi.latestValue} ${kpi.unit ?? ""}` : "Not recorded"}`,
+            `Target: ${targetInfo.target !== null ? `${targetInfo.target} ${kpi.unit ?? ""} (${targetInfo.isProposed ? "Proposed 3-year recommendation" : "Official ledger target"})` : "None"}`,
+            `Desired direction: ${direction === "down" ? "Reduce" : "Increase"}`,
+            "",
+            "Citations available (use [index] inline):",
+            ...numberedCitations.map(
+              (citation) =>
+                `[${citation.index}] (${citation.sourceType}) ${citation.title}${citation.url ? ` — ${citation.url}` : ""}`,
+            ),
+            "",
+            "Second Brain notes:",
+            ...(brainContext.length > 0 ? brainContext : ["None recorded."]),
+            "",
+            "Ministry Library documents:",
+            ...(libraryContext.length > 0 ? libraryContext : ["No library documents uploaded yet."]),
+            "",
+            "Independent deep research:",
+            researchSummary,
+            "",
+            ...(existingContent.whereWeStand
+              ? ["Existing draft to upgrade with explicit growth outcomes and progress measurement:", JSON.stringify(existingContent)]
+              : []),
+          ].join("\n"),
+          schemaName: "minister_plan_section",
+          schema: SECTION_SCHEMA,
+        });
+      } catch {
+        await supabase
+          .from("minister_plan_sections")
+          .update({
+            status: "failed",
+            content: { ...existingContent, researchSummary, researchError: "Writing paused; research is saved." } as unknown as NonNullable<Json>,
+            citations: numberedCitations as unknown as NonNullable<Json>,
+            updated_at: new Date().toISOString(),
+          })
+          .eq("id", nextSection.id);
+        throw new Error(`${kpi.label}: Writing was interrupted. Research is saved; select Resume plan to continue.`);
+      }
+
+      if (!isPlanSectionContentComplete(generated, numberedCitations)) {
+        await supabase.from("minister_plan_sections").update({ status: "failed" }).eq("id", nextSection.id);
+        throw new Error(`${kpi.label}: The draft was incomplete. Research is saved; select Resume plan to retry.`);
+      }
 
       await supabase
         .from("minister_plan_sections")
         .update({
-          content: sectionContent as unknown as NonNullable<Json>,
+          content: { ...existingContent, ...generated, researchSummary, researchError: "" } as unknown as NonNullable<Json>,
           citations: numberedCitations as unknown as NonNullable<Json>,
           confidence,
           status: "completed",
           updated_at: new Date().toISOString(),
         })
-        .eq("plan_id", planRow.id)
-        .eq("kpi_id", kpi.id);
-
-      completedSummaries.push(
-        `${kpi.label}: ${sectionContent.recommendedIntention} Growth outcome: ${sectionContent.growthOutcome} Progress measure: ${sectionContent.progressMeasure} Moves: ${sectionContent.moves.map((m) => m.title).join("; ")}`,
-      );
+        .eq("id", nextSection.id);
+      await supabase
+        .from("minister_plans")
+        .update({
+          generation_status: "running",
+          generation_step: `Completed ${kpi.label} (${sectionIndex + 1}/${sections.length}).`,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", planRow.id);
+      return readPlan(supabase, planRow.id);
     }
 
-    // 3. Draft Executive Summary
+    // The summary is a separate resumable step and runs only when every KPI is complete and researched.
     await supabase
       .from("minister_plans")
-      .update({ generation_step: "Synthesising executive summary…" })
+      .update({ generation_status: "running", generation_step: "Synthesising executive summary…" })
       .eq("id", planRow.id);
-
-    const summaryOut = await streamStructuredJson<{
-      governingMessage: string;
-      growthThesis: string;
-      headlineRecommendations: string[];
-    }>({
-      instructions:
-        "You are a senior McKinsey partner writing the governing message, growth thesis, and 3 to 5 headline recommendations for a Minister's Growth and Progress Plan. Lead with how the ministry will convert evidence into measurable economic and social progress through the selected KPIs. Make the growthThesis a concise, integrated explanation of the ministry's contribution to growth, livelihoods, resilience, and delivery. Every recommendation must name an action and the progress it is intended to produce. Answer first, use decisive plain language with zero jargon, and never promise or forecast guaranteed growth.",
-      prompt: [
-        `Country: ${countryName}`,
-        `Ministry: ${ministryName}`,
-        "Completed KPI plans:",
-        ...completedSummaries,
-      ].join("\n"),
-      schemaName: "minister_plan_summary",
-      schema: SUMMARY_SCHEMA,
+    const completedSummaries = sections.map((section) => {
+      const content = sectionContent(section);
+      return `${section.kpi_label}: ${content.recommendedIntention ?? ""} Growth outcome: ${content.growthOutcome ?? ""} Progress measure: ${content.progressMeasure ?? ""} Moves: ${(content.moves ?? []).map((move) => move.title).join("; ")}`;
     });
+
+    let summaryOut: { governingMessage: string; growthThesis: string; headlineRecommendations: string[] };
+    try {
+      summaryOut = await streamStructuredJson<{
+        governingMessage: string;
+        growthThesis: string;
+        headlineRecommendations: string[];
+      }>({
+        instructions:
+          "You are a senior McKinsey partner writing the governing message, growth thesis, and 3 to 5 headline recommendations for a Minister's Growth and Progress Plan. Lead with how the ministry will convert evidence into measurable economic and social progress through the selected KPIs. Make the growthThesis a concise, integrated explanation of the ministry's contribution to growth, livelihoods, resilience, and delivery. Every recommendation must name an action and the progress it is intended to produce. Answer first, use decisive plain language with zero jargon, and never promise or forecast guaranteed growth.",
+        prompt: [`Country: ${countryName}`, `Ministry: ${ministryName}`, "Completed KPI plans:", ...completedSummaries].join("\n"),
+        schemaName: "minister_plan_summary",
+        schema: SUMMARY_SCHEMA,
+      });
+    } catch {
+      throw new Error("The executive summary was interrupted. All KPI research and plans are saved; select Resume plan to finish.");
+    }
+
+    if (
+      !summaryOut.governingMessage.trim() ||
+      !summaryOut.growthThesis.trim() ||
+      summaryOut.headlineRecommendations.length < 3
+    ) {
+      throw new Error("The executive summary was incomplete. All KPI sections are saved; select Resume plan to finish.");
+    }
 
     const summaryPayload: PlanSummary = {
       growthThesis: summaryOut.growthThesis,
@@ -451,11 +564,13 @@ export async function buildMinisterPlan(opts: {
       evidenceCounts: {
         secondBrain: brainItems.length,
         library: libraryItems.length,
-        deepResearch: totalResearchCitations,
+        deepResearch: sections.reduce(
+          (total, section) => total + sectionCitations(section).filter((citation) => citation.sourceType === "deep_research").length,
+          0,
+        ),
       },
     };
-
-    const { data: updatedPlan } = await supabase
+    await supabase
       .from("minister_plans")
       .update({
         governing_message: summaryOut.governingMessage,
@@ -464,27 +579,14 @@ export async function buildMinisterPlan(opts: {
         generation_step: null,
         updated_at: new Date().toISOString(),
       })
-      .eq("id", planRow.id)
-      .select()
-      .single();
-
-    const { data: finalSections } = await supabase
-      .from("minister_plan_sections")
-      .select("*")
-      .eq("plan_id", planRow.id)
-      .order("sort_order", { ascending: true });
-
-    return mapPlan(updatedPlan ?? planRow, finalSections ?? []);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Plan generation failed.";
+      .eq("id", planRow.id);
+    return readPlan(supabase, planRow.id);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : "Plan generation paused. Completed work is saved.";
     await supabase
       .from("minister_plans")
-      .update({
-        generation_status: "failed",
-        generation_step: message.slice(0, 240),
-        updated_at: new Date().toISOString(),
-      })
+      .update({ generation_status: "failed", generation_step: message.slice(0, 240), updated_at: new Date().toISOString() })
       .eq("id", planRow.id);
-    throw err;
+    throw error;
   }
 }

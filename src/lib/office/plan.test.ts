@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   canApprovePlan,
+  canSubmitPlan,
   computeSectionConfidence,
   inferKpiDirection,
+  isPlanSectionContentComplete,
   numberCitations,
   pickIllustrationKey,
   proposeKpiTarget,
@@ -64,9 +66,56 @@ describe("Minister Growth Plan pure rules", () => {
     expect(numbered[1]?.index).toBe(2);
   });
 
+  it("requires research, growth outcomes, progress measures, and a full action plan before completion", () => {
+    const content = {
+      whereWeStand: "Baseline established.",
+      regionalComparison: "Peer comparison included.",
+      growthOutcome: "More resilient employment and household income.",
+      progressMeasure: "Review the KPI and delivery evidence quarterly.",
+      recommendedIntention: "Deliver measurable employment progress.",
+      moves: Array.from({ length: 3 }, (_, index) => ({
+        title: `Move ${index + 1}`,
+        owner: "Ministry",
+        milestone90d: "90-day milestone",
+        milestone1y: "One-year milestone",
+        milestone3y: "Three-year milestone",
+      })),
+      talkingPoints: Array.from({ length: 5 }, (_, index) => `Point ${index + 1}`),
+      risks: ["Delivery risk"],
+      whatWouldChangeOurMind: "New verified evidence",
+      exhibitTitle: "Employment progress",
+    };
+    const research = [{ index: 1, sourceType: "deep_research" as const, title: "ILO employment review" }];
+    expect(isPlanSectionContentComplete(content, research)).toBe(true);
+    expect(isPlanSectionContentComplete({ ...content, growthOutcome: " " }, research)).toBe(false);
+    expect(isPlanSectionContentComplete({ ...content, moves: content.moves.slice(0, 2) }, research)).toBe(false);
+    expect(isPlanSectionContentComplete(content, [])).toBe(false);
+  });
+
+  it("blocks incomplete plans from submission and approval", () => {
+    expect(canSubmitPlan({ status: "draft", generationStatus: "running" }).allowed).toBe(false);
+    expect(canSubmitPlan({ status: "draft", generationStatus: "failed" }).allowed).toBe(false);
+    expect(canSubmitPlan({ status: "draft", generationStatus: "completed" }).allowed).toBe(true);
+    expect(
+      canApprovePlan(
+        { createdBy: "u1", submittedBy: "u1", status: "in_review", generationStatus: "failed" },
+        "u2",
+      ).allowed,
+    ).toBe(false);
+  });
+
   it("enforces two-person release before approval", () => {
-    expect(canApprovePlan({ createdBy: "u1", submittedBy: "u1", status: "draft" }, "u2").allowed).toBe(false);
-    expect(canApprovePlan({ createdBy: "u1", submittedBy: "u1", status: "in_review" }, "u1").allowed).toBe(false);
-    expect(canApprovePlan({ createdBy: "u1", submittedBy: "u1", status: "in_review" }, "u2").allowed).toBe(true);
+    expect(
+      canApprovePlan({ createdBy: "u1", submittedBy: "u1", status: "draft", generationStatus: "completed" }, "u2")
+        .allowed,
+    ).toBe(false);
+    expect(
+      canApprovePlan({ createdBy: "u1", submittedBy: "u1", status: "in_review", generationStatus: "completed" }, "u1")
+        .allowed,
+    ).toBe(false);
+    expect(
+      canApprovePlan({ createdBy: "u1", submittedBy: "u1", status: "in_review", generationStatus: "completed" }, "u2")
+        .allowed,
+    ).toBe(true);
   });
 });

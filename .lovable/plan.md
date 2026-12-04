@@ -1,7 +1,7 @@
 # Events Admin in the platform style
 
 ## Recommendation
-Keep the bold festival look only on the public `/events` pages. Move every Events Admin screen to the same paper, ink and gold workspace look as Super Admin. The tools stay the same and work the same way; only the look changes.
+Bring all of GDP Events, both the public `/events` pages and Events Admin, into the platform's paper, ink and gold style. Nothing changes in how anything works; only the look changes.
 
 ## What changes
 - **Header**: swap the dark festival bar and coloured dots for the platform's paper header. It gets the wordmark, an "Events Admin" label and links for "View public site" and "Super Admin".
@@ -10,9 +10,15 @@ Keep the bold festival look only on the public `/events` pages. Move every Event
 - **Status colours**: registration, check-in and sync states use the platform's signal colours.
 - **Access message**: the "Only administrators…" notice uses the platform's standard notice style.
 
+## Public /events pages
+- Event home, Live Summits, series, single event and host pages switch from festival colours and condensed display type to the platform's serif headings, thin-line cards and gold accents.
+- The scrolling banner (pauses on hover), live previews, cards that open event sites in new tabs, and registration all keep working as they do now.
+- Photos of real events stay. Decorative colour blocks are replaced with engraved illustrations, following the platform's illustration rule.
+
 ## Technical details
 - In `_authenticated/events-admin/route.tsx`, remove the `.theme-events` wrapper and the Big Shoulders/Figtree font link. Rebuild the layout with paper/ink/line/gold tokens to match `admin/route.tsx`.
 - Replace `ev-*` classes in the 7 child routes and `components/events/admin/EventPicker.tsx` with `@theme inline` tokens. Buttons get `btn-primary`/`btn-secondary`/`btn-ghost`/`btn-accent`.
-- Shared public parts (`EventParts`, `RegisterForm`, `LiveEventStage`, `LiveEventRibbon`) are left alone, so `/events` keeps its look. If an admin page reuses one, give it an admin wrapper or variant instead of restyling the public part.
-- Update the AGENTS.md cardinal rule: only `/events` uses `.theme-events`, and `/events-admin` uses the platform admin tokens.
-- Check: desktop and mobile screenshots of every admin tab, plus a check that `/events` looks unchanged.
+- Restyle `routes/events*.tsx` and `components/events/*` (`EventParts`, `RegisterForm`, `LiveEventStage`, `LiveEventRibbon`) with platform tokens, and drop `.theme-events` and the festival font link from `events.tsx`.
+- Once nothing references them, remove `.theme-events` and the `ev-*` tokens from `src/styles.css`.
+- Update the AGENTS.md cardinal rule: GDP Events uses platform tokens. Also remove `/events` from the illustration exceptions.
+- Check: desktop and mobile screenshots of every admin tab and public events page, then test the banner pause, external links and the registration form.

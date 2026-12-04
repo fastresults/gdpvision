@@ -20,6 +20,7 @@ import {
   type AssetBrainStatus,
   type AssetFolder,
   type AssetKind,
+  type AssetPreviewMeta,
   type AssetSensitivity,
   type MinistryAsset,
   type MinistryAssetStats,
@@ -41,6 +42,7 @@ function mapAssetRow(row: AssetRow, thumbnailUrl?: string | null): MinistryAsset
     storagePath: row.storage_path,
     thumbnailPath: row.thumbnail_path,
     thumbnailUrl: thumbnailUrl ?? null,
+    previewMeta: (row.preview_meta as AssetPreviewMeta | null) ?? null,
     mimeType: row.mime_type,
     kind: row.kind as AssetKind,
     sizeBytes: Number(row.size_bytes ?? 0),
@@ -133,8 +135,10 @@ export const createAssetUpload = createServerFn({ method: "POST" })
     const assetId = crypto.randomUUID();
     const safeName = sanitizeFileName(data.fileName);
     const storagePath = `${data.countryCode}/${data.ministrySlug}/${assetId}/${safeName}`;
+    const thumbnailPath = `${data.countryCode}/${data.ministrySlug}/thumbs/${assetId}.png`;
     const { data: signed, error } = await supabase.storage.from(BUCKET).createSignedUploadUrl(storagePath);
     if (error || !signed) throw new Error(error?.message ?? "Could not prepare upload URL.");
+    const { data: thumbSigned } = await supabase.storage.from(BUCKET).createSignedUploadUrl(thumbnailPath);
 
     const kind = classifyAssetKind(data.mimeType, data.fileName);
     const suggestedFolder = suggestAssetFolder(data.fileName, kind);
@@ -145,6 +149,8 @@ export const createAssetUpload = createServerFn({ method: "POST" })
         assetId,
         storagePath,
         token: signed.token,
+        thumbnailPath: thumbSigned ? thumbnailPath : null,
+        thumbnailToken: thumbSigned?.token ?? null,
         kind,
         suggestedFolder,
       },
@@ -160,6 +166,8 @@ export const finalizeAssetUpload = createServerFn({ method: "POST" })
       ministryId: string;
       ministrySlug: string;
       storagePath: string;
+      thumbnailPath?: string | null;
+      previewMeta?: AssetPreviewMeta | null;
       fileName: string;
       title?: string;
       mimeType: string;
@@ -199,6 +207,8 @@ export const finalizeAssetUpload = createServerFn({ method: "POST" })
         title,
         file_name: data.fileName,
         storage_path: data.storagePath,
+        thumbnail_path: data.thumbnailPath ?? null,
+        preview_meta: (data.previewMeta ?? null) as Database["public"]["Tables"]["ministry_assets"]["Insert"]["preview_meta"],
         mime_type: data.mimeType || "application/octet-stream",
         kind,
         size_bytes: data.sizeBytes,
@@ -382,5 +392,121 @@ export const sendAssetToSecondBrain = createServerFn({ method: "POST" })
       detail: { brain_source_id: upserted?.id ?? null, existed: upserted?.existed ?? false },
     });
 
+    return mapAssetRow(updated);
+  });
+
+export const prepareAssetThumbnailUpload = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { assetId: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: row, error } = await supabase
+      .from("ministry_assets")
+      .select("id, country_code, ministry_slug, storage_path, file_name, mime_type, kind")
+      .eq("id", data.assetId)
+      .is("archived_at", null)
+      .single();
+
+    if (error || !row) throw new Error("File not found.");
+    const thumbnailPath = `${row.country_code}/${row.ministry_slug}/thumbs/${row.id}.png`;
+    const [{ data: fileSigned }, { data: thumbSigned }] = await Promise.all([
+      supabase.storage.from(BUCKET).createSignedUrl(row.storage_path, 180),
+      supabase.storage.from(BUCKET).createSignedUploadUrl(thumbnailPath, { upsert: true }),
+    ]);
+    if (!fileSigned?.signedUrl) throw new Error("Could not read file for preview.");
+
+    return {
+      downloadUrl: fileSigned.signedUrl,
+      thumbnailPath: thumbSigned ? thumbnailPath : null,
+      thumbnailToken: thumbSigned?.token ?? null,
+      fileName: row.file_name,
+      mimeType: row.mime_type,
+      kind: row.kind as AssetKind,
+    };
+  });
+
+export const saveAssetPreview = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(
+    (input: {
+      assetId: string;
+      thumbnailPath?: string | null;
+      previewMeta: AssetPreviewMeta;
+    }) => input,
+  )
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const patch: Database["public"]["Tables"]["ministry_assets"]["Update"] = {
+      preview_meta: data.previewMeta as Database["public"]["Tables"]["ministry_assets"]["Update"]["preview_meta"],
+      updated_at: new Date().toISOString(),
+    };
+    if (data.thumbnailPath !== undefined) patch.thumbnail_path = data.thumbnailPath;
+
+    const { data: row, error } = await supabase
+      .from("ministry_assets")
+      .update(patch)
+      .eq("id", data.assetId)
+      .select("*")
+      .single();
+
+    if (error || !row) throw new Error(error?.message ?? "Could not save preview.");
+    return mapAssetRow(row);
+  });
+
+export const summariseMinistryAsset = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { assetId: string }) => input)
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: row, error } = await supabase
+      .from("ministry_assets")
+      .select("*")
+      .eq("id", data.assetId)
+      .is("archived_at", null)
+      .single();
+    if (error || !row) throw new Error("File not found.");
+
+    const meta = (row.preview_meta as AssetPreviewMeta | null) ?? null;
+    const excerpt = meta?.excerpt?.trim() ?? "";
+    const facts = [
+      `Title: ${row.title}`,
+      `File: ${row.file_name} (${row.kind})`,
+      meta?.pages ? `Pages: ${meta.pages}` : null,
+      meta?.durationSec ? `Duration: ${meta.durationSec}s` : null,
+      excerpt ? `Excerpt:\n${excerpt}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    let summary = "";
+    try {
+      const { streamResponse } = await import("@lovable.dev/ai-gateway");
+      const stream = await streamResponse({
+        model: "openai/gpt-6-astra",
+        instructions:
+          "Write a concise 2-3 sentence ministerial brief summarising this file for a busy Cabinet minister. " +
+          "Use plain English, no markdown bullets, and do not invent facts beyond what is provided.",
+        input: facts,
+      });
+      let acc = "";
+      for await (const event of stream) {
+        if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
+          acc += event.delta;
+        }
+      }
+      summary = acc.trim();
+    } catch {
+      summary = excerpt
+        ? `${row.title}: ${excerpt.slice(0, 220)}${excerpt.length > 220 ? "…" : ""}`
+        : `${row.title} (${row.kind.toUpperCase()}${meta?.pages ? `, ${meta.pages} pages` : ""}${meta?.durationSec ? `, ${Math.round(meta.durationSec)}s` : ""}).`;
+    }
+
+    const { data: updated, error: updErr } = await supabase
+      .from("ministry_assets")
+      .update({ notes: summary, updated_at: new Date().toISOString() })
+      .eq("id", row.id)
+      .select("*")
+      .single();
+    if (updErr || !updated) throw new Error(updErr?.message ?? "Could not save summary.");
     return mapAssetRow(updated);
   });

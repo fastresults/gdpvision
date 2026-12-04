@@ -1,4 +1,4 @@
-import { formatBytes, type MinistryAsset, type MinistryAssetStats } from "@/lib/office/assets";
+import { formatBytes, formatDuration, type MinistryAsset, type MinistryAssetStats } from "@/lib/office/assets";
 
 export function AssetStatsPanel({
   stats,
@@ -66,6 +66,16 @@ export function AssetStatsPanel({
               ))}
             </ul>
           </div>
+          {(stats.totalPdfPages > 0 || stats.totalMediaSeconds > 0) && (
+            <div className="mt-3 flex flex-wrap gap-3 border-t border-line-100 pt-2.5 text-[11px] text-ink-600">
+              {stats.totalPdfPages > 0 && (
+                <span><strong className="office-num text-ink-950">{stats.totalPdfPages}</strong> PDF pages</span>
+              )}
+              {stats.totalMediaSeconds > 0 && (
+                <span><strong className="office-num text-ink-950">{formatDuration(stats.totalMediaSeconds)}</strong> audio &amp; video</span>
+              )}
+            </div>
+          )}
         </section>
 
         {/* Folder distribution */}

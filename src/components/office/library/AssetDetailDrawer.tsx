@@ -5,10 +5,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { DeskDrawer } from "@/components/office/desk/DeskDrawer";
+import { AssetDrawerPreview } from "@/components/office/library/AssetPreview";
 import {
   ASSET_FOLDERS,
   ASSET_SENSITIVITIES,
-  formatBytes,
   type AssetFolder,
   type AssetSensitivity,
   type MinistryAsset,
@@ -17,6 +17,7 @@ import {
   archiveMinistryAsset,
   getAssetDownloadUrl,
   sendAssetToSecondBrain,
+  summariseMinistryAsset,
   updateMinistryAsset,
 } from "@/lib/office/assets.functions";
 import { OFFICE_CHAMBERS } from "@/lib/office/tasks";
@@ -36,6 +37,7 @@ export function AssetDetailDrawer({
   const removeAsset = useServerFn(archiveMinistryAsset);
   const fetchDownload = useServerFn(getAssetDownloadUrl);
   const syncBrain = useServerFn(sendAssetToSecondBrain);
+  const summariseAsset = useServerFn(summariseMinistryAsset);
 
   const [title, setTitle] = useState("");
   const [folder, setFolder] = useState<AssetFolder>("other");
@@ -43,6 +45,7 @@ export function AssetDetailDrawer({
   const [tagsText, setTagsText] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [summarising, setSummarising] = useState(false);
   const [confirmRestricted, setConfirmRestricted] = useState(false);
 
   useEffect(() => {
@@ -125,26 +128,26 @@ export function AssetDetailDrawer({
     }
   };
 
+  const onSummarise = async () => {
+    setSummarising(true);
+    try {
+      const updated = await summariseAsset({ data: { assetId: asset.id } });
+      setNotes(updated.notes ?? "");
+      toast.success("Summary added to notes.");
+      onChanged();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Could not summarise file.");
+    } finally {
+      setSummarising(false);
+    }
+  };
+
   return (
     <DeskDrawer open={open} title={asset.title} onClose={onClose}>
       <div className="space-y-4">
         {/* Preview */}
         <div className="office-panel overflow-hidden rounded-xl border border-line-200 bg-paper-0">
-          {asset.thumbnailUrl ? (
-            <img src={asset.thumbnailUrl} alt={asset.title} className="max-h-56 w-full object-contain bg-paper-100" />
-          ) : (
-            <div className="flex items-center gap-3 p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-paper-100 text-gold-500">
-                <FileText size={22} />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-ink-950">{asset.fileName}</p>
-                <p className="text-xs text-ink-500">
-                  {asset.kind.toUpperCase()} · {formatBytes(asset.sizeBytes)} · v{asset.version}
-                </p>
-              </div>
-            </div>
-          )}
+          <AssetDrawerPreview asset={asset} onSummarise={() => void onSummarise()} summarising={summarising} />
         </div>
 
         {/* Quick actions */}

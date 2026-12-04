@@ -4,12 +4,18 @@ import { useCallback, useState } from "react";
 import { toast } from "sonner";
 
 import { supabase } from "@/integrations/supabase/client";
+import { makeAssetPreview } from "@/lib/office/asset-preview";
 import {
   validateAssetUpload,
   type AssetFolder,
   type MinistryAsset,
 } from "@/lib/office/assets";
-import { createAssetUpload, finalizeAssetUpload } from "@/lib/office/assets.functions";
+import {
+  createAssetUpload,
+  finalizeAssetUpload,
+  prepareAssetThumbnailUpload,
+  saveAssetPreview,
+} from "@/lib/office/assets.functions";
 
 export interface UploadQueueItem {
   id: string;
@@ -44,7 +50,10 @@ export function useAssetUploader({
   const queryClient = useQueryClient();
   const prepareUpload = useServerFn(createAssetUpload);
   const finalizeUpload = useServerFn(finalizeAssetUpload);
+  const prepThumbBackfill = useServerFn(prepareAssetThumbnailUpload);
+  const persistPreview = useServerFn(saveAssetPreview);
   const [queue, setQueue] = useState<UploadQueueItem[]>([]);
+  const [backfilling, setBackfilling] = useState(false);
 
   const updateItem = useCallback((id: string, patch: Partial<UploadQueueItem>) => {
     setQueue((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
@@ -111,7 +120,20 @@ export function useAssetUploader({
             });
 
           if (upErr) throw new Error(upErr.message);
-          updateItem(item.id, { status: "saving", progress: 80 });
+          updateItem(item.id, { status: "saving", progress: 70 });
+
+          // Generate browser preview thumbnail + metadata (never blocks upload)
+          const { thumbnailBlob, previewMeta } = await makeAssetPreview(file, prep.upload.kind);
+          let savedThumbPath: string | null = null;
+          if (thumbnailBlob && prep.upload.thumbnailPath && prep.upload.thumbnailToken) {
+            const { error: thumbErr } = await supabase.storage
+              .from("ministry-assets")
+              .uploadToSignedUrl(prep.upload.thumbnailPath, prep.upload.thumbnailToken, thumbnailBlob, {
+                contentType: "image/png",
+              });
+            if (!thumbErr) savedThumbPath = prep.upload.thumbnailPath;
+          }
+          updateItem(item.id, { status: "saving", progress: 88 });
 
           const saved = await finalizeUpload({
             data: {
@@ -120,6 +142,8 @@ export function useAssetUploader({
               ministryId,
               ministrySlug,
               storagePath: prep.upload.storagePath,
+              thumbnailPath: savedThumbPath,
+              previewMeta,
               fileName: file.name,
               mimeType: file.type || "application/octet-stream",
               sizeBytes: file.size,
@@ -147,5 +171,53 @@ export function useAssetUploader({
 
   const clearQueue = useCallback(() => setQueue([]), []);
 
-  return { queue, uploadFiles, clearQueue };
+  const backfillPreviews = useCallback(
+    async (assets: MinistryAsset[]) => {
+      const targets = assets.filter((a) => a.kind !== "image" && !a.thumbnailPath && !a.previewMeta);
+      if (targets.length === 0) {
+        toast.info("All files already have previews.");
+        return;
+      }
+      setBackfilling(true);
+      let done = 0;
+      try {
+        for (const asset of targets) {
+          try {
+            const prep = await prepThumbBackfill({ data: { assetId: asset.id } });
+            const resp = await fetch(prep.downloadUrl);
+            if (!resp.ok) continue;
+            const blob = await resp.blob();
+            const file = new File([blob], prep.fileName, { type: prep.mimeType });
+            const { thumbnailBlob, previewMeta } = await makeAssetPreview(file, prep.kind);
+            let savedThumbPath: string | null = null;
+            if (thumbnailBlob && prep.thumbnailPath && prep.thumbnailToken) {
+              const { error: thumbErr } = await supabase.storage
+                .from("ministry-assets")
+                .uploadToSignedUrl(prep.thumbnailPath, prep.thumbnailToken, thumbnailBlob, {
+                  contentType: "image/png",
+                });
+              if (!thumbErr) savedThumbPath = prep.thumbnailPath;
+            }
+            await persistPreview({
+              data: { assetId: asset.id, thumbnailPath: savedThumbPath, previewMeta },
+            });
+            done += 1;
+          } catch {
+            // Continue with remaining files
+          }
+        }
+        if (done > 0) {
+          toast.success(`Generated previews for ${done} ${done === 1 ? "file" : "files"}.`);
+          void queryClient.invalidateQueries({ queryKey: ["ministry-assets", countryCode, ministryId] });
+        } else {
+          toast.info("No new previews could be generated.");
+        }
+      } finally {
+        setBackfilling(false);
+      }
+    },
+    [countryCode, ministryId, persistPreview, prepThumbBackfill, queryClient],
+  );
+
+  return { queue, uploadFiles, clearQueue, backfillPreviews, backfilling };
 }

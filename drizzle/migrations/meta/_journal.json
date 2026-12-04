@@ -477,6 +477,13 @@
       "when": 1796419286766,
       "tag": "0067_add_kpi_id_to_minister_plans",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1796421486732,
+      "tag": "0068_add_ministry_assets_preview_meta",
+      "breakpoints": true
     }
   ]
 }

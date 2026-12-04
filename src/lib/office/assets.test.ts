@@ -21,6 +21,7 @@ function makeAsset(overrides: Partial<MinistryAsset>): MinistryAsset {
     fileName: "q3-tourism-outlook.pdf",
     storagePath: "ATG/tourism/a1/q3-tourism-outlook.pdf",
     thumbnailPath: null,
+    previewMeta: null,
     mimeType: "application/pdf",
     kind: "pdf",
     sizeBytes: 2_000_000,

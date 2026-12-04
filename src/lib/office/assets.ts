@@ -20,6 +20,17 @@ export type AssetKind =
 export type AssetSensitivity = "public" | "internal" | "confidential" | "restricted";
 export type AssetBrainStatus = "not_sent" | "sent" | "blocked";
 
+export interface AssetPreviewMeta {
+  pages?: number;
+  durationSec?: number;
+  peaks?: number[];
+  excerpt?: string;
+  tableHeaders?: string[];
+  tableRows?: string[][];
+  chartSeries?: number[];
+  extension?: string;
+}
+
 export const MAX_ASSET_BYTES = 100 * 1024 * 1024; // 100 MB
 export const DEFAULT_ALLOWANCE_BYTES = 2 * 1024 * 1024 * 1024; // 2 GB
 
@@ -62,6 +73,7 @@ export interface MinistryAsset {
   storagePath: string;
   thumbnailPath: string | null;
   thumbnailUrl?: string | null;
+  previewMeta: AssetPreviewMeta | null;
   mimeType: string;
   kind: AssetKind;
   sizeBytes: number;
@@ -108,6 +120,8 @@ export interface MinistryAssetStats {
   allowanceBytes: number;
   usedPct: number;
   addedThisWeek: number;
+  totalPdfPages: number;
+  totalMediaSeconds: number;
   byKind: AssetKindBucket[];
   byFolder: AssetFolderBucket[];
   activity90d: AssetActivityBucket[];
@@ -204,6 +218,16 @@ export function formatBytes(bytes: number): string {
   return `${value >= 10 || i === 0 ? Math.round(value) : value.toFixed(1)} ${units[i]}`;
 }
 
+export function formatDuration(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return "0:00";
+  const total = Math.round(seconds);
+  const hrs = Math.floor(total / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+  if (hrs > 0) return `${hrs}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
 export function computeAssetStats(
   assets: MinistryAsset[],
   allowanceBytes = DEFAULT_ALLOWANCE_BYTES,
@@ -215,6 +239,14 @@ export function computeAssetStats(
 
   const weekAgoMs = now.getTime() - 7 * 86_400_000;
   const addedThisWeek = assets.filter((a) => new Date(a.createdAt).getTime() >= weekAgoMs).length;
+  const totalPdfPages = assets.reduce(
+    (sum, a) => sum + (a.kind === "pdf" ? Math.max(0, a.previewMeta?.pages ?? 0) : 0),
+    0,
+  );
+  const totalMediaSeconds = assets.reduce(
+    (sum, a) => sum + (a.kind === "audio" || a.kind === "video" ? Math.max(0, a.previewMeta?.durationSec ?? 0) : 0),
+    0,
+  );
 
   const byKind: AssetKindBucket[] = ASSET_KINDS.map((k) => {
     const matching = assets.filter((a) => a.kind === k.id);
@@ -263,6 +295,8 @@ export function computeAssetStats(
     allowanceBytes,
     usedPct,
     addedThisWeek,
+    totalPdfPages,
+    totalMediaSeconds,
     byKind,
     byFolder,
     activity90d,

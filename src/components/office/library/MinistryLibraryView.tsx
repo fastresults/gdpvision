@@ -14,6 +14,7 @@ import {
   Music,
   Presentation,
   Search,
+  Sparkles,
   Star,
   UploadCloud,
 } from "lucide-react";
@@ -21,6 +22,7 @@ import { useMemo, useRef, useState } from "react";
 
 import { OfficeThemeToggle } from "@/components/office/OfficeThemeToggle";
 import { AssetDetailDrawer } from "@/components/office/library/AssetDetailDrawer";
+import { AssetCardPreview } from "@/components/office/library/AssetPreview";
 import { AssetStatsPanel } from "@/components/office/library/AssetStatsPanel";
 import { useAssetUploader } from "@/components/office/library/useAssetUploader";
 import {
@@ -74,12 +76,16 @@ export function MinistryLibraryView({
 
   const assets = data?.assets ?? [];
   const stats = data?.stats;
-  const { queue, uploadFiles, clearQueue } = useAssetUploader({
+  const { queue, uploadFiles, clearQueue, backfillPreviews, backfilling } = useAssetUploader({
     countryCode: office.countryCode,
     ministryId: office.ministry.id,
     ministrySlug: office.ministry.slug,
     defaultFolder: folderFilter !== "all" && folderFilter !== "starred" ? folderFilter : undefined,
   });
+  const missingPreviewCount = useMemo(
+    () => assets.filter((a) => a.kind !== "image" && !a.thumbnailPath && !a.previewMeta).length,
+    [assets],
+  );
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -280,6 +286,17 @@ export function MinistryLibraryView({
                   <List size={14} />
                 </button>
               </div>
+              {missingPreviewCount > 0 && (
+                <button
+                  type="button"
+                  disabled={backfilling}
+                  onClick={() => void backfillPreviews(assets)}
+                  className="btn-secondary gap-1.5 px-2.5 py-1.5 text-xs"
+                >
+                  <Sparkles size={13} />
+                  {backfilling ? "Generating…" : `Generate previews (${missingPreviewCount})`}
+                </button>
+              )}
             </div>
 
             {/* Empty state or items */}
@@ -297,14 +314,7 @@ export function MinistryLibraryView({
                     className="office-panel group flex flex-col overflow-hidden rounded-xl border border-line-200 bg-paper-0 text-left transition-colors hover:border-gold-500"
                   >
                     <div className="flex h-32 items-center justify-center overflow-hidden bg-paper-100">
-                      {a.thumbnailUrl ? (
-                        <img src={a.thumbnailUrl} alt={a.title} className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="flex flex-col items-center gap-1 text-gold-500">
-                          <KindIcon kind={a.kind} size={28} />
-                          <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">{a.kind}</span>
-                        </div>
-                      )}
+                      <AssetCardPreview asset={a} />
                     </div>
                     <div className="flex flex-1 flex-col justify-between p-3">
                       <div>

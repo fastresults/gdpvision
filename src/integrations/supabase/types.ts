@@ -7854,6 +7854,7 @@ export type Database = {
           ministry_slug: string
           notes: string | null
           parent_asset_id: string | null
+          preview_meta: Json | null
           sensitivity: string
           sha256: string
           size_bytes: number
@@ -7885,6 +7886,7 @@ export type Database = {
           ministry_slug: string
           notes?: string | null
           parent_asset_id?: string | null
+          preview_meta?: Json | null
           sensitivity?: string
           sha256: string
           size_bytes?: number
@@ -7915,6 +7917,7 @@ export type Database = {
           ministry_slug?: string
           notes?: string | null
           parent_asset_id?: string | null
+          preview_meta?: Json | null
           sensitivity?: string
           sha256?: string
           size_bytes?: number

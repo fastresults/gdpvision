@@ -88,6 +88,37 @@ const LOOP_STEPS = [
   },
 ];
 
+// The plain-language statement of the platform, shown directly under the hero:
+// what GDPVision is, why it exists, who it serves, and the economic result it
+// is for. Claims stay qualitative here — modelled potential is never presented
+// as a measured outcome.
+const STATEMENT_ITEMS = [
+  {
+    key: "what",
+    label: "What it is",
+    title: "One trusted national record, put to work.",
+    body: "GDPVision holds a country's economic data, official statistics, ministry mandates, sector dossiers and investor information in one sourced place. Four engines — decisions, sectors, investment and forecasts — turn that record into work Cabinet can act on.",
+  },
+  {
+    key: "why",
+    label: "Why it was created",
+    title: "So no minister has to decide on fragments.",
+    body: "Economic data is usually scattered across departments, spreadsheets and consultants' reports — often out of date, rarely traceable to a source. GDPVision was built so a minister can walk into Cabinet with the evidence, the options and the consequences in one place.",
+  },
+  {
+    key: "who",
+    label: "Who benefits",
+    title: "Government first, and everyone who depends on it.",
+    body: "Cabinet and the Prime Minister's office, ministries and their delivery teams, the statistics and planning offices, the investors and lenders weighing the country, and the public whose jobs, services and money depend on the choice being right.",
+  },
+  {
+    key: "outcome",
+    label: "The economic outcome",
+    title: "Growth decisions made with the cost and the gain in view.",
+    body: "Choices are tested against GDP, jobs, the budget and public confidence before public money moves. Sectors and investment pipelines are built on evidence, and delivery is measured against the mandate. Modelled potential is always kept separate from results actually measured.",
+  },
+];
+
 function shuffleTail() {
   const tail = EXISTENTIAL_THREATS.slice(1);
   for (let i = tail.length - 1; i > 0; i--) {
@@ -298,6 +329,48 @@ export function MarketingHome() {
               <DataDecisionFlowDialog />
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* STATEMENT -------------------------------------------------------- */}
+      <section id="statement" aria-labelledby="statement-title" className="border-b border-line-200 bg-canvas">
+        <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-16 md:px-10 md:py-20">
+          <div className="max-w-4xl">
+            <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
+              What GDPVision is
+            </div>
+            <div className="mt-4 h-px w-12 bg-gold-500" aria-hidden />
+            <h2
+              id="statement-title"
+              className="mt-6 font-serif text-[27px] leading-[1.18] tracking-tight text-ink-950 sm:text-[34px] md:text-[42px]"
+            >
+              The working system behind a government&rsquo;s economic decisions.
+            </h2>
+            <p className="mt-5 max-w-3xl text-[16px] leading-relaxed text-ink-700 md:text-[18px]">
+              GDPVision brings a country&rsquo;s data, the world&rsquo;s trusted measures, ministry
+              plans and investor information into one trusted national record — then puts that
+              record to work in every decision that shapes growth.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 sm:mt-12 sm:gap-6 md:grid-cols-2">
+            {STATEMENT_ITEMS.map((item) => (
+              <article key={item.key} className="card-surface flex flex-col p-6 sm:p-7">
+                <div className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-gold-500">
+                  {item.label}
+                </div>
+                <h3 className="mt-4 font-serif text-[21px] leading-snug text-ink-950 sm:text-[23px]">
+                  {item.title}
+                </h3>
+                <p className="mt-3 text-[14.5px] leading-relaxed text-ink-700">{item.body}</p>
+              </article>
+            ))}
+          </div>
+
+          <p className="mt-8 max-w-3xl border-t border-line-200 pt-5 text-[13px] leading-relaxed text-ink-500">
+            Every figure traceable to its source. Every release approved by two named officials.
+            The record, the methods and the outputs stay under your government&rsquo;s control.
+          </p>
         </div>
       </section>
 

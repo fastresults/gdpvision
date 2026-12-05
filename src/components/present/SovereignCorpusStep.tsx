@@ -208,9 +208,6 @@ export function SovereignCorpusStep({ on }: { on?: boolean }) {
           national records on infrastructure the government owns. One screen governs which sources
           count.
         </p>
-        <div className="mt-6 border-t border-line-200 pt-4">
-          <CorpusCircuit />
-        </div>
       </div>
       <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
         <TourPlayer

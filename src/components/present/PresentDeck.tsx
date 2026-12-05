@@ -15,14 +15,12 @@ import { DEMO_COUNTRY, chamberDemo } from "@/lib/present/chambers";
 import { Wordmark } from "@/components/marketing/Wordmark";
 import sealAsset from "@/assets/favicon-seal.png.asset.json";
 import { VaultDiagramTour } from "@/components/vault/VaultDiagramTour";
-import { ChamberCircuit } from "./ChamberCircuit";
 import { LiveFrame } from "./LiveFrame";
 import { TourPlayer } from "./TourPlayer";
 import { PresentToursIndex } from "./PresentToursIndex";
 import { SovereignCorpusStep } from "./SovereignCorpusStep";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { SiteGallery } from "@/components/marketing/SiteGallery";
-import { EgovPipeline } from "./EgovPipeline";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -246,9 +244,6 @@ function EgovStep() {
             into an eGov site that updates itself when the record changes. Shown here as a
             demonstration for Antigua and Barbuda.
           </p>
-          <div className="mt-8">
-            <EgovPipeline />
-          </div>
         </div>
         <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
           <LiveFrame
@@ -393,9 +388,6 @@ function ChamberStep({ c }: { c: Chamber }) {
           <Reveal delay={340}>
             <p className={cn(LEDE, "mt-4 text-[clamp(1rem,1.2vw,1.15rem)]")}>{c.purpose}</p>
           </Reveal>
-          <div className="mt-6 border-t border-line-200 pt-4">
-            <ChamberCircuit demo={demo} accentVar={c.accentVar} />
-          </div>
         </div>
 
         <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>

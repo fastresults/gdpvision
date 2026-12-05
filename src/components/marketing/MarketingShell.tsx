@@ -11,6 +11,7 @@ import { resolveLiveSite } from "@/lib/events/live-sites";
 
 interface MarketingShellProps {
   children: ReactNode;
+  hideFooter?: boolean;
 }
 
 function useSignedIn() {
@@ -45,7 +46,11 @@ function MegaMenu({ signedIn }: { signedIn: boolean }) {
 
   const handleSelectEvent = (slug: string) => {
     setOpen(null);
-    void navigate({ to: "/events/live", search: { event: slug } });
+    void navigate({
+      to: "/events/live",
+      search: { event: slug },
+      replace: location.pathname === "/events/live",
+    });
   };
 
   useEffect(() => {
@@ -122,38 +127,8 @@ function MegaMenu({ signedIn }: { signedIn: boolean }) {
           className="absolute inset-x-0 top-full border-b border-line-200 bg-paper-0 shadow-[0_24px_48px_-24px_rgb(8_17_31/0.25)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
         >
           {group.layout === "thumbnails" ? (
-            <div className="mx-auto max-w-[1280px] px-10 py-7">
-              <div className="mb-4 flex items-baseline justify-between gap-6">
-                <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
-                    {group.label}
-                  </span>
-                  <p className="font-serif text-[20px] leading-snug text-ink-950">{group.intro}</p>
-                </div>
-                <Link
-                  to="/events"
-                  onClick={() => setOpen(null)}
-                  className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-700 hover:text-ink-950"
-                >
-                  View all <ArrowRight size={13} aria-hidden />
-                </Link>
-              </div>
-
+            <div className="mx-auto max-w-[1280px] px-10 py-5">
               <EventThumbStrip activeSlug={activeEventSlug} onSelect={handleSelectEvent} />
-
-              <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line-100 pt-3.5 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
-                <Link to="/events" onClick={() => setOpen(null)} className="hover:text-ink-950">
-                  All summits
-                </Link>
-                <span aria-hidden className="text-line-200">·</span>
-                <Link to="/events/host" onClick={() => setOpen(null)} className="hover:text-ink-950">
-                  Host an event
-                </Link>
-                <span aria-hidden className="text-line-200">·</span>
-                <Link to="/events/live" onClick={() => setOpen(null)} className="hover:text-ink-950">
-                  Live Summits
-                </Link>
-              </div>
             </div>
           ) : (
             <div className="mx-auto grid max-w-[1280px] gap-10 px-10 py-9 md:grid-cols-[1fr_2fr_1.2fr]">
@@ -234,7 +209,11 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
 
   const handleSelectEvent = (slug: string) => {
     onClose();
-    void navigate({ to: "/events/live", search: { event: slug } });
+    void navigate({
+      to: "/events/live",
+      search: { event: slug },
+      replace: location.pathname === "/events/live",
+    });
   };
   return (
     <div className="fixed inset-x-0 bottom-0 top-[var(--hdr,56px)] z-40 flex flex-col overflow-y-auto bg-paper-0 md:hidden">
@@ -257,13 +236,6 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
               g.layout === "thumbnails" ? (
                 <div className="pb-4">
                   <EventThumbStrip activeSlug={activeEventSlug} onSelect={handleSelectEvent} compact />
-                  <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
-                    <Link to="/events" onClick={onClose} className="hover:text-ink-950">All summits</Link>
-                    <span aria-hidden className="text-line-200">·</span>
-                    <Link to="/events/host" onClick={onClose} className="hover:text-ink-950">Host an event</Link>
-                    <span aria-hidden className="text-line-200">·</span>
-                    <Link to="/events/live" onClick={onClose} className="hover:text-ink-950">Live Summits</Link>
-                  </div>
                 </div>
               ) : (
                 <ul className="pb-4">
@@ -300,12 +272,17 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
   );
 }
 
-export function MarketingShell({ children }: MarketingShellProps) {
+export function MarketingShell({ children, hideFooter = false }: MarketingShellProps) {
   const signedIn = useSignedIn();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <div className="min-h-dvh overflow-x-clip bg-paper-0 text-ink-950 font-sans antialiased">
+    <div
+      className={cn(
+        "bg-paper-0 text-ink-950 font-sans antialiased",
+        hideFooter ? "flex h-dvh flex-col overflow-hidden" : "min-h-dvh overflow-x-clip",
+      )}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink-950 focus:px-3 focus:py-2 focus:text-paper-0 focus:font-mono focus:text-xs focus:uppercase focus:tracking-[0.16em]"
@@ -337,8 +314,10 @@ export function MarketingShell({ children }: MarketingShellProps) {
         </div>
         {menuOpen && <MobileMenu signedIn={signedIn} onClose={() => setMenuOpen(false)} />}
       </header>
-      <main id="main">{children}</main>
-      <SiteFooter />
+      <main id="main" className={hideFooter ? "min-h-0 flex-1" : undefined}>
+        {children}
+      </main>
+      {!hideFooter && <SiteFooter />}
     </div>
   );
 }

@@ -15,10 +15,10 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/d/$token` | `src/routes/d.$token.tsx` |
 | `/e/$token` | `src/routes/e.$token.tsx` |
 | `/events` | `src/routes/events.tsx` |
+| `/events_/live` | `src/routes/events_.live.tsx` |
 | `/events/` | `src/routes/events.index.tsx` |
 | `/events/$slug` | `src/routes/events.$slug.tsx` |
 | `/events/host` | `src/routes/events.host.tsx` |
-| `/events/live` | `src/routes/events.live.tsx` |
 | `/events/series/$slug` | `src/routes/events.series.$slug.tsx` |
 | `/f/$token` | `src/routes/f.$token.tsx` |
 | `/i/$token` | `src/routes/i.$token.tsx` |

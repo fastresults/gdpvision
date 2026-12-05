@@ -353,7 +353,7 @@ function ChamberStep({ c }: { c: Chamber }) {
       ref={ref}
       data-step
       className={cn(
-        "prs-step relative flex min-h-dvh snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-0 lg:pt-[57px] lg:pb-2",
+        "prs-step relative flex min-h-dvh snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
         on && "is-on",
       )}
     >
@@ -361,33 +361,37 @@ function ChamberStep({ c }: { c: Chamber }) {
         className="pointer-events-none absolute left-6 top-16 bottom-16 w-[2px] bg-ink-950 md:left-10"
         aria-hidden
       />
-      <div
-        className={cn(
-          "grid w-full min-w-0 items-center gap-10 lg:gap-0",
-          wide ? "grid-cols-1" : "lg:grid-cols-2",
-        )}
-      >
-        <div className={cn("lg:pl-24 lg:pr-10", wide && "hidden")}>
-          <Reveal>
-            <div className="flex items-center gap-3">
-              <ChamberGlyph index={c.index} accentVar={c.accentVar} size={36} />
-              <div className={MICRO} style={{ color: `var(${c.accentVar})` }}>
-                Chamber {c.index} of 10
-                {CHAMBER_ENGINE_MAP[c.index] ? ` · ${CHAMBER_ENGINE_MAP[c.index]}` : ""}
+      <div className="flex w-full min-w-0 flex-col gap-6">
+        <div
+          className={cn(
+            "grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-10",
+            wide && "hidden",
+          )}
+        >
+          <div className="min-w-0">
+            <Reveal>
+              <div className="flex items-center gap-3">
+                <ChamberGlyph index={c.index} accentVar={c.accentVar} size={32} />
+                <div className={MICRO} style={{ color: `var(${c.accentVar})` }}>
+                  Chamber {c.index} of 10
+                  {CHAMBER_ENGINE_MAP[c.index] ? ` · ${CHAMBER_ENGINE_MAP[c.index]}` : ""}
+                </div>
               </div>
-            </div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-3 text-[clamp(2rem,3.6vw,3.4rem)]")}>{c.title}</h2>
-          </Reveal>
-          <Reveal delay={220}>
-            <p className="mt-3 font-display text-[clamp(1.2rem,1.7vw,1.5rem)] italic leading-snug text-ink-700">
-              {c.outcome}
-            </p>
-          </Reveal>
-          <Reveal delay={340}>
-            <p className={cn(LEDE, "mt-4 text-[clamp(1rem,1.2vw,1.15rem)]")}>{c.purpose}</p>
-          </Reveal>
+            </Reveal>
+            <Reveal delay={100}>
+              <h2 className={cn(H2, "mt-2 text-[clamp(1.75rem,2.7vw,2.5rem)]")}>{c.title}</h2>
+            </Reveal>
+          </div>
+          <div className="min-w-0">
+            <Reveal delay={200}>
+              <p className="font-display text-[clamp(1.1rem,1.5vw,1.35rem)] italic leading-snug text-ink-700">
+                {c.outcome}
+              </p>
+            </Reveal>
+            <Reveal delay={300}>
+              <p className={cn(LEDE, "mt-2 text-[clamp(0.95rem,1.1vw,1.05rem)]")}>{c.purpose}</p>
+            </Reveal>
+          </div>
         </div>
 
         <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>

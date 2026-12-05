@@ -22,7 +22,7 @@ function EventsLayout() {
       <a href="#ev-main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink-950 focus:px-4 focus:py-2 focus:text-paper-0">
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-line-200 bg-paper-0/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line-200 bg-canvas/95 backdrop-blur supports-[backdrop-filter]:bg-canvas/80">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-6 px-5 py-3.5 md:px-8">
           <div className="flex items-center gap-3.5">
             <Link to="/" onClick={() => scrollToTop()} aria-label="GDPVision home" className="hidden sm:block">

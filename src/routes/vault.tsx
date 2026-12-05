@@ -158,7 +158,7 @@ function VaultPage() {
       </section>
 
       {/* PUBLIC KNOWLEDGE IN · GOVERNMENT RECORDS STAY HOME */}
-      <section className="border-b border-line-200 bg-paper-50">
+      <section className="border-b border-line-200 bg-canvas">
         <div
           className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-24"
           data-tour-anchor="vault-feed"

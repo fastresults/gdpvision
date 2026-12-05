@@ -135,8 +135,8 @@ function Shell({ children }: { children: React.ReactNode }) {
     navigate({ to: "/auth", replace: true });
   }
   return (
-    <div className="min-h-dvh bg-paper-0 text-ink-950">
-      <header className="flex items-center justify-between border-b border-line-200 px-8 py-5">
+    <div className="home-canvas min-h-dvh bg-canvas text-ink-950 font-sans antialiased">
+      <header className="sticky top-0 z-40 flex items-center justify-between border-b border-line-200 bg-canvas/95 px-8 py-5 backdrop-blur supports-[backdrop-filter]:bg-canvas/80">
         <Link to="/home" onClick={() => scrollToTop()}>
           <Wordmark />
         </Link>
@@ -182,7 +182,7 @@ function SuperAdminWelcome() {
         </div>
         <div className="grid grid-cols-2 gap-6 text-right font-mono text-[10px] uppercase tracking-[0.25em] text-ink-500">
           <div>
-            <div className="font-serif text-3xl text-emerald-700" data-numeric>
+            <div className="font-serif text-3xl text-signal-positive" data-numeric>
               {complete}
             </div>
             <div>Fully onboarded</div>
@@ -247,7 +247,7 @@ function SuperAdminWelcome() {
                 enterViewAs(c.code);
                 navigate({ to: "/home" });
               }}
-              className="group flex items-center gap-4 border border-line-200 bg-card p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-ink-950 hover:shadow-md"
+              className="card-surface group flex items-center gap-4 p-4 text-left"
             >
               <img
                 src={flagUrl(c.code, "w160") ?? undefined}
@@ -325,7 +325,7 @@ function NoAccessWelcome() {
       </p>
       <Link
         to="/onboarding/country"
-        className="mt-8 inline-block border border-ink-950 bg-ink-950 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-paper-0 hover:bg-transparent hover:text-ink-950"
+        className="btn-primary mt-8 px-6 py-3 font-mono text-[11px] uppercase tracking-[0.2em]"
       >
         Request country access
       </Link>
@@ -397,7 +397,7 @@ function CountriesGrid({ countries }: { countries: any[] }) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Search name or code…"
-            className="w-full border border-line-200 bg-transparent py-2 pl-9 pr-3 text-sm focus:border-ink-950 focus:outline-none"
+            className="w-full border border-line-200 bg-surface py-2 pl-9 pr-3 text-sm focus:border-ink-950 focus:outline-none"
           />
         </div>
         {(["all", "caricom", "oecs"] as MembershipFilter[]).map((f) => (
@@ -425,7 +425,7 @@ function CountriesGrid({ countries }: { countries: any[] }) {
       />
 
       {rows.length === 0 ? (
-        <div className="border border-line-200 px-4 py-12 text-center text-sm text-ink-500">
+        <div className="card-surface-static px-4 py-12 text-center text-sm text-ink-500">
           No countries match.
         </div>
       ) : (
@@ -467,7 +467,7 @@ function CountryCard({
 }) {
   const flag = flagUrl(code, "w320");
   return (
-    <div className="group relative border border-line-200 bg-card shadow-sm transition hover:-translate-y-0.5 hover:border-ink-950 hover:shadow-md">
+    <div className="card-surface group relative">
       <Link to={to} params={{ code }} className="block">
         <div className="relative aspect-[3/2] w-full overflow-hidden bg-paper-100">
           {flag ? (
@@ -544,7 +544,7 @@ function QuickAction({
   return (
     <Link
       to={to}
-      className="group block border border-line-200 bg-card p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-ink-950 hover:shadow-md"
+      className="card-surface group block p-5"
     >
       <span className="grid h-9 w-9 place-items-center border border-line-200">
         <Icon size={18} strokeWidth={1.5} />

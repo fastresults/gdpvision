@@ -40,6 +40,33 @@ const H2 =
   "font-display text-[clamp(2.4rem,5vw,4.6rem)] leading-[1.02] tracking-[-0.01em] text-ink-950";
 const LEDE = "text-[clamp(1.1rem,1.6vw,1.45rem)] leading-[1.5] text-ink-700";
 
+const STATEMENT_ITEMS = [
+  {
+    key: "what",
+    label: "What it is",
+    title: "One trusted national record, put to work.",
+    body: "GDPVision holds a country’s economic data, official statistics, ministry mandates, sector dossiers and investor information in one sourced place. Four engines — decisions, sectors, investment and forecasts — turn that record into work Cabinet can act on.",
+  },
+  {
+    key: "why",
+    label: "Why it was created",
+    title: "So no minister has to decide on fragments.",
+    body: "Economic data is usually scattered across departments, spreadsheets and consultants’ reports — often out of date, rarely traceable to a source. GDPVision was built so a minister can walk into Cabinet with the evidence, the options and the consequences in one place.",
+  },
+  {
+    key: "who",
+    label: "Who benefits",
+    title: "Government first, and everyone who depends on it.",
+    body: "Cabinet and the Prime Minister’s office, ministries and their delivery teams, the statistics and planning offices, the investors and lenders weighing the country, and the public whose jobs, services and money depend on the choice being right.",
+  },
+  {
+    key: "outcome",
+    label: "The economic outcome",
+    title: "Growth decisions made with the cost and the gain in view.",
+    body: "Choices are tested against GDP, jobs, the budget and public confidence before public money moves. Sectors and investment pipelines are built on evidence, and delivery is measured against the mandate. Modelled potential is always kept separate from results actually measured.",
+  },
+];
+
 function useInView<T extends HTMLElement>(threshold = 0.45) {
   const ref = useRef<T>(null);
   const [on, setOn] = useState(false);
@@ -554,6 +581,46 @@ function PresentDeckContent() {
               <br />
               Use the arrow keys or space to move through the briefing.
             </div>
+          </Reveal>
+        </Step>
+
+        {/* Statement — What GDPVision is, why it was created, who benefits, economic outcome */}
+        <Step id="statement" label="What GDPVision is" tone="tint">
+          <Reveal>
+            <div className={MICRO}>What GDPVision is</div>
+          </Reveal>
+          <Reveal delay={100}>
+            <h2 className={cn(H2, "mt-4 max-w-5xl text-[clamp(2rem,4vw,3.6rem)]")}>
+              The working system behind a government&rsquo;s economic decisions.
+            </h2>
+          </Reveal>
+          <Reveal delay={180}>
+            <p className={cn(LEDE, "mt-4 max-w-3xl")}>
+              GDPVision brings a country&rsquo;s data, the world&rsquo;s trusted measures, ministry
+              plans and investor information into one trusted national record — then puts that
+              record to work in every decision that shapes growth.
+            </p>
+          </Reveal>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 md:gap-6">
+            {STATEMENT_ITEMS.map((item, i) => (
+              <Reveal key={item.key} delay={220 + i * 80}>
+                <article className="card-surface flex h-full flex-col p-6 sm:p-7">
+                  <div className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-gold-500">
+                    {item.label}
+                  </div>
+                  <h3 className="mt-3 font-serif text-[21px] leading-snug text-ink-950 sm:text-[23px]">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 text-[14.5px] leading-relaxed text-ink-700">{item.body}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal delay={520}>
+            <p className="mt-8 max-w-3xl border-t border-line-200 pt-5 text-[13px] leading-relaxed text-ink-500">
+              Every figure traceable to its source. Every release approved by two named officials.
+              The record, the methods and the outputs stay under your government&rsquo;s control.
+            </p>
           </Reveal>
         </Step>
 

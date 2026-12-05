@@ -214,23 +214,25 @@ export function MinisterOfficeView({
     >
       <div className="flex gap-5 lg:items-start">
         <div className="min-w-0 flex-1 space-y-4 pb-24">
-          <DeskTopBar office={office} theme={theme} onThemeChange={setTheme} onAsk={ask} onTalk={talk} />
+          <div data-tour-anchor="desk-topbar">
+            <DeskTopBar office={office} theme={theme} onThemeChange={setTheme} onAsk={ask} onTalk={talk} />
+          </div>
 
-          <div className="pt-4">
+          <div className="pt-4" data-tour-anchor="desk-today-strip">
             <TodayStrip counts={counts} active={filter} onSelect={onFilter} />
           </div>
 
           {/* Desktop: three working columns */}
           <div className="hidden gap-4 lg:grid lg:h-[440px] lg:grid-cols-3">
-            {incomingCol}
-            {agendaCol}
-            {outgoingCol}
+            <div data-tour-anchor="desk-incoming" className="min-h-0 h-full">{incomingCol}</div>
+            <div data-tour-anchor="desk-agenda" className="min-h-0 h-full">{agendaCol}</div>
+            <div data-tour-anchor="desk-outgoing" className="min-h-0 h-full">{outgoingCol}</div>
           </div>
           <div className="hidden gap-4 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-            <div id="desk-numbers" className="scroll-mt-24">{numbers}</div>
-            {comms}
+            <div id="desk-numbers" data-tour-anchor="desk-numbers" className="scroll-mt-24">{numbers}</div>
+            <div data-tour-anchor="desk-comms" className="min-w-0">{comms}</div>
           </div>
-          <div className="hidden lg:block">{reputation}</div>
+          <div className="hidden lg:block" data-tour-anchor="desk-reputation">{reputation}</div>
 
           <LibraryDeskStrip
             countryCode={office.countryCode}
@@ -273,14 +275,16 @@ export function MinisterOfficeView({
             </div>
           </div>
 
-          <ToolRail
-            countryCode={office.countryCode}
-            ministrySlug={office.ministry.slug}
-            ministryName={office.ministry.name}
-            onAsk={ask}
-            onReport={() => openWorkbench("generate")}
-            onDeepDive={() => setDrawer({ type: "deep" })}
-          />
+          <div data-tour-anchor="desk-tools">
+            <ToolRail
+              countryCode={office.countryCode}
+              ministrySlug={office.ministry.slug}
+              ministryName={office.ministry.name}
+              onAsk={ask}
+              onReport={() => openWorkbench("generate")}
+              onDeepDive={() => setDrawer({ type: "deep" })}
+            />
+          </div>
         </div>
 
         <MinisterWorkbench

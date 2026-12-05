@@ -431,6 +431,59 @@ export const PRESENT_TOUR_CATALOG: readonly PresentTourCatalogEntry[] = [
       },
     },
   },
+  {
+    cardKey: "present:minister-desk",
+    section: "walkthrough",
+    label: "Minister's Desk · Where the Chambers Meet the Working Day",
+    routePattern: "/console/ATG/office/finance-corporate-governance-ppp",
+    defaultScript: {
+      hook: "It is eight in the morning in St. John's. A regional ultimatum on Citizenship by Investment is on the Cabinet agenda, a communication needs your signature, and a tourism stress test just landed.",
+      steps: [
+        {
+          title: "The morning picture in ten seconds",
+          target: "desk-today-strip",
+          press: "Scan the Today Strip",
+          result: "Shows items needing signature, meetings, press alerts, KPIs, and pledges.",
+          narration: "Instead of chasing emails, spreadsheets, and phone calls across ministries, the Minister's Desk opens with one live summary of what needs your attention today.",
+        },
+        {
+          title: "Incoming · Sign-offs, pledges, and briefs",
+          target: "desk-incoming",
+          press: "Review Incoming items",
+          result: "Opens the item beside the desk so you can read, sign, or delegate in two clicks.",
+          narration: "Incoming gathers the three items waiting on your desk — a communication to sign, an at-risk fiscal pledge, and a sector stress test — with detail opening right beside the desk.",
+        },
+        {
+          title: "Outgoing · Coordinated Cabinet and press response",
+          target: "desk-outgoing",
+          press: "Inspect Outgoing campaigns",
+          result: "Shows five coordinated campaigns and twenty-six ready drafts from Chamber 05.",
+          narration: "In Outgoing, your press office and Chief of Staff already have five coordinated campaigns and twenty-six drafts prepared from Chamber Five, including the unified regional CBI response.",
+        },
+        {
+          title: "My numbers & Comms Centre",
+          target: "desk-numbers",
+          press: "Check live indicators and draft queue",
+          result: "Links ministry KPIs from Second Brain 2.0 straight to the National Data Ledger.",
+          narration: "Below, My Numbers tracks your ministry's indicators from Second Brain 2.0 alongside the Comms Centre draft queue, with every figure traceable to its source.",
+        },
+        {
+          title: "Ask bar & all ten Chambers",
+          target: "desk-tools",
+          press: "Use the Ask bar or launch any Chamber",
+          result: "Connects typed or spoken requests directly to all ten Chambers under sovereign control.",
+          narration: "And at any moment, your team can type or speak into the Ask bar or jump straight into any of the ten Chambers — turning weeks of scattered coordination into one sovereign working day.",
+        },
+      ],
+      outcome: "One sourced screen for the minister, Chief of Staff, and communications team — so every decision is one or two clicks away.",
+      voiceover: {
+        presetId: "bright-advisor",
+        model: TOUR_VOICE_PRESETS[1]!.model,
+        voice: TOUR_VOICE_PRESETS[1]!.voice,
+        direction: TOUR_VOICE_PRESETS[1]!.direction,
+      },
+    },
+  },
 ];
 
 export function getCatalogEntry(cardKey: string): PresentTourCatalogEntry | undefined {

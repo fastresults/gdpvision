@@ -597,6 +597,75 @@ function ChamberStep({ c }: { c: Chamber }) {
   );
 }
 
+function MinisterDeskStep() {
+  const [ref, on] = useInView<HTMLElement>(0.4);
+  const [wide, setWide] = useState(false);
+
+  return (
+    <section
+      id="minister-desk"
+      ref={ref}
+      data-step
+      className={cn(
+        "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
+        wide && "lg:px-8",
+        on && "is-on",
+      )}
+    >
+      <div
+        className="pointer-events-none absolute left-6 top-16 bottom-16 w-[2px] bg-ink-950 md:left-10"
+        aria-hidden
+      />
+      <div className="flex w-full min-w-0 flex-col gap-6">
+        <div
+          className={cn(
+            "grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-10",
+            wide && "hidden",
+          )}
+        >
+          <div className="min-w-0">
+            <Reveal>
+              <div className={cn(MICRO, "text-gold-500")}>
+                Minister&apos;s Desk · Where the Chambers meet the working day
+              </div>
+            </Reveal>
+            <Reveal delay={100}>
+              <h2 className={cn(H2, "mt-2 text-[clamp(1.75rem,2.7vw,2.5rem)]")}>
+                Minister&apos;s Desk
+              </h2>
+            </Reveal>
+          </div>
+          <div className="min-w-0">
+            <Reveal delay={200}>
+              <p className="font-display text-[clamp(1.1rem,1.5vw,1.35rem)] italic leading-snug text-ink-700">
+                Run the ministry from one screen.
+              </p>
+            </Reveal>
+            <Reveal delay={300}>
+              <p className={cn(LEDE, "mt-2 text-[clamp(0.95rem,1.1vw,1.05rem)]")}>
+                Approvals, Cabinet items, press, diary, your numbers and all ten Chambers in one
+                place, so every decision is one or two clicks away.
+              </p>
+            </Reveal>
+          </div>
+        </div>
+
+        <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
+          <TourPlayer
+            cardKey="present:minister-desk"
+            livePath="/console/ATG/office/finance-corporate-governance-ppp"
+            title="Minister's Desk"
+            wide={wide}
+            onWide={() => setWide(true)}
+            onNarrow={() => setWide(false)}
+            onPlaybackChange={(isPlaying) => setWide(isPlaying)}
+          />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function StandaloneTourStep({
   id,
   label,
@@ -1024,6 +1093,8 @@ function PresentDeckContent() {
         {CHAMBERS.map((c) => (
           <ChamberStep key={c.index} c={c} />
         ))}
+
+        <MinisterDeskStep />
 
         <EgovStep />
 

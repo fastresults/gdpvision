@@ -19,6 +19,7 @@ const FEATURED_TOUR_TARGETS: readonly FeaturedTourTarget[] = [
   { key: "master", label: "Antigua Master Walkthrough", targetId: "master-walkthrough", registryKey: "present-antigua:master" },
   { key: "engine", label: "Data & Decision Flow", targetId: "engine" },
   { key: "journeys", label: "By Chamber", targetId: "journeys" },
+  { key: "minister-desk", label: "Minister's Desk", targetId: "minister-desk", registryKey: "present:minister-desk" },
 ];
 
 function formatDuration(sec: number | null | undefined): string {

@@ -8,7 +8,7 @@ import {
 
 describe("present-tours catalog & validation", () => {
   it("includes all 10 Chambers, Sovereign Corpus, Antigua Second Brain, and 4 Antigua walkthroughs", () => {
-    expect(PRESENT_TOUR_CATALOG).toHaveLength(17);
+    expect(PRESENT_TOUR_CATALOG).toHaveLength(18);
     const keys = PRESENT_TOUR_CATALOG.map((c) => c.cardKey);
     expect(keys).toContain("present:chamber-01");
     expect(keys).toContain("present-antigua:master");
@@ -19,6 +19,7 @@ describe("present-tours catalog & validation", () => {
     expect(keys).toContain("present:sovereign-corpus");
     expect(keys).toContain("present:antigua-brain");
     expect(keys).toContain("present:vault");
+    expect(keys).toContain("present:minister-desk");
   });
 
   it("accepts strictly increasing chapters within video duration", () => {

@@ -656,7 +656,7 @@ export function MarketingHome() {
             ))}
           </div>
           </div>
-          <div className="card-surface-static justify-self-end p-4 sm:p-5">
+          <div className="justify-self-end p-4 sm:p-5">
             <Illustration src={illCounsel.url} variant="aside" className="max-w-[232px] sm:max-w-[288px] lg:max-w-[380px]" />
           </div>
         </div>

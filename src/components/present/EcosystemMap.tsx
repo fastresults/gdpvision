@@ -1,0 +1,615 @@
+import { useEffect, useMemo, useState } from "react";
+import {
+  ECOSYSTEM_EDGES,
+  ECOSYSTEM_GROUPS,
+  ECOSYSTEM_VIEWBOX,
+  ECOSYSTEM_WALKTHROUGH,
+  getWiringNodeById,
+  type EcosystemEdge,
+  type EcosystemEdgeKind,
+  type EcosystemGroup,
+  type EcosystemGroupId,
+  type EcosystemIconKind,
+  type WiringNode,
+} from "@/lib/present/platform-wiring";
+
+const GROUP_BY_ID = new Map<EcosystemGroupId, EcosystemGroup>(
+  ECOSYSTEM_GROUPS.map((g) => [g.id, g]),
+);
+
+function GroupIcon({ kind }: { kind: EcosystemIconKind }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    className: "h-4 w-4 shrink-0 text-ink-800",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.5,
+    strokeLinecap: "round" as const,
+    strokeLinejoin: "round" as const,
+    "aria-hidden": true as const,
+  };
+  switch (kind) {
+    case "national":
+      return (
+        <svg {...common}>
+          <path d="M3 10h18M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 18h18M12 4l9 6H3l9-6Z" />
+        </svg>
+      );
+    case "local":
+      return (
+        <svg {...common}>
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <path d="M9 9h6M9 13h6M9 17h4" />
+        </svg>
+      );
+    case "brain":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="3.5" />
+          <path d="M12 3v5.5M12 15.5V21M3 12h5.5M15.5 12H21M5.6 5.6l3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9" />
+        </svg>
+      );
+    case "chambers":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="7" height="7" rx="1.2" />
+          <rect x="14" y="4" width="7" height="7" rx="1.2" />
+          <rect x="3" y="13" width="7" height="7" rx="1.2" />
+          <rect x="14" y="13" width="7" height="7" rx="1.2" />
+        </svg>
+      );
+    case "desk":
+      return (
+        <svg {...common}>
+          <rect x="3" y="4" width="18" height="12" rx="1.5" />
+          <path d="M8 20h8M12 16v4M7 9h4M7 12h10" />
+        </svg>
+      );
+    case "egov":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="8.5" />
+          <path d="M3.5 12h17M12 3.5c2.4 2.5 3.6 5.3 3.6 8.5s-1.2 6-3.6 8.5c-2.4-2.5-3.6-5.3-3.6-8.5s1.2-6 3.6-8.5Z" />
+        </svg>
+      );
+    case "activation":
+      return (
+        <svg {...common}>
+          <path d="M4 19h16M6 15l4-5 4 3 4-6" />
+          <circle cx="18" cy="7" r="1.5" />
+        </svg>
+      );
+    case "comms":
+      return (
+        <svg {...common}>
+          <path d="M4 11v2a2 2 0 0 0 2 2h2l7 4V5l-7 4H6a2 2 0 0 0-2 2Z" />
+          <path d="M18.5 9.5a4 4 0 0 1 0 5" />
+        </svg>
+      );
+  }
+}
+
+function buildEdgePath(edge: EcosystemEdge): string {
+  const from = GROUP_BY_ID.get(edge.from);
+  const to = GROUP_BY_ID.get(edge.to);
+  if (!from || !to) return "";
+
+  const fcx = from.x + from.w / 2;
+  const fcy = from.y + from.h / 2;
+  const tcx = to.x + to.w / 2;
+  const tcy = to.y + to.h / 2;
+
+  // Special graceful outer return arc for Comms → Second Brain
+  if (edge.id === "comms-brain") {
+    const sx = from.x;
+    const sy = fcy;
+    const ex = to.x;
+    const ey = tcy - 14;
+    return `M ${sx} ${sy} C 16 ${sy}, 14 ${ey}, ${ex} ${ey}`;
+  }
+  if (edge.id === "egov-brain") {
+    const sx = from.x + from.w * 0.35;
+    const sy = from.y;
+    const ex = to.x;
+    const ey = tcy + 14;
+    return `M ${sx} ${sy} C ${sx} ${ey + 24}, ${ex - 70} ${ey}, ${ex} ${ey}`;
+  }
+  if (edge.id === "activation-brain") {
+    const sx = from.x + from.w * 0.65;
+    const sy = from.y;
+    const ex = to.x + to.w;
+    const ey = tcy + 14;
+    return `M ${sx} ${sy} C ${sx} ${ey + 24}, ${ex + 70} ${ey}, ${ex} ${ey}`;
+  }
+  if (edge.id === "brain-egov") {
+    const sx = from.x + from.w * 0.22;
+    const sy = from.y + from.h;
+    const ex = to.x + to.w * 0.72;
+    const ey = to.y;
+    return `M ${sx} ${sy} C ${sx - 40} ${sy + 36}, ${ex + 40} ${ey - 36}, ${ex} ${ey}`;
+  }
+  if (edge.id === "brain-activation") {
+    const sx = from.x + from.w * 0.78;
+    const sy = from.y + from.h;
+    const ex = to.x + to.w * 0.28;
+    const ey = to.y;
+    return `M ${sx} ${sy} C ${sx + 40} ${sy + 36}, ${ex - 40} ${ey - 36}, ${ex} ${ey}`;
+  }
+  if (edge.id === "egov-chambers") {
+    const sx = from.x + from.w;
+    const sy = fcy;
+    const ex = to.x;
+    const ey = tcy;
+    const mx = (sx + ex) / 2;
+    return `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`;
+  }
+  if (edge.id === "chambers-activation") {
+    const sx = from.x + from.w;
+    const sy = fcy;
+    const ex = to.x;
+    const ey = tcy;
+    const mx = (sx + ex) / 2;
+    return `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`;
+  }
+  if (edge.id === "egov-desk") {
+    const sx = from.x + from.w * 0.55;
+    const sy = from.y + from.h;
+    const ex = to.x;
+    const ey = tcy;
+    return `M ${sx} ${sy} C ${sx} ${ey}, ${ex - 64} ${ey}, ${ex} ${ey}`;
+  }
+  if (edge.id === "activation-desk") {
+    const sx = from.x + from.w * 0.45;
+    const sy = from.y + from.h;
+    const ex = to.x + to.w;
+    const ey = tcy;
+    return `M ${sx} ${sy} C ${sx} ${ey}, ${ex + 64} ${ey}, ${ex} ${ey}`;
+  }
+
+  // Default vertical smooth S-curve
+  const sx = fcx;
+  const sy = from.y + from.h;
+  const ex = tcx;
+  const ey = to.y;
+  const my = (sy + ey) / 2;
+  return `M ${sx} ${sy} C ${sx} ${my}, ${ex} ${my}, ${ex} ${ey}`;
+}
+
+function edgeStroke(kind: EcosystemEdgeKind) {
+  if (kind === "out") return "var(--gold-500)";
+  if (kind === "feedback") return "var(--ink-500)";
+  return "var(--ink-700)";
+}
+
+export function EcosystemMap({
+  onInspect,
+}: {
+  onInspect: (node: WiringNode) => void;
+}) {
+  const [selectedId, setSelectedId] = useState<EcosystemGroupId | null>(null);
+  const [hoveredId, setHoveredId] = useState<EcosystemGroupId | null>(null);
+  const [walkIndex, setWalkIndex] = useState<number | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReducedMotion(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, []);
+
+  const walkStep = walkIndex !== null ? ECOSYSTEM_WALKTHROUGH[walkIndex] : null;
+  const focusId = walkStep ? null : (hoveredId ?? selectedId);
+
+  const highlightedGroups = useMemo(() => {
+    if (walkStep) return new Set<EcosystemGroupId>(walkStep.focusGroups);
+    if (!focusId) return null;
+    const set = new Set<EcosystemGroupId>([focusId]);
+    for (const edge of ECOSYSTEM_EDGES) {
+      if (edge.from === focusId) set.add(edge.to);
+      if (edge.to === focusId) set.add(edge.from);
+    }
+    return set;
+  }, [focusId, walkStep]);
+
+  function isEdgeHighlighted(edge: EcosystemEdge): boolean {
+    if (walkStep) {
+      const groupMatch =
+        walkStep.focusGroups.includes(edge.from) && walkStep.focusGroups.includes(edge.to);
+      if (!groupMatch) return false;
+      return walkStep.focusKinds ? walkStep.focusKinds.includes(edge.kind) : true;
+    }
+    if (!focusId) return true;
+    return edge.from === focusId || edge.to === focusId;
+  }
+
+  const activeGroup = focusId ? GROUP_BY_ID.get(focusId) ?? null : null;
+  const incomingEdges = useMemo(
+    () => (activeGroup ? ECOSYSTEM_EDGES.filter((e) => e.to === activeGroup.id) : []),
+    [activeGroup],
+  );
+  const outgoingEdges = useMemo(
+    () => (activeGroup ? ECOSYSTEM_EDGES.filter((e) => e.from === activeGroup.id) : []),
+    [activeGroup],
+  );
+
+  function openDrillDown(group: EcosystemGroup) {
+    const node = getWiringNodeById(group.drillNodeId);
+    if (node) onInspect(node);
+  }
+
+  return (
+    <div data-tour-anchor="wiring-ecosystem-map" className="space-y-4">
+      {/* Top toolbar: legend + Walk me through it */}
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line-100 bg-paper-50 px-4 py-2.5">
+        <div className="flex flex-wrap items-center gap-4 text-[12px] text-ink-700">
+          <span className="inline-flex items-center gap-2">
+            <span className="inline-block h-0.5 w-6 bg-ink-700" aria-hidden="true" />
+            Data in
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span className="inline-block h-0.5 w-6 bg-gold-500" aria-hidden="true" />
+            Intelligence out
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span
+              className="inline-block h-0 w-6 border-t-2 border-dashed border-ink-500"
+              aria-hidden="true"
+            />
+            Results back in
+          </span>
+          <span className="inline-flex items-center gap-2">
+            <span
+              className="inline-block h-3 w-3 rounded-full border border-dashed border-gold-500"
+              aria-hidden="true"
+            />
+            Sovereign firewall
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {walkIndex !== null ? (
+            <>
+              <button
+                type="button"
+                onClick={() =>
+                  setWalkIndex((i) => (i === null ? 0 : Math.max(0, i - 1)))
+                }
+                disabled={walkIndex === 0}
+                className="btn-ghost text-[11px]"
+              >
+                ← Back
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  setWalkIndex((i) =>
+                    i === null
+                      ? 0
+                      : i >= ECOSYSTEM_WALKTHROUGH.length - 1
+                        ? null
+                        : i + 1,
+                  )
+                }
+                className="btn-primary text-[11px]"
+              >
+                {walkIndex >= ECOSYSTEM_WALKTHROUGH.length - 1 ? "Finish" : "Next →"}
+              </button>
+              <button
+                type="button"
+                onClick={() => setWalkIndex(null)}
+                className="btn-ghost text-[11px]"
+              >
+                Close
+              </button>
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedId(null);
+                setWalkIndex(0);
+              }}
+              className="btn-secondary text-[11px]"
+            >
+              Walk me through it
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Walkthrough banner when active */}
+      {walkStep && (
+        <div className="rounded-xl border border-gold-500/50 bg-paper-0 px-4 py-3 shadow-xs">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-gold-500">
+              Guided walk-through · {walkStep.step}
+            </span>
+            <span className="font-serif text-[16px] text-ink-950">{walkStep.title}</span>
+          </div>
+          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-700">{walkStep.caption}</p>
+        </div>
+      )}
+
+      {/* Desktop hub-and-spoke diagram + side caption */}
+      <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_270px] lg:items-start lg:gap-5">
+        <div className="relative w-full overflow-hidden rounded-2xl border border-line-100 bg-paper-50/70">
+          <div
+            className="relative w-full"
+            style={{ aspectRatio: `${ECOSYSTEM_VIEWBOX.w} / ${ECOSYSTEM_VIEWBOX.h}` }}
+          >
+            {/* Curved connectors & firewall ring */}
+            <svg
+              viewBox={`0 0 ${ECOSYSTEM_VIEWBOX.w} ${ECOSYSTEM_VIEWBOX.h}`}
+              className="pointer-events-none absolute inset-0 h-full w-full"
+              fill="none"
+              aria-hidden="true"
+            >
+              <defs>
+                <marker
+                  id="eco-arrow-in"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--ink-700)" />
+                </marker>
+                <marker
+                  id="eco-arrow-out"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--gold-500)" />
+                </marker>
+                <marker
+                  id="eco-arrow-fb"
+                  viewBox="0 0 8 8"
+                  refX="7"
+                  refY="4"
+                  markerWidth="6"
+                  markerHeight="6"
+                  orient="auto"
+                >
+                  <path d="M 1 1 L 7 4 L 1 7 z" fill="var(--ink-500)" />
+                </marker>
+              </defs>
+
+              {/* Sovereign firewall boundary around Second Brain + Local government data */}
+              <rect
+                x="404"
+                y="24"
+                width="688"
+                height="318"
+                rx="28"
+                stroke="var(--gold-500)"
+                strokeWidth="1.5"
+                strokeDasharray="5 5"
+                fill="var(--gold-500)"
+                fillOpacity="0.035"
+              />
+              <text
+                x="1074"
+                y="328"
+                textAnchor="end"
+                fill="var(--gold-500)"
+                fontSize="11"
+                letterSpacing="1.8"
+                fontFamily="var(--font-mono)"
+              >
+                SOVEREIGN FIREWALL
+              </text>
+
+              {/* Edges */}
+              {ECOSYSTEM_EDGES.map((edge) => {
+                const d = buildEdgePath(edge);
+                const active = isEdgeHighlighted(edge);
+                const stroke = edgeStroke(edge.kind);
+                const marker =
+                  edge.kind === "out"
+                    ? "url(#eco-arrow-out)"
+                    : edge.kind === "feedback"
+                      ? "url(#eco-arrow-fb)"
+                      : "url(#eco-arrow-in)";
+                return (
+                  <g
+                    key={edge.id}
+                    opacity={highlightedGroups ? (active ? 0.95 : 0.16) : 0.78}
+                    style={{ transition: "opacity 200ms ease" }}
+                  >
+                    <path
+                      d={d}
+                      stroke={stroke}
+                      strokeWidth={active && highlightedGroups ? 2.4 : 1.75}
+                      strokeDasharray={edge.kind === "feedback" ? "6 5" : undefined}
+                      markerEnd={marker}
+                    />
+                    {!reducedMotion && active && (
+                      <circle r="3" fill={stroke}>
+                        <animateMotion dur="5.5s" repeatCount="indefinite" path={d} />
+                      </circle>
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+
+            {/* Interactive group cards positioned in exact viewBox coordinates */}
+            {ECOSYSTEM_GROUPS.map((group) => {
+              const isHighlighted = !highlightedGroups || highlightedGroups.has(group.id);
+              const isSelected = selectedId === group.id;
+              return (
+                <button
+                  key={group.id}
+                  type="button"
+                  data-ecosystem-node={group.id}
+                  onMouseEnter={() => {
+                    if (walkIndex === null) setHoveredId(group.id);
+                  }}
+                  onMouseLeave={() => setHoveredId(null)}
+                  onClick={() => {
+                    setWalkIndex(null);
+                    setSelectedId((prev) => (prev === group.id ? null : group.id));
+                  }}
+                  onDoubleClick={() => openDrillDown(group)}
+                  style={{
+                    left: `${(group.x / ECOSYSTEM_VIEWBOX.w) * 100}%`,
+                    top: `${(group.y / ECOSYSTEM_VIEWBOX.h) * 100}%`,
+                    width: `${(group.w / ECOSYSTEM_VIEWBOX.w) * 100}%`,
+                    height: `${(group.h / ECOSYSTEM_VIEWBOX.h) * 100}%`,
+                    opacity: isHighlighted ? 1 : 0.25,
+                    transition: "opacity 200ms ease, border-color 180ms ease, box-shadow 180ms ease",
+                  }}
+                  className={`absolute flex flex-col justify-center rounded-xl border bg-paper-0 px-3.5 py-2.5 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
+                    isSelected
+                      ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
+                      : group.hub
+                        ? "border-gold-500/80 shadow-sm"
+                        : "border-line-200 hover:border-ink-500"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <GroupIcon kind={group.icon} />
+                    <span
+                      className={`font-serif leading-tight text-ink-950 ${
+                        group.hub ? "text-[16px]" : "text-[14px]"
+                      }`}
+                    >
+                      {group.title}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-snug text-ink-600">
+                    {group.subtitle}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Side explanation panel */}
+        <aside className="rounded-2xl border border-line-100 bg-paper-0 p-4 shadow-xs">
+          {activeGroup ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <GroupIcon kind={activeGroup.icon} />
+                <h3 className="font-serif text-[18px] leading-snug text-ink-950">
+                  {activeGroup.title}
+                </h3>
+              </div>
+              <p className="text-[13px] leading-relaxed text-ink-700">
+                {activeGroup.whyItMatters}
+              </p>
+
+              {incomingEdges.length > 0 && (
+                <div className="border-t border-line-100 pt-2.5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                    Receives from
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-[12px] text-ink-700">
+                    {incomingEdges.map((e) => (
+                      <li key={e.id}>
+                        <span className="font-medium text-ink-950">
+                          {GROUP_BY_ID.get(e.from)?.title}
+                        </span>{" "}
+                        — {e.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {outgoingEdges.length > 0 && (
+                <div className="border-t border-line-100 pt-2.5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-500">
+                    Sends to
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-[12px] text-ink-700">
+                    {outgoingEdges.map((e) => (
+                      <li key={e.id}>
+                        <span className="font-medium text-ink-950">
+                          {GROUP_BY_ID.get(e.to)?.title}
+                        </span>{" "}
+                        — {e.label}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={() => openDrillDown(activeGroup)}
+                  className="btn-secondary w-full text-[11px]"
+                >
+                  Inspect detailed schematic →
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-2.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-500">
+                Connected ecosystem
+              </div>
+              <h3 className="font-serif text-[18px] leading-snug text-ink-950">
+                Everything connects to the Second Brain
+              </h3>
+              <p className="text-[13px] leading-relaxed text-ink-700">
+                Hover or click any part of the map to trace what feeds into it, what it powers,
+                and why it matters — or press <strong>Walk me through it</strong> for a 6-step
+                tour.
+              </p>
+              <p className="text-[12px] text-ink-500">
+                Double-click any card to open its full component schematic.
+              </p>
+            </div>
+          )}
+        </aside>
+      </div>
+
+      {/* Mobile stacked flow (no overflow) */}
+      <div className="space-y-2.5 lg:hidden">
+        {ECOSYSTEM_GROUPS.map((group, idx) => (
+          <div key={group.id}>
+            <button
+              type="button"
+              onClick={() => openDrillDown(group)}
+              className={`flex w-full flex-col rounded-xl border bg-paper-0 p-3.5 text-left shadow-xs ${
+                group.hub ? "border-gold-500" : "border-line-200"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-2 font-serif text-[16px] text-ink-950">
+                  <GroupIcon kind={group.icon} />
+                  {group.title}
+                </span>
+                {group.insideFirewall && (
+                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-gold-500">
+                    Firewall
+                  </span>
+                )}
+              </div>
+              <p className="mt-1 text-[12.5px] text-ink-600">{group.subtitle}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-ink-700">
+                {group.whyItMatters}
+              </p>
+            </button>
+            {idx < ECOSYSTEM_GROUPS.length - 1 && (
+              <div className="py-1 text-center font-mono text-[12px] text-ink-400" aria-hidden="true">
+                ↓
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

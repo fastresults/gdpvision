@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAMBERS } from "@/lib/chambers";
 import { supabase } from "@/integrations/supabase/client";
-import { EnterpriseOrgDiagram } from "@/components/present/EnterpriseOrgDiagram";
+import { EcosystemMap } from "@/components/present/EcosystemMap";
 import {
   GDP_GROWTH_PATH_BULLETS,
   GOVERNANCE_SHIFT_BULLETS,
@@ -395,7 +395,7 @@ export function PlatformWiringStep() {
 
         {/* Body: Expanded map OR Level 1 / Level 2 / Level 3 */}
         {expanded ? (
-          <EnterpriseOrgDiagram techView={techView} onInspect={drillIntoNode} />
+          <EcosystemMap onInspect={drillIntoNode} />
         ) : activeDetail ? (
           <Level3Schematic node={activeDetail} techView={techView} onJump={drillIntoNode} />
         ) : activeStage ? (

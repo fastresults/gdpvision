@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CHAMBERS } from "@/lib/chambers";
 import {
+  ECOSYSTEM_EDGES,
+  ECOSYSTEM_GROUPS,
+  ECOSYSTEM_WALKTHROUGH,
   getWiringChildren,
   getWiringNodeById,
   getWiringNodes,
@@ -35,6 +38,43 @@ describe("platform wiring schematic catalogue", () => {
       expect(node, `Missing node for Chamber ${chamber.index}`).toBeDefined();
       expect(node?.title).toBe(chamber.title);
       expect(node?.parts.length ?? 0).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("keeps every ecosystem connection valid and reachable from the Second Brain within one hop", () => {
+    const groupIds = new Set(ECOSYSTEM_GROUPS.map((g) => g.id));
+    expect(groupIds.has("brain")).toBe(true);
+
+    for (const group of ECOSYSTEM_GROUPS) {
+      expect(
+        getWiringNodeById(group.drillNodeId),
+        `Ecosystem group "${group.id}" drillNodeId "${group.drillNodeId}" must exist`,
+      ).toBeDefined();
+    }
+
+    const adj = new Map<string, Set<string>>();
+    for (const id of groupIds) adj.set(id, new Set());
+
+    for (const edge of ECOSYSTEM_EDGES) {
+      expect(groupIds.has(edge.from), `Edge ${edge.id} unknown from "${edge.from}"`).toBe(true);
+      expect(groupIds.has(edge.to), `Edge ${edge.id} unknown to "${edge.to}"`).toBe(true);
+      adj.get(edge.from)?.add(edge.to);
+      adj.get(edge.to)?.add(edge.from);
+    }
+
+    const directBrain = adj.get("brain") ?? new Set<string>();
+    for (const id of groupIds) {
+      if (id === "brain") continue;
+      const neighbors = adj.get(id) ?? new Set<string>();
+      const oneHop =
+        directBrain.has(id) || [...neighbors].some((n) => directBrain.has(n));
+      expect(oneHop, `Ecosystem group "${id}" must connect to brain within one hop`).toBe(true);
+    }
+
+    for (const step of ECOSYSTEM_WALKTHROUGH) {
+      for (const gid of step.focusGroups) {
+        expect(groupIds.has(gid), `Walkthrough ${step.id} unknown group "${gid}"`).toBe(true);
+      }
     }
   });
 });

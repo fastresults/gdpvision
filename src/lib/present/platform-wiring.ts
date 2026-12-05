@@ -799,6 +799,60 @@ const LEVEL_2_NODES: readonly WiringNode[] = [
     feedsTo: ["brain-sources"],
     techNames: ["s.$token.tsx", "e.$token.tsx", "public-layer sharing"],
   },
+  {
+    id: "local-data",
+    level: 2,
+    parentId: "brain",
+    step: "01.7",
+    title: "Local government data",
+    caption: "Operational records from ministries, statutory bodies, parishes, permits and national registries.",
+    decision: "Do we have live operational ground truth from inside government, not only annual reports?",
+    parts: [
+      { label: "Ministry & statutory feeds", detail: "Programme budgets, project milestones and agency returns.", techName: "ministry_profiles / intake_items" },
+      { label: "Permits, land & registries", detail: "Approval queues, licences, customs and local parish activity.", techName: "country_sources (private)" },
+      { label: "Private firewall boundary", detail: "Stays strictly inside the government firewall with role-gated access.", techName: "RLS has_country_access" },
+    ],
+    outputs: ["Live operational ground truth", "Early delivery bottlenecks"],
+    feedsFrom: ["egov", "desk-line-ministries"],
+    feedsTo: ["brain-kpis", "brain-ministries", "brain-sectors"],
+    techNames: ["country_sources", "has_country_access"],
+  },
+  {
+    id: "activation",
+    level: 2,
+    parentId: "systems",
+    step: "04.5",
+    title: "Activation · GDP Events & forums",
+    caption: "Investor summits, sector forums and national roundtables that turn strategy into real commitments.",
+    decision: "How do we convene investors, ministries and sector leaders around one verified agenda?",
+    parts: [
+      { label: "GDP Events & summits", detail: "Public event editions, agendas, speakers and registration built on verified briefs.", techName: "/events / event_series" },
+      { label: "Investor & diaspora forums", detail: "Targeted sector showcases backed by live Chamber dossiers.", techName: "Chamber 04 + Events" },
+      { label: "Commitment capture", detail: "Pledges, leads and follow-ups flow back into the Second Brain and Minister's Desk.", techName: "brain-sync.server.ts" },
+    ],
+    outputs: ["Convened investor & sector forums", "Tracked FDI & partner commitments"],
+    feedsFrom: ["brain", "chambers", "desk"],
+    feedsTo: ["brain", "desk", "comms"],
+    techNames: ["event_series", "events.functions.ts", "brain-sync.server.ts"],
+  },
+  {
+    id: "egov",
+    level: 2,
+    parentId: "systems",
+    step: "04.6",
+    title: "E-government systems",
+    caption: "Digital public services, permit workflows, approvals and payments that modernise delivery.",
+    decision: "Which digital services remove friction for citizens and investors while feeding live data back?",
+    parts: [
+      { label: "Digital permits & approvals", detail: "Online workflows that cut turnaround times for investors and businesses.", techName: "eGov service layer" },
+      { label: "Payments & registries", detail: "Trackable fee collection, licensing and agency handoffs.", techName: "service telemetry" },
+      { label: "Live telemetry to Second Brain", detail: "Volume, speed and bottlenecks feed back as verified operational data.", techName: "local-data ingest" },
+    ],
+    outputs: ["Faster citizen & investor services", "Live operational telemetry"],
+    feedsFrom: ["brain", "chambers", "desk"],
+    feedsTo: ["brain", "local-data", "desk"],
+    techNames: ["eGov platforms", "telemetry ingest"],
+  },
 ];
 
 const ALL_WIRING_NODES: readonly WiringNode[] = [...LEVEL_1_NODES, ...LEVEL_2_NODES];
@@ -815,3 +869,245 @@ export function getWiringNodeById(id: string): WiringNode | undefined {
 export function getWiringChildren(parentId: string): readonly WiringNode[] {
   return ALL_WIRING_NODES.filter((n) => n.parentId === parentId);
 }
+
+/* -------------------------------------------------------------------------- */
+/* Holistic Ecosystem Map (hub-and-spoke view)                                */
+/* -------------------------------------------------------------------------- */
+
+export type EcosystemGroupId =
+  | "national-data"
+  | "local-data"
+  | "brain"
+  | "chambers"
+  | "desk"
+  | "activation"
+  | "egov"
+  | "comms";
+
+export type EcosystemEdgeKind = "in" | "out" | "feedback";
+
+export type EcosystemIconKind =
+  | "national"
+  | "local"
+  | "brain"
+  | "chambers"
+  | "desk"
+  | "activation"
+  | "egov"
+  | "comms";
+
+export interface EcosystemGroup {
+  id: EcosystemGroupId;
+  title: string;
+  subtitle: string;
+  whyItMatters: string;
+  drillNodeId: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  hub?: boolean;
+  insideFirewall?: boolean;
+  icon: EcosystemIconKind;
+}
+
+export interface EcosystemEdge {
+  id: string;
+  from: EcosystemGroupId;
+  to: EcosystemGroupId;
+  kind: EcosystemEdgeKind;
+  label: string;
+}
+
+export interface EcosystemWalkStep {
+  id: string;
+  step: string;
+  title: string;
+  caption: string;
+  focusGroups: readonly EcosystemGroupId[];
+  focusKinds?: readonly EcosystemEdgeKind[];
+}
+
+export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 820 } as const;
+
+export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
+  {
+    id: "national-data",
+    title: "National data",
+    subtitle: "Stats office, central bank, IMF / World Bank / ECCB",
+    whyItMatters:
+      "Anchors every forecast and brief in verified national statistics and global benchmarks instead of scattered spreadsheets.",
+    drillNodeId: "brain-sources",
+    x: 68,
+    y: 44,
+    w: 304,
+    h: 102,
+    icon: "national",
+  },
+  {
+    id: "local-data",
+    title: "Local government data",
+    subtitle: "Ministries, statutory bodies, parishes, permits",
+    whyItMatters:
+      "Captures operational ground truth from inside ministries and registries — kept strictly behind the sovereign firewall.",
+    drillNodeId: "local-data",
+    x: 760,
+    y: 44,
+    w: 310,
+    h: 102,
+    insideFirewall: true,
+    icon: "local",
+  },
+  {
+    id: "brain",
+    title: "Second Brain",
+    subtitle: "Sovereign national record · behind the government firewall",
+    whyItMatters:
+      "The living hub of the entire ecosystem: reconciles national and local data into one cited, sovereign source of truth.",
+    drillNodeId: "brain",
+    x: 425,
+    y: 205,
+    w: 350,
+    h: 118,
+    hub: true,
+    insideFirewall: true,
+    icon: "brain",
+  },
+  {
+    id: "egov",
+    title: "E-government systems",
+    subtitle: "Digital services, permits, approvals, payments",
+    whyItMatters:
+      "Turns policy into faster digital services for citizens and investors, while feeding live operational telemetry back to the Brain.",
+    drillNodeId: "egov",
+    x: 48,
+    y: 372,
+    w: 280,
+    h: 122,
+    icon: "egov",
+  },
+  {
+    id: "chambers",
+    title: "Ten Chambers",
+    subtitle: "Analysis, scenarios, FDI, cabinet & delivery",
+    whyItMatters:
+      "Ten specialised intelligence engines that turn Second Brain facts into tested scenarios, sector plans and Cabinet briefs.",
+    drillNodeId: "chambers",
+    x: 445,
+    y: 382,
+    w: 310,
+    h: 108,
+    icon: "chambers",
+  },
+  {
+    id: "activation",
+    title: "Activation",
+    subtitle: "GDP Events, investor forums, sector summits",
+    whyItMatters:
+      "Convenes investors, diaspora and sector leaders around verified national briefs — feeding real commitments back into the system.",
+    drillNodeId: "activation",
+    x: 872,
+    y: 378,
+    w: 280,
+    h: 112,
+    icon: "activation",
+  },
+  {
+    id: "desk",
+    title: "Minister’s Desk",
+    subtitle: "Decide, approve, act — one working screen",
+    whyItMatters:
+      "Brings Chamber briefs, live portfolio numbers, e-government bottlenecks and event commitments into one daily decision screen.",
+    drillNodeId: "desk",
+    x: 445,
+    y: 542,
+    w: 310,
+    h: 102,
+    icon: "desk",
+  },
+  {
+    id: "comms",
+    title: "Effective communications",
+    subtitle: "Press desk, ministry campaigns, investor packs",
+    whyItMatters:
+      "Ensures every public release, campaign and investor answer is two-official verified and consistent — with results flowing back in.",
+    drillNodeId: "comms",
+    x: 430,
+    y: 682,
+    w: 340,
+    h: 110,
+    icon: "comms",
+  },
+];
+
+export const ECOSYSTEM_EDGES: readonly EcosystemEdge[] = [
+  { id: "nat-brain", from: "national-data", to: "brain", kind: "in", label: "Verified national & global feeds" },
+  { id: "loc-brain", from: "local-data", to: "brain", kind: "in", label: "Private ministry & registry feeds" },
+  { id: "brain-chambers", from: "brain", to: "chambers", kind: "out", label: "Cited national facts" },
+  { id: "brain-egov", from: "brain", to: "egov", kind: "out", label: "Standards & verified records" },
+  { id: "brain-activation", from: "brain", to: "activation", kind: "out", label: "Verified briefs & sector data" },
+  { id: "egov-chambers", from: "egov", to: "chambers", kind: "in", label: "Service bottlenecks & telemetry" },
+  { id: "chambers-activation", from: "chambers", to: "activation", kind: "out", label: "Investment & sector agendas" },
+  { id: "chambers-desk", from: "chambers", to: "desk", kind: "out", label: "Decision-ready briefs" },
+  { id: "egov-desk", from: "egov", to: "desk", kind: "in", label: "Live approvals & delivery status" },
+  { id: "activation-desk", from: "activation", to: "desk", kind: "in", label: "Investor leads & pledges" },
+  { id: "desk-comms", from: "desk", to: "comms", kind: "out", label: "Approved decisions & releases" },
+  { id: "comms-brain", from: "comms", to: "brain", kind: "feedback", label: "Results & coverage back in" },
+  { id: "egov-brain", from: "egov", to: "brain", kind: "feedback", label: "Operational outcomes back in" },
+  { id: "activation-brain", from: "activation", to: "brain", kind: "feedback", label: "Commitments & leads back in" },
+];
+
+export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
+  {
+    id: "walk-data",
+    step: "1 of 6",
+    title: "National & local data flow in",
+    caption:
+      "Official statistics, global benchmarks and private ministry records feed continuously into one place.",
+    focusGroups: ["national-data", "local-data", "brain"],
+    focusKinds: ["in"],
+  },
+  {
+    id: "walk-brain",
+    step: "2 of 6",
+    title: "The Second Brain holds the sovereign record",
+    caption:
+      "Behind the government firewall, every figure, document and ministry mandate is reconciled and cited.",
+    focusGroups: ["brain", "national-data", "local-data"],
+  },
+  {
+    id: "walk-chambers",
+    step: "3 of 6",
+    title: "Ten Chambers turn data into strategy",
+    caption:
+      "Economic modelling, FDI targeting, policy scenarios and Cabinet preparation all run on the same live record.",
+    focusGroups: ["brain", "chambers"],
+    focusKinds: ["out"],
+  },
+  {
+    id: "walk-desk",
+    step: "4 of 6",
+    title: "Ministers decide from one screen",
+    caption:
+      "Chamber briefs, portfolio numbers and approvals land on the Minister’s Desk so leadership acts with clarity.",
+    focusGroups: ["chambers", "desk", "comms"],
+    focusKinds: ["out"],
+  },
+  {
+    id: "walk-pillars",
+    step: "5 of 6",
+    title: "Activation & e-government make it real",
+    caption:
+      "GDP Events convene investors while e-government systems speed up permits and services — both wired to the Brain.",
+    focusGroups: ["egov", "activation", "brain", "chambers", "desk"],
+  },
+  {
+    id: "walk-loop",
+    step: "6 of 6",
+    title: "Every result feeds back into the Brain",
+    caption:
+      "Public releases, investor commitments and service outcomes return to the Second Brain so the country learns continuously.",
+    focusGroups: ["comms", "egov", "activation", "brain"],
+    focusKinds: ["feedback"],
+  },
+];

@@ -95,8 +95,8 @@ function ConsoleLayout() {
     : [];
 
   return (
-    <div className="flex min-h-dvh flex-col bg-paper-50 text-ink-950">
-      <header className="sticky top-0 z-20 border-b border-line-200 bg-paper-0/90 backdrop-blur">
+    <div className="flex min-h-dvh flex-col bg-canvas text-ink-950">
+      <header className="sticky top-0 z-20 border-b border-line-200 bg-canvas/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <Link
@@ -152,7 +152,7 @@ function ConsoleLayout() {
       {code && (
         <nav
           aria-label="Primary"
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line-200 bg-paper-0/95 backdrop-blur"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line-200 bg-canvas/90 backdrop-blur"
           style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
         >
           <div className="mx-auto grid max-w-6xl grid-cols-4">

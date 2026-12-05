@@ -149,7 +149,7 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
   }
 
   return (
-    <div className="min-h-dvh bg-paper-0 text-ink-950">
+    <div className="min-h-dvh bg-canvas text-ink-950">
       {presentMode ? (
         <header className="flex items-center justify-between border-b border-line-100 px-10 py-3.5">
           <div className="flex items-center gap-4">
@@ -164,7 +164,7 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
           </span>
         </header>
       ) : (
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line-200 bg-paper-0/95 px-4 py-3.5 backdrop-blur md:px-6">
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-line-200 bg-canvas/85 px-4 py-3.5 backdrop-blur md:px-6">
           <div className="flex items-center gap-4">
             {showSideRail && (
               <button
@@ -206,7 +206,7 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
 
       <div className={showSideRail ? "flex min-h-[calc(100dvh-57px)]" : undefined}>
         {showSideRail && (
-          <aside className="hidden w-56 shrink-0 border-r border-line-200 bg-paper-0 px-3 py-5 lg:block">
+          <aside className="hidden w-56 shrink-0 border-r border-line-200 bg-canvas px-3 py-5 lg:block">
             <div className="sticky top-[73px] max-h-[calc(100dvh-90px)] space-y-6 overflow-y-auto pr-1">
               {params.code && <CountryNav code={params.code} />}
               {audience === "agency" && (
@@ -220,7 +220,7 @@ export function SuperAdminShell({ eyebrow, crumbs, wide, children }: Props) {
 
         {showSideRail && drawerOpen && (
           <div className="fixed inset-0 top-[57px] z-40 flex lg:hidden">
-            <div className="w-64 max-w-[82vw] overflow-y-auto border-r border-line-200 bg-paper-0 px-4 py-5 shadow-xl space-y-6">
+            <div className="w-64 max-w-[82vw] overflow-y-auto border-r border-line-200 bg-canvas px-4 py-5 shadow-xl space-y-6">
               {params.code && <CountryNav code={params.code} onNavigate={() => setDrawerOpen(false)} />}
               {audience === "agency" && (
                 <div className={params.code ? "border-t border-line-200 pt-4" : undefined}>

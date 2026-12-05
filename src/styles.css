@@ -442,10 +442,9 @@
   box-shadow: var(--shadow-card);
 }
 
-/* Public pages and the sovereign home share a cool canvas and crisp paper;
- * other workspace and tour themes remain independent. Paper-0 keeps
- * illustrations and document surfaces white. */
-:is(.public-site, .home-canvas) {
+/* App-wide gallery canvas: cool light-grey canvas with crisp white surfaces.
+ * Deliberate dark themes (e.g. .theme-office-dark) override tokens locally. */
+:is(.public-site, .home-canvas, .app-canvas) {
   --paper-0: var(--surface);
   --paper-50: var(--canvas);
   --paper-100: var(--canvas);
@@ -464,37 +463,37 @@
 }
 
 /* Individual framed items, not whole sections or nested content, gain depth. */
-:is(.public-site, .home-canvas) :where(article, li, figure, aside).border.bg-paper-0,
-:is(.public-site, .home-canvas) .public-card {
+:is(.public-site, .home-canvas, .app-canvas) :where(article, li, figure, aside).border.bg-paper-0:not(.flat-surface),
+:is(.public-site, .home-canvas, .app-canvas) .public-card {
   background-color: var(--surface);
   border-color: var(--line-200);
   box-shadow: var(--shadow-card);
 }
 
-:is(.public-site, .home-canvas) :where(.public-fact, .public-figure) {
+:is(.public-site, .home-canvas, .app-canvas) :where(.public-fact, .public-figure) {
   background-color: var(--surface);
   border: 1px solid var(--line-200);
   box-shadow: var(--shadow-card);
   padding: 1.25rem;
 }
 
-:is(.public-site, .home-canvas) :where(.rounded-lg, .rounded-xl).border:is(.bg-paper-0, .bg-paper-50, .bg-paper-100) {
+:is(.public-site, .home-canvas, .app-canvas) :where(.rounded-lg, .rounded-xl).border:is(.bg-paper-0, .bg-paper-50, .bg-paper-100):not(.flat-surface) {
   background-color: var(--surface);
   box-shadow: var(--shadow-card);
 }
 
-:is(.public-site, .home-canvas) :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select) {
+:is(.public-site, .home-canvas, .app-canvas) :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select) {
   background-color: var(--surface);
 }
 
 @media print {
-  :is(.public-site, .home-canvas) {
+  :is(.public-site, .home-canvas, .app-canvas) {
     --canvas: var(--surface);
     --paper-50: var(--surface);
     --paper-100: var(--surface);
     background-color: var(--surface);
   }
-  :is(.public-site, .home-canvas) :where(.public-card, .public-fact, .public-figure) {
+  :is(.public-site, .home-canvas, .app-canvas) :where(.public-card, .public-fact, .public-figure) {
     box-shadow: none;
   }
 }
@@ -2321,6 +2320,8 @@
  * hairline borders, bright tabular numbers, cyan live signal & gold highlights.
  * ============================================================================ */
 .theme-office-dark {
+  --canvas: #0d0f12;
+  --surface: #14181e;
   --paper-0: #14181e;
   --paper-50: #0d0f12;
   --paper-100: #1b212a;

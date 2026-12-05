@@ -35,8 +35,8 @@ function EventsAdminLayout() {
   const access = useQuery({ queryKey: ["events-admin", "access"], queryFn: () => accessFn() });
 
   return (
-    <div className="min-h-dvh bg-paper-50 text-ink-950 antialiased">
-      <header className="sticky top-0 z-30 border-b border-line-200 bg-paper-0/95 backdrop-blur">
+    <div className="min-h-dvh bg-canvas text-ink-950 antialiased">
+      <header className="sticky top-0 z-30 border-b border-line-200 bg-canvas/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 px-5 py-3.5 md:px-8">
           <div className="flex items-center gap-3.5">
             <Link to="/" onClick={() => scrollToTop()} aria-label="GDPVision home" className="shrink-0">

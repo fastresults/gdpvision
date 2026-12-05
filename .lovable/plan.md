@@ -4,22 +4,24 @@
 On `/present`, directly after the opening Cover slide (seal, "GDPVision", "The Economic Growth & Development Engine") and before "Why GDPVision exists". Two new parts in one new slide, labelled "How the platform is wired".
 
 ## 1. The wiring diagram
-A clean, left-to-right diagram in the platform style (light-grey canvas, white cards, ink lines, restrained gold for the live path), drawn from what the platform actually contains:
+A clean diagram in the platform style (light-grey canvas, white cards, ink lines, restrained gold for the live path). It shows five connected parts, in this order:
 
 ```text
- SOURCES                 SECOND BRAIN             TEN CHAMBERS            OUTCOMES
- Statistics office  ─┐                         ┌─ 01 GDP & national acc ─┐
- Central bank        ├─► National record  ───► ├─ ...                    ├─► Minister's Desk
- Ministries          │   (traceable, sovereign)│                         │   (decisions, sign-off)
- Measuring bodies   ─┘   on government servers └─ 10 ...                ─┘─► Investor readiness / FDI
- (IMF, World Bank…)                                                       ─► Public releases (2 officials)
-                         ▲ Government firewall: private data never leaves ▲
+ SECOND BRAIN ──► TEN CHAMBERS ──► MINISTER'S DESK ──► SYSTEMS OFF EACH DESK ──► EFFECTIVE COMMS
+ national record   01–10, each     one per ministry    Incoming · Outgoing ·     press office, campaigns,
+ (sources, KPIs,   tests a type    one working screen  My numbers · Diary/To-do  public releases signed
+ traceable,        of decision                         · Reputation · Tools      by two officials
+ sovereign)                                             · Ask bar
+        ▲───────────── results and new data flow back into the Second Brain ─────────────┘
+            Government firewall: private data never leaves government servers
 ```
 
-- Each box carries a one-line plain-language caption.
-- On scroll-in, a gentle gold pulse travels Sources → Brain → Chambers → Outcomes once; reduced-motion users see the static diagram.
-- Chamber names come from the existing Chamber list, so the diagram never drifts from the Chambers slides.
-- Stacks top-to-bottom on phones.
+- Second Brain: the national record of sources, figures and documents.
+- Chambers: the ten Chamber names come from the existing Chamber list, so they never drift from the Chamber slides.
+- Minister's Desk: drawn as a fan-out of ministry desks (Finance, Tourism, and others), each one screen.
+- Systems off each desk: the panels the desk actually has today: Incoming, Outgoing, My numbers, Diary and to-do, Reputation, Tools and the Ask bar.
+- Effective comms: the Comms Centre and outgoing campaigns, reaching the public, investors and the region.
+- Each box carries a one-line plain-language caption. On scroll-in, a gentle gold pulse travels along the path once. Reduced-motion users see the static diagram. On phones it stacks top to bottom.
 
 ## 2. Two-column bullets below the diagram
 Heading: "How GDPVision changes the way small island states are governed."

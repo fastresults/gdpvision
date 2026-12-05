@@ -9,7 +9,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
 import { CHAMBERS, type Chamber } from "@/lib/chambers";
-import { CHAMBER_ENGINE_MAP, ENGINE_PILLARS } from "@/components/marketing/engine-pillars";
+import { CHAMBER_ENGINE_MAP } from "@/components/marketing/engine-pillars";
 import { GDP_EVENTS, type GdpEvent } from "@/lib/present/events";
 import { DEMO_COUNTRY, chamberDemo } from "@/lib/present/chambers";
 import { Wordmark } from "@/components/marketing/Wordmark";
@@ -20,7 +20,6 @@ import { TourPlayer } from "./TourPlayer";
 import { PresentToursIndex } from "./PresentToursIndex";
 import { SovereignCorpusStep } from "./SovereignCorpusStep";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
-import { SiteGallery } from "@/components/marketing/SiteGallery";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -629,49 +628,6 @@ function PresentDeckContent() {
 
         {/* Guided Tours index — routes directly to completed walkthroughs */}
         <PresentToursIndex />
-
-        {/* Our Journey gallery (shared with the homepage) */}
-        <Step id="journey" label="Our Journey">
-          <SiteGallery variant="present" />
-        </Step>
-
-        {/* 02 What */}
-        <Step id="what" label="Four engines">
-          <Reveal>
-            <div className={MICRO}>01 · Four engines on one foundation</div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-5 max-w-6xl")}>
-              Four working engines, built on one trusted national foundation.
-            </h2>
-          </Reveal>
-          <div className="relative mt-14 grid gap-10 md:grid-cols-2 lg:grid-cols-4 md:gap-8">
-            <div
-              className="absolute left-3 top-0 bottom-0 w-px bg-line-200 md:left-0 md:right-0 md:top-3 md:h-px md:w-auto"
-              aria-hidden
-            />
-            {ENGINE_PILLARS.map((pillar, i) => (
-              <Reveal
-                key={pillar.id}
-                delay={260 + i * 120}
-                className="relative pl-10 md:pl-0 md:pt-8"
-              >
-                <div className="absolute left-0 top-0 flex h-6 w-6 items-center justify-center rounded-full border border-ink-950 bg-paper-0 font-mono text-[9px] text-ink-950 md:left-0">
-                  {pillar.number}
-                </div>
-                <div>
-                  <div className="font-display text-2xl text-ink-950">{pillar.title}</div>
-                  <p className={cn(LEDE, "mt-3 font-medium text-ink-950")}>{pillar.promise}</p>
-                  <ul className="mt-3 space-y-1.5 text-sm leading-relaxed text-ink-500">
-                    {pillar.bullets.map((b) => (
-                      <li key={b}>· {b}</li>
-                    ))}
-                  </ul>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-        </Step>
 
         {/* 03 Why */}
         <Step id="why" label="The foundation" tone="tint">

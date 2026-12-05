@@ -172,7 +172,7 @@ function LiveRecord({
 
   return (
     <div>
-      <div className="mt-10 border border-line-200 bg-paper-50 p-6 sm:p-8">
+      <div className="public-card mt-10 border border-line-200 bg-surface p-6 sm:p-8">
         <GradeRing facts={facts.data ?? null} active={active} onActive={setActive} />
       </div>
       <div className="mt-8">
@@ -326,7 +326,7 @@ function RecordPage() {
                   key={r.head}
                   onMouseEnter={() => setRing(i)}
                   onMouseLeave={() => setRing(null)}
-                  className={`border-t pt-6 transition-colors ${ring === i ? "border-gold-500" : "border-line-200"}`}
+                  className={`public-card border bg-surface p-5 transition-colors ${ring === i ? "border-gold-500" : "border-line-200"}`}
                 >
                   <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
                     {r.head}
@@ -405,7 +405,7 @@ function RecordPage() {
           </div>
           <dl className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {GRADES.map((g) => (
-              <div key={g.grade} className="border-t border-line-200 pt-5">
+              <div key={g.grade} className="public-card border border-line-200 bg-surface p-6">
                 <dt>
                   <GradeMark grade={g.grade} />
                 </dt>

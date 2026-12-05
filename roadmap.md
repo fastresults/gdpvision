@@ -1,5 +1,10 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+## Public-page brand update
+- [x] Apply the shared light-grey public canvas and white surfaces without altering private workspaces, tours, or embedded websites.
+- [x] Align the Decision Brief, public cards, events, and account screens with ink typography and restrained gold accents.
+- [x] Verify public-page rendering, estimate controls, and mobile layouts.
+
 - [x] **Current request — Chamber 10**: eight-chapter 7m13s Puck tour; real saved ATG draft, Light-mode charts, measured anchors and actual word timing; registered and verified homepage + `/present` playback and early/middle/final seeking. National records and approvals unchanged.
 
 - [x] **Current request — Chamber 01 motion refinement**: measured chart framing, Puck word-timed hold–glide–hold pacing, steady dimming, motion previews, nine reusable renderer tests, replacement assets, and homepage/briefing playback verification completed.

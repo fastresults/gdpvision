@@ -215,7 +215,7 @@ function VaultPage() {
           {isPresentMode ? <VaultFlowDiagram /> : null}
           <div className="mt-8 grid gap-8 md:grid-cols-3" data-tour-anchor="vault-rules">
             {RULES.map((r, i) => (
-              <div key={r.head} className="border-t-2 border-gold-500 pt-5">
+              <div key={r.head} className="public-card border border-line-200 border-t-2 border-t-gold-500 bg-surface p-6">
                 <div className={MICRO}>{String(i + 1).padStart(2, "0")}</div>
                 <h3 className="mt-3 font-serif text-[22px] leading-snug text-ink-950">{r.head}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-ink-700">{r.body}</p>
@@ -295,7 +295,7 @@ function VaultPage() {
           </div>
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4" data-tour-anchor="vault-service-steps">
             {SERVICE.map((s, i) => (
-              <div key={s.head} className="border-t border-line-200 pt-5">
+              <div key={s.head} className="public-card border border-line-200 bg-surface p-6">
                 <div className={MICRO}>0{i + 1}</div>
                 <h3 className="mt-3 font-serif text-[22px] leading-snug text-ink-950">{s.head}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-ink-700">{s.body}</p>

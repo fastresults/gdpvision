@@ -51,7 +51,7 @@ function PublicPrdPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-paper-0 text-ink-950">
+    <main className="public-site min-h-dvh bg-canvas text-ink-950">
       <div className="mx-auto w-full max-w-[1100px] px-4 py-6 sm:px-8">
         {q.isLoading && <p className="text-sm text-ink-500">Opening…</p>}
         {q.error && (

@@ -99,7 +99,7 @@ export function AdviserBox({
   }
 
   return (
-    <section className="border border-line-200 bg-paper-0" aria-labelledby="adviser-h">
+    <section className="public-card border border-line-200 bg-surface" aria-labelledby="adviser-h">
       <div className="flex items-center justify-between border-b border-line-200 px-5 py-4 sm:px-6">
         <h2
           id="adviser-h"

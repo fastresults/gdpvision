@@ -141,7 +141,7 @@ export function BriefingShell({ tag, children }: { tag: string; children: ReactN
   }, [go]);
 
   return (
-    <div className="prs-deck bg-paper-0 font-sans text-ink-950 antialiased">
+    <div className="public-site prs-deck bg-canvas font-sans text-ink-950 antialiased">
       <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line-200 bg-paper-0/90 px-5 py-3 backdrop-blur md:px-10">
         <Link to="/" className="flex items-center gap-3">
           <Wordmark className="h-6" />

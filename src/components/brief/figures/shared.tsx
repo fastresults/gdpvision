@@ -54,7 +54,7 @@ export function Figure({
   children: ReactNode;
 }) {
   return (
-    <figure className="break-inside-avoid border-t border-line-200 pt-4">
+    <figure className="public-figure break-inside-avoid border-t border-line-200 pt-4">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">
           Figure {n}

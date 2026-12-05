@@ -33,9 +33,9 @@ export function VerdictRail({
   const peak = Math.max(...result.path.map((p) => p.usd), 1);
 
   return (
-    <div className="border border-line-200 bg-paper-0">
+    <div className="public-card overflow-hidden border border-line-200 bg-surface">
       <div className="border-b border-line-200 px-5 py-5 sm:px-6">
-        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
+        <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-500">
           Estimated economic gain · year three
         </div>
         <div className="mt-3 font-serif text-[38px] leading-[1] tracking-tight text-ink-950 tabular-nums md:text-[46px]">

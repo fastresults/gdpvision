@@ -94,7 +94,7 @@ export function EventTile({ ev, index = 0, large = false }: { ev: EventCardData;
   return (
     <div
       className={cn(
-        "group relative flex flex-col overflow-hidden border border-line-200 bg-paper-0 text-ink-950 transition-colors hover:border-gold-500",
+        "public-card group relative flex flex-col overflow-hidden border border-line-200 bg-surface text-ink-950 transition-colors hover:border-gold-500",
         large && "md:col-span-2",
       )}
     >

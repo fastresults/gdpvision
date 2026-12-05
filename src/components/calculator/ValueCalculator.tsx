@@ -498,7 +498,7 @@ export function ValueCalculator({
               <FactRail facts={facts} loading={factsQ.isLoading} />
             </div>
 
-            <div className="mt-6 divide-y divide-line-100 border-y border-line-100">
+            <div className="public-card mt-6 divide-y divide-line-100 border border-line-200 bg-surface px-5 sm:px-6">
               <CalcSlider
                 label="Nominal GDP"
                 explainId="calc.gdp"
@@ -532,7 +532,7 @@ export function ValueCalculator({
               title="Review the data and replace assumptions."
               lede="Six conditions shape the size of the opportunity. Where national data provides an answer, the figure appears with its source and confidence grade. Where it does not, a typical regional value is used and clearly marked as an assumption. You can correct any figure."
             />
-            <div className="divide-y divide-line-100 border-y border-line-100">
+            <div className="space-y-4">
               {FRAMING_QUESTIONS.map((q) => (
                 <FramingCard
                   key={q.key}
@@ -555,7 +555,7 @@ export function ValueCalculator({
               title="Set the first-year priorities."
               lede="The ten Chambers are shown in the order the data suggests for the first year, with the estimated value each could release. Adjust the depth of any Chamber and the result updates."
             />
-            <ol className="border-y border-line-100">
+            <ol className="public-card border border-line-200 bg-surface px-5 sm:px-6">
               {sequence.order.map((idx, i) => {
                 const c = CHAMBER_COEFFICIENTS.find((x) => x.index === idx)!;
                 const contribution = result.chambers.find((x) => x.index === idx);

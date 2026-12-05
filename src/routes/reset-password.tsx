@@ -9,6 +9,11 @@ export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
       { title: "Reset password — GDPVision" },
+      { name: "description", content: "Set a new password for your authorised GDPVision account using your recovery link." },
+      { property: "og:title", content: "Reset password — GDPVision" },
+      { property: "og:description", content: "Recover access to your authorised GDPVision workspace." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -60,7 +65,7 @@ function ResetPasswordPage() {
 
   return (
     <MarketingShell>
-      <div className="mx-auto max-w-md px-6 py-24">
+      <div className="public-card mx-auto my-12 w-[calc(100%_-_2rem)] max-w-lg border border-line-200 bg-surface px-6 py-8 sm:my-20 sm:px-8 sm:py-10">
         <SectionHeader eyebrow="Instrument access" title="Set a new password" />
         {!ready ? (
           <p className="mt-10 text-sm text-ink-500">
@@ -109,7 +114,7 @@ function ResetPasswordPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full border-l-2 border-gold-500 bg-ink-950 py-3 text-sm uppercase tracking-widest text-paper-0 transition-colors hover:bg-ink-700 disabled:opacity-50"
+              className="btn-primary w-full py-3 text-sm uppercase tracking-widest disabled:opacity-50"
             >
               {busy ? "Working…" : "Update password"}
             </button>

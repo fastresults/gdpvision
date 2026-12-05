@@ -29,7 +29,7 @@ export function FramingCard({
 }) {
   const overridden = proposed ? Math.round(proposed.value) !== Math.round(value) : false;
   return (
-    <div>
+    <div className="public-card border border-line-200 bg-surface px-5 sm:px-6">
       <CalcSlider
         label={q.question}
         explainId={`calc.q.${q.key}`}

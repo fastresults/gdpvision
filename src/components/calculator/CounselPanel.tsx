@@ -17,7 +17,7 @@ export function CounselPanel({
   error: string | null;
 }) {
   return (
-    <section className="border border-line-200 bg-paper-50">
+    <section className="public-card border border-line-200 bg-surface">
       <div className="flex items-center justify-between border-b border-line-200 px-5 py-4 sm:px-6">
         <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
           <Explain id="calc.counsel" label="Counsel">

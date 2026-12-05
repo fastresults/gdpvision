@@ -111,7 +111,7 @@ function PublicDossier() {
   const source = doc.source;
 
   return (
-    <div className="min-h-screen bg-paper-50">
+    <div className="public-site min-h-screen bg-canvas">
       <main className="mx-auto w-full max-w-5xl px-5 py-12 sm:py-16">
         <header className="border-b border-line-200 pb-6">
           <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-ink-500">

@@ -39,6 +39,10 @@ export const Route = createFileRoute("/kiosk/")({
     meta: [
       { title: "GDP Vision — Kiosk" },
       { name: "description", content: "Full-screen browser demonstration system." },
+      { property: "og:title", content: "GDPVision — Public Demonstration Kiosk" },
+      { property: "og:description", content: "Explore GDPVision demonstrations, documents and public websites." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: KioskPage,
@@ -140,7 +144,7 @@ function KioskPage() {
   }, [active, categories]);
 
   if (isMobile) {
-    return <MobileKiosk items={items} settings={labels} />;
+    return <div className="public-site public-kiosk"><MobileKiosk items={items} settings={labels} /></div>;
   }
 
   const currentCat = findCat(category);
@@ -152,7 +156,7 @@ function KioskPage() {
 
   return (
     <div
-      className="grid h-screen w-screen overflow-hidden"
+      className="public-site public-kiosk grid h-screen w-screen overflow-hidden"
       style={{
         gridTemplateRows: "4.6vh 95.4vh",
         backgroundColor: "var(--eyeframe-bg)",

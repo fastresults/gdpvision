@@ -35,7 +35,7 @@ export function GradeMark({ grade, className }: { grade: FactGrade; className?: 
 
 function Tile({ f }: { f: Fact }) {
   return (
-    <div className="border-t border-line-200 pt-3">
+    <div className="public-fact border-t border-line-200 pt-3">
       <div className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-ink-500">
         {f.label}
       </div>

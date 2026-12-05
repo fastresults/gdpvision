@@ -52,7 +52,7 @@ function HostPage() {
 
   return (
     <>
-      <section className="border-b border-line-200 bg-paper-0 text-ink-950">
+      <section className="border-b border-line-200 bg-canvas text-ink-950">
         <div className="mx-auto max-w-[1400px] px-5 py-20 md:px-8">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Host</div>
           <h1 className="mt-3 max-w-[16ch] font-serif text-[48px] leading-[1.05] text-ink-950 md:text-[64px]">Host an event.</h1>
@@ -86,7 +86,7 @@ function HostPage() {
           </div>
         ) : (
           <form
-            className="border border-line-200 bg-paper-0 p-8"
+            className="public-card border border-line-200 bg-surface p-8"
             onSubmit={(e) => {
               e.preventDefault();
               const fd = new FormData(e.currentTarget);
@@ -104,7 +104,7 @@ function HostPage() {
               What would you like to host?
               <textarea name="message" required minLength={10} maxLength={3000} rows={5} className="border border-line-200 bg-paper-50 px-3 py-2 font-sans text-[14px] normal-case tracking-normal text-ink-950 focus:border-ink-950 focus:outline-hidden" />
             </label>
-            {mut.error && <p role="alert" className="mt-4 text-[13px] font-medium text-signal-red">{(mut.error as Error).message}</p>}
+            {mut.error && <p role="alert" className="mt-4 text-[13px] font-medium text-signal-negative">{(mut.error as Error).message}</p>}
             <button type="submit" disabled={mut.isPending} className="btn-primary mt-6">
               {mut.isPending ? "Sending…" : "Send enquiry"}
             </button>

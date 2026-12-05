@@ -229,7 +229,7 @@ function ParticipantPage() {
   const set = (id: string, v: unknown) => setAnswers((a) => ({ ...a, [id]: v }));
 
   return (
-    <div className="min-h-screen bg-paper-50">
+    <div className="public-site min-h-screen bg-canvas">
       {/* Honest progress, always in view. */}
       <div className="sticky top-0 z-20 border-b border-line-200 bg-paper-0/95 backdrop-blur">
         <div className="mx-auto flex w-full max-w-2xl items-center gap-3 px-5 py-2">

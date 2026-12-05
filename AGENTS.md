@@ -48,6 +48,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 After adding a server fn, migration or route: `bun run headers && bun run map`. CI runs `bun run check:maps`.
 
 <!-- LOVABLE:BEGIN -->
+- Public website shells use `public-site` to scope the grey canvas and white-paper tokens; framed public tools use `public-card`, keeping workspace themes, playback scenes, and print output independent.
 - Homepage scrollers share a once-per-visit visible-entry horizontal step; manual input and reduced motion cancel it so discovery never competes with browsing.
 <!-- LOVABLE:END -->
 

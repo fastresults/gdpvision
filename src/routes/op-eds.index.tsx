@@ -80,7 +80,7 @@ function OpEdsIndex() {
               return (
                 <article
                   key={op.slug}
-                  className="relative border-t border-b border-line-200 bg-paper-0"
+                  className="public-card relative overflow-hidden border border-line-200 bg-surface"
                 >
                   <div
                     aria-hidden

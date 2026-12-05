@@ -442,6 +442,62 @@
   box-shadow: var(--shadow-card);
 }
 
+/* Public pages share a cool canvas and crisp paper; workspace and tour themes
+ * remain independent. Paper-0 keeps illustrations and document surfaces white. */
+.public-site {
+  --paper-0: var(--surface);
+  --paper-50: var(--canvas);
+  --paper-100: var(--canvas);
+  background-color: var(--canvas);
+  color: var(--ink-950);
+  overflow-x: clip;
+}
+
+.public-kiosk {
+  --eyeframe-bg: var(--canvas);
+  --eyeframe-topbar: var(--surface);
+  --eyeframe-card: var(--surface);
+  --eyeframe-text: var(--ink-950);
+  --eyeframe-border: var(--line-200);
+  --eyeframe-accent: var(--gold-500);
+}
+
+/* Individual framed items, not whole sections or nested content, gain depth. */
+.public-site :where(article, li, figure, aside).border.bg-paper-0,
+.public-site .public-card {
+  background-color: var(--surface);
+  border-color: var(--line-200);
+  box-shadow: var(--shadow-card);
+}
+
+.public-site :where(.public-fact, .public-figure) {
+  background-color: var(--surface);
+  border: 1px solid var(--line-200);
+  box-shadow: var(--shadow-card);
+  padding: 1.25rem;
+}
+
+.public-site :where(.rounded-lg, .rounded-xl).border:is(.bg-paper-0, .bg-paper-50, .bg-paper-100) {
+  background-color: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.public-site :where(input:not([type="range"]):not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  background-color: var(--surface);
+}
+
+@media print {
+  .public-site {
+    --canvas: var(--surface);
+    --paper-50: var(--surface);
+    --paper-100: var(--surface);
+    background-color: var(--surface);
+  }
+  .public-site :where(.public-card, .public-fact, .public-figure) {
+    box-shadow: none;
+  }
+}
+
 /* Mobile-first console utilities. Every /console/* route uses these. */
 @utility mobile-container {
   padding-left: 1rem;

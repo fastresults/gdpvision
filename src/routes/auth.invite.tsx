@@ -16,6 +16,11 @@ export const Route = createFileRoute("/auth/invite")({
   head: () => ({
     meta: [
       { title: "Accept invitation — GDPVision" },
+      { name: "description", content: "Accept your invitation to an authorised GDPVision government workspace." },
+      { property: "og:title", content: "Accept invitation — GDPVision" },
+      { property: "og:description", content: "Activate your invited GDPVision account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
     ],
   }),
@@ -151,7 +156,7 @@ function InvitePage() {
 
   return (
     <MarketingShell>
-      <div className="mx-auto max-w-md px-6 py-24">
+      <div className="public-card mx-auto my-12 w-[calc(100%_-_2rem)] max-w-lg border border-line-200 bg-surface px-6 py-8 sm:my-20 sm:px-8 sm:py-10">
         <SectionHeader eyebrow="Invitation" title="Accept your invitation" />
 
         {state.kind === "loading" && (
@@ -244,7 +249,7 @@ function InvitePage() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full border-l-2 border-gold-500 bg-ink-950 py-3 text-sm uppercase tracking-widest text-paper-0 transition-colors hover:bg-ink-700 disabled:opacity-50"
+                className="btn-primary w-full py-3 text-sm uppercase tracking-widest disabled:opacity-50"
               >
                 {busy ? "Working…" : "Accept & create account"}
               </button>
@@ -260,7 +265,7 @@ function InvitePage() {
                 type="button"
                 disabled={busy}
                 onClick={onGoogle}
-                className="w-full border border-line-200 bg-paper-0 py-3 text-sm text-ink-950 transition-colors hover:bg-paper-100 disabled:opacity-50"
+                className="btn-secondary w-full py-3 text-sm disabled:opacity-50"
               >
                 Continue with Google ({state.invitation.email})
               </button>

@@ -73,7 +73,7 @@ function PublicProjectPage() {
   });
 
   return (
-    <main className="min-h-dvh bg-paper-0 text-ink-950">
+    <main className="public-site min-h-dvh bg-canvas text-ink-950">
       <div className="mx-auto w-full max-w-3xl px-4 py-8 sm:px-8 sm:py-14">
         {q.isLoading && <p className="text-sm text-ink-500">Opening…</p>}
         {q.error && <Unavailable />}

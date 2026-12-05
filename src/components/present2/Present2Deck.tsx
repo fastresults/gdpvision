@@ -70,7 +70,7 @@ export function Present2Deck() {
     CHAMBERS.find((c) => c.index === selectedChamber) ?? CHAMBERS[0]!;
 
   return (
-    <div className="min-h-screen bg-paper-0 text-ink-950 flex flex-col">
+    <div className="public-site min-h-screen bg-canvas text-ink-950 flex flex-col">
       {/* Top briefing bar */}
       <header className="sticky top-0 z-30 border-b border-line-200 bg-paper-0/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6">

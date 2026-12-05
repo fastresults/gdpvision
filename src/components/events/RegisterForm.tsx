@@ -26,7 +26,7 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
 
   if (!open) {
     return (
-      <div className="border border-line-200 bg-paper-0 p-6">
+      <div className="public-card border border-line-200 bg-surface p-6">
         <h3 className="font-serif text-[24px] text-ink-950">Registration closed</h3>
         <p className="mt-2 text-[14px] text-ink-600">Registration for this event is no longer open.</p>
       </div>
@@ -51,7 +51,7 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
 
   return (
     <form
-      className="border border-line-200 bg-paper-0 p-6"
+      className="public-card border border-line-200 bg-surface p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const fd = new FormData(e.currentTarget);
@@ -73,7 +73,7 @@ export function RegisterForm({ slug, open }: { slug: string; open: boolean }) {
           <textarea name="needs" rows={2} maxLength={1000} className="border border-line-200 bg-paper-50 px-3 py-2 font-sans text-[14px] normal-case tracking-normal text-ink-950 focus:border-ink-950 focus:outline-hidden" />
         </label>
       </div>
-      {mut.error && <p role="alert" className="mt-4 text-[13px] font-medium text-signal-red">{(mut.error as Error).message}</p>}
+      {mut.error && <p role="alert" className="mt-4 text-[13px] font-medium text-signal-negative">{(mut.error as Error).message}</p>}
       <button type="submit" disabled={mut.isPending} className="btn-primary mt-6 w-full justify-center">
         {mut.isPending ? "Saving…" : "Save my place"}
       </button>

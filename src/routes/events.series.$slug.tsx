@@ -48,7 +48,7 @@ function SeriesPage() {
   const past = events.filter((e) => !isUpcoming(e)).reverse();
   return (
     <>
-      <section className="border-b border-line-200 bg-paper-0 text-ink-950">
+      <section className="border-b border-line-200 bg-canvas text-ink-950">
         <div className="mx-auto max-w-[1400px] px-5 py-16 md:px-8 md:py-20">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">
             {series.short_name ?? "Summit"} · {series.sector}

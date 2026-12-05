@@ -171,11 +171,11 @@ function FeaturedCard({ group, onNavigate }: { group: NavGroup; onNavigate?: () 
         to={f.to}
         hash={f.hash}
         onClick={onNavigate}
-        className="relative block overflow-hidden border border-line-200 bg-charcoal p-6 text-paper-0 transition-colors hover:border-gold-500"
+        className="public-card relative block overflow-hidden border border-line-200 bg-surface p-6 text-ink-950 transition-colors hover:border-gold-500"
       >
-        <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-gold-300">{f.eyebrow}</span>
+        <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">{f.eyebrow}</span>
         <span className="mt-3 block font-serif text-[26px] leading-tight">{f.title}</span>
-        <span className="mt-3 block max-w-[24ch] text-[14px] leading-relaxed text-paper-100/80">{f.body}</span>
+        <span className="mt-3 block max-w-[24ch] text-[14px] leading-relaxed text-ink-700">{f.body}</span>
       </Link>
     );
   }
@@ -184,7 +184,7 @@ function FeaturedCard({ group, onNavigate }: { group: NavGroup; onNavigate?: () 
       to={f.to}
       hash={f.hash}
       onClick={onNavigate}
-      className="block rounded-lg border border-line-200 bg-paper-50 p-6 transition-colors hover:border-ink-300"
+      className="public-card block rounded-lg border border-line-200 bg-surface p-6 transition-colors hover:border-ink-300"
     >
       <span className="block font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">{f.eyebrow}</span>
       <span className="mt-3 block font-serif text-[22px] leading-snug text-ink-950">{f.title}</span>
@@ -279,7 +279,7 @@ export function MarketingShell({ children, hideFooter = false }: MarketingShellP
   return (
     <div
       className={cn(
-        "bg-paper-0 text-ink-950 font-sans antialiased",
+        "public-site bg-canvas text-ink-950 font-sans antialiased",
         hideFooter ? "flex h-dvh flex-col overflow-hidden" : "min-h-dvh overflow-x-clip",
       )}
     >

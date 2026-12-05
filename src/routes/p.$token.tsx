@@ -13,11 +13,11 @@ type Payload = { state: string; deck?: ProgrammeDeck | null };
 export const Route = createFileRoute("/p/$token")({
   head: () => ({
     meta: [
-      { title: "Presentation" },
-      { name: "description", content: "A presentation prepared for you." },
+      { title: "Commissioned Presentation — GDPVision" },
+      { name: "description", content: "A commissioned GDPVision presentation prepared for its invited audience." },
       { name: "robots", content: "noindex" },
-      { property: "og:title", content: "Presentation" },
-      { property: "og:description", content: "A presentation prepared for you." },
+      { property: "og:title", content: "Commissioned Presentation — GDPVision" },
+      { property: "og:description", content: "A commissioned GDPVision presentation prepared for its invited audience." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],

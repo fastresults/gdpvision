@@ -62,7 +62,7 @@ function SharedSceneRoute() {
     : undefined;
 
   return (
-    <main className="min-h-dvh bg-paper-0 px-5 py-8 text-ink-950 sm:px-8">
+    <main className="public-site min-h-dvh bg-canvas px-5 py-8 text-ink-950 sm:px-8">
       <div className="mx-auto max-w-5xl">
         {isLoading ? <p className="text-sm text-ink-500">Loading shared scene…</p> : null}
         {error ? <p className="text-sm text-signal-negative">{error.message}</p> : null}

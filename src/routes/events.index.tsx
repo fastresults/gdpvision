@@ -43,7 +43,7 @@ function EventsIndex() {
   return (
     <>
       {/* HERO */}
-      <section className="border-b border-line-200 bg-paper-0">
+      <section className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1400px] px-5 py-16 md:px-8 md:py-24">
           <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
             GDPVision · Events
@@ -70,11 +70,11 @@ function EventsIndex() {
       </section>
 
       {/* MARQUEE */}
-      <div className="events-marquee-wrap overflow-hidden border-b border-line-200 bg-charcoal py-3 text-paper-0" aria-hidden>
+      <div className="events-marquee-wrap overflow-hidden border-b border-line-200 bg-surface py-3 text-ink-950" aria-hidden>
         <div className="events-marquee flex w-max gap-10 whitespace-nowrap">
           {[...upcoming, ...upcoming, ...upcoming, ...upcoming].map((e, i) => (
-            <span key={i} className="font-mono text-[12px] uppercase tracking-[0.16em] text-paper-100">
-              {e.title} <span className="text-gold-300">· {formatEventDate(e.starts_at)}</span>
+            <span key={i} className="font-mono text-[12px] uppercase tracking-[0.16em] text-ink-700">
+              {e.title} <span className="text-gold-500">· {formatEventDate(e.starts_at)}</span>
             </span>
           ))}
         </div>
@@ -91,7 +91,7 @@ function EventsIndex() {
             return (
               <div
                 key={s.slug}
-                className="relative flex min-h-[210px] flex-col justify-between gap-3 border border-line-200 bg-paper-0 p-5 text-ink-950 transition-colors hover:border-gold-500"
+                className="public-card relative flex min-h-[210px] flex-col justify-between gap-3 border border-line-200 bg-surface p-5 text-ink-950 transition-colors hover:border-gold-500"
               >
                 <div className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">{s.short_name} · {s.sector}</div>
                 <h3 className="font-serif text-[22px] leading-snug text-ink-950">
@@ -176,7 +176,7 @@ function EventsIndex() {
 
       {/* HOST CTA */}
       <section className="mx-auto max-w-[1400px] px-5 py-20 md:px-8">
-        <div className="grid items-center gap-8 border border-line-200 bg-paper-0 p-8 md:grid-cols-[2fr_1fr] md:p-14">
+        <div className="public-card grid items-center gap-8 border border-line-200 bg-surface p-8 md:grid-cols-[2fr_1fr] md:p-14">
           <div>
             <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-gold-500">Host</div>
             <h2 className="mt-2 font-serif text-[34px] leading-tight text-ink-950 md:text-[44px]">Bring GDP Events to your country.</h2>
@@ -197,8 +197,8 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "border px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors",
-        active ? "border-ink-950 bg-ink-950 text-paper-0" : "border-line-200 bg-paper-0 text-ink-700 hover:border-ink-950 hover:text-ink-950",
+        "px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors",
+        active ? "btn-primary" : "btn-secondary",
       )}
     >
       {children}

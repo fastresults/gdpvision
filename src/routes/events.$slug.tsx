@@ -70,7 +70,7 @@ function EventPage() {
 
   return (
     <>
-      <section className="relative border-b border-line-200 bg-paper-0 text-ink-950">
+      <section className="relative border-b border-line-200 bg-canvas text-ink-950">
         {ev.hero_url && (
           <div className="relative h-[46vh] min-h-[320px] overflow-hidden border-b border-line-200 bg-paper-100">
             <img src={ev.hero_url} alt="" width={1600} height={912} className="h-full w-full object-cover" />
@@ -180,7 +180,7 @@ function EventPage() {
                   const t = linkTarget(l);
                   return (
                     <li key={l.id}>
-                      <a href={t.href} className="group flex h-full items-start justify-between gap-4 border border-line-200 bg-paper-0 p-5 transition-colors hover:border-gold-500">
+                      <a href={t.href} className="public-card group flex h-full items-start justify-between gap-4 border border-line-200 bg-surface p-5 transition-colors hover:border-gold-500">
                         <span>
                           <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">{t.kicker}</span>
                           <span className="mt-2 block font-serif text-[20px] text-ink-950">{l.label ?? l.ref}</span>
@@ -205,7 +205,7 @@ function EventPage() {
 
         <aside className="lg:sticky lg:top-28 lg:self-start">
           {upcoming && ev.registration_url ? (
-            <div className="border border-line-200 bg-paper-0 p-6">
+            <div className="public-card border border-line-200 bg-surface p-6">
               <h3 className="font-serif text-[24px] text-ink-950">Join this summit</h3>
               <p className="mt-2 text-[14px] text-ink-600">Registration is handled on the official summit website.</p>
               <a href={ev.registration_url} target="_blank" rel="noreferrer" className="btn-primary mt-5 inline-flex items-center gap-2">Register on the summit site <ArrowUpRight size={16} /></a>
@@ -214,7 +214,7 @@ function EventPage() {
           ) : upcoming ? (
             <RegisterForm slug={ev.slug} open={regOpen} />
           ) : (
-            <div className="border border-line-200 bg-paper-0 p-6">
+            <div className="public-card border border-line-200 bg-surface p-6">
               <h3 className="font-serif text-[24px] text-ink-950">This event has finished</h3>
               {ev.recording_url ? (
                 <a href={ev.recording_url} target="_blank" rel="noreferrer" className="btn-primary mt-5 inline-flex">Watch the recording</a>

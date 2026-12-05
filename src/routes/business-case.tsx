@@ -170,7 +170,7 @@ function BusinessCasePage() {
             </div>
           </div>
         </div>
-        <div className="mt-14 border border-line-200 bg-paper-50">
+        <div className="public-card mt-14 border border-line-200 bg-surface">
           <div className="grid gap-8 p-7 sm:p-10 md:grid-cols-[1fr_240px] md:items-center">
             <div className="min-w-0">
               <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
@@ -283,7 +283,7 @@ function BusinessCasePage() {
         />
         <div className="mt-12 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {CHAMBERS.map((c) => (
-            <div key={c.index} className="relative border-t border-line-200 pt-5 pl-5">
+            <div key={c.index} className="public-card relative overflow-hidden border border-line-200 bg-surface p-6">
               <div
                 aria-hidden
                 className="absolute left-0 top-0 h-full w-[2px]"
@@ -339,7 +339,7 @@ function BusinessCasePage() {
         </p>
         <ol className="mt-8 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {CANNOTS.map((c, i) => (
-            <li key={c.label} className="border-t border-line-200 pt-5">
+            <li key={c.label} className="public-card border border-line-200 bg-surface p-6">
               <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
                 {String(i + 1).padStart(2, "0")}
               </div>
@@ -367,7 +367,7 @@ function BusinessCasePage() {
         </div>
         <div className="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2">
           {SHADOW_LIABILITIES.map((l) => (
-            <div key={l.label} className="border-t border-line-200 pt-5">
+            <div key={l.label} className="public-card border border-line-200 bg-surface p-6">
               <div className="font-serif text-[21px] leading-tight text-ink-950">{l.label}</div>
               <p className="mt-3 text-[15px] leading-relaxed text-ink-700">{l.body}</p>
             </div>
@@ -416,7 +416,7 @@ function BusinessCasePage() {
         </div>
 
         {/* Desktop: comparison table */}
-        <div className="mt-12 hidden overflow-hidden border border-line-200 md:block">
+        <div className="public-card mt-12 hidden overflow-hidden border border-line-200 bg-surface md:block">
           <table className="w-full border-collapse text-left">
             <caption className="sr-only">
               Government requirements: personal AI use compared with GDPVision to evaluate
@@ -457,7 +457,7 @@ function BusinessCasePage() {
         />
         <div className="mt-12 grid gap-8 md:grid-cols-3">
           {OPTION_PATHS.map((p) => (
-            <article key={p.key} className="border-t-2 border-ink-950 pt-5">
+            <article key={p.key} className="public-card border border-line-200 border-t-2 border-t-gold-500 bg-surface p-6">
               <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
                 Path {p.key}
               </div>
@@ -530,13 +530,13 @@ function BusinessCasePage() {
           title="Assess implementation risk alongside the cost of standing still."
         />
         <div className="mt-10 grid gap-10 md:grid-cols-2">
-          <div className="border-t-2 border-ink-950 pt-5">
+          <div className="public-card border border-line-200 border-t-2 border-t-gold-500 bg-surface p-6">
             <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
               Risks of proceeding
             </div>
             <p className="mt-4 text-[16px] leading-relaxed text-ink-700">{RISKS_PROCEEDING}</p>
           </div>
-          <div className="border-t-2 border-ink-950 pt-5">
+          <div className="public-card border border-line-200 border-t-2 border-t-gold-500 bg-surface p-6">
             <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
               Risks of not proceeding
             </div>
@@ -553,7 +553,7 @@ function BusinessCasePage() {
         />
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {STAGES.map((s, i) => (
-            <li key={s.label} className="border-t-2 border-ink-950 pt-5">
+            <li key={s.label} className="public-card border border-line-200 border-t-2 border-t-gold-500 bg-surface p-6">
               <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
                 {String(i + 1).padStart(2, "0")}
               </div>

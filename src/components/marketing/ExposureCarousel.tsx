@@ -82,9 +82,11 @@ export function ExposureCarousel() {
                   lede={moment.lede}
                 />
               </div>
-              <div className="mt-10 grid gap-10 border-t border-line-200 pt-10 sm:mt-16 sm:gap-12 sm:pt-12 md:grid-cols-3">
+              <div className="mt-10 grid gap-6 sm:mt-14 sm:gap-8 md:grid-cols-3">
                 {moment.stats.map((s, n) => (
-                  <NumberTile key={n} {...s} />
+                  <div key={n} className="card-surface p-6">
+                    <NumberTile {...s} />
+                  </div>
                 ))}
               </div>
             </div>

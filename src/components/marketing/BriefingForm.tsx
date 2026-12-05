@@ -46,7 +46,7 @@ export function BriefingForm({ topic }: { topic?: string } = {}) {
 
   if (state.kind === "ok") {
     return (
-      <div className="bg-paper-0 border-t border-b border-line-200 py-10 px-8">
+      <div className="card-surface-static py-10 px-8">
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
           Received
         </div>
@@ -65,7 +65,7 @@ export function BriefingForm({ topic }: { topic?: string } = {}) {
   const submitting = state.kind === "submitting";
 
   return (
-    <form onSubmit={onSubmit} className="bg-paper-0 border-t border-b border-line-200 py-8 px-8">
+    <form onSubmit={onSubmit} className="card-surface-static py-8 px-8">
       <div className="grid gap-6 md:grid-cols-2">
         <Field name="name" label="Full name" required autoComplete="name" />
         <Field name="role" label="Official role" required placeholder="e.g. Cabinet Secretary" />

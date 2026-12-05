@@ -79,8 +79,7 @@ export function ChamberPanel({
     <article
       data-tour-anchor={`chamber-${index}-card`}
       className={cn(
-        "group relative overflow-hidden bg-paper-0 min-h-[240px]",
-        "border-t border-b border-line-200",
+        "card-surface group relative overflow-hidden min-h-[240px]",
         className,
       )}
     >

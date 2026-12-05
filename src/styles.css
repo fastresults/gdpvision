@@ -96,8 +96,12 @@
   --color-paper-0: var(--paper-0);
   --color-paper-50: var(--paper-50);
   --color-paper-100: var(--paper-100);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
   --color-line-100: var(--line-100);
   --color-line-200: var(--line-200);
+  --shadow-card: var(--shadow-card);
+  --shadow-card-hover: var(--shadow-card-hover);
   --color-gold-500: var(--gold-500);
   --color-gold-300: var(--gold-300);
   --color-gold-hover: var(--gold-hover);
@@ -149,6 +153,10 @@
   --paper-0: #fcfcfa;
   --paper-50: #f7f7f2;
   --paper-100: #f4f4ef;
+  --canvas: #eef0f3;
+  --surface: #ffffff;
+  --shadow-card: 0 1px 2px rgba(8, 17, 31, 0.05), 0 8px 24px -10px rgba(8, 17, 31, 0.09);
+  --shadow-card-hover: 0 2px 4px rgba(8, 17, 31, 0.06), 0 14px 32px -12px rgba(8, 17, 31, 0.14);
   --line-100: #eeefe8;
   --line-200: #e3e4dd;
   --ink-hover: #1e3350;
@@ -408,6 +416,30 @@
     background-color: var(--ink-hover);
     border-color: var(--ink-hover);
   }
+}
+
+@utility card-surface {
+  background: var(--surface);
+  border: 1px solid var(--line-200);
+  box-shadow: var(--shadow-card);
+  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in srgb, var(--ink-300) 65%, var(--line-200));
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+@utility card-surface-static {
+  background: var(--surface);
+  border: 1px solid var(--line-200);
+  box-shadow: var(--shadow-card);
 }
 
 /* Mobile-first console utilities. Every /console/* route uses these. */

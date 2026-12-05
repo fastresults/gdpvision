@@ -45,7 +45,7 @@ export function IndexBand() {
   };
 
   return (
-    <section id="measures" aria-labelledby="measures-title" className="border-b border-line-200">
+    <section id="measures" aria-labelledby="measures-title" className="border-b border-line-200 bg-canvas">
       <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-6 sm:py-14 md:px-10 md:py-16">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
@@ -98,7 +98,7 @@ export function IndexBand() {
             {MEASURING_BODIES.map((b) => (
               <li
                 key={b.key}
-                className="flex w-[78%] shrink-0 snap-start flex-col border border-line-200 border-t-2 border-t-gold-500 bg-paper-0 sm:w-[280px]"
+                className="card-surface flex w-[78%] shrink-0 snap-start flex-col border-t-2 border-t-gold-500 sm:w-[280px]"
               >
                 <div className="px-5 pt-5">
                   <div className="flex h-20 items-center" aria-hidden="true">

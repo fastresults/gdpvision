@@ -160,7 +160,7 @@ export function MarketingHome() {
   return (
     <MarketingShell>
       {/* HERO ------------------------------------------------------------- */}
-      <section id="top" className="border-b border-line-200">
+      <section id="top" className="border-b border-line-200 bg-surface">
         <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-[1.15fr_1fr] md:gap-16 md:px-10 md:py-16">
           <div className="min-w-0">
             <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-500">
@@ -305,19 +305,19 @@ export function MarketingHome() {
       <IndexBand />
 
       {/* FOUR ENGINES ----------------------------------------------------- */}
-      <section id="engines" className="border-b border-line-200 bg-paper-0">
+      <section id="engines" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-28">
           <SectionHeader
             eyebrow="Four engines. One national purpose."
             title="Four working engines on one trusted foundation."
             lede="Each engine turns timely, verified national data into action across government — from Cabinet decisions and sector growth to foreign investment and economic forecasting."
           />
-          <div className="mt-10 grid gap-6 border-t border-line-200 pt-10 sm:mt-14 sm:pt-12 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:mt-14 sm:gap-8 md:grid-cols-2 lg:grid-cols-4">
             {ENGINE_PILLARS.map((pillar) => (
               <article
                 key={pillar.id}
                 id={pillar.id}
-                className="flex scroll-mt-24 flex-col justify-between border border-line-200 bg-paper-50/60 p-6"
+                className="card-surface flex scroll-mt-24 flex-col justify-between p-6"
               >
                 <div>
                   <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-500">
@@ -356,7 +356,7 @@ export function MarketingHome() {
       </section>
 
       {/* CORPUS ----------------------------------------------------------- */}
-      <section id="corpus" className="border-b border-line-200">
+      <section id="corpus" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <div className="grid items-center gap-x-10 gap-y-8 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="order-2 min-w-0 lg:order-1">
@@ -385,7 +385,7 @@ export function MarketingHome() {
                     body: "Briefings and scenarios can use both records without confusing public data with restricted information. Every access and change can be reviewed.",
                   },
                 ].map((p) => (
-                  <div key={p.head} className="border-t border-line-200 pt-4">
+                  <div key={p.head} className="card-surface p-5">
                     <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
                       {p.head}
                     </div>
@@ -405,7 +405,7 @@ export function MarketingHome() {
       </section>
 
       {/* INSTRUMENT — CHAMBERS ------------------------------------------- */}
-      <section id="instrument" className="border-b border-line-200 bg-paper-100/40">
+      <section id="instrument" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <SectionHeader
             eyebrow="Ten connected workspaces. One national purpose."
@@ -489,7 +489,7 @@ export function MarketingHome() {
               </div>
             </div>
           </div>
-          <div className="mt-10 grid gap-x-8 gap-y-6 border-t border-line-200 pt-10 sm:mt-16 sm:pt-12 md:grid-cols-2 lg:grid-cols-3 items-start">
+          <div className="mt-10 grid gap-6 sm:mt-16 sm:gap-8 md:grid-cols-2 lg:grid-cols-3 items-start">
             {CHAMBERS.map((c) => (
               <ChamberPanel
                 key={c.index}
@@ -548,7 +548,7 @@ export function MarketingHome() {
       </section>
 
       {/* THE LOOP --------------------------------------------------------- */}
-      <section id="loop" className="border-b border-line-200">
+      <section id="loop" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <div className="grid items-end gap-8 md:grid-cols-[1fr_auto]">
             <SectionHeader
@@ -558,9 +558,9 @@ export function MarketingHome() {
             />
             <NationalCustodyRelay />
           </div>
-          <div className="mt-10 grid gap-8 border-t border-line-200 pt-10 sm:mt-16 sm:pt-12 md:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-6 sm:mt-14 md:grid-cols-2 lg:grid-cols-5">
             {LOOP_STEPS.map((s) => (
-              <div key={s.step} className="border-t border-line-200 pt-6">
+              <div key={s.step} className="card-surface p-5">
                 <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
                   {s.step} · {s.head}
                 </div>
@@ -576,14 +576,14 @@ export function MarketingHome() {
       </section>
 
       {/* THE ENGAGEMENT -------------------------------------------------- */}
-      <section id="engagement" className="border-b border-line-200">
+      <section id="engagement" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-28">
           <SectionHeader
             eyebrow="Start the engine"
             title="Start with one urgent decision. Build a capability government keeps."
             lede="The engagement starts with a decision already demanding Cabinet attention. We prepare the data, test credible choices, identify what must improve, and establish a method government can continue to use."
           />
-          <div className="mt-10 grid gap-8 border-t border-line-200 pt-10 sm:mt-14 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:mt-14 sm:gap-8 md:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 step: "01",
@@ -606,7 +606,7 @@ export function MarketingHome() {
                 body: "A government-controlled working environment and decision method that remain available to authorised teams.",
               },
             ].map((item) => (
-              <div key={item.step} className="border-t border-line-200 pt-6">
+              <div key={item.step} className="card-surface p-6">
                 <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
                   {item.step} · {item.head}
                 </div>
@@ -622,7 +622,7 @@ export function MarketingHome() {
       </section>
 
       {/* THE COUNSEL ------------------------------------------------------ */}
-      <section id="counsel" className="border-b border-line-200">
+      <section id="counsel" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto grid max-w-[1280px] items-center gap-8 px-5 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12 md:px-10">
           <div className="min-w-0">
             <SectionHeader
@@ -630,7 +630,7 @@ export function MarketingHome() {
               title="The engine, on call between Cabinet sessions."
               lede="The Counsel gives a President, Prime Minister, or authorised adviser a concise answer drawn from the national data record. It is designed for questions asked between meetings and keeps the source behind every important claim."
             />
-          <div className="mt-8 grid gap-6 border-t border-line-200 pt-6 sm:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-3">
             {[
               {
                 head: "Voice-first",
@@ -645,7 +645,7 @@ export function MarketingHome() {
                 body: "Important claims retain their source and confidence grade from the national data record.",
               },
             ].map((p) => (
-              <div key={p.head} className="flex items-start gap-5">
+              <div key={p.head} className="card-surface flex items-start gap-5 p-5">
                 <div className="min-w-0">
                   <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
                     {p.head}
@@ -656,12 +656,14 @@ export function MarketingHome() {
             ))}
           </div>
           </div>
-          <Illustration src={illCounsel.url} variant="aside" className="justify-self-end max-w-[232px] sm:max-w-[288px] lg:max-w-[400px] xl:max-w-[400px]" />
+          <div className="card-surface-static justify-self-end p-4 sm:p-5">
+            <Illustration src={illCounsel.url} variant="aside" className="max-w-[232px] sm:max-w-[288px] lg:max-w-[380px]" />
+          </div>
         </div>
       </section>
 
       {/* SOVEREIGNTY ------------------------------------------------------ */}
-      <section id="sovereignty" className="border-b border-line-200">
+      <section id="sovereignty" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto grid max-w-[1280px] items-start gap-10 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1fr_1.2fr] md:gap-16 md:px-10 md:py-32">
           <div>
             <SectionHeader
@@ -671,7 +673,7 @@ export function MarketingHome() {
             />
             <SovereignCustodySeal />
           </div>
-          <div className="grid gap-8 border-t border-line-200 pt-10">
+          <div className="grid gap-5">
             {[
               {
                 head: "A separate system for each country",
@@ -694,7 +696,7 @@ export function MarketingHome() {
                 body: "The first engagement strengthens existing data and ways of working. Government does not need to replace every current system before value can be demonstrated.",
               },
             ].map((p) => (
-              <div key={p.head} className="border-b border-line-200 pb-8 last:border-b-0">
+              <div key={p.head} className="card-surface p-6">
                 <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-500">
                   {p.head}
                 </div>
@@ -712,7 +714,7 @@ export function MarketingHome() {
       </section>
 
       {/* PROVENANCE ------------------------------------------------------- */}
-      <section id="provenance" className="border-b border-line-200 bg-paper-100/40">
+      <section id="provenance" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
             <div className="min-w-0">
@@ -722,13 +724,15 @@ export function MarketingHome() {
                 lede="OPEN Interactive brings experience in Caribbean investment, national digital infrastructure, and work with heads of government. GDPVision turns that experience into a working national decision system whose claims can be checked at source."
               />
             </div>
-            <Illustration
-              src={illProvenance.url}
-              variant="aside"
-              className="justify-self-end max-w-[232px] sm:max-w-[288px] lg:max-w-[400px] xl:max-w-[400px]"
-            />
+            <div className="card-surface-static justify-self-end p-4 sm:p-5">
+              <Illustration
+                src={illProvenance.url}
+                variant="aside"
+                className="max-w-[232px] sm:max-w-[288px] lg:max-w-[380px]"
+              />
+            </div>
           </div>
-          <div className="mt-10 grid gap-8 sm:mt-16 md:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-6 sm:mt-14 sm:gap-8 md:grid-cols-2 lg:grid-cols-4">
             {[
               {
                 year: "2009 →",
@@ -751,7 +755,7 @@ export function MarketingHome() {
                 body: "Designed around the exposures Caribbean and small-island states actually carry: concentrated revenue, climate shock, external repricing, and data that too often arrives after the decision.",
               },
             ].map((p) => (
-              <div key={p.head} className="border-t border-line-200 pt-6">
+              <div key={p.head} className="card-surface p-6">
                 <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-gold-500">
                   {p.year}
                 </div>
@@ -778,7 +782,7 @@ export function MarketingHome() {
       </section>
 
       {/* BRIEFING CTA ----------------------------------------------------- */}
-      <section id="briefing">
+      <section id="briefing" className="bg-surface">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <div className="grid gap-10 md:grid-cols-[1fr_1.4fr] md:gap-16 items-start">
             <div>
@@ -812,7 +816,7 @@ export function MarketingHome() {
       </section>
 
       {/* PROBLEM ---------------------------------------------------------- */}
-      <section id="problem" className="border-t border-line-200">
+      <section id="problem" className="border-t border-line-200 bg-canvas">
         <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-6 sm:py-20 md:px-10 md:py-32">
           <ExposureCarousel />
         </div>

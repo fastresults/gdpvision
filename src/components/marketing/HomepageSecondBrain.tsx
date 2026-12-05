@@ -18,7 +18,7 @@ export function HomepageSecondBrain() {
   const rows = shape.data ?? [];
 
   return (
-    <div className="min-w-0" data-homepage-brain>
+    <div className="card-surface-static min-w-0 p-5 sm:p-6" data-homepage-brain>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-line-200 pb-4">
         <h3 className="font-mono text-[11px] uppercase leading-relaxed tracking-[0.12em] text-ink-700">
           Antigua &amp; Barbuda · Live Second Brain

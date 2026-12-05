@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { ChevronDown, Globe2 } from "lucide-react";
 
 import { CHAMBERS } from "@/lib/chambers";
 import { CHAMBER_LINES } from "@/lib/business-case";
@@ -477,21 +478,31 @@ export function ValueCalculator({
                   Country
                 </Explain>
               </span>
-              <select
-                value={presetCode}
-                onChange={(e) => applyPreset(e.target.value)}
-                className="mt-2 w-full border border-line-200 bg-paper-0 px-4 py-3 text-[15px] text-ink-950 focus:border-ink-950 focus:outline-none"
-              >
-                {(countriesQ.data?.length
-                  ? countriesQ.data
-                  : COUNTRY_PRESETS.map((c) => ({ code: c.code, name: c.name, onboarded: false }))
-                ).map((c) => (
-                  <option key={c.code} value={c.code}>
-                    {c.name}
-                    {c.onboarded ? "" : " — reference figures"}
-                  </option>
-                ))}
-              </select>
+              <div className="relative mt-3">
+                <Globe2
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gold-500 sm:left-5 sm:h-6 sm:w-6"
+                />
+                <select
+                  value={presetCode}
+                  onChange={(e) => applyPreset(e.target.value)}
+                  className="min-h-16 w-full cursor-pointer appearance-none rounded-lg border border-line-200 bg-paper-0 py-4 pl-12 pr-11 font-sans text-[16px] font-semibold text-ink-950 transition-colors hover:border-gold-500 focus-visible:border-gold-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-300 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-50 sm:pl-14 sm:pr-14 sm:text-[20px] motion-reduce:transition-none"
+                >
+                  {(countriesQ.data?.length
+                    ? countriesQ.data
+                    : COUNTRY_PRESETS.map((c) => ({ code: c.code, name: c.name, onboarded: false }))
+                  ).map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.name}
+                      {c.onboarded ? "" : " — reference figures"}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-500 sm:right-5"
+                />
+              </div>
             </label>
 
             <div className="mt-8">

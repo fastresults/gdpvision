@@ -48,10 +48,10 @@ function EvidencePlate({
 
 export function ChamberDecisionJourneys() {
   const openingIndex = CHAMBER_JOURNEYS.findIndex(
-    (journey) => journey.title === "72-hour tourism shock",
+    (journey) => journey.id === "01-defending-the-growth-figure",
   );
   const [journeyIndex, setJourneyIndex] = useState(openingIndex < 0 ? 0 : openingIndex);
-  const [chamber, setChamber] = useState("03");
+  const [chamber, setChamber] = useState("01");
   const [act, setAct] = useState(0);
   const [beat, setBeat] = useState(0);
   const [playing, setPlaying] = useState(true);
@@ -269,7 +269,7 @@ export function ChamberDecisionJourneys() {
           className="btn-ghost mt-2 w-full justify-start text-left text-[12px]"
           onClick={() => chooseJourney(CHAMBER_JOURNEYS[openingIndex < 0 ? 0 : openingIndex])}
         >
-          <ArrowUpRight className="h-4 w-4 shrink-0" /> Start with the tourism example
+          <ArrowUpRight className="h-4 w-4 shrink-0" /> Start with Chamber 01
         </button>
         <div className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
           Choose a workspace · Chamber 01–10

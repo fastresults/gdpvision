@@ -19,6 +19,7 @@ import { LiveFrame } from "./LiveFrame";
 import { TourPlayer } from "./TourPlayer";
 import { PresentToursIndex } from "./PresentToursIndex";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
+import { PlatformWiringStep } from "./PlatformWiringStep";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -861,6 +862,11 @@ function PresentDeckContent() {
               Use the arrow keys or space to move through the briefing.
             </div>
           </Reveal>
+        </Step>
+
+        {/* 02 Platform wiring diagram + governance bullets */}
+        <Step id="platform-wiring" label="How the platform is wired">
+          <PlatformWiringStep />
         </Step>
 
         {/* Statement — What GDPVision is, why it was created, who benefits, economic outcome */}

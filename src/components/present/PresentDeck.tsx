@@ -44,26 +44,26 @@ const STATEMENT_ITEMS = [
   {
     key: "what",
     label: "What it is",
-    title: "One trusted national record, put to work.",
-    body: "GDPVision holds a country’s economic data, official statistics, ministry mandates, sector dossiers and investor information in one sourced place. Four engines — decisions, sectors, investment and forecasts — turn that record into work Cabinet can act on.",
+    title: "A sovereign economic engine, not another report.",
+    body: "GDPVision unifies a country’s official statistics, global measuring-body benchmarks, ministry mandates, sector dossiers and investor intelligence into one living national record. Four connected engines — decisions, sectors, investment and forecasts — turn that record into ready-to-act work for Cabinet.",
   },
   {
     key: "why",
-    label: "Why it was created",
-    title: "So no minister has to decide on fragments.",
-    body: "Economic data is usually scattered across departments, spreadsheets and consultants’ reports — often out of date, rarely traceable to a source. GDPVision was built so a minister can walk into Cabinet with the evidence, the options and the consequences in one place.",
+    label: "Before & Now · Why it was created",
+    title: "From flying blind on fragments to deciding with full sight.",
+    body: "Before: data trapped in silos, months out of date, and costly consultant reports that gathered dust while opportunities passed. With GDPVision: every minister walks into Cabinet with the same verified numbers, the options tested, and the trade-offs in plain view.",
   },
   {
     key: "who",
     label: "Who benefits",
-    title: "Government first, and everyone who depends on it.",
-    body: "Cabinet and the Prime Minister’s office, ministries and their delivery teams, the statistics and planning offices, the investors and lenders weighing the country, and the public whose jobs, services and money depend on the choice being right.",
+    title: "Every leader who decides, and every citizen who lives with the result.",
+    body: "The Prime Minister and Cabinet gain a single source of truth. Ministries and statistics offices stop chasing spreadsheets and start delivering. Investors and lenders see a country that knows its own numbers. Citizens get public money spent where it actually creates jobs and growth.",
   },
   {
     key: "outcome",
     label: "The economic outcome",
-    title: "Growth decisions made with the cost and the gain in view.",
-    body: "Choices are tested against GDP, jobs, the budget and public confidence before public money moves. Sectors and investment pipelines are built on evidence, and delivery is measured against the mandate. Modelled potential is always kept separate from results actually measured.",
+    title: "Faster investment, sharper policy, and growth you can prove.",
+    body: "When a government can answer an investor in days instead of months, test a policy’s impact on GDP and jobs before committing public funds, and track delivery against the mandate, capital moves faster and waste shrinks. Modelled potential is always kept separate from measured results.",
   },
 ];
 
@@ -587,18 +587,20 @@ function PresentDeckContent() {
         {/* Statement — What GDPVision is, why it was created, who benefits, economic outcome */}
         <Step id="statement" label="What GDPVision is" tone="tint">
           <Reveal>
-            <div className={MICRO}>What GDPVision is</div>
+            <div className={MICRO}>Why GDPVision exists</div>
           </Reveal>
           <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-4 max-w-5xl text-[clamp(2rem,4vw,3.6rem)]")}>
-              The working system behind a government&rsquo;s economic decisions.
+            <h2 className={cn(H2, "mt-4 max-w-5xl text-[clamp(1.9rem,3.6vw,3.3rem)]")}>
+              Before GDPVision, nations governed on fragments. Now they govern from one living
+              economic brain.
             </h2>
           </Reveal>
           <Reveal delay={180}>
             <p className={cn(LEDE, "mt-4 max-w-3xl")}>
-              GDPVision brings a country&rsquo;s data, the world&rsquo;s trusted measures, ministry
-              plans and investor information into one trusted national record — then puts that
-              record to work in every decision that shapes growth.
+              For decades, only the world&rsquo;s largest economies had the institutional machinery
+              to see their economy clearly, test decisions before spending, and answer investors
+              with confidence. GDPVision puts that capability inside any government — on its own
+              servers, under its own control.
             </p>
           </Reveal>
           <div className="mt-10 grid gap-5 md:grid-cols-2 md:gap-6">
@@ -618,8 +620,9 @@ function PresentDeckContent() {
           </div>
           <Reveal delay={520}>
             <p className="mt-8 max-w-3xl border-t border-line-200 pt-5 text-[13px] leading-relaxed text-ink-500">
-              Every figure traceable to its source. Every release approved by two named officials.
-              The record, the methods and the outputs stay under your government&rsquo;s control.
+              The game changer: world-class economic intelligence that stays sovereign — every
+              figure traceable to its source, every release approved by two named officials, and
+              every model under your government&rsquo;s control.
             </p>
           </Reveal>
         </Step>

@@ -123,12 +123,25 @@ export function TourPlayer({
     const raf = window.requestAnimationFrame(() => {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       containerRef.current?.scrollIntoView({
-        block: "nearest",
+        block: wide ? "center" : "nearest",
         behavior: reduced ? "auto" : "smooth",
       });
     });
     return () => window.cancelAnimationFrame(raf);
   }, [wide]);
+
+  useEffect(() => {
+    if (!wide) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        const v = videoRef.current;
+        if (v && !v.paused) v.pause();
+        onNarrow?.();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [wide, onNarrow]);
 
   function handleVideoPlay() {
     if (collapseTimerRef.current !== null) {
@@ -198,7 +211,10 @@ export function TourPlayer({
   return (
     <div
       ref={containerRef}
-      className="w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0 transition-all duration-300 motion-reduce:transition-none"
+      className={cn(
+        "w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0 transition-all duration-300 motion-reduce:transition-none",
+        wide && "shadow-2xl ring-1 ring-ink-950/15",
+      )}
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-200 bg-paper-50 px-4 py-2.5">
         <div className="min-w-0">
@@ -235,10 +251,27 @@ export function TourPlayer({
         </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px]">
-        <div className="min-w-0 border-b border-line-200 bg-paper-100/40 lg:border-b-0 lg:border-r">
+      <div
+        className={cn(
+          "grid min-w-0 grid-cols-1",
+          wide
+            ? "grid-cols-1"
+            : "lg:grid-cols-[minmax(0,1fr)_280px]",
+        )}
+      >
+        <div
+          className={cn(
+            "min-w-0 bg-paper-100/40",
+            !wide && "border-b border-line-200 lg:border-b-0 lg:border-r",
+          )}
+        >
           {videoUrl ? (
-            <div className="relative aspect-video w-full bg-ink-950">
+            <div
+              className={cn(
+                "relative aspect-video w-full bg-ink-950",
+                wide && "max-h-[82dvh]",
+              )}
+            >
               <video
                 ref={videoRef}
                 src={videoUrl}
@@ -328,7 +361,12 @@ export function TourPlayer({
           )}
         </div>
 
-        <div className="flex max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3">
+        <div
+          className={cn(
+            "flex max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3",
+            wide && "hidden",
+          )}
+        >
           <div className="px-2 pb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">
             Chapters
           </div>

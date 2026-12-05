@@ -38,7 +38,7 @@ import { Route as ETokenRouteImport } from './routes/e.$token'
 import { Route as EventsIndexRouteImport } from './routes/events.index'
 import { Route as EventsSlugRouteImport } from './routes/events.$slug'
 import { Route as EventsHostRouteImport } from './routes/events.host'
-import { Route as EventsLiveRouteImport } from './routes/events.live'
+import { Route as EventsLiveRouteImport } from './routes/events_.live'
 import { Route as FTokenRouteImport } from './routes/f.$token'
 import { Route as ITokenRouteImport } from './routes/i.$token'
 import { Route as KioskIndexRouteImport } from './routes/kiosk.index'
@@ -364,9 +364,9 @@ const EventsHostRoute = EventsHostRouteImport.update({
   getParentRoute: () => EventsRoute,
 } as any)
 const EventsLiveRoute = EventsLiveRouteImport.update({
-  id: '/live',
-  path: '/live',
-  getParentRoute: () => EventsRoute,
+  id: '/events_/live',
+  path: '/events/live',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const FTokenRoute = FTokenRouteImport.update({
   id: '/f/$token',
@@ -1820,7 +1820,7 @@ export interface FileRoutesById {
   '/e/$token': typeof ETokenRoute
   '/events/$slug': typeof EventsSlugRoute
   '/events/host': typeof EventsHostRoute
-  '/events/live': typeof EventsLiveRoute
+  '/events_/live': typeof EventsLiveRoute
   '/f/$token': typeof FTokenRoute
   '/i/$token': typeof ITokenRoute
   '/kiosk/admin': typeof KioskAdminRoute
@@ -2430,7 +2430,7 @@ export interface FileRouteTypes {
     | '/e/$token'
     | '/events/$slug'
     | '/events/host'
-    | '/events/live'
+    | '/events_/live'
     | '/f/$token'
     | '/i/$token'
     | '/kiosk/admin'
@@ -2629,6 +2629,7 @@ export interface RootRouteChildren {
   BusinessCaseCalculatorRoute: typeof BusinessCaseCalculatorRoute
   DTokenRoute: typeof DTokenRoute
   ETokenRoute: typeof ETokenRoute
+  EventsLiveRoute: typeof EventsLiveRoute
   FTokenRoute: typeof FTokenRoute
   ITokenRoute: typeof ITokenRoute
   OpEdsSlugRoute: typeof OpEdsSlugRoute
@@ -2862,12 +2863,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EventsHostRouteImport
       parentRoute: typeof EventsRoute
     }
-    '/events/live': {
-      id: '/events/live'
-      path: '/live'
+    '/events_/live': {
+      id: '/events_/live'
+      path: '/events/live'
       fullPath: '/events/live'
       preLoaderRoute: typeof EventsLiveRouteImport
-      parentRoute: typeof EventsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/f/$token': {
       id: '/f/$token'
@@ -4667,7 +4668,6 @@ const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
 interface EventsRouteChildren {
   EventsSlugRoute: typeof EventsSlugRoute
   EventsHostRoute: typeof EventsHostRoute
-  EventsLiveRoute: typeof EventsLiveRoute
   EventsIndexRoute: typeof EventsIndexRoute
   EventsSeriesSlugRoute: typeof EventsSeriesSlugRoute
 }
@@ -4675,7 +4675,6 @@ interface EventsRouteChildren {
 const EventsRouteChildren: EventsRouteChildren = {
   EventsSlugRoute: EventsSlugRoute,
   EventsHostRoute: EventsHostRoute,
-  EventsLiveRoute: EventsLiveRoute,
   EventsIndexRoute: EventsIndexRoute,
   EventsSeriesSlugRoute: EventsSeriesSlugRoute,
 }
@@ -4776,6 +4775,7 @@ const rootRouteChildren: RootRouteChildren = {
   BusinessCaseCalculatorRoute: BusinessCaseCalculatorRoute,
   DTokenRoute: DTokenRoute,
   ETokenRoute: ETokenRoute,
+  EventsLiveRoute: EventsLiveRoute,
   FTokenRoute: FTokenRoute,
   ITokenRoute: ITokenRoute,
   OpEdsSlugRoute: OpEdsSlugRoute,

@@ -112,10 +112,10 @@ export function ChamberPanel({
               <button
                 type="button"
                 onClick={() => setTourOpen(true)}
-                className="btn-accent inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium"
+                className="btn-tour btn-tour-pulse inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
                 aria-label={`Play Chamber ${index} guided tour`}
               >
-                <Play className="h-3 w-3 fill-current" aria-hidden />
+                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
                 <span>Play tour</span>
               </button>
             ) : null}
@@ -151,6 +151,19 @@ export function ChamberPanel({
               className="pointer-events-none absolute inset-0 rounded-md opacity-0 transition-opacity duration-500 group-hover/media:opacity-100 motion-reduce:transition-none"
               style={{ boxShadow: `inset 0 0 0 1px var(${accentVar})` }}
             />
+            {tourKey ? (
+              <button
+                type="button"
+                onClick={() => setTourOpen(true)}
+                aria-label={`Play Chamber ${index} guided tour`}
+                className="tour-play-badge absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
+              >
+                <span className="tour-play-disc" aria-hidden>
+                  <Play className="h-6 w-6 fill-current" />
+                </span>
+                <span className="tour-play-caption">Play tour</span>
+              </button>
+            ) : null}
           </div>
         ) : null}
 

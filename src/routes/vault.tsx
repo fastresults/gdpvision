@@ -136,11 +136,11 @@ function VaultPage() {
                 <button
                   type="button"
                   onClick={() => setTourOpen(true)}
-                  className="btn-accent inline-flex items-center gap-2 px-5 py-2.5 text-xs"
+                  className="btn-tour btn-tour-pulse inline-flex items-center gap-2.5 px-6 py-3 text-[13px]"
                   aria-label="Play Sovereign Vault guided tour"
                 >
-                  <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
-                  <span>Play tour</span>
+                  <Play className="h-4 w-4 fill-current" aria-hidden />
+                  <span>Play the Vault tour</span>
                 </button>
                 <a href="#vault-briefing" className="btn-primary px-5 py-2.5 text-xs">
                   Request a briefing on the Vault

@@ -72,7 +72,7 @@ export function PresentToursIndex() {
             {vaultReady ? (
               <Link
                 to="/vault"
-                className="btn-secondary inline-flex items-center gap-2 text-xs"
+                className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
                 <span>Sovereign Vault Tour</span>
@@ -91,7 +91,7 @@ export function PresentToursIndex() {
                   e.preventDefault();
                   scrollToChamber("antigua-brain");
                 }}
-                className="btn-secondary inline-flex items-center gap-2 text-xs"
+                className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
                 <span>Second Brain 2.0 Tour</span>
@@ -105,7 +105,7 @@ export function PresentToursIndex() {
             {masterReady ? (
               <Link
                 to="/present-antigua"
-                className="btn-secondary inline-flex items-center gap-2 text-xs"
+                className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
                 <span>Antigua Master Walkthrough</span>
@@ -157,8 +157,14 @@ export function PresentToursIndex() {
                     <div className="mt-2 text-sm font-medium leading-snug text-ink-950 group-hover:underline">
                       {shortTitle}
                     </div>
-                    <div className="mt-2 font-mono text-[10px] text-ink-500 tabular-nums">
-                      {[duration, chapters > 0 ? `${chapters} ch` : ""].filter(Boolean).join(" · ")}
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="font-mono text-[10px] text-ink-500 tabular-nums">
+                        {[duration, chapters > 0 ? `${chapters} ch` : ""].filter(Boolean).join(" · ")}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper-0">
+                        <Play className="h-2.5 w-2.5 fill-current" aria-hidden />
+                        Play tour
+                      </span>
                     </div>
                   </a>
                 </li>

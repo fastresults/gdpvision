@@ -774,11 +774,11 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
               {!narrated ? (
                 <button
                   type="button"
-                  className="btn-accent h-9 gap-1.5 px-4 text-[12px]"
+                  className="btn-tour btn-tour-pulse h-10 gap-2 px-5 text-[13px]"
                   onClick={beginNarration}
                 >
-                  <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Begin
+                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  Begin the tour
                 </button>
               ) : (
                 <button

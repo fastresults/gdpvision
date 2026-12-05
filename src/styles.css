@@ -390,6 +390,132 @@
 }
 
 /*
+ * btn-tour — the featured call to action for every guided tour in the app.
+ * Same contract as the btn-* utilities (color, border, hover, focus, disabled),
+ * but unmistakable: a gold plate carrying a soft gold halo so it reads as
+ * "press me" wherever it appears. btn-tour-pulse adds a slow breathing halo for
+ * the single primary tour entry point on a page. Both stop moving under
+ * prefers-reduced-motion.
+ */
+@utility btn-tour {
+  @apply btn-base;
+  background-color: var(--gold-500);
+  color: var(--paper-0);
+  border-color: var(--gold-hover);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--gold-500) 50%, transparent),
+    0 0 0 6px color-mix(in oklab, var(--gold-500) 15%, transparent),
+    0 12px 28px -14px color-mix(in oklab, var(--gold-500) 75%, transparent);
+  &:hover:not(:disabled):not([aria-disabled="true"]) {
+    background-color: var(--gold-hover);
+    border-color: var(--gold-hover);
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--gold-500) 65%, transparent),
+      0 0 0 9px color-mix(in oklab, var(--gold-500) 18%, transparent),
+      0 16px 32px -14px color-mix(in oklab, var(--gold-500) 75%, transparent);
+  }
+  &:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(1px);
+  }
+}
+
+@utility btn-tour-pulse {
+  animation: gdpv-tour-halo 2.8s ease-in-out infinite;
+  &:hover:not(:disabled):not([aria-disabled="true"]) {
+    animation: none;
+  }
+}
+
+@keyframes gdpv-tour-halo {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--gold-500) 50%, transparent),
+      0 0 0 6px color-mix(in oklab, var(--gold-500) 15%, transparent),
+      0 12px 28px -14px color-mix(in oklab, var(--gold-500) 75%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--gold-500) 70%, transparent),
+      0 0 0 13px color-mix(in oklab, var(--gold-500) 7%, transparent),
+      0 16px 34px -14px color-mix(in oklab, var(--gold-500) 75%, transparent);
+  }
+}
+
+/*
+ * tour-play-badge — the circular gold play control shown on a Chamber
+ * screenshot. Same gold-plate language as btn-tour, sized to sit on an image.
+ */
+.tour-play-badge {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  user-select: none;
+}
+.tour-play-badge:focus-visible {
+  outline: 2px solid var(--gold-300);
+  outline-offset: 4px;
+  border-radius: 9999px;
+}
+.tour-play-disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 9999px;
+  background-color: var(--gold-500);
+  color: var(--paper-0);
+  box-shadow:
+    0 0 0 5px color-mix(in oklab, var(--gold-500) 28%, transparent),
+    0 0 0 12px color-mix(in oklab, var(--gold-500) 11%, transparent),
+    0 16px 34px -14px color-mix(in oklab, var(--gold-500) 85%, transparent);
+  transition:
+    background-color var(--dur-fast) var(--ease-instrument),
+    transform var(--dur-base) var(--ease-instrument);
+}
+.tour-play-badge:hover .tour-play-disc {
+  background-color: var(--gold-hover);
+  transform: scale(1.06);
+}
+.tour-play-badge:active .tour-play-disc {
+  transform: scale(0.98);
+}
+.tour-play-caption {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  background-color: var(--gold-500);
+  color: var(--paper-0);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--gold-500) 80%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tour-play-disc {
+    transition: none;
+  }
+  .tour-play-badge:hover .tour-play-disc,
+  .tour-play-badge:active .tour-play-disc {
+    transform: none;
+  }
+  .btn-tour-pulse {
+    animation: none;
+  }
+}
+
+/*
  * Selectable "card as button" pattern for wizards. Toggles between a
  * paper card and an inverse ink card; both states have a real hover.
  */

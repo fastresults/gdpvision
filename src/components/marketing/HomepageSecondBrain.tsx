@@ -31,10 +31,10 @@ export function HomepageSecondBrain() {
           <button
             type="button"
             onClick={() => setTourOpen(true)}
-            className="btn-accent inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium"
+            className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
             aria-label="Play Second Brain guided tour"
           >
-            <Play className="h-3 w-3 fill-current" aria-hidden />
+            <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
             <span>Play tour</span>
           </button>
         </div>

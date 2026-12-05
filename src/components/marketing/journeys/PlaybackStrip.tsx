@@ -36,11 +36,11 @@ export function PlaybackStrip(props: PlaybackStripProps) {
         {props.onBeginNarration && !props.narrated && (
           <button
             type="button"
-            className="btn-accent mr-1.5 h-9 shrink-0 gap-1.5 px-3.5 text-[12px]"
+            className="btn-tour mr-1.5 h-10 shrink-0 gap-2 px-4 text-[12.5px]"
             onClick={props.onBeginNarration}
           >
-            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Begin
+            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            Begin the tour
           </button>
         )}
         {props.narrated && props.onStopNarration && (

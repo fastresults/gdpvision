@@ -47,24 +47,19 @@ export function AntiguaBrainStep() {
   const rows: BrainRow[] = (admin && full.data) || shape.data || [];
 
   return (
-    <div
-      className={cn(
-        "grid w-full min-w-0 items-center gap-10 lg:gap-0",
-        wide ? "grid-cols-1" : "lg:grid-cols-2",
-      )}
-    >
-      <div className={cn("lg:pl-24 lg:pr-10", wide && "hidden")}>
+    <div className="w-full min-w-0 lg:pl-24">
+      <div className={cn("mx-auto w-full max-w-[980px] min-w-0", wide && "hidden")}>
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
           05 · Antigua &amp; Barbuda · the Second Brain
         </div>
         <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.04] tracking-tight text-ink-950">
           Antigua &amp; Barbuda, live today.
         </h2>
-        <p className="mt-3 text-[clamp(1rem,1.2vw,1.12rem)] leading-[1.5] text-ink-700">
+        <p className="mt-3 max-w-2xl text-[clamp(1rem,1.2vw,1.12rem)] leading-[1.5] text-ink-700">
           Every circle is a national sector; every dot is a sourced record the government can check
           and act on.
         </p>
-        <div className="mt-4 w-full">
+        <div className="mx-auto mt-4 w-full max-w-[520px]">
           {rows.length > 0 ? (
             <BrainConstellation
               rows={rows}
@@ -80,7 +75,13 @@ export function AntiguaBrainStep() {
           )}
         </div>
       </div>
-      <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
+      <div
+        className={cn(
+          "prs-rise mx-auto mt-8 w-full max-w-[980px] min-w-0",
+          wide && "max-w-[1400px]",
+        )}
+        style={{ animationDelay: "200ms" }}
+      >
         <TourPlayer
           cardKey="present:antigua-brain"
           livePath={`/admin/countries/${DEMO_COUNTRY}/onboard`}
@@ -88,6 +89,7 @@ export function AntiguaBrainStep() {
           wide={wide}
           onWide={() => setWide(true)}
           onNarrow={() => setWide(false)}
+          onPlaybackChange={(isPlaying) => setWide(isPlaying)}
         />
         <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
           Guided walkthrough — see how verified national records assemble and feed all ten Chambers.

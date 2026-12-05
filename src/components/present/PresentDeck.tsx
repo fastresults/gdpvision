@@ -539,6 +539,7 @@ function ChamberStep({ c }: { c: Chamber }) {
       data-step
       className={cn(
         "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
+        wide && "lg:px-8",
         on && "is-on",
       )}
     >
@@ -588,10 +589,61 @@ function ChamberStep({ c }: { c: Chamber }) {
             wide={wide}
             onWide={() => setWide(true)}
             onNarrow={() => setWide(false)}
+            onPlaybackChange={(isPlaying) => setWide(isPlaying)}
           />
         </div>
       </div>
     </section>
+  );
+}
+
+function StandaloneTourStep({
+  id,
+  label,
+  tone,
+  eyebrow,
+  heading,
+  lede,
+  cardKey,
+  livePath,
+  title,
+}: {
+  id: string;
+  label: string;
+  tone?: "paper" | "tint";
+  eyebrow: string;
+  heading: string;
+  lede: string;
+  cardKey: string;
+  livePath: string;
+  title: string;
+}) {
+  const [wide, setWide] = useState(false);
+  return (
+    <Step id={id} label={label} tone={tone} className={cn(wide && "lg:px-8")}>
+      <div className={cn(wide && "hidden")}>
+        <Reveal>
+          <div className={MICRO}>{eyebrow}</div>
+        </Reveal>
+        <Reveal delay={100}>
+          <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.4rem)]")}>{heading}</h2>
+        </Reveal>
+        <Reveal delay={200}>
+          <p className={cn(LEDE, "mt-3 max-w-3xl text-[clamp(1rem,1.25vw,1.15rem)]")}>{lede}</p>
+        </Reveal>
+      </div>
+      <div className={cn("w-full", wide ? "mt-0" : "mt-6")}>
+        <TourPlayer
+          cardKey={cardKey}
+          livePath={livePath}
+          title={title}
+          wide={wide}
+          onWide={() => setWide(true)}
+          onNarrow={() => setWide(false)}
+          onPlaybackChange={(isPlaying) => setWide(isPlaying)}
+        />
+      </div>
+    </Step>
   );
 }
 
@@ -865,57 +917,33 @@ function PresentDeckContent() {
           </div>
         </Step>
 
-        <Step id="vault-tour" label="Sovereign Vault tour" tone="tint">
-          <Reveal>
-            <div className={MICRO}>04 · Sovereign Vault tour</div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.4rem)]")}>
-              Your data never leaves home.
-            </h2>
-          </Reveal>
-          <Reveal delay={200}>
-            <p className={cn(LEDE, "mt-3 max-w-3xl text-[clamp(1rem,1.25vw,1.15rem)]")}>
-              A guided walkthrough of how public global records and private government data stay
-              separated inside a sovereign perimeter.
-            </p>
-          </Reveal>
-          <div className="mt-6 w-full">
-            <TourPlayer
-              cardKey="present:vault"
-              livePath="/vault"
-              title="Sovereign Vault Tour"
-            />
-          </div>
-        </Step>
+        <StandaloneTourStep
+          id="vault-tour"
+          label="Sovereign Vault tour"
+          tone="tint"
+          eyebrow="04 · Sovereign Vault tour"
+          heading="Your data never leaves home."
+          lede="A guided walkthrough of how public global records and private government data stay separated inside a sovereign perimeter."
+          cardKey="present:vault"
+          livePath="/vault"
+          title="Sovereign Vault Tour"
+        />
 
         <Step id="antigua-brain" label="Antigua's Second Brain" className="lg:px-0">
           <AntiguaBrainStep />
         </Step>
 
-        <Step id="master-walkthrough" label="Antigua Master Walkthrough" tone="tint">
-          <Reveal>
-            <div className={MICRO}>06 · Antigua Master Walkthrough</div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.4rem)]")}>
-              A minister's first walkthrough.
-            </h2>
-          </Reveal>
-          <Reveal delay={200}>
-            <p className={cn(LEDE, "mt-3 max-w-3xl text-[clamp(1rem,1.25vw,1.15rem)]")}>
-              Follow Antigua &amp; Barbuda end to end — from live global data to Cabinet decisions
-              and investment readiness.
-            </p>
-          </Reveal>
-          <div className="mt-6 w-full">
-            <TourPlayer
-              cardKey="present-antigua:master"
-              livePath="/present-antigua"
-              title="Antigua Master Walkthrough"
-            />
-          </div>
-        </Step>
+        <StandaloneTourStep
+          id="master-walkthrough"
+          label="Antigua Master Walkthrough"
+          tone="tint"
+          eyebrow="06 · Antigua Master Walkthrough"
+          heading="A minister's first walkthrough."
+          lede="Follow Antigua & Barbuda end to end — from live global data to Cabinet decisions and investment readiness."
+          cardKey="present-antigua:master"
+          livePath="/present-antigua"
+          title="Antigua Master Walkthrough"
+        />
 
         {/* 04 Where: the regions the engine rolls out across */}
         <Step id="where" label="Where it starts">

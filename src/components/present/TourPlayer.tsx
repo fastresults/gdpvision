@@ -24,6 +24,7 @@ interface Props {
   wide?: boolean;
   onWide?: () => void;
   onNarrow?: () => void;
+  onPlaybackChange?: (playing: boolean) => void;
 }
 
 function formatSec(sec: number): string {
@@ -41,6 +42,7 @@ export function TourPlayer({
   wide,
   onWide,
   onNarrow,
+  onPlaybackChange,
 }: Props) {
   const fetchTours = useServerFn(getEnabledPresentTours);
   const { data: toursMap } = useQuery({
@@ -87,6 +89,9 @@ export function TourPlayer({
   const videoUrl = record?.video_url ?? null;
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const collapseTimerRef = useRef<number | null>(null);
+  const prevWideRef = useRef<boolean | undefined>(wide);
   const [playing, setPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -103,6 +108,60 @@ export function TourPlayer({
   }, [videoUrl, activeIdx, chapters, currentTime]);
 
   const activeChapter = chapters[currentChapterIdx];
+
+  useEffect(() => {
+    return () => {
+      if (collapseTimerRef.current !== null) {
+        window.clearTimeout(collapseTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (prevWideRef.current === wide) return;
+    prevWideRef.current = wide;
+    const raf = window.requestAnimationFrame(() => {
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      containerRef.current?.scrollIntoView({
+        block: "nearest",
+        behavior: reduced ? "auto" : "smooth",
+      });
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, [wide]);
+
+  function handleVideoPlay() {
+    if (collapseTimerRef.current !== null) {
+      window.clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+    setPlaying(true);
+    onPlaybackChange?.(true);
+  }
+
+  function handleVideoPause(e: React.SyntheticEvent<HTMLVideoElement>) {
+    setPlaying(false);
+    if (e.currentTarget.seeking) return;
+    if (collapseTimerRef.current !== null) {
+      window.clearTimeout(collapseTimerRef.current);
+    }
+    collapseTimerRef.current = window.setTimeout(() => {
+      collapseTimerRef.current = null;
+      const v = videoRef.current;
+      if (!v || (v.paused && !v.seeking)) {
+        onPlaybackChange?.(false);
+      }
+    }, 300);
+  }
+
+  function handleVideoEnded() {
+    if (collapseTimerRef.current !== null) {
+      window.clearTimeout(collapseTimerRef.current);
+      collapseTimerRef.current = null;
+    }
+    setPlaying(false);
+    onPlaybackChange?.(false);
+  }
 
   function togglePlay() {
     const v = videoRef.current;
@@ -137,7 +196,10 @@ export function TourPlayer({
   const accentStyle = accentVar ? { borderColor: `var(${accentVar})` } : undefined;
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0">
+    <div
+      ref={containerRef}
+      className="w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0 transition-all duration-300 motion-reduce:transition-none"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-200 bg-paper-50 px-4 py-2.5">
         <div className="min-w-0">
           <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
@@ -184,8 +246,9 @@ export function TourPlayer({
                 muted={muted}
                 playsInline
                 onClick={togglePlay}
-                onPlay={() => setPlaying(true)}
-                onPause={() => setPlaying(false)}
+                onPlay={handleVideoPlay}
+                onPause={handleVideoPause}
+                onEnded={handleVideoEnded}
                 onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
                 onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || duration)}
                 className="h-full w-full cursor-pointer object-contain"

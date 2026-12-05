@@ -124,7 +124,7 @@ function MegaMenu({ signedIn }: { signedIn: boolean }) {
         <div
           id={`mega-${group.id}`}
           onMouseEnter={() => enter(group.id)}
-          className="absolute inset-x-0 top-full border-b border-line-200 bg-paper-0 shadow-[0_24px_48px_-24px_rgb(8_17_31/0.25)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
+          className="absolute inset-x-0 top-full border-b border-line-200 bg-canvas shadow-[0_24px_48px_-24px_rgb(8_17_31/0.25)] animate-in fade-in slide-in-from-top-1 duration-200 motion-reduce:animate-none"
         >
           {group.layout === "thumbnails" ? (
             <div className="mx-auto max-w-[1280px] px-10 py-5">
@@ -143,7 +143,7 @@ function MegaMenu({ signedIn }: { signedIn: boolean }) {
                       to={l.to}
                       hash={l.hash}
                       onClick={() => setOpen(null)}
-                      className="group block rounded-md p-2 -m-2 hover:bg-paper-100"
+                      className="group block rounded-md p-2 -m-2 hover:bg-paper-0"
                     >
                       <span className="flex items-center gap-1.5 text-[15px] font-medium text-ink-950">
                         {l.label}
@@ -216,7 +216,7 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
     });
   };
   return (
-    <div className="fixed inset-x-0 bottom-0 top-[var(--hdr,56px)] z-40 flex flex-col overflow-y-auto bg-paper-0 md:hidden">
+    <div className="fixed inset-x-0 bottom-0 top-[var(--hdr,56px)] z-40 flex flex-col overflow-y-auto bg-canvas md:hidden">
       <nav aria-label="Main" className="flex-1 px-6 py-2">
         {NAV_GROUPS.map((g) => (
           <div key={g.id} className="border-b border-line-100">
@@ -263,7 +263,7 @@ function MobileMenu({ signedIn, onClose }: { signedIn: boolean; onClose: () => v
           <AuthEntry signedIn={signedIn} onNavigate={onClose} />
         </div>
       </nav>
-      <div className="sticky bottom-0 border-t border-line-200 bg-paper-0 p-4">
+      <div className="sticky bottom-0 border-t border-line-200 bg-canvas p-4">
         <Link to="/" hash="briefing" onClick={onClose} className="btn-primary w-full justify-center">
           Request a Cabinet briefing
         </Link>
@@ -312,8 +312,8 @@ export function MarketingShell({ children, hideFooter = false }: MarketingShellP
             {menuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
           </button>
         </div>
-        {menuOpen && <MobileMenu signedIn={signedIn} onClose={() => setMenuOpen(false)} />}
       </header>
+      {menuOpen && <MobileMenu signedIn={signedIn} onClose={() => setMenuOpen(false)} />}
       <main id="main" className={hideFooter ? "min-h-0 flex-1" : undefined}>
         {children}
       </main>
@@ -324,7 +324,7 @@ export function MarketingShell({ children, hideFooter = false }: MarketingShellP
 
 export function SiteFooter() {
   return (
-    <footer className="mt-24 border-t border-line-200 bg-paper-0">
+    <footer className="mt-24 border-t border-line-200 bg-canvas">
       <div className="mx-auto max-w-[1280px] px-6 py-12 md:px-10">
         <div className="grid gap-10 md:grid-cols-[1.3fr_repeat(4,1fr)]">
           <div>

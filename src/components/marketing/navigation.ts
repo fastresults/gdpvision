@@ -87,6 +87,4 @@ export const NAV_GROUPS: NavGroup[] = [
 ];
 
 /** Direct top-level public links rendered beside the mega-menu groups. */
-export const NAV_DIRECT_LINKS: NavEntry[] = [
-  { to: "/present", label: "Briefing", description: "See GDPVision in one sitting, with live examples." },
-];
+export const NAV_DIRECT_LINKS: NavEntry[] = [];

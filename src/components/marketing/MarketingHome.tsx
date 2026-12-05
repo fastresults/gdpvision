@@ -412,26 +412,26 @@ export function MarketingHome() {
             title="Ten Chambers. One engine."
             lede="Each Chamber is a working part of the engine—from understanding the economy to shaping policy, attracting investment and delivering results. Together they bring your country’s data and decision tools into one place, helping Cabinet and ministries build the conditions for lasting GDP growth—with government in control."
           />
-          <div className="relative mt-10 overflow-hidden border border-charcoal bg-charcoal px-5 py-6 shadow-sm sm:px-8 sm:py-8">
+          <div className="card-surface relative mt-10 overflow-hidden px-5 py-6 sm:px-8 sm:py-8">
             <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-gold-500" />
             <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(280px,380px)] md:items-center md:gap-12">
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-300">
+                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-500">
                   Country value estimate
                 </p>
-                <h3 className="mt-3 max-w-2xl font-serif text-[27px] leading-tight text-paper-0 sm:text-[34px]">
+                <h3 className="mt-3 max-w-2xl font-serif text-[27px] leading-tight text-ink-950 sm:text-[34px]">
                   See what the engine could deliver in your country.
                 </h3>
-                <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink-300 sm:text-[15px]">
+                <p className="mt-3 max-w-2xl text-[14px] leading-relaxed text-ink-700 sm:text-[15px]">
                   Choose a country to update all ten year-three estimates below. Public records are
                   used where available; reference assumptions are clearly marked.
                 </p>
               </div>
-              <div>
+              <div className="min-w-0 md:border-l md:border-line-200 md:pl-8">
                 <label
                   id="chamber-estimate-country-label"
                   htmlFor="chamber-estimate-country"
-                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-300"
+                  className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-500"
                 >
                   Select country
                 </label>
@@ -439,7 +439,7 @@ export function MarketingHome() {
                   <SelectTrigger
                     id="chamber-estimate-country"
                     aria-labelledby="chamber-estimate-country-label"
-                    className="mt-2 h-auto min-h-20 w-full rounded-none border border-paper-0 bg-paper-0 px-4 py-4 font-serif text-[38px] leading-tight text-ink-950 shadow-sm focus:border-gold-500 focus:outline-none focus:ring-0"
+                    className="mt-2 h-auto min-h-20 w-full rounded-sm border border-line-200 bg-surface px-4 py-4 font-serif text-[38px] leading-tight text-ink-950 shadow-sm focus:border-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500/20 [&>span]:min-w-0 [&>span]:whitespace-normal [&>span]:text-left"
                   >
                     <SelectValue placeholder="Select country" />
                   </SelectTrigger>
@@ -457,30 +457,30 @@ export function MarketingHome() {
                     )}
                   </SelectContent>
                 </Select>
-                <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-300">
+                <p className="mt-2 font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-500">
                   All ten Chamber values update together
                 </p>
                 <div
                   key={estimateCountry}
                   aria-live="polite"
-                  className="mt-5 min-h-[92px] animate-in fade-in slide-in-from-top-2 border-y border-ink-500/40 py-4 duration-500 motion-reduce:animate-none"
+                  className="mt-5 min-h-[92px] animate-in fade-in slide-in-from-top-2 border-t border-line-200 py-4 text-center duration-500 motion-reduce:animate-none"
                 >
-                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-300">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-500">
                     Estimated value · year three
                   </div>
                   {estimateFactsQ.isLoading ? (
-                    <div className="mt-2 h-8 w-28 animate-pulse bg-ink-500/30 motion-reduce:animate-none" />
+                    <div className="mx-auto mt-2 h-8 w-28 animate-pulse bg-canvas motion-reduce:animate-none" />
                   ) : (
                     <>
-                      <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                        <span className="font-serif text-[25px] leading-none text-paper-0">
+                      <div className="mt-3 flex flex-col items-center gap-2">
+                        <span className="font-serif text-[32px] font-semibold leading-none tabular-nums text-ink-950">
                           +{formatUsd(estimateResult.upliftUsd)}
                         </span>
-                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-300">
+                        <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-ink-500">
                           All ten Chambers · combined
                         </span>
                       </div>
-                      <p className="mt-2 text-[12px] leading-relaxed text-ink-300">
+                      <p className="mt-2 text-[12px] leading-relaxed text-ink-600">
                         {estimateCountryName} · central public estimate
                       </p>
                     </>

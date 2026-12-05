@@ -229,16 +229,176 @@ const LADDER = [
   { n: 1, label: "Unstructured", note: "most OECS states today" },
 ];
 
-const ECCU = [
+type RolloutBloc = "oecs" | "caricom";
+
+const OECS_COUNTRIES = [
   "Antigua & Barbuda",
   "Dominica",
   "Grenada",
+  "Montserrat",
   "St. Kitts & Nevis",
   "Saint Lucia",
   "St. Vincent & the Grenadines",
   "Anguilla",
+  "British Virgin Islands",
+] as const;
+
+const CARICOM_COUNTRIES = [
+  "Antigua & Barbuda",
+  "Bahamas",
+  "Barbados",
+  "Belize",
+  "Dominica",
+  "Grenada",
+  "Guyana",
+  "Haiti",
+  "Jamaica",
   "Montserrat",
-];
+  "St. Kitts & Nevis",
+  "Saint Lucia",
+  "St. Vincent & the Grenadines",
+  "Suriname",
+  "Trinidad & Tobago",
+] as const;
+
+const OECS_SET = new Set<string>(OECS_COUNTRIES);
+const CARICOM_SET = new Set<string>(CARICOM_COUNTRIES);
+
+const ROLLOUT_BLOCS: Record<
+  RolloutBloc,
+  {
+    label: string;
+    countries: readonly string[];
+    note: string;
+    otherLabel: string;
+    otherSet: Set<string>;
+    activeBorder: string;
+    badgeTone: string;
+  }
+> = {
+  oecs: {
+    label: "OECS",
+    countries: OECS_COUNTRIES,
+    note: "Shared currency and central bank — one model serves nine economies.",
+    otherLabel: "Also in CARICOM",
+    otherSet: CARICOM_SET,
+    activeBorder: "border-bloc-oecs text-ink-950",
+    badgeTone: "bg-bloc-oecs-soft text-bloc-oecs",
+  },
+  caricom: {
+    label: "CARICOM",
+    countries: CARICOM_COUNTRIES,
+    note: "Fifteen member states — a regional market for shared data, benchmarks and investment.",
+    otherLabel: "Also in OECS",
+    otherSet: OECS_SET,
+    activeBorder: "border-bloc-caricom text-ink-950",
+    badgeTone: "bg-bloc-caricom-soft text-bloc-caricom",
+  },
+};
+
+function RolloutRegionsPanel() {
+  const [active, setActive] = useState<RolloutBloc>("oecs");
+  const bloc = ROLLOUT_BLOCS[active];
+  const tabs: RolloutBloc[] = ["oecs", "caricom"];
+
+  function onTabKeyDown(e: React.KeyboardEvent<HTMLButtonElement>, current: RolloutBloc) {
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+      e.preventDefault();
+      setActive(current === "oecs" ? "caricom" : "oecs");
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      setActive("oecs");
+    } else if (e.key === "End") {
+      e.preventDefault();
+      setActive("caricom");
+    }
+  }
+
+  return (
+    <div>
+      <div className={MICRO}>Rolling out across two regions</div>
+      <div
+        role="tablist"
+        aria-label="Rollout regions"
+        className="mt-4 flex flex-wrap gap-6 border-b border-line-200"
+      >
+        {tabs.map((key) => {
+          const item = ROLLOUT_BLOCS[key];
+          const selected = active === key;
+          return (
+            <button
+              key={key}
+              id={`rollout-tab-${key}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`rollout-panel-${key}`}
+              tabIndex={selected ? 0 : -1}
+              onClick={() => setActive(key)}
+              onKeyDown={(e) => onTabKeyDown(e, key)}
+              className={cn(
+                "-mb-px flex items-center gap-2.5 border-b-2 pb-3 pt-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500",
+                selected
+                  ? item.activeBorder
+                  : "border-transparent text-ink-500 hover:text-ink-900",
+              )}
+            >
+              <span className="font-serif text-xl font-medium tracking-tight">{item.label}</span>
+              <span
+                className={cn(
+                  "rounded-full px-2 py-0.5 font-mono text-[11px] tabular-nums",
+                  selected ? item.badgeTone : "bg-paper-100 text-ink-500",
+                )}
+              >
+                {item.countries.length}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        key={active}
+        id={`rollout-panel-${active}`}
+        role="tabpanel"
+        aria-labelledby={`rollout-tab-${active}`}
+        className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+      >
+        {bloc.countries.map((name) => {
+          const isLive = name === "Antigua & Barbuda";
+          const inOther = bloc.otherSet.has(name);
+          return (
+            <div
+              key={name}
+              className="card-surface-static flex items-start justify-between gap-2 rounded-lg px-4 py-3"
+            >
+              <div className="min-w-0">
+                <div className="text-sm font-medium text-ink-950">{name}</div>
+                {inOther ? (
+                  <div className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+                    {bloc.otherLabel}
+                  </div>
+                ) : null}
+              </div>
+              <span
+                className={cn(
+                  "shrink-0 rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em]",
+                  isLive
+                    ? "bg-gold-500/15 font-medium text-gold-hover"
+                    : "bg-paper-100 text-ink-500",
+                )}
+              >
+                {isLive ? "Live today" : "Next in rollout"}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+
+      <p className="mt-4 text-sm text-ink-600">{bloc.note}</p>
+    </div>
+  );
+}
 
 function EgovStep() {
   const [ref, on] = useInView<HTMLElement>(0.4);
@@ -692,7 +852,7 @@ function PresentDeckContent() {
                 <div className={MICRO}>03 · Where it starts</div>
               </Reveal>
               <Reveal delay={100}>
-                <h2 className={cn(H2, "mt-5")}>Beginning in the OECS and CARICOM.</h2>
+                <h2 className={cn(H2, "mt-5")}>Rolling out across the OECS and CARICOM.</h2>
               </Reveal>
               <Reveal delay={260}>
                 <p className={cn(LEDE, "mt-8")}>
@@ -707,25 +867,9 @@ function PresentDeckContent() {
                 </p>
               </Reveal>
             </div>
-            <div>
-              <Reveal delay={300}>
-                <div className={MICRO}>Eastern Caribbean Currency Union</div>
-              </Reveal>
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                {ECCU.map((n, i) => (
-                  <Reveal key={n} delay={400 + i * 70}>
-                    <div className="rounded-lg border border-line-200 px-4 py-3 text-ink-900">
-                      {n}
-                    </div>
-                  </Reveal>
-                ))}
-              </div>
-              <Reveal delay={1100}>
-                <div className={cn(MICRO, "mt-5")}>
-                  One currency · one central bank · annual GDP only
-                </div>
-              </Reveal>
-            </div>
+            <Reveal delay={240}>
+              <RolloutRegionsPanel />
+            </Reveal>
           </div>
         </Step>
 

@@ -724,7 +724,7 @@ export function MarketingHome() {
                 lede="OPEN Interactive brings experience in Caribbean investment, national digital infrastructure, and work with heads of government. GDPVision turns that experience into a working national decision system whose claims can be checked at source."
               />
             </div>
-            <div className="card-surface-static justify-self-end p-4 sm:p-5">
+            <div className="justify-self-end p-4 sm:p-5">
               <Illustration
                 src={illProvenance.url}
                 variant="aside"

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHAMBERS } from "@/lib/chambers";
 import {
+  ACTIVATION_EVENTS,
   ECOSYSTEM_EDGES,
   ECOSYSTEM_GROUPS,
   ECOSYSTEM_WALKTHROUGH,
@@ -76,5 +77,11 @@ describe("platform wiring schematic catalogue", () => {
         expect(groupIds.has(gid), `Walkthrough ${step.id} unknown group "${gid}"`).toBe(true);
       }
     }
+
+    const chambersGroup = ECOSYSTEM_GROUPS.find((g) => g.id === "chambers");
+    expect(chambersGroup?.items).toHaveLength(CHAMBERS.length);
+
+    const activationGroup = ECOSYSTEM_GROUPS.find((g) => g.id === "activation");
+    expect(activationGroup?.items).toHaveLength(ACTIVATION_EVENTS.length);
   });
 });

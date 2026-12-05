@@ -909,7 +909,24 @@ export interface EcosystemGroup {
   hub?: boolean;
   insideFirewall?: boolean;
   icon: EcosystemIconKind;
+  items?: readonly {
+    label: string;
+    code?: string;
+    drillNodeId?: string;
+  }[];
 }
+
+export const ACTIVATION_EVENTS: readonly { shortName: string; name: string }[] = [
+  { shortName: "Blue Economy", name: "Caribbean Blue Economy Summit" },
+  { shortName: "CGDPS", name: "Caribbean GDP Summit" },
+  { shortName: "CADIS", name: "Caribbean AI & Digital Infrastructure Summit" },
+  { shortName: "CHIS", name: "Caribbean Housing & Infrastructure Summit" },
+  { shortName: "CAFS", name: "Caribbean Agriculture & Food Sovereignty Summit" },
+  { shortName: "CEIS", name: "Caribbean Energy & Infrastructure Summit" },
+  { shortName: "CBIS", name: "Caribbean Business & Industry Summit" },
+  { shortName: "CHWIS", name: "Caribbean Health, Wellness & Innovation Summit" },
+  { shortName: "CIS", name: "Caribbean Investment Summit" },
+];
 
 export interface EcosystemEdge {
   id: string;
@@ -928,7 +945,7 @@ export interface EcosystemWalkStep {
   focusKinds?: readonly EcosystemEdgeKind[];
 }
 
-export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 820 } as const;
+export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1036 } as const;
 
 export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
@@ -981,9 +998,9 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Turns policy into faster digital services for citizens and investors, while feeding live operational telemetry back to the Brain.",
     drillNodeId: "egov",
     x: 48,
-    y: 372,
+    y: 454,
     w: 280,
-    h: 122,
+    h: 124,
     icon: "egov",
   },
   {
@@ -993,11 +1010,16 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     whyItMatters:
       "Ten specialised intelligence engines that turn Second Brain facts into tested scenarios, sector plans and Cabinet briefs.",
     drillNodeId: "chambers",
-    x: 445,
-    y: 382,
-    w: 310,
-    h: 108,
+    x: 412,
+    y: 370,
+    w: 368,
+    h: 320,
     icon: "chambers",
+    items: CHAMBERS.map((c) => ({
+      code: c.index,
+      label: c.title,
+      drillNodeId: `chamber-${c.index}`,
+    })),
   },
   {
     id: "activation",
@@ -1006,11 +1028,15 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     whyItMatters:
       "Convenes investors, diaspora and sector leaders around verified national briefs — feeding real commitments back into the system.",
     drillNodeId: "activation",
-    x: 872,
-    y: 378,
-    w: 280,
-    h: 112,
+    x: 842,
+    y: 370,
+    w: 322,
+    h: 320,
     icon: "activation",
+    items: ACTIVATION_EVENTS.map((ev) => ({
+      code: ev.shortName,
+      label: ev.name,
+    })),
   },
   {
     id: "desk",
@@ -1020,7 +1046,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Brings Chamber briefs, live portfolio numbers, e-government bottlenecks and event commitments into one daily decision screen.",
     drillNodeId: "desk",
     x: 445,
-    y: 542,
+    y: 744,
     w: 310,
     h: 102,
     icon: "desk",
@@ -1033,7 +1059,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Ensures every public release, campaign and investor answer is two-official verified and consistent — with results flowing back in.",
     drillNodeId: "comms",
     x: 430,
-    y: 682,
+    y: 892,
     w: 340,
     h: 110,
     icon: "comms",

@@ -445,10 +445,12 @@ export function EcosystemMap({
             {ECOSYSTEM_GROUPS.map((group) => {
               const isHighlighted = !highlightedGroups || highlightedGroups.has(group.id);
               const isSelected = selectedId === group.id;
+              const hasItems = (group.items?.length ?? 0) > 0;
               return (
-                <button
+                <div
                   key={group.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   data-ecosystem-node={group.id}
                   onMouseEnter={() => {
                     if (walkIndex === null) setHoveredId(group.id);
@@ -457,6 +459,13 @@ export function EcosystemMap({
                   onClick={() => {
                     setWalkIndex(null);
                     setSelectedId((prev) => (prev === group.id ? null : group.id));
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setWalkIndex(null);
+                      setSelectedId((prev) => (prev === group.id ? null : group.id));
+                    }
                   }}
                   onDoubleClick={() => openDrillDown(group)}
                   style={{
@@ -467,7 +476,9 @@ export function EcosystemMap({
                     opacity: isHighlighted ? 1 : 0.25,
                     transition: "opacity 200ms ease, border-color 180ms ease, box-shadow 180ms ease",
                   }}
-                  className={`absolute flex flex-col justify-center rounded-xl border bg-paper-0 px-3.5 py-2.5 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
+                  className={`absolute flex cursor-pointer flex-col rounded-xl border bg-paper-0 px-3.5 py-2.5 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
+                    hasItems ? "justify-start overflow-hidden" : "justify-center"
+                  } ${
                     isSelected
                       ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
                       : group.hub
@@ -488,7 +499,42 @@ export function EcosystemMap({
                   <p className="mt-1 text-[11px] leading-snug text-ink-600">
                     {group.subtitle}
                   </p>
-                </button>
+                  {hasItems && group.items && (
+                    <ul className="mt-2 space-y-0.5 border-t border-line-100 pt-1.5">
+                      {group.items.map((item) => {
+                        const targetNode = item.drillNodeId
+                          ? getWiringNodeById(item.drillNodeId)
+                          : undefined;
+                        return (
+                          <li key={item.label} className="truncate text-[10px] leading-[1.35] text-ink-700">
+                            {targetNode ? (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onInspect(targetNode);
+                                }}
+                                className="inline-flex max-w-full items-baseline gap-1.5 truncate text-left hover:text-gold-500"
+                              >
+                                {item.code && (
+                                  <span className="shrink-0 font-mono text-[9px] text-gold-500">
+                                    {item.code}
+                                  </span>
+                                )}
+                                <span className="truncate">{item.label}</span>
+                              </button>
+                            ) : (
+                              <span className="inline-flex max-w-full items-baseline gap-1.5 truncate">
+                                <span className="shrink-0 text-gold-500">·</span>
+                                <span className="truncate">{item.label}</span>
+                              </span>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
               );
             })}
           </div>
@@ -507,6 +553,41 @@ export function EcosystemMap({
               <p className="text-[13px] leading-relaxed text-ink-700">
                 {activeGroup.whyItMatters}
               </p>
+
+              {activeGroup.items && activeGroup.items.length > 0 && (
+                <div className="border-t border-line-100 pt-2.5">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                    Includes ({activeGroup.items.length})
+                  </div>
+                  <ul className="mt-1.5 space-y-1 text-[12px] text-ink-700">
+                    {activeGroup.items.map((item) => {
+                      const targetNode = item.drillNodeId
+                        ? getWiringNodeById(item.drillNodeId)
+                        : undefined;
+                      return (
+                        <li key={item.label} className="leading-snug">
+                          {targetNode ? (
+                            <button
+                              type="button"
+                              onClick={() => onInspect(targetNode)}
+                              className="inline-flex items-baseline gap-1.5 text-left hover:text-gold-500"
+                            >
+                              {item.code && (
+                                <span className="font-mono text-[10px] text-gold-500">
+                                  {item.code}
+                                </span>
+                              )}
+                              <span>{item.label}</span>
+                            </button>
+                          ) : (
+                            <span>{item.label}</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              )}
 
               {incomingEdges.length > 0 && (
                 <div className="border-t border-line-100 pt-2.5">
@@ -601,6 +682,20 @@ export function EcosystemMap({
               <p className="mt-1.5 text-[12px] leading-relaxed text-ink-700">
                 {group.whyItMatters}
               </p>
+              {group.items && group.items.length > 0 && (
+                <ul className="mt-2 space-y-1 border-t border-line-100 pt-2 text-[11.5px] text-ink-700">
+                  {group.items.map((item) => (
+                    <li key={item.label} className="flex items-baseline gap-1.5">
+                      {item.code && (
+                        <span className="shrink-0 font-mono text-[10px] text-gold-500">
+                          {item.code}
+                        </span>
+                      )}
+                      <span>{item.label}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </button>
             {idx < ECOSYSTEM_GROUPS.length - 1 && (
               <div className="py-1 text-center font-mono text-[12px] text-ink-400" aria-hidden="true">

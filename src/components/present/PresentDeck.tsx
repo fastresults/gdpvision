@@ -14,7 +14,7 @@ import { GDP_EVENTS, type GdpEvent } from "@/lib/present/events";
 import { DEMO_COUNTRY, chamberDemo } from "@/lib/present/chambers";
 import { Wordmark } from "@/components/marketing/Wordmark";
 import sealAsset from "@/assets/favicon-seal.png.asset.json";
-import { SecondBrainFeed } from "./SecondBrainFeed";
+import { VaultDiagramTour } from "@/components/vault/VaultDiagramTour";
 import { ChamberCircuit } from "./ChamberCircuit";
 import { LiveFrame } from "./LiveFrame";
 import { TourPlayer } from "./TourPlayer";
@@ -719,13 +719,13 @@ function PresentDeckContent() {
           </Reveal>
           <Reveal delay={240}>
             <p className={cn(LEDE, "mt-4 max-w-4xl text-[clamp(1rem,1.3vw,1.2rem)]")}>
-              Second Brain 2.0 joins live global agency data with protected national records,
-              organises them across ten Chambers, and keeps every figure current, explainable and
-              under government control.
+              Second Brain 2.0 joins live global agency data with protected national records inside
+              the government's own perimeter, organises them across ten Chambers, and keeps every
+              figure current, explainable and under sovereign control.
             </p>
           </Reveal>
-          <div className="mx-auto mt-4 max-w-[1000px]">
-            <SecondBrainFeed />
+          <div className="mx-auto mt-4 max-w-[1200px]">
+            <VaultDiagramTour />
           </div>
         </Step>
 

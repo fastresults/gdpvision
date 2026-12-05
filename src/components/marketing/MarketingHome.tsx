@@ -160,7 +160,7 @@ export function MarketingHome() {
   return (
     <MarketingShell>
       {/* HERO ------------------------------------------------------------- */}
-      <section id="top" className="border-b border-line-200 bg-surface">
+      <section id="top" className="border-b border-line-200 bg-canvas">
         <div className="mx-auto grid max-w-[1280px] items-center gap-10 px-5 py-12 sm:px-6 sm:py-16 md:grid-cols-[1.15fr_1fr] md:gap-16 md:px-10 md:py-16">
           <div className="min-w-0">
             <div className="font-mono text-[11px] uppercase tracking-[0.22em] text-ink-500">

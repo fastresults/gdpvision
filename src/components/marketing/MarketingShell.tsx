@@ -289,7 +289,7 @@ export function MarketingShell({ children, hideFooter = false }: MarketingShellP
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-40 border-b border-line-200 bg-paper-0/95 backdrop-blur supports-[backdrop-filter]:bg-paper-0/80">
+      <header className="sticky top-0 z-40 border-b border-line-200 bg-canvas/95 backdrop-blur supports-[backdrop-filter]:bg-canvas/80">
         <div className="relative flex items-center justify-between gap-6 px-4 py-2 md:px-6 md:py-3">
           <Link
             to="/"

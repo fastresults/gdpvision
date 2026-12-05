@@ -2504,3 +2504,24 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.015em;
 }
+
+@keyframes gdpv-jump-flash {
+  0% {
+    outline: 3px solid var(--gold-500);
+    outline-offset: -3px;
+  }
+  100% {
+    outline: 3px solid transparent;
+    outline-offset: -3px;
+  }
+}
+
+[data-jump-flash="true"] {
+  animation: gdpv-jump-flash 1.2s ease-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-jump-flash="true"] {
+    animation: none;
+  }
+}

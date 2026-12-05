@@ -1,11 +1,25 @@
-import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowUpRight, Play } from "lucide-react";
+import { Play } from "lucide-react";
 import { CHAMBERS } from "@/lib/chambers";
 import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
 import type { PresentTourRecord } from "@/lib/present-tours";
 import { cn } from "@/lib/utils";
+
+interface FeaturedTourTarget {
+  key: string;
+  label: string;
+  targetId: string;
+  registryKey?: string;
+}
+
+const FEATURED_TOUR_TARGETS: readonly FeaturedTourTarget[] = [
+  { key: "vault", label: "Sovereign Vault Tour", targetId: "vault-tour", registryKey: "present:vault" },
+  { key: "brain", label: "Second Brain 2.0 Tour", targetId: "antigua-brain", registryKey: "present:antigua-brain" },
+  { key: "master", label: "Antigua Master Walkthrough", targetId: "master-walkthrough", registryKey: "present-antigua:master" },
+  { key: "engine", label: "Data & Decision Flow", targetId: "engine" },
+  { key: "journeys", label: "By Chamber", targetId: "journeys" },
+];
 
 function formatDuration(sec: number | null | undefined): string {
   if (!sec || sec <= 0) return "";
@@ -16,6 +30,25 @@ function formatDuration(sec: number | null | undefined): string {
 
 function isTourReady(record: PresentTourRecord | undefined): record is PresentTourRecord {
   return Boolean(record && record.production_status === "ready" && record.video_url);
+}
+
+function jumpTo(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reducedMotion =
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  el.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+  if (typeof window !== "undefined") {
+    window.history.replaceState(null, "", `#${id}`);
+  }
+  if (!reducedMotion) {
+    el.removeAttribute("data-jump-flash");
+    void el.offsetWidth;
+    el.setAttribute("data-jump-flash", "true");
+    window.setTimeout(() => {
+      el.removeAttribute("data-jump-flash");
+    }, 1200);
+  }
 }
 
 export function PresentToursIndex() {
@@ -30,19 +63,14 @@ export function PresentToursIndex() {
     isTourReady(toursMap?.[`present:chamber-${c.index}`]),
   ).length;
 
-  const masterTour = toursMap?.["present-antigua:master"];
-  const masterReady = isTourReady(masterTour);
-  const brainTour = toursMap?.["present:antigua-brain"];
-  const brainReady = isTourReady(brainTour);
-  const vaultTour = toursMap?.["present:vault"];
-  const vaultReady = isTourReady(vaultTour);
-
-  const scrollToChamber = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+  const featuredTours = FEATURED_TOUR_TARGETS.flatMap((item) => {
+    if (!item.registryKey) {
+      return [{ ...item, durationSec: null as number | null }];
     }
-  };
+    const record = toursMap?.[item.registryKey];
+    if (!isTourReady(record)) return [];
+    return [{ ...item, durationSec: record.duration_sec ?? null }];
+  });
 
   return (
     <nav
@@ -69,54 +97,25 @@ export function PresentToursIndex() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {vaultReady ? (
-              <Link
-                to="/vault"
-                className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
-                <span>Sovereign Vault Tour</span>
-                {vaultTour.duration_sec ? (
-                  <span className="font-mono text-[11px] text-ink-500 tabular-nums">
-                    {formatDuration(vaultTour.duration_sec)}
-                  </span>
-                ) : null}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            ) : null}
-            {brainReady ? (
+            {featuredTours.map((item) => (
               <a
-                href="#antigua-brain"
+                key={item.key}
+                href={`#${item.targetId}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  scrollToChamber("antigua-brain");
+                  jumpTo(item.targetId);
                 }}
                 className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
               >
                 <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
-                <span>Second Brain 2.0 Tour</span>
-                {brainTour.duration_sec ? (
+                <span>{item.label}</span>
+                {item.durationSec ? (
                   <span className="font-mono text-[11px] text-ink-500 tabular-nums">
-                    {formatDuration(brainTour.duration_sec)}
+                    {formatDuration(item.durationSec)}
                   </span>
                 ) : null}
               </a>
-            ) : null}
-            {masterReady ? (
-              <Link
-                to="/present-antigua"
-                className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
-                <span>Antigua Master Walkthrough</span>
-                {masterTour.duration_sec ? (
-                  <span className="font-mono text-[11px] text-ink-500 tabular-nums">
-                    {formatDuration(masterTour.duration_sec)}
-                  </span>
-                ) : null}
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-              </Link>
-            ) : null}
+            ))}
           </div>
         </div>
 
@@ -138,7 +137,7 @@ export function PresentToursIndex() {
                     href={`#${targetId}`}
                     onClick={(e) => {
                       e.preventDefault();
-                      scrollToChamber(targetId);
+                      jumpTo(targetId);
                     }}
                     className="group flex h-full flex-col justify-between rounded-md border border-ink-950/20 bg-paper-0 px-3.5 py-3 transition-colors hover:border-ink-950"
                   >

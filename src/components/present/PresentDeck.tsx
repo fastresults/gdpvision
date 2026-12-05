@@ -99,7 +99,7 @@ function Step({ id, tone = "paper", children, className, contentClassName }: Ste
       ref={ref}
       data-step
       className={cn(
-        "prs-step relative flex min-h-dvh snap-start flex-col justify-center border-b border-line-200 px-6 py-20 md:px-16 lg:px-24",
+        "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-20 md:px-16 lg:px-24",
         tone === "tint" && "bg-paper-100/50",
         on && "is-on",
         className,
@@ -141,7 +141,7 @@ function DecisionEngineStep() {
       <div className="flex flex-wrap items-end justify-between gap-3 pr-6 md:pr-16 lg:pr-24">
         <div className="min-w-0">
           <Reveal>
-            <div className={MICRO}>07 · The decision engine</div>
+            <div className={MICRO}>09 · The decision engine</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-2 text-[clamp(1.8rem,3.4vw,3rem)]")}>
@@ -174,7 +174,7 @@ function ChamberJourneyStep() {
   return (
     <Step id="journeys" label="By Chamber" tone="tint">
       <Reveal>
-        <div className={MICRO}>08 · By Chamber</div>
+        <div className={MICRO}>10 · By Chamber</div>
       </Reveal>
       <Reveal delay={100}>
         <h2 className={cn(H2, "mt-4 text-[clamp(1.8rem,3.4vw,3rem)]")}>
@@ -421,7 +421,7 @@ function EgovStep() {
         )}
       >
         <div className={cn("prs-rise min-w-0 lg:pl-24 lg:pr-10", wide && "hidden")}>
-          <div className={MICRO}>10 · Digital government</div>
+          <div className={MICRO}>12 · Digital government</div>
           <h2 className={cn(H2, "mt-4")}>
             The Second Brain builds the nation's website, and keeps it current
           </h2>
@@ -539,7 +539,7 @@ function ChamberStep({ c }: { c: Chamber }) {
       ref={ref}
       data-step
       className={cn(
-        "prs-step relative flex min-h-dvh snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
+        "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
         on && "is-on",
       )}
     >
@@ -870,8 +870,56 @@ function PresentDeckContent() {
           <SovereignCorpusStep />
         </Step>
 
+        <Step id="vault-tour" label="Sovereign Vault tour" tone="tint">
+          <Reveal>
+            <div className={MICRO}>05 · Sovereign Vault tour</div>
+          </Reveal>
+          <Reveal delay={100}>
+            <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.4rem)]")}>
+              Your data never leaves home.
+            </h2>
+          </Reveal>
+          <Reveal delay={200}>
+            <p className={cn(LEDE, "mt-3 max-w-3xl text-[clamp(1rem,1.25vw,1.15rem)]")}>
+              A guided walkthrough of how public global records and private government data stay
+              separated inside a sovereign perimeter.
+            </p>
+          </Reveal>
+          <div className="mt-6 w-full">
+            <TourPlayer
+              cardKey="present:vault"
+              livePath="/vault"
+              title="Sovereign Vault Tour"
+            />
+          </div>
+        </Step>
+
         <Step id="antigua-brain" label="Antigua's Second Brain" className="lg:px-0">
           <AntiguaBrainStep />
+        </Step>
+
+        <Step id="master-walkthrough" label="Antigua Master Walkthrough" tone="tint">
+          <Reveal>
+            <div className={MICRO}>07 · Antigua Master Walkthrough</div>
+          </Reveal>
+          <Reveal delay={100}>
+            <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.4rem)]")}>
+              A minister's first walkthrough.
+            </h2>
+          </Reveal>
+          <Reveal delay={200}>
+            <p className={cn(LEDE, "mt-3 max-w-3xl text-[clamp(1rem,1.25vw,1.15rem)]")}>
+              Follow Antigua &amp; Barbuda end to end — from live global data to Cabinet decisions
+              and investment readiness.
+            </p>
+          </Reveal>
+          <div className="mt-6 w-full">
+            <TourPlayer
+              cardKey="present-antigua:master"
+              livePath="/present-antigua"
+              title="Antigua Master Walkthrough"
+            />
+          </div>
         </Step>
 
         {/* 04 Where: the regions the engine rolls out across */}
@@ -879,7 +927,7 @@ function PresentDeckContent() {
           <div className="grid items-start gap-12 lg:grid-cols-2">
             <div>
               <Reveal>
-                <div className={MICRO}>06 · Where it starts</div>
+                <div className={MICRO}>08 · Where it starts</div>
               </Reveal>
               <Reveal delay={100}>
                 <h2 className={cn(H2, "mt-5")}>Rolling out across the OECS and CARICOM.</h2>
@@ -910,7 +958,7 @@ function PresentDeckContent() {
         {/* 06 Chambers overview */}
         <Step id="chambers" label="The chambers">
           <Reveal>
-            <div className={MICRO}>09 · The chambers</div>
+            <div className={MICRO}>11 · The chambers</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5")}>Ten Chambers. One engine.</h2>
@@ -959,7 +1007,7 @@ function PresentDeckContent() {
         {/* Investment readiness */}
         <Step id="investment" label="Investment readiness">
           <Reveal>
-            <div className={MICRO}>11 · Foreign direct investment</div>
+            <div className={MICRO}>13 · Foreign direct investment</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5 max-w-5xl")}>
@@ -1000,7 +1048,7 @@ function PresentDeckContent() {
         {/* 17 Events overview */}
         <Step id="events" label="The GDP events" tone="tint">
           <Reveal>
-            <div className={MICRO}>12 · The GDP events</div>
+            <div className={MICRO}>14 · The GDP events</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5")}>Where each sector meets its investors.</h2>
@@ -1039,7 +1087,7 @@ function PresentDeckContent() {
         {/* 28 Conclusion */}
         <Step id="conclusion" label="How it fits together" tone="tint">
           <Reveal>
-            <div className={MICRO}>13 · How it fits together</div>
+            <div className={MICRO}>15 · How it fits together</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5 max-w-5xl")}>

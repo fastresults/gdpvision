@@ -55,7 +55,7 @@ export function AntiguaBrainStep() {
     >
       <div className={cn("lg:pl-24 lg:pr-10", wide && "hidden")}>
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
-          05 · Antigua &amp; Barbuda · the Second Brain
+          06 · Antigua &amp; Barbuda · the Second Brain
         </div>
         <h2 className="mt-3 font-display text-[clamp(1.9rem,3.2vw,3rem)] leading-[1.04] tracking-tight text-ink-950">
           Antigua &amp; Barbuda, live today.

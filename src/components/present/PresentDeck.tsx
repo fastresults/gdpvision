@@ -141,7 +141,7 @@ function DecisionEngineStep() {
       <div className="flex flex-wrap items-end justify-between gap-3 pr-6 md:pr-16 lg:pr-24">
         <div className="min-w-0">
           <Reveal>
-            <div className={MICRO}>05 · The decision engine</div>
+            <div className={MICRO}>07 · The decision engine</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-2 text-[clamp(1.8rem,3.4vw,3rem)]")}>
@@ -174,7 +174,7 @@ function ChamberJourneyStep() {
   return (
     <Step id="journeys" label="By Chamber" tone="tint">
       <Reveal>
-        <div className={MICRO}>06 · By Chamber</div>
+        <div className={MICRO}>08 · By Chamber</div>
       </Reveal>
       <Reveal delay={100}>
         <h2 className={cn(H2, "mt-4 text-[clamp(1.8rem,3.4vw,3rem)]")}>
@@ -421,7 +421,7 @@ function EgovStep() {
         )}
       >
         <div className={cn("prs-rise min-w-0 lg:pl-24 lg:pr-10", wide && "hidden")}>
-          <div className={MICRO}>08 · Digital government</div>
+          <div className={MICRO}>10 · Digital government</div>
           <h2 className={cn(H2, "mt-4")}>
             The Second Brain builds the nation's website, and keeps it current
           </h2>
@@ -844,39 +844,10 @@ function PresentDeckContent() {
           </div>
         </Step>
 
-        {/* 04 Where */}
-        <Step id="where" label="Where it starts">
-          <div className="grid items-start gap-12 lg:grid-cols-2">
-            <div>
-              <Reveal>
-                <div className={MICRO}>03 · Where it starts</div>
-              </Reveal>
-              <Reveal delay={100}>
-                <h2 className={cn(H2, "mt-5")}>Rolling out across the OECS and CARICOM.</h2>
-              </Reveal>
-              <Reveal delay={260}>
-                <p className={cn(LEDE, "mt-8")}>
-                  Piloted across the Caribbean with Antigua &amp; Barbuda as the live demonstration
-                  country.
-                </p>
-              </Reveal>
-              <Reveal delay={380}>
-                <p className={cn(LEDE, "mt-5")}>
-                  Every nation gets its own isolated, government-owned instance — ready to scale to
-                  emerging economies globally.
-                </p>
-              </Reveal>
-            </div>
-            <Reveal delay={240}>
-              <RolloutRegionsPanel />
-            </Reveal>
-          </div>
-        </Step>
-
-        {/* 05 Corpus: the Second Brain, fed */}
+        {/* 03 Corpus: the Second Brain, fed */}
         <Step id="corpus" label="The corpus" tone="tint">
           <Reveal>
-            <div className={MICRO}>04 · At the core · Second Brain 2.0</div>
+            <div className={MICRO}>03 · At the core · Second Brain 2.0</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-4 text-[clamp(2rem,4vw,3.6rem)]")}>
@@ -903,6 +874,35 @@ function PresentDeckContent() {
           <AntiguaBrainStep />
         </Step>
 
+        {/* 04 Where: the regions the engine rolls out across */}
+        <Step id="where" label="Where it starts">
+          <div className="grid items-start gap-12 lg:grid-cols-2">
+            <div>
+              <Reveal>
+                <div className={MICRO}>06 · Where it starts</div>
+              </Reveal>
+              <Reveal delay={100}>
+                <h2 className={cn(H2, "mt-5")}>Rolling out across the OECS and CARICOM.</h2>
+              </Reveal>
+              <Reveal delay={260}>
+                <p className={cn(LEDE, "mt-8")}>
+                  Piloted across the Caribbean with Antigua &amp; Barbuda as the live demonstration
+                  country.
+                </p>
+              </Reveal>
+              <Reveal delay={380}>
+                <p className={cn(LEDE, "mt-5")}>
+                  Every nation gets its own isolated, government-owned instance — ready to scale to
+                  emerging economies globally.
+                </p>
+              </Reveal>
+            </div>
+            <Reveal delay={240}>
+              <RolloutRegionsPanel />
+            </Reveal>
+          </div>
+        </Step>
+
         <DecisionEngineStep />
 
         <ChamberJourneyStep />
@@ -910,7 +910,7 @@ function PresentDeckContent() {
         {/* 06 Chambers overview */}
         <Step id="chambers" label="The chambers">
           <Reveal>
-            <div className={MICRO}>07 · The chambers</div>
+            <div className={MICRO}>09 · The chambers</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5")}>Ten Chambers. One engine.</h2>
@@ -959,7 +959,7 @@ function PresentDeckContent() {
         {/* Investment readiness */}
         <Step id="investment" label="Investment readiness">
           <Reveal>
-            <div className={MICRO}>08 · Foreign direct investment</div>
+            <div className={MICRO}>11 · Foreign direct investment</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5 max-w-5xl")}>
@@ -1000,7 +1000,7 @@ function PresentDeckContent() {
         {/* 17 Events overview */}
         <Step id="events" label="The GDP events" tone="tint">
           <Reveal>
-            <div className={MICRO}>09 · The GDP events</div>
+            <div className={MICRO}>12 · The GDP events</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5")}>Where each sector meets its investors.</h2>
@@ -1039,7 +1039,7 @@ function PresentDeckContent() {
         {/* 28 Conclusion */}
         <Step id="conclusion" label="How it fits together" tone="tint">
           <Reveal>
-            <div className={MICRO}>10 · How it fits together</div>
+            <div className={MICRO}>13 · How it fits together</div>
           </Reveal>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-5 max-w-5xl")}>

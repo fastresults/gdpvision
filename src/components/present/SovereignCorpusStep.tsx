@@ -195,7 +195,7 @@ export function SovereignCorpusStep({ on }: { on?: boolean }) {
     >
       <div className={cn("lg:pl-24 lg:pr-10", wide && "hidden")}>
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
-          05 · The sovereign corpus
+          04 · The sovereign corpus
         </div>
         <h2 className="mt-3 font-display text-[clamp(2rem,3.6vw,3.4rem)] leading-[1.02] tracking-tight text-ink-950">
           Global sources in. Sensitive data stays home.

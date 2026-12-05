@@ -152,6 +152,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouteScrollTop />
+      <SingleActiveVideo />
       <NavRuntime />
       <ViewAsBanner />
       <Toaster position="top-right" richColors closeButton />
@@ -182,5 +183,26 @@ function RouteScrollTop() {
     const el = document.getElementById("app-scroll-root");
     if (el) el.scrollTo({ top: 0, left: 0, behavior: "auto" });
   }, [pathname, hash]);
+  return null;
+}
+
+/**
+ * Global rule: only the most recently started video may play at a time.
+ * Capture-phase `play` catches non-bubbling media events across all routes and portals.
+ */
+function SingleActiveVideo() {
+  useEffect(() => {
+    const onPlay = (event: Event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLVideoElement)) return;
+      document.querySelectorAll("video").forEach((video) => {
+        if (video !== target && !video.paused) {
+          video.pause();
+        }
+      });
+    };
+    document.addEventListener("play", onPlay, true);
+    return () => document.removeEventListener("play", onPlay, true);
+  }, []);
   return null;
 }

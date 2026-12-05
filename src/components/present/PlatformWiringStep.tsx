@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CHAMBERS } from "@/lib/chambers";
 import { supabase } from "@/integrations/supabase/client";
+import { EnterpriseOrgDiagram } from "@/components/present/EnterpriseOrgDiagram";
 import {
   GDP_GROWTH_PATH_BULLETS,
   GOVERNANCE_SHIFT_BULLETS,
@@ -225,78 +226,6 @@ function Level3Schematic({
   );
 }
 
-function ExpandedEnterpriseMap({
-  techView,
-  onInspect,
-}: {
-  techView: boolean;
-  onInspect: (node: WiringNode) => void;
-}) {
-  const stages = getWiringNodes().filter((n) => n.level === 1);
-  return (
-    <div className="space-y-6">
-      {stages.map((stage) => {
-        const children = getWiringChildren(stage.id);
-        return (
-          <div
-            key={stage.id}
-            data-tour-anchor={`wiring-expanded-${stage.id}`}
-            className="rounded-sm border border-line-200 bg-paper-0 p-4 sm:p-5"
-          >
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line-100 pb-3">
-              <div>
-                <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-500">
-                  {stage.step} · {stage.title}
-                </span>
-                <p className="mt-0.5 text-[13px] text-ink-600">{stage.caption}</p>
-              </div>
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
-                {children.length} components
-              </span>
-            </div>
-            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-              {children.map((child) => (
-                <button
-                  key={child.id}
-                  type="button"
-                  onClick={() => onInspect(child)}
-                  className="card-choice flex flex-col justify-between p-3 text-left"
-                >
-                  <div>
-                    <div className="font-mono text-[10px] uppercase tracking-[0.16em] text-gold-500">
-                      {child.step}
-                    </div>
-                    <div className="mt-1 font-serif text-[15px] leading-snug text-ink-950">
-                      {child.title}
-                    </div>
-                    <ul className="mt-2 space-y-1 border-t border-line-100 pt-2 text-[11.5px] leading-snug text-ink-600">
-                      {child.parts.map((p) => (
-                        <li key={p.label} className="flex items-start gap-1.5">
-                          <span
-                            aria-hidden="true"
-                            className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-gold-500"
-                          />
-                          <span>
-                            {p.label}
-                            {techView && p.techName ? ` (${p.techName})` : ""}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="mt-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
-                    Inspect schematic →
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 export function PlatformWiringStep() {
   const ref = useRef<HTMLDivElement>(null);
   const [pulseActive, setPulseActive] = useState(false);
@@ -466,7 +395,7 @@ export function PlatformWiringStep() {
 
         {/* Body: Expanded map OR Level 1 / Level 2 / Level 3 */}
         {expanded ? (
-          <ExpandedEnterpriseMap techView={techView} onInspect={drillIntoNode} />
+          <EnterpriseOrgDiagram techView={techView} onInspect={drillIntoNode} />
         ) : activeDetail ? (
           <Level3Schematic node={activeDetail} techView={techView} onJump={drillIntoNode} />
         ) : activeStage ? (

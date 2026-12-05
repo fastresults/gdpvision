@@ -370,7 +370,7 @@ export function ChamberDecisionJourneys() {
             }
           }}
           aria-label={playing ? "Pause decision journey" : "Resume decision journey"}
-          className="hover-intent cjj relative mt-3 min-h-[430px] flex-1 cursor-pointer overflow-hidden border border-line-200 bg-paper-50"
+          className="card-surface-static hover-intent cjj relative mt-3 min-h-[430px] flex-1 cursor-pointer overflow-hidden rounded-lg"
         >
           <EvidencePlate
             journey={journey}

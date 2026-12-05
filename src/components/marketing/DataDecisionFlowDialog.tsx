@@ -183,10 +183,10 @@ export function DataDecisionFlowDialog() {
           />
         </div>
         <DialogPrimitive.Portal>
-          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-paper-0" />
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-canvas" />
           <DialogPrimitive.Content
             className={cn(
-              "fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-y-auto bg-paper-0 p-4 md:p-8",
+              "public-site fixed inset-0 z-50 flex h-dvh w-screen flex-col overflow-y-auto bg-canvas p-4 md:p-8",
               "lg:overflow-hidden",
               mode === "national" && "lg:pb-0",
             )}

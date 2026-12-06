@@ -728,6 +728,7 @@ export function PresentDeck() {
 function PresentDeckContent() {
   const [stepIndex, setStepIndex] = useState(0);
   const [stepCount, setStepCount] = useState(0);
+  const [coverTourWide, setCoverTourWide] = useState(false);
   // Where a smooth scroll is heading. Lets two quick arrow presses count as two
   // steps instead of one, since the observer only reports once the scroll lands.
   const targetRef = useRef<number | null>(null);
@@ -826,7 +827,7 @@ function PresentDeckContent() {
       <main className="snap-y snap-proximity">
         {/* 01 Cover */}
         <Step id="cover" label="Cover" className="pt-28">
-          <Reveal className="mb-12 flex justify-center">
+          <Reveal className={cn("mb-12 flex justify-center", coverTourWide && "hidden")}>
             <img
               src={sealAsset.url}
               alt="GDPVision seal: Instrument of State"
@@ -836,26 +837,48 @@ function PresentDeckContent() {
               decoding="async"
             />
           </Reveal>
-          <Reveal delay={120}>
-            <div className={MICRO}>Briefing · October 2026</div>
-          </Reveal>
-          <Reveal delay={220}>
-            <h1 className="mt-6 font-display text-[clamp(3.6rem,9vw,9rem)] leading-[0.95] tracking-[-0.02em] text-ink-950">
-              GDPVision
-            </h1>
-          </Reveal>
-          <Reveal delay={240}>
-            <p className="mt-4 font-display text-[clamp(1.5rem,2.6vw,2.4rem)] leading-tight text-ink-900">
-              The Economic Growth &amp; Development Engine.
-            </p>
-          </Reveal>
-          <Reveal delay={260}>
-            <p className={cn(LEDE, "mt-6 max-w-3xl text-[clamp(1.15rem,1.8vw,1.6rem)]")}>
-              Trusted national data, aligned to the world’s measuring bodies, turned into decisions,
-              growth and investment — under government control.
-            </p>
-          </Reveal>
-          <Reveal delay={400}>
+          <div className={cn(coverTourWide && "hidden")}>
+            <Reveal delay={120}>
+              <div className={MICRO}>Briefing · October 2026</div>
+            </Reveal>
+            <Reveal delay={220}>
+              <h1 className="mt-6 font-display text-[clamp(3.6rem,9vw,9rem)] leading-[0.95] tracking-[-0.02em] text-ink-950">
+                GDPVision
+              </h1>
+            </Reveal>
+            <Reveal delay={240}>
+              <p className="mt-4 font-display text-[clamp(1.5rem,2.6vw,2.4rem)] leading-tight text-ink-900">
+                The Economic Growth &amp; Development Engine.
+              </p>
+            </Reveal>
+            <Reveal delay={260}>
+              <p className={cn(LEDE, "mt-6 max-w-3xl text-[clamp(1.15rem,1.8vw,1.6rem)]")}>
+                Trusted national data, aligned to the world’s measuring bodies, turned into decisions,
+                growth and investment — under government control.
+              </p>
+            </Reveal>
+          </div>
+          <div
+            id="full-presentation-tour"
+            className={cn(
+              "mt-10 w-full min-w-0 transition-all duration-300",
+              coverTourWide ? "mx-auto max-w-[1400px]" : "max-w-[980px]",
+            )}
+          >
+            <div className={cn(MICRO, "mb-3 text-ink-500")}>
+              Start the guided tour · Whole presentation, start to finish
+            </div>
+            <TourPlayer
+              cardKey="present:full-presentation"
+              livePath="/present"
+              title="Whole Presentation Tour"
+              wide={coverTourWide}
+              onWide={() => setCoverTourWide(true)}
+              onNarrow={() => setCoverTourWide(false)}
+              onPlaybackChange={(isPlaying) => setCoverTourWide(isPlaying)}
+            />
+          </div>
+          <Reveal delay={400} className={cn(coverTourWide && "hidden")}>
             <div className={cn(MICRO, "mt-10 leading-7")}>
               Adam Anderson · OPEN Interactive · adam@madebyopen.com
               <br />

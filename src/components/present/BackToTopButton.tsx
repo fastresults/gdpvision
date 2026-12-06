@@ -35,11 +35,12 @@ export function BackToTopButton({ onBackToTop }: { onBackToTop: () => void }) {
       title="Back to top"
       style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
       className={cn(
-        "btn-secondary fixed right-4 z-50 h-10 w-10 rounded-full p-0 shadow-md transition-[border-color,box-shadow,transform] duration-200 hover:border-gold-500 hover:ring-2 hover:ring-gold-500/35 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold-500 md:right-6 md:h-11 md:w-11",
-        highlighted && "border-gold-500 ring-2 ring-gold-500/60 motion-safe:animate-pulse",
+        "btn-primary fixed right-4 z-50 h-11 rounded-full px-4 shadow-lg ring-1 ring-gold-500/50 transition-[box-shadow,transform] duration-200 hover:ring-2 hover:ring-gold-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold-500 md:right-6 md:h-12 md:px-5",
+        highlighted && "ring-2 ring-gold-500 motion-safe:animate-pulse",
       )}
     >
       <ArrowUp className="h-4 w-4 md:h-5 md:w-5" aria-hidden />
+      <span className="font-mono text-[11px] uppercase tracking-[0.16em]">Top</span>
     </button>
   );
 }

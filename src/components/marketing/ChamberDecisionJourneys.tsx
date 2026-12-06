@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { PlaybackStrip } from "./journeys/PlaybackStrip";
 import { cn } from "@/lib/utils";
+import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import { CHAMBER_NAMES } from "./dataDecisionScenarios";
 import { CHAMBER_JOURNEYS, JOURNEY_ACTS, type ChamberJourney } from "./chamberDecisionJourneys";
 import {
@@ -181,11 +182,17 @@ export function ChamberDecisionJourneys() {
     audio.addEventListener("error", handleError);
 
     if (playing) {
+      claimPlayback("chamber-decision-journeys", () => {
+        audioRef.current?.pause();
+        setNarrated(false);
+        setPlaying(false);
+      });
       audio.play().catch(() => {
         // Autoplay or audio error fallback
       });
     } else {
       audio.pause();
+      releasePlayback("chamber-decision-journeys");
     }
 
     return () => {
@@ -199,6 +206,7 @@ export function ChamberDecisionJourneys() {
   useEffect(() => {
     return () => {
       audioRef.current?.pause();
+      releasePlayback("chamber-decision-journeys");
     };
   }, []);
 

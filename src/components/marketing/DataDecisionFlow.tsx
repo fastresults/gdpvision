@@ -2,6 +2,7 @@ import { PanelRightClose, PanelRightOpen, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { cn } from "@/lib/utils";
+import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import { SCENARIOS, CHAMBER_NAMES, CHAMBER_PURPOSES } from "./dataDecisionScenarios";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FlowDiagramStage } from "./FlowDiagramStage";
@@ -577,11 +578,17 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
     audio.addEventListener("error", handleError);
 
     if (playing && !paused && filter === null) {
+      claimPlayback("data-decision-flow", () => {
+        audioRef.current?.pause();
+        setNarrated(false);
+        setPlaying(false);
+      });
       audio.play().catch(() => {
         // Autoplay or audio error fallback
       });
     } else {
       audio.pause();
+      releasePlayback("data-decision-flow");
     }
 
     return () => {
@@ -595,6 +602,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
   useEffect(() => {
     return () => {
       audioRef.current?.pause();
+      releasePlayback("data-decision-flow");
     };
   }, []);
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PlaybackStrip } from "@/components/marketing/journeys/PlaybackStrip";
+import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import {
   SovereignVaultDiagram,
   type VaultTourStepId,
@@ -129,6 +130,12 @@ export function VaultDiagramTour() {
       return;
     }
 
+    claimPlayback("vault-diagram-tour", () => {
+      clearAudioAndTimer();
+      setPlaying(false);
+      setNarrated(false);
+      setActive(false);
+    });
     const audio = audioRef.current ?? new Audio();
     audioRef.current = audio;
     audio.src = step.audioUrl;
@@ -152,6 +159,7 @@ export function VaultDiagramTour() {
 
   const handleStop = () => {
     clearAudioAndTimer();
+    releasePlayback("vault-diagram-tour");
     setPlaying(false);
     setNarrated(false);
     setActive(false);

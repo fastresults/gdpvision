@@ -17,6 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ViewAsBanner } from "../lib/impersonation";
 import { NavRuntime } from "@/components/nav/NavControls";
 import { Toaster } from "@/components/ui/sonner";
+import { installMediaPlayGuard } from "@/lib/media/now-playing";
 
 function NotFoundComponent() {
   return (
@@ -152,7 +153,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <RouteScrollTop />
-      <SingleActiveVideo />
+      <SingleActiveMedia />
       <NavRuntime />
       <ViewAsBanner />
       <Toaster position="top-right" richColors closeButton />
@@ -187,22 +188,12 @@ function RouteScrollTop() {
 }
 
 /**
- * Global rule: only the most recently started video may play at a time.
- * Capture-phase `play` catches non-bubbling media events across all routes and portals.
+ * Global rule: only one sound-producing video, tour or narration may play at a time.
+ * Coordinates DOM <audio>/<video> elements and programmatic `new Audio()` players.
  */
-function SingleActiveVideo() {
+function SingleActiveMedia() {
   useEffect(() => {
-    const onPlay = (event: Event) => {
-      const target = event.target;
-      if (!(target instanceof HTMLVideoElement)) return;
-      document.querySelectorAll("video").forEach((video) => {
-        if (video !== target && !video.paused) {
-          video.pause();
-        }
-      });
-    };
-    document.addEventListener("play", onPlay, true);
-    return () => document.removeEventListener("play", onPlay, true);
+    return installMediaPlayGuard();
   }, []);
   return null;
 }

@@ -7,23 +7,6 @@ import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
 import type { PresentTourRecord } from "@/lib/present-tours";
 import { cn } from "@/lib/utils";
 
-interface FeaturedTourTarget {
-  key: string;
-  label: string;
-  targetId: string;
-  registryKey?: string;
-}
-
-const FEATURED_TOUR_TARGETS: readonly FeaturedTourTarget[] = [
-  { key: "platform-wiring", label: "Full Enterprise Map", targetId: "platform-wiring", registryKey: "present:platform-wiring" },
-  { key: "vault", label: "Sovereign Vault Tour", targetId: "vault-tour", registryKey: "present:vault" },
-  { key: "brain", label: "Second Brain 2.0 Tour", targetId: "antigua-brain", registryKey: "present:antigua-brain" },
-  { key: "master", label: "Antigua Master Walkthrough", targetId: "master-walkthrough", registryKey: "present-antigua:master" },
-  { key: "engine", label: "Data & Decision Flow", targetId: "engine" },
-  { key: "journeys", label: "By Chamber", targetId: "journeys" },
-  { key: "minister-desk", label: "Minister's Desk", targetId: "minister-desk", registryKey: "present:minister-desk" },
-];
-
 function formatDuration(sec: number | null | undefined): string {
   if (!sec || sec <= 0) return "";
   const m = Math.floor(sec / 60);
@@ -69,15 +52,6 @@ export function PresentToursIndex() {
     isTourReady(toursMap?.[`present:chamber-${c.index}`]),
   ).length;
 
-  const featuredTours = FEATURED_TOUR_TARGETS.flatMap((item) => {
-    if (!item.registryKey) {
-      return [{ ...item, durationSec: null as number | null }];
-    }
-    const record = toursMap?.[item.registryKey];
-    if (!isTourReady(record)) return [];
-    return [{ ...item, durationSec: record.duration_sec ?? null }];
-  });
-
   return (
     <nav
       id="tours-index"
@@ -100,29 +74,6 @@ export function PresentToursIndex() {
                 ({readyChamberCount} of {CHAMBERS.length} ready)
               </span>
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {featuredTours.map((item) => (
-              <a
-                key={item.key}
-                href={`#${item.targetId}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  markSelected(item.key);
-                  jumpTo(item.targetId);
-                }}
-                className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
-              >
-                <VideoPlayIcon className="h-3.5 w-3.5" pulsing={!selectedKeys[item.key]} />
-                <span>{item.label}</span>
-                {item.durationSec ? (
-                  <span className="font-mono text-[11px] text-ink-500 tabular-nums">
-                    {formatDuration(item.durationSec)}
-                  </span>
-                ) : null}
-              </a>
-            ))}
           </div>
         </div>
 
@@ -163,7 +114,10 @@ export function PresentToursIndex() {
                           {chamber.index}
                         </span>
                         <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-950">
-                          <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
+                          <VideoPlayIcon
+                            className="h-2.5 w-2.5"
+                            pulsing={!selectedKeys[targetId]}
+                          />
                           Ready
                         </span>
                       </div>
@@ -176,7 +130,9 @@ export function PresentToursIndex() {
                     </div>
                     <div className="mt-4 flex items-center justify-between gap-2 border-t border-line-100 pt-3">
                       <span className="font-mono text-[10px] text-ink-500 tabular-nums">
-                        {[duration, chapters > 0 ? `${chapters} ch` : ""].filter(Boolean).join(" · ")}
+                        {[duration, chapters > 0 ? `${chapters} ch` : ""]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper-0">
                         <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
@@ -213,9 +169,7 @@ export function PresentToursIndex() {
                     <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
                       {shortTitle}
                     </div>
-                    <p className="mt-2 text-[15px] leading-snug text-ink-600">
-                      {chamber.promise}
-                    </p>
+                    <p className="mt-2 text-[15px] leading-snug text-ink-600">{chamber.promise}</p>
                   </div>
                   <div className="mt-4 border-t border-line-100 pt-3 font-mono text-[10px] text-ink-500/70">
                     Not yet produced

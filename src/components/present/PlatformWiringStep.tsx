@@ -231,7 +231,7 @@ export function PlatformWiringStep() {
   const [pulseActive, setPulseActive] = useState(false);
   const [path, setPath] = useState<string[]>([]);
   const [customNode, setCustomNode] = useState<WiringNode | null>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [techView, setTechView] = useState(false);
 

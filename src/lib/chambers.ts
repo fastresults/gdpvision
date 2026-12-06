@@ -38,6 +38,11 @@ export interface Chamber {
    * Principal reads while scrolling; `purpose` remains the explanation.
    */
   outcome: string;
+  /**
+   * Plain-language 15–20 word statement of what this Chamber does for
+   * government, used as the bold headline on the Guided Tours Index cards.
+   */
+  promise: string;
   purpose: string;
   bullets: string[];
 }
@@ -50,6 +55,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch01.url,
     screenshot: screen01.url,
     outcome: "Put trusted data behind every economic decision.",
+    promise: "Brings every official economic figure into one trusted national record, so Cabinet decides from facts, not competing numbers.",
     purpose: "Bring national and sector data into one sourced record so Cabinet can assess the economy and direct resources with confidence.",
     bullets: [
       "Compare trends, sources and data strength before setting priorities.",
@@ -63,6 +69,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch02.url,
     screenshot: screen02.url,
     outcome: "Give every minister a clear role in growth.",
+    promise: "Shows every ministry exactly how its work grows the economy, then tracks whether it delivers on that contribution.",
     purpose: "Connect each ministry’s responsibilities to economic priorities, sector dependencies and delivery measures so government can coordinate action.",
     bullets: [
       "Identify where ministry decisions influence growth and other portfolios.",
@@ -76,6 +83,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch03.url,
     screenshot: screen03.url,
     outcome: "Understand the trade-offs before committing public resources.",
+    promise: "Tests a policy’s cost, winners and trade-offs on the national economy before government commits a single public dollar.",
     purpose: "Compare policy choices and their modelled economic effects so Cabinet can choose a course with its trade-offs, uncertainty and assumptions visible.",
     bullets: [
       "Test projected GDP growth, sector effects and citizenship-investment revenue exposure.",
@@ -89,6 +97,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch04.url,
     screenshot: screen04.url,
     outcome: "Build investment alternatives to vulnerable national revenue.",
+    promise: "Builds credible, evidence-backed investment opportunities that reduce dependence on fragile revenue and prepare investors to commit.",
     purpose: "Assess exposed income and prepare investment propositions that support a more resilient economy, with practical barriers identified before commitments are made.",
     bullets: [
       "Estimate revenue gaps and the time available to respond.",
@@ -102,6 +111,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch05.url,
     screenshot: screen05.url,
     outcome: "Protect national confidence with a credible public position.",
+    promise: "Spots threats to public and investor confidence early and prepares a credible, consistent national response the same day.",
     purpose: "Turn emerging developments into data-backed briefings so government can respond clearly when uncertainty threatens investment, confidence or growth.",
     bullets: [
       "Assemble relevant events, sources and prior government knowledge.",
@@ -115,6 +125,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch06.url,
     screenshot: screen06.url,
     outcome: "Make every Cabinet decision an accountable commitment.",
+    promise: "Turns every Cabinet decision into a named owner, a deadline and a visible delivery record the country can trust.",
     purpose: "Connect the decision to its owner, conditions and delivery record so ministers can track progress and intervene where action stalls.",
     bullets: [
       "Compare options and record decisions, responsibilities and conditions.",
@@ -128,6 +139,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch07.url,
     screenshot: screen07.url,
     outcome: "Anticipate concerns before putting policy into practice.",
+    promise: "Tests how citizens, businesses and investors will react to a policy before it is announced or put into practice.",
     purpose: "Explore how different audiences may respond and what leadership requires, helping government refine proposals before committing to implementation.",
     bullets: [
       "Run data-backed simulations for citizens, diaspora and investors.",
@@ -141,6 +153,7 @@ export const CHAMBERS: Chamber[] = [
     image: ch08.url,
     screenshot: screen08.url,
     outcome: "Turn public promises into measurable government delivery.",
+    promise: "Converts manifesto and budget promises into measurable targets, tracking delivery so government can prove what it achieved.",
     purpose: "Translate the mandate into ministry-owned commitments so government can review progress, explain changes and demonstrate what has been delivered.",
     bullets: [
       "Give each pledge clear deliverables, measures, owners and review dates.",
@@ -153,6 +166,7 @@ export const CHAMBERS: Chamber[] = [
     accentVar: "--chamber-09",
     screenshot: screen09.url,
     outcome: "Define better public services on government’s terms.",
+    promise: "Designs faster, simpler public services on government’s own terms, ready to build into the national e-government system.",
     purpose: "Turn national needs and verified government information into a clear digital-service blueprint, giving government control over scope, data and approval.",
     bullets: [
       "Specify services, audiences, institutions and governance using cited requirements.",
@@ -165,6 +179,7 @@ export const CHAMBERS: Chamber[] = [
     accentVar: "--chamber-10",
     screenshot: screen10.url,
     outcome: "Focus national effort on sectors with growth potential.",
+    promise: "Identifies the sectors with real growth potential and directs national effort, investment and delivery where it counts most.",
     purpose: "Use national data to select priorities and build accountable sector plans, connecting economic ambition to practical action and Cabinet oversight.",
     bullets: [
       "Compare sector opportunities while preserving the Head of Government’s choice.",

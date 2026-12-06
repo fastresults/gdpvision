@@ -147,24 +147,34 @@ export function PresentToursIndex() {
                       markSelected(targetId);
                       jumpTo(targetId);
                     }}
-                    className="group flex h-full flex-col justify-between rounded-md border border-ink-950/20 bg-paper-0 px-3.5 py-3 transition-colors hover:border-ink-950"
+                    className="group flex h-full flex-col justify-between rounded-md border border-ink-950/20 bg-paper-0 px-4 py-4 transition-colors hover:border-ink-950"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span
-                        className="font-mono text-xs font-medium tabular-nums"
-                        style={{ color: `var(${chamber.accentVar})` }}
-                      >
-                        {chamber.index}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-950">
-                        <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
-                        Ready
-                      </span>
+                    <div>
+                      <div
+                        className="h-[3px] w-10 rounded-full"
+                        style={{ backgroundColor: `var(${chamber.accentVar})` }}
+                        aria-hidden
+                      />
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <span
+                          className="font-mono text-xs font-semibold tabular-nums"
+                          style={{ color: `var(${chamber.accentVar})` }}
+                        >
+                          {chamber.index}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-950">
+                          <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
+                          Ready
+                        </span>
+                      </div>
+                      <div className="mt-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-600 group-hover:text-ink-950">
+                        {shortTitle}
+                      </div>
+                      <p className="mt-2 text-[15px] font-semibold leading-snug text-ink-950">
+                        {chamber.promise}
+                      </p>
                     </div>
-                    <div className="mt-2 text-sm font-medium leading-snug text-ink-950 group-hover:underline">
-                      {shortTitle}
-                    </div>
-                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <div className="mt-4 flex items-center justify-between gap-2 border-t border-line-100 pt-3">
                       <span className="font-mono text-[10px] text-ink-500 tabular-nums">
                         {[duration, chapters > 0 ? `${chapters} ch` : ""].filter(Boolean).join(" · ")}
                       </span>
@@ -183,19 +193,33 @@ export function PresentToursIndex() {
                 <div
                   aria-disabled="true"
                   className={cn(
-                    "flex h-full flex-col justify-between rounded-md border border-line-200 bg-paper-0/40 px-3.5 py-3 text-ink-500",
+                    "flex h-full flex-col justify-between rounded-md border border-line-200 bg-paper-0/40 px-4 py-4 text-ink-500",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs tabular-nums text-ink-500">
-                      {chamber.index}
-                    </span>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
-                      {inProgress ? "In progress" : "Upcoming"}
-                    </span>
+                  <div>
+                    <div
+                      className="h-[3px] w-10 rounded-full opacity-40"
+                      style={{ backgroundColor: `var(${chamber.accentVar})` }}
+                      aria-hidden
+                    />
+                    <div className="mt-2.5 flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs tabular-nums text-ink-500">
+                        {chamber.index}
+                      </span>
+                      <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">
+                        {inProgress ? "In progress" : "Upcoming"}
+                      </span>
+                    </div>
+                    <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
+                      {shortTitle}
+                    </div>
+                    <p className="mt-2 text-[15px] font-semibold leading-snug text-ink-600">
+                      {chamber.promise}
+                    </p>
                   </div>
-                  <div className="mt-2 text-sm leading-snug text-ink-500">{shortTitle}</div>
-                  <div className="mt-2 font-mono text-[10px] text-ink-500/70">Not yet produced</div>
+                  <div className="mt-4 border-t border-line-100 pt-3 font-mono text-[10px] text-ink-500/70">
+                    Not yet produced
+                  </div>
                 </div>
               </li>
             );

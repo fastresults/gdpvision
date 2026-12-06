@@ -1,5 +1,11 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+## Enterprise map tour v2
+- [x] Research saved records and public national context; gate a detailed, truthful Puck script.
+- [x] Add fine-grained map anchors; capture readable, measured connections and portfolio details.
+- [ ] Voice, word-align, inspect every transition, and render the replacement tour.
+- [ ] Register only the enterprise-map replacement and verify real playback and chapter seeking.
+
 ## Public-page brand update
 - [x] Apply the shared light-grey public canvas and white surfaces without altering private workspaces, tours, or embedded websites.
 - [x] Align the Decision Brief, public cards, events, and account screens with ink typography and restrained gold accents.

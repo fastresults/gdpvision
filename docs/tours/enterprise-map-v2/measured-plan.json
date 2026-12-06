@@ -1,0 +1,570 @@
+{
+  "frames_dir": "production/frames",
+  "audio_dir": "production/audio",
+  "segments": [
+    {
+      "id": "moment",
+      "img": "moment.png",
+      "audio": "moment.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 0.0,
+          "anchor": "wiring-node-national-data",
+          "rect": [
+            561.88,
+            103.92,
+            227.48,
+            76.33
+          ],
+          "zoom": 1,
+          "phrase": "A stronger tourism economy",
+          "matchScore": 1.0
+        },
+        {
+          "at": 39.34,
+          "spokenAt": 39.46,
+          "anchor": "wiring-node-brain",
+          "rect": [
+            829.03,
+            224.41,
+            261.91,
+            88.3
+          ],
+          "zoom": 1,
+          "phrase": "the Second Brain",
+          "matchScore": 1.0
+        },
+        {
+          "at": 44.22,
+          "spokenAt": 44.34,
+          "anchor": "wiring-node-desk",
+          "rect": [
+            844,
+            783.41,
+            231.97,
+            76.33
+          ],
+          "zoom": 1,
+          "phrase": "and delivery",
+          "matchScore": 0.8
+        }
+      ],
+      "chapter": {
+        "title": "The national challenge",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    },
+    {
+      "id": "evidence",
+      "img": "evidence.png",
+      "audio": "evidence.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 0.0,
+          "anchor": "wiring-node-national-data",
+          "rect": [
+            322.48,
+            123.72,
+            364.28,
+            122.22
+          ],
+          "zoom": 1.12,
+          "phrase": "National data",
+          "matchScore": 1.0
+        },
+        {
+          "at": 12.2,
+          "spokenAt": 12.32,
+          "anchor": "wiring-node-local-data",
+          "rect": [
+            1151.72,
+            123.72,
+            371.47,
+            122.22
+          ],
+          "zoom": 1.12,
+          "phrase": "Local government data",
+          "matchScore": 1.0
+        },
+        {
+          "at": 27.5,
+          "spokenAt": 27.62,
+          "anchor": "wiring-node-brain",
+          "rect": [
+            750.28,
+            316.66,
+            419.41,
+            141.39
+          ],
+          "zoom": 1.12,
+          "phrase": "gives these records",
+          "matchScore": 1.0
+        },
+        {
+          "at": 35.04,
+          "spokenAt": 35.16,
+          "anchor": "wiring-firewall",
+          "rect": [
+            724.23,
+            98.86,
+            826.25,
+            382.87
+          ],
+          "zoom": 1.12,
+          "phrase": "sovereign firewall",
+          "matchScore": 1.0
+        }
+      ],
+      "chapter": {
+        "title": "Evidence and sovereign control",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    },
+    {
+      "id": "chambers",
+      "img": "chambers.png",
+      "audio": "chambers.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 5.34,
+          "anchor": "wiring-item-chamber-01",
+          "rect": [
+            732.53,
+            240.5,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "National Data Ledger",
+          "matchScore": 1.0
+        },
+        {
+          "at": 5.22,
+          "spokenAt": 5.34,
+          "anchor": "wiring-item-chamber-01",
+          "rect": [
+            732.53,
+            240.5,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "National Data Ledger",
+          "matchScore": 1.0
+        },
+        {
+          "at": 7.88,
+          "spokenAt": 8.0,
+          "anchor": "wiring-item-chamber-02",
+          "rect": [
+            732.53,
+            269.69,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Ministry Growth and Delivery",
+          "matchScore": 1.0
+        },
+        {
+          "at": 11.62,
+          "spokenAt": 11.74,
+          "anchor": "wiring-item-chamber-03",
+          "rect": [
+            732.53,
+            298.88,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Policy Scenario Engine",
+          "matchScore": 0.9777777777777777
+        },
+        {
+          "at": 18.02,
+          "spokenAt": 18.14,
+          "anchor": "wiring-item-chamber-04",
+          "rect": [
+            732.53,
+            328.06,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Investment and Resilience Studio",
+          "matchScore": 0.9523809523809523
+        },
+        {
+          "at": 21.02,
+          "spokenAt": 21.14,
+          "anchor": "wiring-item-chamber-05",
+          "rect": [
+            732.53,
+            357.25,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "National Confidence and Communications",
+          "matchScore": 1.0
+        },
+        {
+          "at": 24.9,
+          "spokenAt": 25.02,
+          "anchor": "wiring-item-chamber-06",
+          "rect": [
+            732.53,
+            386.44,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Cabinet Decisions and Delivery",
+          "matchScore": 1.0
+        },
+        {
+          "at": 28.3,
+          "spokenAt": 28.419999999999998,
+          "anchor": "wiring-item-chamber-07",
+          "rect": [
+            732.53,
+            415.62,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Policy and Leadership Persona Lab",
+          "matchScore": 1.0
+        },
+        {
+          "at": 32.28,
+          "spokenAt": 32.4,
+          "anchor": "wiring-item-chamber-08",
+          "rect": [
+            732.53,
+            444.81,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Mandate Delivery and Accountability",
+          "matchScore": 1.0
+        },
+        {
+          "at": 35.54,
+          "spokenAt": 35.66,
+          "anchor": "wiring-item-chamber-09",
+          "rect": [
+            732.53,
+            474,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Digital Government Planning Studio",
+          "matchScore": 1.0
+        },
+        {
+          "at": 39.36,
+          "spokenAt": 39.48,
+          "anchor": "wiring-item-chamber-10",
+          "rect": [
+            732.53,
+            503.19,
+            445.33,
+            25.19
+          ],
+          "zoom": 1.12,
+          "phrase": "Sector Growth and Delivery Studio",
+          "matchScore": 1.0
+        }
+      ],
+      "chapter": {
+        "title": "The connected decision workspaces",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    },
+    {
+      "id": "desk",
+      "img": "desk.png",
+      "audio": "desk.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 1.82,
+          "anchor": "wiring-node-desk",
+          "rect": [
+            844,
+            783.41,
+            231.97,
+            76.33
+          ],
+          "zoom": 1,
+          "phrase": "Minister's Desk",
+          "matchScore": 1.0
+        },
+        {
+          "at": 27.96,
+          "spokenAt": 28.08,
+          "anchor": "wiring-node-egov",
+          "rect": [
+            546.91,
+            347.88,
+            242.45,
+            266.39
+          ],
+          "zoom": 1,
+          "phrase": "e-government",
+          "matchScore": 0.9523809523809523
+        },
+        {
+          "at": 32.44,
+          "spokenAt": 32.56,
+          "anchor": "wiring-edge-egov-desk",
+          "rect": [
+            677.66,
+            611.67,
+            168.97,
+            212.85
+          ],
+          "zoom": 1,
+          "phrase": "results back",
+          "matchScore": 1.0
+        }
+      ],
+      "chapter": {
+        "title": "From Cabinet to each ministry",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    },
+    {
+      "id": "services",
+      "img": "services.png",
+      "audio": "services.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 5.26,
+          "anchor": "wiring-portfolio-fan",
+          "rect": [
+            110,
+            200,
+            1700,
+            531.62
+          ],
+          "zoom": 1,
+          "phrase": "Finance OS",
+          "matchScore": 1.0
+        },
+        {
+          "at": 5.14,
+          "spokenAt": 5.26,
+          "anchor": "wiring-portfolio-finance",
+          "rect": [
+            799,
+            295.12,
+            322,
+            201.75
+          ],
+          "zoom": 1,
+          "phrase": "Finance OS",
+          "matchScore": 1.0
+        },
+        {
+          "at": 12.5,
+          "spokenAt": 13.5,
+          "anchor": "wiring-portfolio-fan",
+          "rect": [
+            110,
+            200,
+            1700,
+            531.62
+          ],
+          "zoom": 1,
+          "phrase": "Instead of asking citizens",
+          "matchScore": 1.0
+        }
+      ],
+      "chapter": {
+        "title": "Ministry OS and citizen services",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    },
+    {
+      "id": "investment",
+      "img": "investment.png",
+      "audio": "investment.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 10.64,
+          "anchor": "wiring-fdi-pipeline",
+          "rect": [
+            1264.98,
+            244.12,
+            355.86,
+            40
+          ],
+          "zoom": 1.12,
+          "phrase": "verified brief",
+          "matchScore": 1.0
+        },
+        {
+          "at": 10.52,
+          "spokenAt": 10.64,
+          "anchor": "wiring-fdi-pipeline",
+          "rect": [
+            1264.98,
+            244.12,
+            355.86,
+            40
+          ],
+          "zoom": 1.12,
+          "phrase": "verified brief",
+          "matchScore": 1.0
+        },
+        {
+          "at": 26.9,
+          "spokenAt": 27.02,
+          "anchor": "wiring-tier-national",
+          "rect": [
+            1271.98,
+            295.12,
+            341.86,
+            77.38
+          ],
+          "zoom": 1.12,
+          "phrase": "National",
+          "matchScore": 1.0
+        },
+        {
+          "at": 29.18,
+          "spokenAt": 29.3,
+          "anchor": "wiring-tier-regional",
+          "rect": [
+            1271.98,
+            389.25,
+            341.86,
+            230.56
+          ],
+          "zoom": 1.12,
+          "phrase": "Regional",
+          "matchScore": 1.0
+        },
+        {
+          "at": 33.38,
+          "spokenAt": 33.5,
+          "anchor": "wiring-tier-global",
+          "rect": [
+            1271.98,
+            636.56,
+            341.86,
+            77.38
+          ],
+          "zoom": 1.12,
+          "phrase": "Global",
+          "matchScore": 1.0
+        }
+      ],
+      "chapter": {
+        "title": "Activation and the investment pathway",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    },
+    {
+      "id": "result",
+      "img": "result.png",
+      "audio": "result.wav",
+      "beats": [
+        {
+          "at": 0,
+          "spokenAt": 3.08,
+          "anchor": "wiring-node-desk",
+          "rect": [
+            844,
+            783.41,
+            231.97,
+            76.33
+          ],
+          "zoom": 1,
+          "phrase": "Cabinet can compare",
+          "matchScore": 1.0
+        },
+        {
+          "at": 2.96,
+          "spokenAt": 3.08,
+          "anchor": "wiring-node-desk",
+          "rect": [
+            844,
+            783.41,
+            231.97,
+            76.33
+          ],
+          "zoom": 1,
+          "phrase": "Cabinet can compare",
+          "matchScore": 1.0
+        },
+        {
+          "at": 13.26,
+          "spokenAt": 13.38,
+          "anchor": "wiring-node-comms",
+          "rect": [
+            832.78,
+            894.16,
+            254.42,
+            82.31
+          ],
+          "zoom": 1,
+          "phrase": "communications team",
+          "matchScore": 1.0
+        },
+        {
+          "at": 21.86,
+          "spokenAt": 21.98,
+          "anchor": "wiring-edge-comms-brain",
+          "rect": [
+            596.78,
+            255.14,
+            238.63,
+            682.8
+          ],
+          "zoom": 1,
+          "phrase": "back to the second brain",
+          "matchScore": 1.0
+        },
+        {
+          "at": 30.24,
+          "spokenAt": 30.36,
+          "anchor": "wiring-map-canvas",
+          "rect": [
+            510,
+            70,
+            900,
+            932.92
+          ],
+          "zoom": 1,
+          "phrase": "whole system",
+          "matchScore": 1.0
+        }
+      ],
+      "chapter": {
+        "title": "The decision, the return loop, the result",
+        "press": "Follow the connected map",
+        "result": "Evidence, decisions and delivery remain connected."
+      }
+    }
+  ],
+  "poster_segment": "moment",
+  "out_video": "enterprise-map-v2.mp4",
+  "out_poster": "enterprise-map-v2.jpg",
+  "out_chapters": "chapters.json"
+}

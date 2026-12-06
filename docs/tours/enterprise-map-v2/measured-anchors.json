@@ -1,0 +1,235 @@
+{
+  "moment": {
+    "anchors": {
+      "wiring-node-national-data": [
+        561.88,
+        103.92,
+        227.48,
+        76.33
+      ],
+      "wiring-node-brain": [
+        829.03,
+        224.41,
+        261.91,
+        88.3
+      ],
+      "wiring-node-chambers": [
+        807.33,
+        347.88,
+        299.33,
+        395.11
+      ],
+      "wiring-node-desk": [
+        844,
+        783.41,
+        231.97,
+        76.33
+      ]
+    },
+    "img": "moment.png"
+  },
+  "evidence": {
+    "anchors": {
+      "wiring-node-national-data": [
+        322.48,
+        123.72,
+        364.28,
+        122.22
+      ],
+      "wiring-node-local-data": [
+        1151.72,
+        123.72,
+        371.47,
+        122.22
+      ],
+      "wiring-node-brain": [
+        750.28,
+        316.66,
+        419.41,
+        141.39
+      ],
+      "wiring-firewall": [
+        724.23,
+        98.86,
+        826.25,
+        382.87
+      ]
+    },
+    "img": "evidence.png"
+  },
+  "chambers": {
+    "anchors": {
+      "wiring-item-chamber-01": [
+        732.53,
+        240.5,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-02": [
+        732.53,
+        269.69,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-03": [
+        732.53,
+        298.88,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-04": [
+        732.53,
+        328.06,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-05": [
+        732.53,
+        357.25,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-06": [
+        732.53,
+        386.44,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-07": [
+        732.53,
+        415.62,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-08": [
+        732.53,
+        444.81,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-09": [
+        732.53,
+        474,
+        445.33,
+        25.19
+      ],
+      "wiring-item-chamber-10": [
+        732.53,
+        503.19,
+        445.33,
+        25.19
+      ]
+    },
+    "img": "chambers.png"
+  },
+  "desk": {
+    "anchors": {
+      "wiring-node-desk": [
+        844,
+        783.41,
+        231.97,
+        76.33
+      ],
+      "wiring-node-egov": [
+        546.91,
+        347.88,
+        242.45,
+        266.39
+      ],
+      "wiring-edge-egov-desk": [
+        677.66,
+        611.67,
+        168.97,
+        212.85
+      ]
+    },
+    "img": "desk.png"
+  },
+  "services": {
+    "anchors": {
+      "wiring-portfolio-finance": [
+        799,
+        295.12,
+        322,
+        201.75
+      ],
+      "wiring-portfolio-tourism": [
+        1467,
+        508.88,
+        322,
+        201.75
+      ],
+      "wiring-portfolio-works": [
+        131,
+        508.88,
+        322,
+        201.75
+      ],
+      "wiring-portfolio-fan": [
+        110,
+        200,
+        1700,
+        531.62
+      ]
+    },
+    "img": "services.png"
+  },
+  "investment": {
+    "anchors": {
+      "wiring-fdi-pipeline": [
+        1264.98,
+        244.12,
+        355.86,
+        40
+      ],
+      "wiring-tier-national": [
+        1271.98,
+        295.12,
+        341.86,
+        77.38
+      ],
+      "wiring-tier-regional": [
+        1271.98,
+        389.25,
+        341.86,
+        230.56
+      ],
+      "wiring-tier-global": [
+        1271.98,
+        636.56,
+        341.86,
+        77.38
+      ]
+    },
+    "img": "investment.png"
+  },
+  "result": {
+    "anchors": {
+      "wiring-node-comms": [
+        832.78,
+        894.16,
+        254.42,
+        82.31
+      ],
+      "wiring-edge-comms-brain": [
+        596.78,
+        255.14,
+        238.63,
+        682.8
+      ],
+      "wiring-node-desk": [
+        844,
+        783.41,
+        231.97,
+        76.33
+      ],
+      "wiring-map-canvas": [
+        510,
+        70,
+        900,
+        932.92
+      ]
+    },
+    "img": "result.png"
+  }
+}

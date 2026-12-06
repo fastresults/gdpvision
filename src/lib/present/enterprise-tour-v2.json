@@ -1,0 +1,228 @@
+{
+  "version": 2,
+  "scenario": "Illustrative tourism-linked infrastructure proposal",
+  "sources": [
+    {
+      "title": "IMF 2026 Article IV review",
+      "url": "https://www.elibrary.imf.org/downloadpdf/view/journals/002/2026/097/002.2026.issue-097-en.pdf"
+    },
+    {
+      "title": "Government 2026 budget",
+      "url": "https://ab.gov.ag/pdf/budget/2026/2026_budget_statement.pdf"
+    },
+    {
+      "title": "Caribbean Investment Summit live public site",
+      "url": "https://cis27.com",
+      "observed": "Public interest form and April 2027 event information; not evidence of investment conversion"
+    }
+  ],
+  "audit": {
+    "country": "ATG",
+    "ministryRows": 10,
+    "sourceRows": 29,
+    "eventSeries": 9,
+    "eventMemoryObjects": 8,
+    "note": "No ATG final_weight P1/P2 rows returned; no scan triggered. Ministry OS workspaces are a service-design framework, not deployed workflow evidence. Chamber 06 is Cabinet; Chamber 09 is Digital Government Planning."
+  },
+  "scenes": [
+    {
+      "id": "moment",
+      "title": "The national challenge",
+      "view": "map",
+      "phrases": [
+        {
+          "text": "A stronger tourism economy",
+          "anchor": "wiring-node-national-data"
+        },
+        {
+          "text": "the Second Brain",
+          "anchor": "wiring-node-brain"
+        },
+        {
+          "text": "into decisions",
+          "anchor": "wiring-node-chambers"
+        },
+        {
+          "text": "and delivery",
+          "anchor": "wiring-node-desk"
+        }
+      ],
+      "narration": "A stronger tourism economy needs more than visitor arrivals. It needs reliable infrastructure, skilled people, clear approvals, and investment that serves the country. The IMF's recent review of Antigua and Barbuda highlights slowing tourism alongside continued construction. That is the context. Now imagine your government assessing a tourism-linked infrastructure proposal. This is an illustrative decision, not a claim that a project has been approved. Instead of treating Finance, Tourism, and Works as separate conversations, GDPVision gives your team a connected framework. Follow the map: bring the evidence into the Second Brain, turn it into decisions through the Chambers, and carry those decisions into delivery. This is the Economic Growth and Development Engine."
+    },
+    {
+      "id": "evidence",
+      "title": "Evidence and sovereign control",
+      "view": "top",
+      "phrases": [
+        {
+          "text": "National data",
+          "anchor": "wiring-node-national-data"
+        },
+        {
+          "text": "Local government data",
+          "anchor": "wiring-node-local-data"
+        },
+        {
+          "text": "gives these records",
+          "anchor": "wiring-node-brain"
+        },
+        {
+          "text": "sovereign firewall",
+          "anchor": "wiring-firewall"
+        }
+      ],
+      "narration": "National data gives your government the wider economic picture: official statistics, central-bank reporting, and alignment with global measuring bodies such as the IMF and World Bank. Local government data adds what annual reports cannot tell you: ministry responsibilities, permits, programme progress, and operational constraints. Instead of circulating competing versions of a spreadsheet, Second Brain two point zero gives these records a shared home with traceable sources. Follow the incoming connections into the Brain. Then look at the sovereign firewall. Sovereign control of data means private government records remain protected; only permitted material is shared. The map describes how these layers connect. It does not mean every ministry registry already has a live feed."
+    },
+    {
+      "id": "chambers",
+      "title": "The connected decision workspaces",
+      "view": "middle",
+      "phrases": [
+        {
+          "text": "National Data Ledger",
+          "anchor": "wiring-item-chamber-01"
+        },
+        {
+          "text": "Ministry Growth and Delivery",
+          "anchor": "wiring-item-chamber-02"
+        },
+        {
+          "text": "Policy Scenario Engine",
+          "anchor": "wiring-item-chamber-03"
+        },
+        {
+          "text": "Investment and Resilience Studio",
+          "anchor": "wiring-item-chamber-04"
+        },
+        {
+          "text": "National Confidence and Communications",
+          "anchor": "wiring-item-chamber-05"
+        },
+        {
+          "text": "Cabinet Decisions and Delivery",
+          "anchor": "wiring-item-chamber-06"
+        },
+        {
+          "text": "Policy and Leadership Persona Lab",
+          "anchor": "wiring-item-chamber-07"
+        },
+        {
+          "text": "Mandate Delivery and Accountability",
+          "anchor": "wiring-item-chamber-08"
+        },
+        {
+          "text": "Digital Government Planning Studio",
+          "anchor": "wiring-item-chamber-09"
+        },
+        {
+          "text": "Sector Growth and Delivery Studio",
+          "anchor": "wiring-item-chamber-10"
+        }
+      ],
+      "narration": "The Chambers are connected digital workspaces, not another set of disconnected departments. National Data Ledger establishes the baseline. Ministry Growth and Delivery connects that baseline to portfolios. Policy Scenario Engine supports live scenario modelling: test the trade-offs before committing public funds. Investment and Resilience Studio shapes the investment response. National Confidence and Communications prepares the public explanation. Cabinet Decisions and Delivery supports collective decisions. Policy and Leadership Persona Lab helps examine how people may respond. Mandate Delivery and Accountability tracks responsibilities. Digital Government Planning Studio designs the services that need to be built. Sector Growth and Delivery Studio connects sector work to national progress. Instead of asking every team to start again, the same evidence can support each stage."
+    },
+    {
+      "id": "desk",
+      "title": "From Cabinet to each ministry",
+      "view": "lower",
+      "phrases": [
+        {
+          "text": "Minister's Desk",
+          "anchor": "wiring-node-desk"
+        },
+        {
+          "text": "e-government",
+          "anchor": "wiring-node-egov"
+        },
+        {
+          "text": "results back",
+          "anchor": "wiring-edge-egov-desk"
+        }
+      ],
+      "narration": "Now follow the decision down to the Minister's Desk. For Finance, the practical question is whether the proposal fits the fiscal position. For Tourism, it is whether the sector case is credible. For Works, it is whether the infrastructure can actually be delivered. Instead of a briefing ending when Cabinet leaves the room, the desk brings incoming work, outgoing replies, portfolio indicators, and the diary into a working view. The links to e-government describe the handoff from a decision to a service. Results back from those services should tell the ministry what moved and what stalled. Human officials still own approvals and accountability. This is coordination, not an algorithm replacing your government."
+    },
+    {
+      "id": "services",
+      "title": "Ministry OS and citizen services",
+      "view": "portfolio",
+      "phrases": [
+        {
+          "text": "Finance OS",
+          "anchor": "wiring-portfolio-finance"
+        },
+        {
+          "text": "Tourism OS",
+          "anchor": "wiring-portfolio-tourism"
+        },
+        {
+          "text": "Works OS",
+          "anchor": "wiring-portfolio-works"
+        },
+        {
+          "text": "ministry",
+          "anchor": "wiring-portfolio-fan"
+        }
+      ],
+      "narration": "Each ministry needs its own toolkit, built around its actual portfolio. Finance OS, Tourism OS, and Works OS are examples in the ministry catalogue shown here. Instead of asking citizens to navigate the machinery of government, the proposed Ministry OS framework gives officers a service desk, a case workspace, an approvals lane, budget and procurement tracking, a performance board, and a communications outbox. For an illustrative permit request, intake moves to an officer, rules are checked, approvals are routed, and the applicant receives a clear status. These are service designs attached to recorded ministries, not proof that every workflow has been deployed. The e-government blueprint is the bridge from this framework to services that must be implemented and connected."
+    },
+    {
+      "id": "investment",
+      "title": "Activation and the investment pathway",
+      "view": "activation",
+      "phrases": [
+        {
+          "text": "verified brief",
+          "anchor": "wiring-fdi-pipeline"
+        },
+        {
+          "text": "National",
+          "anchor": "wiring-tier-national"
+        },
+        {
+          "text": "Regional",
+          "anchor": "wiring-tier-regional"
+        },
+        {
+          "text": "Global",
+          "anchor": "wiring-tier-global"
+        }
+      ],
+      "narration": "Investment does not arrive because an event takes place. Activation creates the opportunity to turn a credible national case into an investor conversation. Start with the verified brief, then the event, then an investor lead. A pledge still needs due diligence and follow-through before it becomes foreign direct investment. Instead of judging a summit by attendance alone, this pathway asks what investment work it advances. National reach means the country. Regional reach means the Caribbean, with the summit catalogue shown here. Global reach means international investors, diaspora, and lenders. National and global editions are marked planned. Event information already feeds the Brain; investor conversion and ministry service connections must not be assumed automatic simply because a line appears on the map."
+    },
+    {
+      "id": "result",
+      "title": "The decision, the return loop, the result",
+      "view": "lower",
+      "phrases": [
+        {
+          "text": "Cabinet can compare",
+          "anchor": "wiring-node-desk"
+        },
+        {
+          "text": "communications team",
+          "anchor": "wiring-node-comms"
+        },
+        {
+          "text": "back to the second brain",
+          "anchor": "wiring-edge-comms-brain"
+        },
+        {
+          "text": "whole system",
+          "anchor": "wiring-map-canvas"
+        }
+      ],
+      "narration": "Return to our illustrative infrastructure proposal. Cabinet can compare the evidence and trade-offs; Finance checks affordability; the line ministries own delivery; the investment agency follows up the opportunity. Your communications team explains approved decisions with sourced facts, rather than sending a message disconnected from the work. Follow the return connection back to the Second Brain: new evidence and delivery results should improve the next decision. That feedback loop is the value of the whole system. Instead of isolated reports, meetings, and services, your government has a framework linking evidence, judgement, responsibility, investment, and public communication. GDPVision equips a first-class national government to work coherently. Growth is not guaranteed: stronger governance, implementation, and accountable follow-through are what make progress possible."
+    }
+  ],
+  "qualityGate": {
+    "fiveBeatStory": true,
+    "illustrativeDecisionLabel": true,
+    "noGuaranteedGrowth": true,
+    "humanApprovals": true,
+    "publicDataOnly": true,
+    "allInnovationsNamed": true,
+    "multiRoleAudience": true,
+    "spokenNumericalValues": "No numerical economic claims; Second Brain 2.0 is the product name. Counts are not spoken.",
+    "productionStatus": "word alignment and transition review pending"
+  }
+}

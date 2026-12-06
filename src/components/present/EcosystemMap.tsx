@@ -443,6 +443,7 @@ export function EcosystemMap({
 
               {/* Sovereign firewall boundary around Second Brain + Local government data */}
               <rect
+                data-tour-anchor="wiring-firewall"
                 x="404"
                 y="24"
                 width="688"
@@ -480,6 +481,7 @@ export function EcosystemMap({
                 return (
                   <g
                     key={edge.id}
+                    data-tour-anchor={`wiring-edge-${edge.id}`}
                     opacity={highlightedGroups ? (active ? 0.95 : 0.16) : 0.78}
                     style={{ transition: "opacity 200ms ease" }}
                   >
@@ -611,6 +613,7 @@ export function EcosystemMap({
                         return (
                           <li
                             key={item.label}
+                            data-tour-anchor={`wiring-item-${item.drillNodeId ?? group.id}`}
                             className={`truncate leading-[1.35] ${
                               isEmphasis
                                 ? "text-[12px] text-ink-800"
@@ -657,7 +660,7 @@ export function EcosystemMap({
         </div>
 
         {/* Side explanation panel */}
-        <aside className="rounded-2xl border border-line-100 bg-paper-0 p-4 shadow-xs">
+        <aside data-tour-anchor="wiring-explanation" className="rounded-2xl border border-line-100 bg-paper-0 p-4 shadow-xs">
           {activeGroup ? (
             <div className="space-y-3">
               <div className="flex items-center gap-2">

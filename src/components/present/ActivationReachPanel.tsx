@@ -116,6 +116,7 @@ export function ActivationReachPanel({ compact = false }: { compact?: boolean })
   return (
     <div className={compact ? "mt-1.5 space-y-1" : "mt-2.5 space-y-2"}>
       <div
+        data-tour-anchor="wiring-fdi-pipeline"
         className={`rounded-md border border-line-200 bg-paper-50 font-mono text-ink-700 ${
           compact ? "px-1.5 py-1 text-[8px] leading-tight" : "px-2 py-1 text-[9.5px] leading-snug"
         }`}
@@ -131,6 +132,7 @@ export function ActivationReachPanel({ compact = false }: { compact?: boolean })
               {idx > 0 && <TierArrows />}
               <div
                 data-activation-tier={tierMeta.id}
+                data-tour-anchor={`wiring-tier-${tierMeta.id}`}
                 className={`rounded-md border border-ink-700/80 bg-ink-800/70 ${compact ? "px-1.5 py-1" : "px-2 py-1.5"}`}
               >
                 <div className="flex items-center gap-1.5">

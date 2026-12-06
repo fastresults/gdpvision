@@ -156,6 +156,7 @@ export function PortfolioFan({
                 key={item.index}
                 type="button"
                 data-portfolio-card={`shape-${item.index}`}
+                data-tour-anchor={`wiring-portfolio-${item.typeId}`}
                 onClick={() =>
                   onInspect(
                     buildPortfolioWiringNode({

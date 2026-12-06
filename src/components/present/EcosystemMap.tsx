@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Pause } from "lucide-react";
 import secondBrainHatch from "@/assets/second-brain-hatch.png";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
 import {
   ECOSYSTEM_EDGES,
   ECOSYSTEM_GROUPS,
   ECOSYSTEM_VIEWBOX,
-  ECOSYSTEM_WALKTHROUGH,
   getWiringNodeById,
   type EcosystemEdge,
   type EcosystemEdgeKind,
@@ -205,14 +206,19 @@ export function EcosystemMap({
   onInspect,
   isSignedIn = false,
   countryCode = "ATG",
+  tourPlaying = false,
+  hasPlayedTour = false,
+  onToggleTour,
 }: {
   onInspect: (node: WiringNode) => void;
   isSignedIn?: boolean;
   countryCode?: string;
+  tourPlaying?: boolean;
+  hasPlayedTour?: boolean;
+  onToggleTour?: () => void;
 }) {
   const [selectedId, setSelectedId] = useState<EcosystemGroupId | null>(null);
   const [hoveredId, setHoveredId] = useState<EcosystemGroupId | null>(null);
-  const [walkIndex, setWalkIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
   const fetchShape = useServerFn(getPortfolioShape);
@@ -255,11 +261,9 @@ export function EcosystemMap({
     return () => mq.removeEventListener("change", handler);
   }, []);
 
-  const walkStep = walkIndex !== null ? ECOSYSTEM_WALKTHROUGH[walkIndex] : null;
-  const focusId = walkStep ? null : (hoveredId ?? selectedId);
+  const focusId = hoveredId ?? selectedId;
 
   const highlightedGroups = useMemo(() => {
-    if (walkStep) return new Set<EcosystemGroupId>(walkStep.focusGroups);
     if (!focusId) return null;
     const set = new Set<EcosystemGroupId>([focusId]);
     for (const edge of ECOSYSTEM_EDGES) {
@@ -267,15 +271,9 @@ export function EcosystemMap({
       if (edge.to === focusId) set.add(edge.from);
     }
     return set;
-  }, [focusId, walkStep]);
+  }, [focusId]);
 
   function isEdgeHighlighted(edge: EcosystemEdge): boolean {
-    if (walkStep) {
-      const groupMatch =
-        walkStep.focusGroups.includes(edge.from) && walkStep.focusGroups.includes(edge.to);
-      if (!groupMatch) return false;
-      return walkStep.focusKinds ? walkStep.focusKinds.includes(edge.kind) : true;
-    }
     if (!focusId) return true;
     return edge.from === focusId || edge.to === focusId;
   }
@@ -325,68 +323,29 @@ export function EcosystemMap({
         </div>
 
         <div className="flex items-center gap-2">
-          {walkIndex !== null ? (
-            <>
-              <button
-                type="button"
-                onClick={() =>
-                  setWalkIndex((i) => (i === null ? 0 : Math.max(0, i - 1)))
-                }
-                disabled={walkIndex === 0}
-                className="btn-ghost text-[11px]"
-              >
-                ← Back
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setWalkIndex((i) =>
-                    i === null
-                      ? 0
-                      : i >= ECOSYSTEM_WALKTHROUGH.length - 1
-                        ? null
-                        : i + 1,
-                  )
-                }
-                className="btn-primary text-[11px]"
-              >
-                {walkIndex >= ECOSYSTEM_WALKTHROUGH.length - 1 ? "Finish" : "Next →"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setWalkIndex(null)}
-                className="btn-ghost text-[11px]"
-              >
-                Close
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedId(null);
-                setWalkIndex(0);
-              }}
-              className="btn-secondary text-[11px]"
-            >
-              Walk me through it
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedId(null);
+              onToggleTour?.();
+            }}
+            aria-pressed={tourPlaying}
+            className="btn-secondary inline-flex items-center gap-2 text-[11px]"
+          >
+            {tourPlaying ? (
+              <>
+                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                Tour playing
+              </>
+            ) : (
+              <>
+                <VideoPlayIcon className="h-3.5 w-3.5" pulsing={!hasPlayedTour} />
+                Walk me through it
+              </>
+            )}
+          </button>
         </div>
       </div>
-
-      {/* Walkthrough banner when active */}
-      {walkStep && (
-        <div className="rounded-xl border border-gold-500/50 bg-paper-0 px-4 py-3 shadow-xs">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-gold-500">
-              Guided walk-through · {walkStep.step}
-            </span>
-            <span className="font-serif text-[16px] text-ink-950">{walkStep.title}</span>
-          </div>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-ink-700">{walkStep.caption}</p>
-        </div>
-      )}
 
       {/* Desktop hub-and-spoke diagram + side caption */}
       <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_270px] lg:items-start lg:gap-5">
@@ -516,18 +475,14 @@ export function EcosystemMap({
                   tabIndex={0}
                   data-ecosystem-node={group.id}
                   data-tour-anchor={`wiring-node-${group.id}`}
-                  onMouseEnter={() => {
-                    if (walkIndex === null) setHoveredId(group.id);
-                  }}
+                  onMouseEnter={() => setHoveredId(group.id)}
                   onMouseLeave={() => setHoveredId(null)}
                   onClick={() => {
-                    setWalkIndex(null);
                     setSelectedId((prev) => (prev === group.id ? null : group.id));
                   }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setWalkIndex(null);
                       setSelectedId((prev) => (prev === group.id ? null : group.id));
                     }
                   }}
@@ -764,8 +719,8 @@ export function EcosystemMap({
               </h3>
               <p className="text-[13px] leading-relaxed text-ink-700">
                 Hover or click any part of the map to trace what feeds into it, what it powers,
-                and why it matters — or press <strong>Walk me through it</strong> for a 7-step
-                tour.
+                and why it matters — or press <strong>Walk me through it</strong> for the narrated
+                Puck tour.
               </p>
               <p className="text-[12px] text-ink-500">
                 Double-click any card to open its full component schematic.
@@ -831,11 +786,7 @@ export function EcosystemMap({
       <PortfolioFan
         countryCode={countryCode}
         isSignedIn={isSignedIn}
-        highlighted={
-          walkStep?.id === "walk-portfolios" ||
-          focusId === "desk" ||
-          focusId === "egov"
-        }
+        highlighted={focusId === "desk" || focusId === "egov"}
         onInspect={onInspect}
       />
     </div>

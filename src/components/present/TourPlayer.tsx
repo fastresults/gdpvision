@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -27,6 +27,11 @@ interface Props {
   onPlaybackChange?: (playing: boolean) => void;
 }
 
+export interface TourPlayerHandle {
+  playFromStart: () => void;
+  pause: () => void;
+}
+
 function formatSec(sec: number): string {
   const s = Math.max(0, Math.floor(sec));
   const m = Math.floor(s / 60);
@@ -34,16 +39,19 @@ function formatSec(sec: number): string {
   return `${m}:${r.toString().padStart(2, "0")}`;
 }
 
-export function TourPlayer({
-  cardKey,
-  livePath,
-  title,
-  accentVar,
-  wide,
-  onWide,
-  onNarrow,
-  onPlaybackChange,
-}: Props) {
+export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlayer(
+  {
+    cardKey,
+    livePath,
+    title,
+    accentVar,
+    wide,
+    onWide,
+    onNarrow,
+    onPlaybackChange,
+  },
+  ref,
+) {
   const fetchTours = useServerFn(getEnabledPresentTours);
   const { data: toursMap } = useQuery({
     queryKey: ["present", "enabled-tours"],
@@ -196,6 +204,32 @@ export function TourPlayer({
       setActiveIdx(0);
     }
   }
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      playFromStart() {
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        containerRef.current?.scrollIntoView({
+          block: "center",
+          behavior: reduced ? "auto" : "smooth",
+        });
+        onWide?.();
+        const v = videoRef.current;
+        if (v) {
+          v.currentTime = 0;
+          v.muted = false;
+          void v.play().catch(() => {
+            // Browser blocked autoplay with sound; player is expanded with amber play arrow ready.
+          });
+        }
+      },
+      pause() {
+        videoRef.current?.pause();
+      },
+    }),
+    [onWide],
+  );
 
   function jumpTo(idx: number) {
     setActiveIdx(idx);
@@ -409,4 +443,4 @@ export function TourPlayer({
       </div>
     </div>
   );
-}
+});

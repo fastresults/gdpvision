@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { CHAMBERS } from "@/lib/chambers";
 import { supabase } from "@/integrations/supabase/client";
 import { EcosystemMap } from "@/components/present/EcosystemMap";
-import { TourPlayer } from "@/components/present/TourPlayer";
+import { TourPlayer, type TourPlayerHandle } from "@/components/present/TourPlayer";
 import { cn } from "@/lib/utils";
 import {
   GDP_GROWTH_PATH_BULLETS,
@@ -230,6 +230,7 @@ function Level3Schematic({
 
 export function PlatformWiringStep() {
   const ref = useRef<HTMLDivElement>(null);
+  const tourRef = useRef<TourPlayerHandle>(null);
   const [pulseActive, setPulseActive] = useState(false);
   const [path, setPath] = useState<string[]>([]);
   const [customNode, setCustomNode] = useState<WiringNode | null>(null);
@@ -237,6 +238,8 @@ export function PlatformWiringStep() {
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [techView, setTechView] = useState(false);
   const [tourWide, setTourWide] = useState(false);
+  const [tourPlaying, setTourPlaying] = useState(false);
+  const [hasPlayedTour, setHasPlayedTour] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -410,7 +413,19 @@ export function PlatformWiringStep() {
 
         {/* Body: Expanded map OR Level 1 / Level 2 / Level 3 */}
         {expanded ? (
-          <EcosystemMap onInspect={drillIntoNode} isSignedIn={isSignedIn} />
+          <EcosystemMap
+            onInspect={drillIntoNode}
+            isSignedIn={isSignedIn}
+            tourPlaying={tourPlaying}
+            hasPlayedTour={hasPlayedTour}
+            onToggleTour={() => {
+              if (tourPlaying) {
+                tourRef.current?.pause();
+              } else {
+                tourRef.current?.playFromStart();
+              }
+            }}
+          />
         ) : activeDetail ? (
           <Level3Schematic node={activeDetail} techView={techView} onJump={drillIntoNode} />
         ) : activeStage ? (
@@ -552,13 +567,18 @@ export function PlatformWiringStep() {
         )}
       >
         <TourPlayer
+          ref={tourRef}
           cardKey="present:platform-wiring"
           livePath="/present#platform-wiring"
           title="The whole platform, step by step"
           wide={tourWide}
           onWide={() => setTourWide(true)}
           onNarrow={() => setTourWide(false)}
-          onPlaybackChange={(isPlaying) => setTourWide(isPlaying)}
+          onPlaybackChange={(isPlaying) => {
+            setTourWide(isPlaying);
+            setTourPlaying(isPlaying);
+            if (isPlaying) setHasPlayedTour(true);
+          }}
         />
         <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
           Guided walkthrough — see how every piece of the enterprise map works together as one tier-one national system.

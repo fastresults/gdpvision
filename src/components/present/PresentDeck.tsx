@@ -1108,7 +1108,7 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                   <div className="mt-4 text-lg leading-snug text-ink-950">
                     {c.title.replace(/^The /, "")}
                   </div>
-                  <p className="mt-2 text-[13px] font-semibold leading-snug text-ink-950">
+                  <p className="mt-2 text-[13px] leading-snug text-ink-950">
                     {c.promise}
                   </p>
                 </a>

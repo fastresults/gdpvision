@@ -170,7 +170,7 @@ export function PresentToursIndex() {
                       <div className="mt-2 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-ink-600 group-hover:text-ink-950">
                         {shortTitle}
                       </div>
-                      <p className="mt-2 text-[15px] font-semibold leading-snug text-ink-950">
+                      <p className="mt-2 text-[15px] leading-snug text-ink-950">
                         {chamber.promise}
                       </p>
                     </div>
@@ -213,7 +213,7 @@ export function PresentToursIndex() {
                     <div className="mt-2 font-mono text-[11px] uppercase tracking-[0.08em] text-ink-500">
                       {shortTitle}
                     </div>
-                    <p className="mt-2 text-[15px] font-semibold leading-snug text-ink-600">
+                    <p className="mt-2 text-[15px] leading-snug text-ink-600">
                       {chamber.promise}
                     </p>
                   </div>

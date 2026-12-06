@@ -484,6 +484,73 @@ export const PRESENT_TOUR_CATALOG: readonly PresentTourCatalogEntry[] = [
       },
     },
   },
+  {
+    cardKey: "present:platform-wiring",
+    section: "walkthrough",
+    label: "Full Enterprise Map · The Whole Platform, Step by Step",
+    routePattern: "/present#platform-wiring",
+    defaultScript: {
+      hook: "Running a modern nation takes more than spreadsheets and late reports. GDPVision is the Economic Growth and Development Engine that connects your entire administration into one living system.",
+      steps: [
+        {
+          title: "National and local data flow in",
+          target: "National data and local government records cards",
+          press: "View inbound data feeds",
+          result: "Official statistics, global measuring bodies, and ministry records stream into one place.",
+          narration: "Before GDPVision, ministries chase figures across scattered spreadsheets for weeks. Here, official national statistics, global measuring bodies, and your own ministry records flow straight into one trusted place.",
+        },
+        {
+          title: "Second Brain 2.0 behind the firewall",
+          target: "Second Brain card and sovereign firewall boundary",
+          press: "Inspect Second Brain 2.0",
+          result: "Every figure, mandate, and source is reconciled under sovereign control.",
+          narration: "Everything lands in Second Brain 2.0, behind your government's own sovereign firewall. You keep full sovereign control of your data, with traceable sources and alignment with global measuring bodies.",
+        },
+        {
+          title: "The Ten Chambers turn data into strategy",
+          target: "Ten Chambers card",
+          press: "Explore Chambers 01 to 10",
+          result: "Economic models, live scenario modelling, FDI targeting, Cabinet prep, and delivery run on one record.",
+          narration: "From that single record, the Ten Chambers turn raw data into action — from national accounts and live scenario modelling to foreign direct investment, Cabinet preparation, and sector delivery.",
+        },
+        {
+          title: "The Minister's Desk",
+          target: "Minister's Desk card",
+          press: "Open the Minister's Desk",
+          result: "Cabinet, Finance, and line ministries decide from one sourced screen.",
+          narration: "Instead of thick binders arriving the night before Cabinet, every brief, approval, and portfolio number lands on the Minister's Desk — giving Cabinet, Finance, and every line ministry one clear screen to decide.",
+        },
+        {
+          title: "Ministry OS for every portfolio",
+          target: "Portfolio service systems fan and E-government card",
+          press: "Inspect the 10 portfolios and Ministry OS",
+          result: "Ten live ministries wired through six shared workspaces straight into e-government.",
+          narration: "Beneath the desk, each of the ten portfolios runs its own Ministry OS — six shared workspaces for citizen services, approvals, budgets, and KPIs — wired directly into e-government so citizens see faster delivery.",
+        },
+        {
+          title: "Activation derives foreign direct investment",
+          target: "Activation card and National, Regional, Global reach panel",
+          press: "Review FDI reach across three tiers",
+          result: "Nine live regional summits plus national and global tiers turn Chamber work into investor leads.",
+          narration: "Activation turns your Chambers' investment cases into real foreign direct investment — reaching investors across national, regional, and global tiers, anchored by nine live Caribbean summits, with leads flowing straight back to leadership.",
+        },
+        {
+          title: "Effective communications and the feedback loop",
+          target: "Effective communications card and feedback lines",
+          press: "Trace the closing feedback loop",
+          result: "Press releases, service outcomes, and investor commitments feed back into the Brain.",
+          narration: "Your communications office shares approved decisions with the public and investors, and every outcome — from service delivery to investor pledges — loops right back into Second Brain 2.0 so your government learns every day.",
+        },
+      ],
+      outcome: "Step back and see the whole enterprise map in one frame: data, judgement, decisions, delivery, investment, and communication, all wired together. Everything your team needs to run a first-class, tier-one national government.",
+      voiceover: {
+        presetId: "bright-advisor",
+        model: TOUR_VOICE_PRESETS[1]!.model,
+        voice: TOUR_VOICE_PRESETS[1]!.voice,
+        direction: TOUR_VOICE_PRESETS[1]!.direction,
+      },
+    },
+  },
 ];
 
 export function getCatalogEntry(cardKey: string): PresentTourCatalogEntry | undefined {

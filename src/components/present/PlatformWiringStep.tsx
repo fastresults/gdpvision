@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { CHAMBERS } from "@/lib/chambers";
 import { supabase } from "@/integrations/supabase/client";
 import { EcosystemMap } from "@/components/present/EcosystemMap";
+import { TourPlayer } from "@/components/present/TourPlayer";
+import { cn } from "@/lib/utils";
 import {
   GDP_GROWTH_PATH_BULLETS,
   GOVERNANCE_SHIFT_BULLETS,
@@ -234,6 +236,7 @@ export function PlatformWiringStep() {
   const [expanded, setExpanded] = useState(true);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [techView, setTechView] = useState(false);
+  const [tourWide, setTourWide] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -541,6 +544,27 @@ export function PlatformWiringStep() {
             Government firewall · Private data never leaves government servers
           </div>
         </div>
+      </div>
+
+      {/* Guided tour · The whole platform, step by step */}
+      <div
+        className={cn(
+          "mx-auto w-full max-w-[980px] min-w-0",
+          tourWide && "max-w-[1400px]",
+        )}
+      >
+        <TourPlayer
+          cardKey="present:platform-wiring"
+          livePath="/present#platform-wiring"
+          title="The whole platform, step by step"
+          wide={tourWide}
+          onWide={() => setTourWide(true)}
+          onNarrow={() => setTourWide(false)}
+          onPlaybackChange={(isPlaying) => setTourWide(isPlaying)}
+        />
+        <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
+          Guided walkthrough — see how every piece of the enterprise map works together as one tier-one national system.
+        </p>
       </div>
 
       {/* 2. Two-column bullets */}

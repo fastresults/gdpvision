@@ -390,7 +390,10 @@ export function EcosystemMap({
 
       {/* Desktop hub-and-spoke diagram + side caption */}
       <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_270px] lg:items-start lg:gap-5">
-        <div className="relative w-full overflow-hidden rounded-2xl border border-line-100 bg-paper-50/70">
+        <div
+          data-tour-anchor="wiring-map-canvas"
+          className="relative w-full overflow-hidden rounded-2xl border border-line-100 bg-paper-50/70"
+        >
           <div
             className="relative w-full"
             style={{ aspectRatio: `${ECOSYSTEM_VIEWBOX.w} / ${ECOSYSTEM_VIEWBOX.h}` }}
@@ -510,6 +513,7 @@ export function EcosystemMap({
                   role="button"
                   tabIndex={0}
                   data-ecosystem-node={group.id}
+                  data-tour-anchor={`wiring-node-${group.id}`}
                   onMouseEnter={() => {
                     if (walkIndex === null) setHoveredId(group.id);
                   }}
@@ -589,7 +593,9 @@ export function EcosystemMap({
                     </>
                   )}
                   {group.id === "activation" ? (
-                    <ActivationReachPanel compact />
+                    <div data-tour-anchor="wiring-activation-reach">
+                      <ActivationReachPanel compact />
+                    </div>
                   ) : hasItems && group.items && (
                     <ul
                       className={

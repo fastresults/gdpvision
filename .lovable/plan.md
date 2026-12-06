@@ -18,10 +18,10 @@ Play buttons use the shared pulsing amber play arrow. Empty slots are hidden for
 - Re-record or delete a message.
 
 ## Scope of each message
-Pending the open question: either attached to each 72-hour client link (managed from Briefing links) or one shared section.
+One shared section: every viewer, on /present and on every 72-hour client link, sees the same photos and messages.
 
 ## Technical details
-- Table `briefing_messages` (link id or null for shared, slot recipient/admin, photo path, audio path, transcript_raw, transcript_final); GRANTs + RLS: super-admin write; public read only via server fn validating the briefing pass.
+- Table `briefing_messages` (slot recipient/admin, photo path, audio path, transcript_raw, transcript_final); GRANTs + RLS: super-admin write; viewers read through a server function that checks for a super-admin or a valid briefing pass.
 - Private storage bucket `briefing-media`; served through short-lived signed URLs.
 - Recording with MediaRecorder in browser; upload via protected server fn.
 - Transcription: AI Gateway default transcription model; enhancement: default text model, streamed.

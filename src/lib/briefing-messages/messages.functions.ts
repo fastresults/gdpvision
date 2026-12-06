@@ -1,10 +1,10 @@
 // @domain briefing-messages
 // @tables briefing_proposal_messages
-// @ui src/components/present/PersonalMessageStep.tsx; src/routes/_authenticated/admin/proposals.tsx
+// @ui src/components/present/PersonalMessageStep.tsx; src/components/admin/ProposalPeoplePanel.tsx; src/routes/_authenticated/admin/proposals.tsx
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { parseProposalSlot, type ProposalSlot } from "@/lib/briefing-links/rules";
+import { parseProposalSlot, PROPOSAL_SLOTS, type ProposalSlot } from "@/lib/briefing-links/rules";
 
 export type BriefingMessageSlotKey = "recipient" | "admin";
 
@@ -25,6 +25,21 @@ export type BriefingMessagesPayload = {
   isAdmin: boolean;
   proposalSlot: ProposalSlot;
   slots: Record<BriefingMessageSlotKey, BriefingMessageSlot>;
+};
+
+export type BriefingPersonSummary = {
+  displayName: string;
+  roleTitle: string;
+  photoUrl: string | null;
+  hasPhoto: boolean;
+  hasAudio: boolean;
+  hasMessage: boolean;
+};
+
+export type ProposalPeopleSummary = {
+  proposalSlot: ProposalSlot;
+  recipient: BriefingPersonSummary;
+  admin: BriefingPersonSummary;
 };
 
 const BUCKET = "briefing-media";
@@ -363,4 +378,98 @@ export const clearBriefingMessage = createServerFn({ method: "POST" })
     if (error || !row) throw error ?? new Error("Failed to clear message");
 
     return hydrateSlot(supabaseAdmin, data.slot, row);
+  });
+
+export const listBriefingPeopleSummary = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<ProposalPeopleSummary[]> => {
+    await assertSuperAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: rows } = await supabaseAdmin
+      .from("briefing_proposal_messages")
+      .select("proposal_slot,slot,display_name,role_title,photo_path,audio_path,transcript_final")
+      .in("proposal_slot", [...PROPOSAL_SLOTS]);
+
+    const byKey = new Map<string, any>();
+    for (const r of rows ?? []) {
+      byKey.set(`${r.proposal_slot}:${r.slot}`, r);
+    }
+
+    async function summarize(row: any | null): Promise<BriefingPersonSummary> {
+      if (!row) {
+        return {
+          displayName: "",
+          roleTitle: "",
+          photoUrl: null,
+          hasPhoto: false,
+          hasAudio: false,
+          hasMessage: false,
+        };
+      }
+      const photoUrl = await signPath(supabaseAdmin, row.photo_path ?? null);
+      const transcript = String(row.transcript_final ?? "").trim();
+      return {
+        displayName: String(row.display_name ?? "").trim(),
+        roleTitle: String(row.role_title ?? "").trim(),
+        photoUrl,
+        hasPhoto: Boolean(row.photo_path),
+        hasAudio: Boolean(row.audio_path),
+        hasMessage: Boolean(row.audio_path || transcript),
+      };
+    }
+
+    return Promise.all(
+      PROPOSAL_SLOTS.map(async (proposalSlot) => {
+        const [recipient, admin] = await Promise.all([
+          summarize(byKey.get(`${proposalSlot}:recipient`) ?? null),
+          summarize(byKey.get(`${proposalSlot}:admin`) ?? null),
+        ]);
+        return { proposalSlot, recipient, admin };
+      }),
+    );
+  });
+
+export const copyBriefingPresenter = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { fromSlot: number; toSlot: number }) => {
+    const fromSlot = parseProposalSlot(input?.fromSlot, 1);
+    const toSlot = parseProposalSlot(input?.toSlot, 1);
+    if (fromSlot === toSlot) throw new Error("Choose a different proposal to copy from");
+    return { fromSlot, toSlot };
+  })
+  .handler(async ({ data, context }): Promise<BriefingMessageSlot> => {
+    await assertSuperAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: source, error: srcErr } = await supabaseAdmin
+      .from("briefing_proposal_messages")
+      .select("display_name,role_title,photo_path")
+      .eq("proposal_slot", data.fromSlot)
+      .eq("slot", "admin")
+      .maybeSingle();
+    if (srcErr) throw srcErr;
+    if (!source || (!source.display_name && !source.role_title && !source.photo_path)) {
+      throw new Error(`Proposal ${data.fromSlot} has no presenter set up yet`);
+    }
+
+    const { data: row, error } = await supabaseAdmin
+      .from("briefing_proposal_messages")
+      .upsert(
+        {
+          proposal_slot: data.toSlot,
+          slot: "admin",
+          display_name: source.display_name ?? "",
+          role_title: source.role_title ?? "",
+          photo_path: source.photo_path ?? null,
+          updated_by: context.userId,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "proposal_slot,slot" },
+      )
+      .select()
+      .single();
+    if (error || !row) throw error ?? new Error("Failed to copy presenter");
+
+    return hydrateSlot(supabaseAdmin, "admin", row);
   });

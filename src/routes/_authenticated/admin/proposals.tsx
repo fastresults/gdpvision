@@ -2,12 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState, type FormEvent } from "react";
-import { Ban, Check, Clock, Copy, ExternalLink, Link2, Save } from "lucide-react";
+import { AlertTriangle, Ban, Check, Clock, Copy, ExternalLink, Link2, Save, User } from "lucide-react";
 import { toast } from "sonner";
 
 import { SuperAdminShell } from "@/components/admin/SuperAdminShell";
 import { StatStrip, WorkspaceHeader } from "@/components/workspace";
-import { PersonalMessageStep } from "@/components/present/PersonalMessageStep";
+import { ProposalPeoplePanel } from "@/components/admin/ProposalPeoplePanel";
+import {
+  listBriefingPeopleSummary,
+  type BriefingPersonSummary,
+} from "@/lib/briefing-messages/messages.functions";
 import {
   createBriefingLink,
   listBriefingLinks,
@@ -62,6 +66,41 @@ function formatDateTime(iso: string | null): string {
   });
 }
 
+function personReadinessText(target?: BriefingPersonSummary): string {
+  if (!target) return "Target not set";
+  if (target.hasAudio) return "Message recorded";
+  if (target.hasMessage && !target.hasPhoto) return "No photo yet";
+  if (target.hasMessage) return "Message ready";
+  if (target.displayName && !target.hasPhoto) return "No photo yet";
+  if (target.displayName || target.hasPhoto) return "No message yet";
+  return "Target not set";
+}
+
+function MiniAvatar({
+  photoUrl,
+  alt,
+  inverted,
+}: {
+  photoUrl: string | null;
+  alt: string;
+  inverted: boolean;
+}) {
+  if (photoUrl) {
+    return <img src={photoUrl} alt={alt} className="h-5 w-5 shrink-0 rounded-full object-cover" />;
+  }
+  return (
+    <span
+      className={
+        inverted
+          ? "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-paper-0/30 bg-paper-0/10 text-paper-0/70"
+          : "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line-200 bg-paper-50 text-ink-500"
+      }
+    >
+      <User className="h-3 w-3" />
+    </span>
+  );
+}
+
 function ProposalsAdminPage() {
   const qc = useQueryClient();
   const listProposalsFn = useServerFn(listBriefingProposals);
@@ -69,6 +108,7 @@ function ProposalsAdminPage() {
   const listLinksFn = useServerFn(listBriefingLinks);
   const createLinkFn = useServerFn(createBriefingLink);
   const revokeLinkFn = useServerFn(revokeBriefingLink);
+  const listPeopleFn = useServerFn(listBriefingPeopleSummary);
 
   const [selectedSlot, setSelectedSlot] = useState<ProposalSlot>(1);
   const [label, setLabel] = useState("Proposal 1");
@@ -88,6 +128,12 @@ function ProposalsAdminPage() {
   const { data: links = [], isLoading: linksLoading } = useQuery({
     queryKey: ["briefing-links"],
     queryFn: () => listLinksFn(),
+  });
+
+  const { data: peopleSummaries = [] } = useQuery({
+    queryKey: ["briefing-people-summary"],
+    queryFn: () => listPeopleFn(),
+    staleTime: 60_000,
   });
 
   const activeProposal = proposals.find((p) => p.slot === selectedSlot);
@@ -181,6 +227,11 @@ function ProposalsAdminPage() {
   const activeLinksAll = links.filter((l) => getBriefingLinkStatus(l) === "active");
   const totalOpens = links.reduce((sum, l) => sum + (l.open_count ?? 0), 0);
   const slotLinks = links.filter((l) => l.proposal_slot === selectedSlot);
+  const selectedPeople = peopleSummaries.find((s) => s.proposalSlot === selectedSlot);
+  const missingTargetItems: string[] = [];
+  if (!selectedPeople?.recipient.displayName) missingTargetItems.push("target name");
+  if (!selectedPeople?.recipient.hasPhoto) missingTargetItems.push("target photo");
+  if (!selectedPeople?.recipient.hasMessage) missingTargetItems.push("target message");
 
   return (
     <SuperAdminShell
@@ -216,6 +267,7 @@ function ProposalsAdminPage() {
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {PROPOSAL_SLOTS.map((slot) => {
             const p = proposals.find((row) => row.slot === slot);
+            const people = peopleSummaries.find((s) => s.proposalSlot === slot);
             const pLinks = links.filter((l) => l.proposal_slot === slot);
             const pActive = pLinks.filter((l) => getBriefingLinkStatus(l) === "active");
             const statusLabel =
@@ -271,6 +323,41 @@ function ProposalsAdminPage() {
                   }
                 >
                   {p?.client_name || "No client assigned"}
+                </div>
+                <div
+                  className={
+                    isSelected
+                      ? "space-y-1.5 border-t border-paper-0/15 pt-2 text-[11px] text-paper-0/85"
+                      : "space-y-1.5 border-t border-line-100 pt-2 text-[11px] text-ink-700"
+                  }
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <MiniAvatar
+                      photoUrl={people?.recipient.photoUrl ?? null}
+                      alt={people?.recipient.displayName || "Proposal target"}
+                      inverted={isSelected}
+                    />
+                    <span className="truncate">
+                      <span className={isSelected ? "text-paper-0/60" : "text-ink-500"}>For: </span>
+                      {people?.recipient.displayName || "Target not set"}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <MiniAvatar
+                      photoUrl={people?.admin.photoUrl ?? null}
+                      alt={people?.admin.displayName || "Presenter"}
+                      inverted={isSelected}
+                    />
+                    <span className="truncate">
+                      <span className={isSelected ? "text-paper-0/60" : "text-ink-500"}>From: </span>
+                      {people?.admin.displayName || "Presenter not set"}
+                    </span>
+                  </div>
+                  <div
+                    className={isSelected ? "font-mono text-[10px] text-paper-0/65" : "font-mono text-[10px] text-ink-500"}
+                  >
+                    {personReadinessText(people?.recipient)}
+                  </div>
                 </div>
                 <div
                   className={
@@ -382,10 +469,12 @@ function ProposalsAdminPage() {
           </div>
         </section>
 
-        {/* Inline Personal Briefing Note Editor for Selected Proposal */}
-        <section className="border border-line-200 bg-paper-50 p-5">
-          <PersonalMessageStep proposalSlot={selectedSlot} stacked />
-        </section>
+        {/* Dedicated People Panel for Selected Proposal */}
+        <ProposalPeoplePanel
+          proposalSlot={selectedSlot}
+          clientName={clientName}
+          summaries={peopleSummaries}
+        />
 
         {/* Generate Link for Selected Proposal */}
         <section className="border border-line-200 bg-paper-0 p-5 space-y-4">
@@ -406,6 +495,16 @@ function ProposalsAdminPage() {
             </label>
           </div>
 
+          {missingTargetItems.length > 0 && (
+            <div className="flex items-start gap-2.5 border border-gold-500/40 bg-paper-50 px-3.5 py-2.5 text-xs text-ink-800">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold-500" />
+              <span>
+                Before sending Proposal {selectedSlot}: missing{" "}
+                <strong>{missingTargetItems.join(", ")}</strong>. You can still generate a link, or
+                fill those in above first.
+              </span>
+            </div>
+          )}
           <form onSubmit={handleGenerate} className="flex flex-col sm:flex-row gap-3">
             <input
               type="text"

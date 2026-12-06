@@ -7,7 +7,7 @@ import { redeemBriefingLink } from "@/lib/briefing-links/links.functions";
 
 const TITLE = "GDPVision — Private Briefing";
 const DESCRIPTION =
-  "Private 72-hour briefing link for GDPVision, the Economic Growth & Development Engine.";
+  "Private time-limited briefing link for GDPVision, the Economic Growth & Development Engine.";
 
 export const Route = createFileRoute("/b/$token")({
   head: () => ({
@@ -29,7 +29,7 @@ function BriefingLinkPage() {
   const result = Route.useLoaderData();
 
   if (result.ok) {
-    return <PresentDeck />;
+    return <PresentDeck proposalSlot={result.proposalSlot} />;
   }
 
   const isExpired = result.reason === "expired";
@@ -69,8 +69,8 @@ function BriefingLinkPage() {
 
           <p className="text-sm leading-relaxed text-ink-700">
             {isExpired
-              ? "Private briefing links remain active for 72 hours. Ask your GDPVision contact for a new link."
-              : "Ask your GDPVision contact to generate a fresh 72-hour briefing link."}
+              ? "This private briefing link has reached its expiry time. Ask your GDPVision contact for a new link."
+              : "Ask your GDPVision contact to generate a fresh briefing link."}
           </p>
 
           <div className="pt-2">

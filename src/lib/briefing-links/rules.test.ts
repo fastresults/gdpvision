@@ -5,6 +5,9 @@ import {
   evaluateBriefingLink,
   getBriefingLinkStatus,
   isValidBriefingTokenFormat,
+  parseProposalSlot,
+  resolveBriefingExpiry,
+  validateTtlHours,
 } from "./rules";
 
 describe("briefing link 72-hour expiry and revocation rules", () => {
@@ -64,5 +67,36 @@ describe("briefing link 72-hour expiry and revocation rules", () => {
     expect(isValidBriefingTokenFormat("a".repeat(64))).toBe(true);
     expect(isValidBriefingTokenFormat("short")).toBe(false);
     expect(isValidBriefingTokenFormat("not-valid!")).toBe(false);
+  });
+
+  it("accepts proposal slots 1 through 5 and rejects out-of-range values", () => {
+    expect(parseProposalSlot(1)).toBe(1);
+    expect(parseProposalSlot("5")).toBe(5);
+    expect(() => parseProposalSlot(0)).toThrow();
+    expect(() => parseProposalSlot(6)).toThrow();
+    expect(() => parseProposalSlot("abc")).toThrow();
+  });
+
+  it("validates per-proposal TTL range (1h to 30 days) and custom expiry dates", () => {
+    expect(validateTtlHours(24)).toBe(24);
+    expect(validateTtlHours(168)).toBe(168);
+    expect(validateTtlHours(720)).toBe(720);
+    expect(() => validateTtlHours(0)).toThrow();
+    expect(() => validateTtlHours(721)).toThrow();
+
+    const exp24 = resolveBriefingExpiry({ ttlHours: 24 }, createdMs);
+    expect(Date.parse(exp24)).toBe(createdMs + 24 * 60 * 60 * 1000);
+
+    const customIso = new Date(createdMs + 48 * 60 * 60 * 1000).toISOString();
+    expect(resolveBriefingExpiry({ customExpiresAt: customIso }, createdMs)).toBe(customIso);
+    expect(() =>
+      resolveBriefingExpiry({ customExpiresAt: new Date(createdMs - 1000).toISOString() }, createdMs),
+    ).toThrow();
+    expect(() =>
+      resolveBriefingExpiry(
+        { customExpiresAt: new Date(createdMs + 31 * 24 * 60 * 60 * 1000).toISOString() },
+        createdMs,
+      ),
+    ).toThrow();
   });
 });

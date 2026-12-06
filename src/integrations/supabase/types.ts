@@ -80,6 +80,7 @@ export type Database = {
           id: string
           last_opened_at: string | null
           open_count: number
+          proposal_slot: number
           revoked_at: string | null
           token_hash: string
         }
@@ -93,6 +94,7 @@ export type Database = {
           id?: string
           last_opened_at?: string | null
           open_count?: number
+          proposal_slot?: number
           revoked_at?: string | null
           token_hash: string
         }
@@ -105,10 +107,19 @@ export type Database = {
           id?: string
           last_opened_at?: string | null
           open_count?: number
+          proposal_slot?: number
           revoked_at?: string | null
           token_hash?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "briefing_links_proposal_slot_fkey"
+            columns: ["proposal_slot"]
+            isOneToOne: false
+            referencedRelation: "briefing_proposals"
+            referencedColumns: ["slot"]
+          },
+        ]
       }
       briefing_messages: {
         Row: {
@@ -148,6 +159,94 @@ export type Database = {
           slot?: string
           transcript_final?: string
           transcript_raw?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
+      briefing_proposal_messages: {
+        Row: {
+          audio_mime: string | null
+          audio_path: string | null
+          created_at: string
+          display_name: string
+          id: string
+          photo_path: string | null
+          proposal_slot: number
+          role_title: string
+          slot: string
+          transcript_final: string
+          transcript_raw: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audio_mime?: string | null
+          audio_path?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          photo_path?: string | null
+          proposal_slot: number
+          role_title?: string
+          slot: string
+          transcript_final?: string
+          transcript_raw?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audio_mime?: string | null
+          audio_path?: string | null
+          created_at?: string
+          display_name?: string
+          id?: string
+          photo_path?: string | null
+          proposal_slot?: number
+          role_title?: string
+          slot?: string
+          transcript_final?: string
+          transcript_raw?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "briefing_proposal_messages_proposal_slot_fkey"
+            columns: ["proposal_slot"]
+            isOneToOne: false
+            referencedRelation: "briefing_proposals"
+            referencedColumns: ["slot"]
+          },
+        ]
+      }
+      briefing_proposals: {
+        Row: {
+          client_name: string
+          created_at: string
+          label: string
+          link_ttl_hours: number
+          slot: number
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          client_name?: string
+          created_at?: string
+          label: string
+          link_ttl_hours?: number
+          slot: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          client_name?: string
+          created_at?: string
+          label?: string
+          link_ttl_hours?: number
+          slot?: number
           updated_at?: string
           updated_by?: string | null
         }

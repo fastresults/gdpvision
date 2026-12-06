@@ -64,6 +64,7 @@ import { Route as AuthenticatedAdminMediaScanRouteImport } from './routes/_authe
 import { Route as AuthenticatedAdminPartnerKeysRouteImport } from './routes/_authenticated/admin/partner-keys'
 import { Route as AuthenticatedAdminPrRouteImport } from './routes/_authenticated/admin/pr'
 import { Route as AuthenticatedAdminProformaRouteImport } from './routes/_authenticated/admin/proforma'
+import { Route as AuthenticatedAdminProposalsRouteImport } from './routes/_authenticated/admin/proposals'
 import { Route as AuthenticatedAdminScorecardsRouteImport } from './routes/_authenticated/admin/scorecards'
 import { Route as AuthenticatedAdminToursRouteImport } from './routes/_authenticated/admin/tours'
 import { Route as AuthenticatedAgencyIndexRouteImport } from './routes/_authenticated/agency.index'
@@ -92,6 +93,8 @@ import { Route as AuthenticatedNarrativeCoverageRouteImport } from './routes/_au
 import { Route as AuthenticatedNarrativeIngestRouteImport } from './routes/_authenticated/narrative/ingest'
 import { Route as AuthenticatedNarrativeQueueRouteImport } from './routes/_authenticated/narrative/queue'
 import { Route as AuthenticatedOnboardingCountryRouteImport } from './routes/_authenticated/onboarding/country'
+import { Route as AuthenticatedPresentIndexRouteImport } from './routes/_authenticated/present.index'
+import { Route as AuthenticatedPresentSlotRouteImport } from './routes/_authenticated/present.$slot'
 import { Route as EventsSeriesSlugRouteImport } from './routes/events.series.$slug'
 import { Route as KioskApiKioskDataRouteImport } from './routes/kiosk.api.kiosk-data'
 import { Route as KioskApiUploadMediaRouteImport } from './routes/kiosk.api.upload-media'
@@ -507,6 +510,12 @@ const AuthenticatedAdminProformaRoute =
     path: '/proforma',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminProposalsRoute =
+  AuthenticatedAdminProposalsRouteImport.update({
+    id: '/proposals',
+    path: '/proposals',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminScorecardsRoute =
   AuthenticatedAdminScorecardsRouteImport.update({
     id: '/scorecards',
@@ -672,6 +681,18 @@ const AuthenticatedOnboardingCountryRoute =
     id: '/onboarding/country',
     path: '/onboarding/country',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPresentIndexRoute =
+  AuthenticatedPresentIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedPresentRoute,
+  } as any)
+const AuthenticatedPresentSlotRoute =
+  AuthenticatedPresentSlotRouteImport.update({
+    id: '/$slot',
+    path: '/$slot',
+    getParentRoute: () => AuthenticatedPresentRoute,
   } as any)
 const EventsSeriesSlugRoute = EventsSeriesSlugRouteImport.update({
   id: '/series/$slug',
@@ -1421,7 +1442,7 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/console': typeof AuthenticatedConsoleRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
-  '/present': typeof AuthenticatedPresentRoute
+  '/present': typeof AuthenticatedPresentRouteWithChildren
   '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
   '/b/$token': typeof BTokenRoute
@@ -1456,6 +1477,7 @@ export interface FileRoutesByFullPath {
   '/admin/partner-keys': typeof AuthenticatedAdminPartnerKeysRoute
   '/admin/pr': typeof AuthenticatedAdminPrRoute
   '/admin/proforma': typeof AuthenticatedAdminProformaRoute
+  '/admin/proposals': typeof AuthenticatedAdminProposalsRoute
   '/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
   '/concierge/$id': typeof AuthenticatedConciergeIdRoute
@@ -1476,6 +1498,7 @@ export interface FileRoutesByFullPath {
   '/narrative/ingest': typeof AuthenticatedNarrativeIngestRoute
   '/narrative/queue': typeof AuthenticatedNarrativeQueueRoute
   '/onboarding/country': typeof AuthenticatedOnboardingCountryRoute
+  '/present/$slot': typeof AuthenticatedPresentSlotRoute
   '/events/series/$slug': typeof EventsSeriesSlugRoute
   '/kiosk/api/kiosk-data': typeof KioskApiKioskDataRoute
   '/kiosk/api/upload-media': typeof KioskApiUploadMediaRoute
@@ -1489,6 +1512,7 @@ export interface FileRoutesByFullPath {
   '/events-admin/': typeof AuthenticatedEventsAdminIndexRoute
   '/instrument/': typeof AuthenticatedInstrumentIndexRoute
   '/narrative/': typeof AuthenticatedNarrativeIndexRoute
+  '/present/': typeof AuthenticatedPresentIndexRoute
   '/admin/audits/keying': typeof AuthenticatedAdminAuditsKeyingRoute
   '/admin/audits/log': typeof AuthenticatedAdminAuditsLogRoute
   '/admin/country/$code': typeof AuthenticatedAdminCountryCodeRoute
@@ -1623,7 +1647,6 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/console': typeof AuthenticatedConsoleRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
-  '/present': typeof AuthenticatedPresentRoute
   '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
   '/b/$token': typeof BTokenRoute
@@ -1658,6 +1681,7 @@ export interface FileRoutesByTo {
   '/admin/partner-keys': typeof AuthenticatedAdminPartnerKeysRoute
   '/admin/pr': typeof AuthenticatedAdminPrRoute
   '/admin/proforma': typeof AuthenticatedAdminProformaRoute
+  '/admin/proposals': typeof AuthenticatedAdminProposalsRoute
   '/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
   '/concierge/$id': typeof AuthenticatedConciergeIdRoute
@@ -1678,6 +1702,7 @@ export interface FileRoutesByTo {
   '/narrative/ingest': typeof AuthenticatedNarrativeIngestRoute
   '/narrative/queue': typeof AuthenticatedNarrativeQueueRoute
   '/onboarding/country': typeof AuthenticatedOnboardingCountryRoute
+  '/present/$slot': typeof AuthenticatedPresentSlotRoute
   '/events/series/$slug': typeof EventsSeriesSlugRoute
   '/kiosk/api/kiosk-data': typeof KioskApiKioskDataRoute
   '/kiosk/api/upload-media': typeof KioskApiUploadMediaRoute
@@ -1691,6 +1716,7 @@ export interface FileRoutesByTo {
   '/events-admin': typeof AuthenticatedEventsAdminIndexRoute
   '/instrument': typeof AuthenticatedInstrumentIndexRoute
   '/narrative': typeof AuthenticatedNarrativeIndexRoute
+  '/present': typeof AuthenticatedPresentIndexRoute
   '/admin/audits/keying': typeof AuthenticatedAdminAuditsKeyingRoute
   '/admin/audits/log': typeof AuthenticatedAdminAuditsLogRoute
   '/admin/country/$code': typeof AuthenticatedAdminCountryCodeRoute
@@ -1828,7 +1854,7 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/console': typeof AuthenticatedConsoleRouteWithChildren
   '/_authenticated/home': typeof AuthenticatedHomeRoute
-  '/_authenticated/present': typeof AuthenticatedPresentRoute
+  '/_authenticated/present': typeof AuthenticatedPresentRouteWithChildren
   '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
   '/b/$token': typeof BTokenRoute
@@ -1863,6 +1889,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/partner-keys': typeof AuthenticatedAdminPartnerKeysRoute
   '/_authenticated/admin/pr': typeof AuthenticatedAdminPrRoute
   '/_authenticated/admin/proforma': typeof AuthenticatedAdminProformaRoute
+  '/_authenticated/admin/proposals': typeof AuthenticatedAdminProposalsRoute
   '/_authenticated/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/_authenticated/admin/tours': typeof AuthenticatedAdminToursRoute
   '/_authenticated/concierge/$id': typeof AuthenticatedConciergeIdRoute
@@ -1883,6 +1910,7 @@ export interface FileRoutesById {
   '/_authenticated/narrative/ingest': typeof AuthenticatedNarrativeIngestRoute
   '/_authenticated/narrative/queue': typeof AuthenticatedNarrativeQueueRoute
   '/_authenticated/onboarding/country': typeof AuthenticatedOnboardingCountryRoute
+  '/_authenticated/present/$slot': typeof AuthenticatedPresentSlotRoute
   '/events/series/$slug': typeof EventsSeriesSlugRoute
   '/kiosk/api/kiosk-data': typeof KioskApiKioskDataRoute
   '/kiosk/api/upload-media': typeof KioskApiUploadMediaRoute
@@ -1896,6 +1924,7 @@ export interface FileRoutesById {
   '/_authenticated/events-admin/': typeof AuthenticatedEventsAdminIndexRoute
   '/_authenticated/instrument/': typeof AuthenticatedInstrumentIndexRoute
   '/_authenticated/narrative/': typeof AuthenticatedNarrativeIndexRoute
+  '/_authenticated/present/': typeof AuthenticatedPresentIndexRoute
   '/_authenticated/admin/audits/keying': typeof AuthenticatedAdminAuditsKeyingRoute
   '/_authenticated/admin/audits/log': typeof AuthenticatedAdminAuditsLogRoute
   '/_authenticated/admin/country/$code': typeof AuthenticatedAdminCountryCodeRoute
@@ -2073,6 +2102,7 @@ export interface FileRouteTypes {
     | '/admin/partner-keys'
     | '/admin/pr'
     | '/admin/proforma'
+    | '/admin/proposals'
     | '/admin/scorecards'
     | '/admin/tours'
     | '/concierge/$id'
@@ -2093,6 +2123,7 @@ export interface FileRouteTypes {
     | '/narrative/ingest'
     | '/narrative/queue'
     | '/onboarding/country'
+    | '/present/$slot'
     | '/events/series/$slug'
     | '/kiosk/api/kiosk-data'
     | '/kiosk/api/upload-media'
@@ -2106,6 +2137,7 @@ export interface FileRouteTypes {
     | '/events-admin/'
     | '/instrument/'
     | '/narrative/'
+    | '/present/'
     | '/admin/audits/keying'
     | '/admin/audits/log'
     | '/admin/country/$code'
@@ -2240,7 +2272,6 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/console'
     | '/home'
-    | '/present'
     | '/api/site-unlock'
     | '/auth/invite'
     | '/b/$token'
@@ -2275,6 +2306,7 @@ export interface FileRouteTypes {
     | '/admin/partner-keys'
     | '/admin/pr'
     | '/admin/proforma'
+    | '/admin/proposals'
     | '/admin/scorecards'
     | '/admin/tours'
     | '/concierge/$id'
@@ -2295,6 +2327,7 @@ export interface FileRouteTypes {
     | '/narrative/ingest'
     | '/narrative/queue'
     | '/onboarding/country'
+    | '/present/$slot'
     | '/events/series/$slug'
     | '/kiosk/api/kiosk-data'
     | '/kiosk/api/upload-media'
@@ -2308,6 +2341,7 @@ export interface FileRouteTypes {
     | '/events-admin'
     | '/instrument'
     | '/narrative'
+    | '/present'
     | '/admin/audits/keying'
     | '/admin/audits/log'
     | '/admin/country/$code'
@@ -2479,6 +2513,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/partner-keys'
     | '/_authenticated/admin/pr'
     | '/_authenticated/admin/proforma'
+    | '/_authenticated/admin/proposals'
     | '/_authenticated/admin/scorecards'
     | '/_authenticated/admin/tours'
     | '/_authenticated/concierge/$id'
@@ -2499,6 +2534,7 @@ export interface FileRouteTypes {
     | '/_authenticated/narrative/ingest'
     | '/_authenticated/narrative/queue'
     | '/_authenticated/onboarding/country'
+    | '/_authenticated/present/$slot'
     | '/events/series/$slug'
     | '/kiosk/api/kiosk-data'
     | '/kiosk/api/upload-media'
@@ -2512,6 +2548,7 @@ export interface FileRouteTypes {
     | '/_authenticated/events-admin/'
     | '/_authenticated/instrument/'
     | '/_authenticated/narrative/'
+    | '/_authenticated/present/'
     | '/_authenticated/admin/audits/keying'
     | '/_authenticated/admin/audits/log'
     | '/_authenticated/admin/country/$code'
@@ -3070,6 +3107,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminProformaRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/proposals': {
+      id: '/_authenticated/admin/proposals'
+      path: '/proposals'
+      fullPath: '/admin/proposals'
+      preLoaderRoute: typeof AuthenticatedAdminProposalsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/scorecards': {
       id: '/_authenticated/admin/scorecards'
       path: '/scorecards'
@@ -3265,6 +3309,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/onboarding/country'
       preLoaderRoute: typeof AuthenticatedOnboardingCountryRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/present/': {
+      id: '/_authenticated/present/'
+      path: '/'
+      fullPath: '/present/'
+      preLoaderRoute: typeof AuthenticatedPresentIndexRouteImport
+      parentRoute: typeof AuthenticatedPresentRoute
+    }
+    '/_authenticated/present/$slot': {
+      id: '/_authenticated/present/$slot'
+      path: '/$slot'
+      fullPath: '/present/$slot'
+      preLoaderRoute: typeof AuthenticatedPresentSlotRouteImport
+      parentRoute: typeof AuthenticatedPresentRoute
     }
     '/events/series/$slug': {
       id: '/events/series/$slug'
@@ -4341,6 +4399,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminPartnerKeysRoute: typeof AuthenticatedAdminPartnerKeysRoute
   AuthenticatedAdminPrRoute: typeof AuthenticatedAdminPrRoute
   AuthenticatedAdminProformaRoute: typeof AuthenticatedAdminProformaRoute
+  AuthenticatedAdminProposalsRoute: typeof AuthenticatedAdminProposalsRoute
   AuthenticatedAdminScorecardsRoute: typeof AuthenticatedAdminScorecardsRoute
   AuthenticatedAdminToursRoute: typeof AuthenticatedAdminToursRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
@@ -4394,6 +4453,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminPartnerKeysRoute: AuthenticatedAdminPartnerKeysRoute,
     AuthenticatedAdminPrRoute: AuthenticatedAdminPrRoute,
     AuthenticatedAdminProformaRoute: AuthenticatedAdminProformaRoute,
+    AuthenticatedAdminProposalsRoute: AuthenticatedAdminProposalsRoute,
     AuthenticatedAdminScorecardsRoute: AuthenticatedAdminScorecardsRoute,
     AuthenticatedAdminToursRoute: AuthenticatedAdminToursRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
@@ -4652,6 +4712,19 @@ const AuthenticatedConsoleRouteChildren: AuthenticatedConsoleRouteChildren = {
 const AuthenticatedConsoleRouteWithChildren =
   AuthenticatedConsoleRoute._addFileChildren(AuthenticatedConsoleRouteChildren)
 
+interface AuthenticatedPresentRouteChildren {
+  AuthenticatedPresentSlotRoute: typeof AuthenticatedPresentSlotRoute
+  AuthenticatedPresentIndexRoute: typeof AuthenticatedPresentIndexRoute
+}
+
+const AuthenticatedPresentRouteChildren: AuthenticatedPresentRouteChildren = {
+  AuthenticatedPresentSlotRoute: AuthenticatedPresentSlotRoute,
+  AuthenticatedPresentIndexRoute: AuthenticatedPresentIndexRoute,
+}
+
+const AuthenticatedPresentRouteWithChildren =
+  AuthenticatedPresentRoute._addFileChildren(AuthenticatedPresentRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
   AuthenticatedEventsAdminRouteRoute: typeof AuthenticatedEventsAdminRouteRouteWithChildren
@@ -4659,7 +4732,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNarrativeRouteRoute: typeof AuthenticatedNarrativeRouteRouteWithChildren
   AuthenticatedConsoleRoute: typeof AuthenticatedConsoleRouteWithChildren
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
-  AuthenticatedPresentRoute: typeof AuthenticatedPresentRoute
+  AuthenticatedPresentRoute: typeof AuthenticatedPresentRouteWithChildren
   AuthenticatedConciergeIdRoute: typeof AuthenticatedConciergeIdRoute
   AuthenticatedConciergeNewRoute: typeof AuthenticatedConciergeNewRoute
   AuthenticatedCounselArchiveRoute: typeof AuthenticatedCounselArchiveRoute
@@ -4682,7 +4755,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedNarrativeRouteRouteWithChildren,
   AuthenticatedConsoleRoute: AuthenticatedConsoleRouteWithChildren,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
-  AuthenticatedPresentRoute: AuthenticatedPresentRoute,
+  AuthenticatedPresentRoute: AuthenticatedPresentRouteWithChildren,
   AuthenticatedConciergeIdRoute: AuthenticatedConciergeIdRoute,
   AuthenticatedConciergeNewRoute: AuthenticatedConciergeNewRoute,
   AuthenticatedCounselArchiveRoute: AuthenticatedCounselArchiveRoute,

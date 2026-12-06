@@ -5,19 +5,27 @@ import {
   type BriefingMessageSlot,
   type BriefingMessagesPayload,
 } from "@/lib/briefing-messages/messages.functions";
+import type { ProposalSlot } from "@/lib/briefing-links/rules";
 import { PersonalMessageSlotCard } from "./PersonalMessageSlotCard";
 
 function hasContent(slot: BriefingMessageSlot): boolean {
   return Boolean(slot.photoUrl || slot.audioUrl || slot.transcriptFinal.trim());
 }
 
-export function PersonalMessageStep() {
+export function PersonalMessageStep({
+  proposalSlot = 1,
+  stacked = false,
+}: {
+  proposalSlot?: ProposalSlot;
+  stacked?: boolean;
+}) {
   const fetchMessages = useServerFn(getBriefingMessages);
   const queryClient = useQueryClient();
+  const queryKey = ["briefing-messages", proposalSlot] as const;
 
   const { data, isLoading } = useQuery({
-    queryKey: ["briefing-messages"],
-    queryFn: () => fetchMessages(),
+    queryKey,
+    queryFn: () => fetchMessages({ data: { proposalSlot } }),
     staleTime: 60_000,
   });
 
@@ -30,7 +38,7 @@ export function PersonalMessageStep() {
   if (!showRecipient && !showAdmin) return null;
 
   function handleUpdated(next: BriefingMessageSlot) {
-    queryClient.setQueryData<BriefingMessagesPayload>(["briefing-messages"], (prev) => {
+    queryClient.setQueryData<BriefingMessagesPayload>(queryKey, (prev) => {
       if (!prev) return prev;
       return {
         ...prev,
@@ -52,20 +60,21 @@ export function PersonalMessageStep() {
         </div>
         {isAdmin && (
           <span className="border border-line-200 bg-paper-0 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-600">
-            Admin editing enabled
+            Proposal {proposalSlot} · Admin editing enabled
           </span>
         )}
       </div>
 
       <div
         className={
-          showRecipient && showAdmin
+          showRecipient && showAdmin && !stacked
             ? "grid grid-cols-1 gap-6 md:grid-cols-[190px_1fr] xl:grid-cols-[190px_1fr_190px_1fr]"
-            : "grid grid-cols-1 gap-6 md:grid-cols-[220px_1fr]"
+            : "grid grid-cols-1 gap-6 md:grid-cols-[190px_1fr]"
         }
       >
         {showRecipient && (
           <PersonalMessageSlotCard
+            proposalSlot={proposalSlot}
             slot={slots.recipient}
             heading="Message to you"
             placeholderName="Recipient name"
@@ -76,6 +85,7 @@ export function PersonalMessageStep() {
         )}
         {showAdmin && (
           <PersonalMessageSlotCard
+            proposalSlot={proposalSlot}
             slot={slots.admin}
             heading="From the presenter"
             placeholderName="Presenter name"

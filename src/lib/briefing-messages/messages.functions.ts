@@ -1,9 +1,10 @@
 // @domain briefing-messages
-// @tables briefing_messages
-// @ui src/components/present/PersonalMessageStep.tsx
+// @tables briefing_proposal_messages
+// @ui src/components/present/PersonalMessageStep.tsx; src/routes/_authenticated/admin/proposals.tsx
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { parseProposalSlot, type ProposalSlot } from "@/lib/briefing-links/rules";
 
 export type BriefingMessageSlotKey = "recipient" | "admin";
 
@@ -22,6 +23,7 @@ export type BriefingMessageSlot = {
 export type BriefingMessagesPayload = {
   authorized: boolean;
   isAdmin: boolean;
+  proposalSlot: ProposalSlot;
   slots: Record<BriefingMessageSlotKey, BriefingMessageSlot>;
 };
 
@@ -103,28 +105,35 @@ async function checkBearerAdmin(): Promise<boolean> {
   return Boolean(isAdmin);
 }
 
-export const getBriefingMessages = createServerFn({ method: "GET" }).handler(
-  async (): Promise<BriefingMessagesPayload> => {
+export const getBriefingMessages = createServerFn({ method: "GET" })
+  .inputValidator((input?: { proposalSlot?: number }) => ({
+    proposalSlot: parseProposalSlot(input?.proposalSlot, 1),
+  }))
+  .handler(async ({ data }): Promise<BriefingMessagesPayload> => {
+    const proposalSlot = data.proposalSlot;
     const empty: BriefingMessagesPayload = {
       authorized: false,
       isAdmin: false,
+      proposalSlot,
       slots: { recipient: emptySlot("recipient"), admin: emptySlot("admin") },
     };
 
-    const { hasValidBriefingViewerPass } = await import("@/lib/briefing-links/session.server");
-    const [isAdmin, hasPass] = await Promise.all([
+    const { getBriefingViewerPass } = await import("@/lib/briefing-links/session.server");
+    const [isAdmin, viewerPass] = await Promise.all([
       checkBearerAdmin(),
-      hasValidBriefingViewerPass(),
+      getBriefingViewerPass(),
     ]);
 
-    if (!isAdmin && !hasPass) return empty;
+    const passMatchesSlot = Boolean(viewerPass && viewerPass.proposalSlot === proposalSlot);
+    if (!isAdmin && !passMatchesSlot) return empty;
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: rows } = await supabaseAdmin
-      .from("briefing_messages")
+      .from("briefing_proposal_messages")
       .select(
         "slot,display_name,role_title,photo_path,audio_path,audio_mime,transcript_raw,transcript_final,updated_at",
-      );
+      )
+      .eq("proposal_slot", proposalSlot);
 
     const bySlot = new Map<string, any>();
     for (const r of rows ?? []) bySlot.set(r.slot, r);
@@ -134,28 +143,28 @@ export const getBriefingMessages = createServerFn({ method: "GET" }).handler(
       hydrateSlot(supabaseAdmin, "admin", bySlot.get("admin") ?? null),
     ]);
 
-    return { authorized: true, isAdmin, slots: { recipient, admin } };
-  },
-);
+    return { authorized: true, isAdmin, proposalSlot, slots: { recipient, admin } };
+  });
 
 export const uploadBriefingPhoto = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data: FormData) => {
     if (!(data instanceof FormData)) throw new Error("FormData required");
+    const proposalSlot = parseProposalSlot(data.get("proposalSlot"), 1);
     const slot = parseSlot(data.get("slot"));
     const file = data.get("file");
     if (!(file instanceof File)) throw new Error("Image file required");
     const allowed = ["image/jpeg", "image/png", "image/webp"];
     if (!allowed.includes(file.type)) throw new Error("Use a JPG, PNG, or WebP image");
     if (file.size > 10 * 1024 * 1024) throw new Error("Image must be under 10 MB");
-    return { slot, file };
+    return { proposalSlot, slot, file };
   })
   .handler(async ({ data, context }): Promise<BriefingMessageSlot> => {
     await assertSuperAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const ext = data.file.type === "image/png" ? "png" : data.file.type === "image/webp" ? "webp" : "jpg";
-    const path = `photos/${data.slot}-${Date.now()}.${ext}`;
+    const path = `photos/p${data.proposalSlot}-${data.slot}-${Date.now()}.${ext}`;
     const bytes = new Uint8Array(await data.file.arrayBuffer());
 
     const { error: uploadErr } = await supabaseAdmin.storage
@@ -164,15 +173,16 @@ export const uploadBriefingPhoto = createServerFn({ method: "POST" })
     if (uploadErr) throw uploadErr;
 
     const { data: row, error } = await supabaseAdmin
-      .from("briefing_messages")
+      .from("briefing_proposal_messages")
       .upsert(
         {
+          proposal_slot: data.proposalSlot,
           slot: data.slot,
           photo_path: path,
           updated_by: context.userId,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "slot" },
+        { onConflict: "proposal_slot,slot" },
       )
       .select()
       .single();
@@ -185,11 +195,12 @@ export const uploadAndTranscribeBriefingAudio = createServerFn({ method: "POST" 
   .middleware([requireSupabaseAuth])
   .inputValidator((data: FormData) => {
     if (!(data instanceof FormData)) throw new Error("FormData required");
+    const proposalSlot = parseProposalSlot(data.get("proposalSlot"), 1);
     const slot = parseSlot(data.get("slot"));
     const file = data.get("file");
     if (!(file instanceof File)) throw new Error("Audio recording required");
     if (file.size > 25 * 1024 * 1024) throw new Error("Recording must be under 25 MB");
-    return { slot, file };
+    return { proposalSlot, slot, file };
   })
   .handler(async ({ data, context }): Promise<BriefingMessageSlot> => {
     await assertSuperAdmin(context.supabase, context.userId);
@@ -206,7 +217,7 @@ export const uploadAndTranscribeBriefingAudio = createServerFn({ method: "POST" 
           : rawMime.includes("wav")
             ? "wav"
             : "webm";
-    const path = `audio/${data.slot}-${Date.now()}.${ext}`;
+    const path = `audio/p${data.proposalSlot}-${data.slot}-${Date.now()}.${ext}`;
     const bytes = new Uint8Array(await data.file.arrayBuffer());
 
     const { error: uploadErr } = await supabaseAdmin.storage
@@ -227,9 +238,10 @@ export const uploadAndTranscribeBriefingAudio = createServerFn({ method: "POST" 
         : String((transcription as { text?: string })?.text ?? "").trim();
 
     const { data: row, error } = await supabaseAdmin
-      .from("briefing_messages")
+      .from("briefing_proposal_messages")
       .upsert(
         {
+          proposal_slot: data.proposalSlot,
           slot: data.slot,
           audio_path: path,
           audio_mime: rawMime,
@@ -238,7 +250,7 @@ export const uploadAndTranscribeBriefingAudio = createServerFn({ method: "POST" 
           updated_by: context.userId,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "slot" },
+        { onConflict: "proposal_slot,slot" },
       )
       .select()
       .single();
@@ -251,11 +263,13 @@ export const saveBriefingMessageText = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
     (input: {
+      proposalSlot?: number;
       slot: BriefingMessageSlotKey;
       displayName: string;
       roleTitle: string;
       transcriptFinal: string;
     }) => ({
+      proposalSlot: parseProposalSlot(input?.proposalSlot, 1),
       slot: parseSlot(input?.slot),
       displayName: String(input?.displayName ?? "").trim().slice(0, 120),
       roleTitle: String(input?.roleTitle ?? "").trim().slice(0, 140),
@@ -267,9 +281,10 @@ export const saveBriefingMessageText = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row, error } = await supabaseAdmin
-      .from("briefing_messages")
+      .from("briefing_proposal_messages")
       .upsert(
         {
+          proposal_slot: data.proposalSlot,
           slot: data.slot,
           display_name: data.displayName,
           role_title: data.roleTitle,
@@ -277,7 +292,7 @@ export const saveBriefingMessageText = createServerFn({ method: "POST" })
           updated_by: context.userId,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "slot" },
+        { onConflict: "proposal_slot,slot" },
       )
       .select()
       .single();
@@ -320,7 +335,8 @@ export const enhanceBriefingTranscript = createServerFn({ method: "POST" })
 
 export const clearBriefingMessage = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { slot: BriefingMessageSlotKey }) => ({
+  .inputValidator((input: { proposalSlot?: number; slot: BriefingMessageSlotKey }) => ({
+    proposalSlot: parseProposalSlot(input?.proposalSlot, 1),
     slot: parseSlot(input?.slot),
   }))
   .handler(async ({ data, context }): Promise<BriefingMessageSlot> => {
@@ -328,9 +344,10 @@ export const clearBriefingMessage = createServerFn({ method: "POST" })
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: row, error } = await supabaseAdmin
-      .from("briefing_messages")
+      .from("briefing_proposal_messages")
       .upsert(
         {
+          proposal_slot: data.proposalSlot,
           slot: data.slot,
           audio_path: null,
           audio_mime: null,
@@ -339,7 +356,7 @@ export const clearBriefingMessage = createServerFn({ method: "POST" })
           updated_by: context.userId,
           updated_at: new Date().toISOString(),
         },
-        { onConflict: "slot" },
+        { onConflict: "proposal_slot,slot" },
       )
       .select()
       .single();

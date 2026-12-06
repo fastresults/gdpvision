@@ -1,6 +1,5 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 
-import { PresentDeck } from "@/components/present/PresentDeck";
 import { getMyCountryStatus } from "@/lib/country-admin.functions";
 
 const SITE_URL = "https://gdpvision.com";
@@ -51,5 +50,5 @@ export const Route = createFileRoute("/_authenticated/present")({
       })),
     ],
   }),
-  component: PresentDeck,
+  component: () => <Outlet />,
 });

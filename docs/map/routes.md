@@ -66,6 +66,8 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/home` | `src/routes/_authenticated/home.tsx` |
 | `/_authenticated/onboarding/country` | `src/routes/_authenticated/onboarding/country.tsx` |
 | `/_authenticated/present` | `src/routes/_authenticated/present.tsx` |
+| `/_authenticated/present/` | `src/routes/_authenticated/present.index.tsx` |
+| `/_authenticated/present/$slot` | `src/routes/_authenticated/present.$slot.tsx` |
 
 ## console
 
@@ -165,6 +167,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/admin/partner-keys` | `src/routes/_authenticated/admin/partner-keys.tsx` |
 | `/_authenticated/admin/pr` | `src/routes/_authenticated/admin/pr.tsx` |
 | `/_authenticated/admin/proforma` | `src/routes/_authenticated/admin/proforma.tsx` |
+| `/_authenticated/admin/proposals` | `src/routes/_authenticated/admin/proposals.tsx` |
 | `/_authenticated/admin/scorecards` | `src/routes/_authenticated/admin/scorecards.tsx` |
 | `/_authenticated/admin/tours` | `src/routes/_authenticated/admin/tours.tsx` |
 

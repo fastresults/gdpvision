@@ -1,5 +1,11 @@
 export const BRIEFING_LINK_TTL_HOURS = 72;
 export const BRIEFING_LINK_TTL_MS = BRIEFING_LINK_TTL_HOURS * 60 * 60 * 1000;
+export const MIN_BRIEFING_LINK_TTL_HOURS = 1;
+export const MAX_BRIEFING_LINK_TTL_HOURS = 720; // 30 days
+export const PROPOSAL_SLOTS = [1, 2, 3, 4, 5] as const;
+export type ProposalSlot = (typeof PROPOSAL_SLOTS)[number];
+
+export const TTL_PRESET_HOURS = [24, 48, 72, 168] as const;
 
 export type BriefingLinkStatus = "active" | "expired" | "revoked";
 export type BriefingLinkDenyReason = "invalid" | "revoked" | "expired";
@@ -7,6 +13,70 @@ export type BriefingLinkDenyReason = "invalid" | "revoked" | "expired";
 export type BriefingLinkCheckResult =
   | { ok: true; expiresAt: string }
   | { ok: false; reason: BriefingLinkDenyReason };
+
+export function isValidProposalSlot(raw: unknown): raw is ProposalSlot {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= 5;
+}
+
+export function parseProposalSlot(raw: unknown, fallback?: ProposalSlot): ProposalSlot {
+  if ((raw === undefined || raw === null || raw === "") && fallback !== undefined) {
+    return fallback;
+  }
+  const n = typeof raw === "number" ? raw : Number(raw);
+  if (Number.isInteger(n) && n >= 1 && n <= 5) {
+    return n as ProposalSlot;
+  }
+  throw new Error("Proposal slot must be between 1 and 5");
+}
+
+export function validateTtlHours(raw: unknown): number {
+  const n = typeof raw === "number" ? raw : Number(raw);
+  if (
+    !Number.isInteger(n) ||
+    n < MIN_BRIEFING_LINK_TTL_HOURS ||
+    n > MAX_BRIEFING_LINK_TTL_HOURS
+  ) {
+    throw new Error(
+      `Link duration must be between ${MIN_BRIEFING_LINK_TTL_HOURS} hour and 30 days`,
+    );
+  }
+  return n;
+}
+
+export function resolveBriefingExpiry(
+  options: {
+    ttlHours?: number;
+    customExpiresAt?: string | null;
+  },
+  nowMs: number = Date.now(),
+): string {
+  const custom = options.customExpiresAt?.trim();
+  if (custom) {
+    const parsed = Date.parse(custom);
+    if (!Number.isFinite(parsed)) {
+      throw new Error("Invalid custom expiry date");
+    }
+    const maxMs = nowMs + MAX_BRIEFING_LINK_TTL_HOURS * 60 * 60 * 1000;
+    if (parsed <= nowMs + 60_000) {
+      throw new Error("Custom expiry must be in the future");
+    }
+    if (parsed > maxMs) {
+      throw new Error("Custom expiry cannot be more than 30 days ahead");
+    }
+    return new Date(parsed).toISOString();
+  }
+  const hours = validateTtlHours(options.ttlHours ?? BRIEFING_LINK_TTL_HOURS);
+  return new Date(nowMs + hours * 60 * 60 * 1000).toISOString();
+}
+
+export function formatTtlLabel(hours: number): string {
+  if (hours % 24 === 0 && hours >= 168) {
+    const days = hours / 24;
+    return `${days} days`;
+  }
+  return hours === 1 ? "1 hour" : `${hours} hours`;
+}
 
 export function isValidBriefingTokenFormat(token: string): boolean {
   const trimmed = token.trim();

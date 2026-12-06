@@ -11,8 +11,10 @@ import {
   uploadBriefingPhoto,
   type BriefingMessageSlot,
 } from "@/lib/briefing-messages/messages.functions";
+import type { ProposalSlot } from "@/lib/briefing-links/rules";
 
 type Props = {
+  proposalSlot: ProposalSlot;
   slot: BriefingMessageSlot;
   heading: string;
   placeholderName: string;
@@ -22,6 +24,7 @@ type Props = {
 };
 
 export function PersonalMessageSlotCard({
+  proposalSlot,
   slot,
   heading,
   placeholderName,
@@ -69,6 +72,7 @@ export function PersonalMessageSlotCard({
     setBusy("photo");
     try {
       const fd = new FormData();
+      fd.append("proposalSlot", String(proposalSlot));
       fd.append("slot", slot.slot);
       fd.append("file", file);
       const updated = await uploadPhotoFn({ data: fd });
@@ -102,6 +106,7 @@ export function PersonalMessageSlotCard({
         setBusy("transcribe");
         try {
           const fd = new FormData();
+          fd.append("proposalSlot", String(proposalSlot));
           fd.append("slot", slot.slot);
           fd.append("file", file);
           const updated = await uploadAudioFn({ data: fd });
@@ -134,7 +139,7 @@ export function PersonalMessageSlotCard({
     setBusy("save");
     try {
       const updated = await saveTextFn({
-        data: { slot: slot.slot, displayName, roleTitle, transcriptFinal: transcript },
+        data: { proposalSlot, slot: slot.slot, displayName, roleTitle, transcriptFinal: transcript },
       });
       onUpdated(updated);
       toast.success("Message saved");
@@ -168,7 +173,7 @@ export function PersonalMessageSlotCard({
     setBusy("save");
     try {
       const updated = await saveTextFn({
-        data: { slot: slot.slot, displayName, roleTitle, transcriptFinal: aiPreview },
+        data: { proposalSlot, slot: slot.slot, displayName, roleTitle, transcriptFinal: aiPreview },
       });
       onUpdated(updated);
       toast.success("Polished message saved");
@@ -182,7 +187,7 @@ export function PersonalMessageSlotCard({
   async function handleClear() {
     setBusy("clear");
     try {
-      const updated = await clearFn({ data: { slot: slot.slot } });
+      const updated = await clearFn({ data: { proposalSlot, slot: slot.slot } });
       onUpdated(updated);
       setAiPreview(null);
       toast.success("Message cleared");

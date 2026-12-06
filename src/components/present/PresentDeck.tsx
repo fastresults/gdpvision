@@ -718,15 +718,17 @@ function StandaloneTourStep({
   );
 }
 
-export function PresentDeck() {
+import type { ProposalSlot } from "@/lib/briefing-links/rules";
+
+export function PresentDeck({ proposalSlot = 1 }: { proposalSlot?: ProposalSlot }) {
   return (
     <ViewerPreloadProvider>
-      <PresentDeckContent />
+      <PresentDeckContent proposalSlot={proposalSlot} />
     </ViewerPreloadProvider>
   );
 }
 
-function PresentDeckContent() {
+function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [stepCount, setStepCount] = useState(0);
   // Where a smooth scroll is heading. Lets two quick arrow presses count as two
@@ -869,7 +871,7 @@ function PresentDeckContent() {
 
         {/* Personal message exchange (between Cover and Platform wiring) */}
         <Step id="personal-message" label="Personal briefing note" tone="tint">
-          <PersonalMessageStep />
+          <PersonalMessageStep proposalSlot={proposalSlot} />
         </Step>
 
         {/* 02 Platform wiring diagram + governance bullets */}

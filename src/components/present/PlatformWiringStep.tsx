@@ -230,6 +230,7 @@ export function PlatformWiringStep() {
   const ref = useRef<HTMLDivElement>(null);
   const [pulseActive, setPulseActive] = useState(false);
   const [path, setPath] = useState<string[]>([]);
+  const [customNode, setCustomNode] = useState<WiringNode | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [isSignedIn, setIsSignedIn] = useState(false);
   const [techView, setTechView] = useState(false);
@@ -263,19 +264,27 @@ export function PlatformWiringStep() {
   const chamberPreview = CHAMBERS.slice(0, 4).map((c) => `${c.index} ${c.title}`);
 
   const activeStage = path[0] ? getWiringNodeById(path[0]) : undefined;
-  const activeDetail = path[1] ? getWiringNodeById(path[1]) : undefined;
+  const activeDetail =
+    customNode && path[1] === customNode.id
+      ? customNode
+      : path[1]
+        ? getWiringNodeById(path[1])
+        : undefined;
   const stageChildren = activeStage ? getWiringChildren(activeStage.id) : [];
 
   function drillIntoStage(stageId: string) {
     setExpanded(false);
+    setCustomNode(null);
     setPath([stageId]);
   }
 
   function drillIntoNode(node: WiringNode) {
     setExpanded(false);
     if (node.level === 1) {
+      setCustomNode(null);
       setPath([node.id]);
     } else if (node.parentId) {
+      setCustomNode(getWiringNodeById(node.id) ? null : node);
       setPath([node.parentId, node.id]);
     }
   }
@@ -285,6 +294,7 @@ export function PlatformWiringStep() {
       if (expanded) {
         setExpanded(false);
       } else if (path.length > 0) {
+        setCustomNode(null);
         setPath((prev) => prev.slice(0, -1));
       }
     }
@@ -317,6 +327,7 @@ export function PlatformWiringStep() {
               type="button"
               onClick={() => {
                 setExpanded(false);
+                setCustomNode(null);
                 setPath([]);
               }}
               className={`font-mono text-[11px] uppercase tracking-[0.16em] ${
@@ -345,7 +356,10 @@ export function PlatformWiringStep() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => setPath([activeStage.id])}
+                      onClick={() => {
+                        setCustomNode(null);
+                        setPath([activeStage.id]);
+                      }}
                       className={`font-mono text-[11px] uppercase tracking-[0.16em] ${
                         !activeDetail
                           ? "text-ink-950 font-semibold"
@@ -395,7 +409,7 @@ export function PlatformWiringStep() {
 
         {/* Body: Expanded map OR Level 1 / Level 2 / Level 3 */}
         {expanded ? (
-          <EcosystemMap onInspect={drillIntoNode} />
+          <EcosystemMap onInspect={drillIntoNode} isSignedIn={isSignedIn} />
         ) : activeDetail ? (
           <Level3Schematic node={activeDetail} techView={techView} onJump={drillIntoNode} />
         ) : activeStage ? (

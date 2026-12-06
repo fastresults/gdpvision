@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { PortfolioFan } from "@/components/present/PortfolioFan";
 import {
   ECOSYSTEM_EDGES,
   ECOSYSTEM_GROUPS,
@@ -158,6 +159,13 @@ function buildEdgePath(edge: EcosystemEdge): string {
     const ey = tcy;
     return `M ${sx} ${sy} C ${sx} ${ey}, ${ex - 64} ${ey}, ${ex} ${ey}`;
   }
+  if (edge.id === "desk-egov") {
+    const sx = from.x;
+    const sy = fcy + 20;
+    const ex = to.x + to.w * 0.35;
+    const ey = to.y + to.h;
+    return `M ${sx} ${sy} C ${ex} ${sy}, ${ex} ${ey + 70}, ${ex} ${ey}`;
+  }
   if (edge.id === "activation-desk") {
     const sx = from.x + from.w * 0.45;
     const sy = from.y + from.h;
@@ -183,8 +191,12 @@ function edgeStroke(kind: EcosystemEdgeKind) {
 
 export function EcosystemMap({
   onInspect,
+  isSignedIn = false,
+  countryCode = "ATG",
 }: {
   onInspect: (node: WiringNode) => void;
+  isSignedIn?: boolean;
+  countryCode?: string;
 }) {
   const [selectedId, setSelectedId] = useState<EcosystemGroupId | null>(null);
   const [hoveredId, setHoveredId] = useState<EcosystemGroupId | null>(null);
@@ -645,7 +657,7 @@ export function EcosystemMap({
               </h3>
               <p className="text-[13px] leading-relaxed text-ink-700">
                 Hover or click any part of the map to trace what feeds into it, what it powers,
-                and why it matters — or press <strong>Walk me through it</strong> for a 6-step
+                and why it matters — or press <strong>Walk me through it</strong> for a 7-step
                 tour.
               </p>
               <p className="text-[12px] text-ink-500">
@@ -705,6 +717,18 @@ export function EcosystemMap({
           </div>
         ))}
       </div>
+
+      {/* Live ministerial portfolio service systems fan (Desk -> Portfolios -> e-Gov) */}
+      <PortfolioFan
+        countryCode={countryCode}
+        isSignedIn={isSignedIn}
+        highlighted={
+          walkStep?.id === "walk-portfolios" ||
+          focusId === "desk" ||
+          focusId === "egov"
+        }
+        onInspect={onInspect}
+      />
     </div>
   );
 }

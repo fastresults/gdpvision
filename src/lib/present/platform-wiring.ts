@@ -1076,6 +1076,7 @@ export const ECOSYSTEM_EDGES: readonly EcosystemEdge[] = [
   { id: "chambers-activation", from: "chambers", to: "activation", kind: "out", label: "Investment & sector agendas" },
   { id: "chambers-desk", from: "chambers", to: "desk", kind: "out", label: "Decision-ready briefs" },
   { id: "egov-desk", from: "egov", to: "desk", kind: "in", label: "Live approvals & delivery status" },
+  { id: "desk-egov", from: "desk", to: "egov", kind: "out", label: "Portfolio service systems & citizen approvals" },
   { id: "activation-desk", from: "activation", to: "desk", kind: "in", label: "Investor leads & pledges" },
   { id: "desk-comms", from: "desk", to: "comms", kind: "out", label: "Approved decisions & releases" },
   { id: "comms-brain", from: "comms", to: "brain", kind: "feedback", label: "Results & coverage back in" },
@@ -1086,7 +1087,7 @@ export const ECOSYSTEM_EDGES: readonly EcosystemEdge[] = [
 export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
   {
     id: "walk-data",
-    step: "1 of 6",
+    step: "1 of 7",
     title: "National & local data flow in",
     caption:
       "Official statistics, global benchmarks and private ministry records feed continuously into one place.",
@@ -1095,7 +1096,7 @@ export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
   },
   {
     id: "walk-brain",
-    step: "2 of 6",
+    step: "2 of 7",
     title: "The Second Brain holds the sovereign record",
     caption:
       "Behind the government firewall, every figure, document and ministry mandate is reconciled and cited.",
@@ -1103,7 +1104,7 @@ export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
   },
   {
     id: "walk-chambers",
-    step: "3 of 6",
+    step: "3 of 7",
     title: "Ten Chambers turn data into strategy",
     caption:
       "Economic modelling, FDI targeting, policy scenarios and Cabinet preparation all run on the same live record.",
@@ -1112,7 +1113,7 @@ export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
   },
   {
     id: "walk-desk",
-    step: "4 of 6",
+    step: "4 of 7",
     title: "Ministers decide from one screen",
     caption:
       "Chamber briefs, portfolio numbers and approvals land on the Minister’s Desk so leadership acts with clarity.",
@@ -1120,8 +1121,16 @@ export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
     focusKinds: ["out"],
   },
   {
+    id: "walk-portfolios",
+    step: "5 of 7",
+    title: "Every minister gets a service system wired to e-government",
+    caption:
+      "Generated from the Second Brain’s ministry roster, each portfolio automates its citizen duties and plugs straight into the e-government layer.",
+    focusGroups: ["desk", "egov", "brain"],
+  },
+  {
     id: "walk-pillars",
-    step: "5 of 6",
+    step: "6 of 7",
     title: "Activation & e-government make it real",
     caption:
       "GDP Events convene investors while e-government systems speed up permits and services — both wired to the Brain.",
@@ -1129,7 +1138,7 @@ export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
   },
   {
     id: "walk-loop",
-    step: "6 of 6",
+    step: "7 of 7",
     title: "Every result feeds back into the Brain",
     caption:
       "Public releases, investor commitments and service outcomes return to the Second Brain so the country learns continuously.",

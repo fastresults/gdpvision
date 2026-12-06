@@ -1,0 +1,381 @@
+import type { WiringNode } from "@/lib/present/platform-wiring";
+
+export type PortfolioTypeId =
+  | "finance"
+  | "health"
+  | "education"
+  | "tourism"
+  | "agriculture"
+  | "works"
+  | "ict_energy"
+  | "legal_labour"
+  | "foreign_trade"
+  | "social"
+  | "general";
+
+export interface PortfolioTemplate {
+  typeId: PortfolioTypeId;
+  label: string;
+  shortLabel: string;
+  services: readonly string[];
+  dutiesIn: readonly string[];
+  automationSteps: readonly string[];
+  serviceKpis: readonly string[];
+  isGeneral?: boolean;
+}
+
+export const UNCONFIRMED_MINISTER_LABEL =
+  "Minister not yet confirmed in the Second Brain";
+
+const STANDARD_AUTOMATION = [
+  "Digital intake & document check",
+  "Verify applicant & rules against the Second Brain",
+  "Route to ministry case officer",
+  "Minister’s Desk sign-off when threshold applies",
+  "Citizen notification & live e-government status",
+] as const;
+
+export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
+  finance: {
+    typeId: "finance",
+    label: "Finance & Governance",
+    shortLabel: "Finance",
+    services: [
+      "Tax clearance & compliance certificates",
+      "Duty concessions & investment waivers",
+      "Business & corporate registry filings",
+      "Public procurement & vendor registration",
+    ],
+    dutiesIn: [
+      "Taxpayer & investor applications",
+      "Fiscal rules & budget ceilings from the Brain",
+      "Procurement & PPP submissions",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Clearance turnaround (hours)",
+      "Concession approval cycle time",
+      "Digital filing completion rate",
+    ],
+  },
+  health: {
+    typeId: "health",
+    label: "Health & Wellness",
+    shortLabel: "Health",
+    services: [
+      "Medical & practitioner licensing",
+      "Food handler & facility health permits",
+      "Public clinic referrals & benefits",
+      "Health inspection & incident reporting",
+    ],
+    dutiesIn: [
+      "Practitioner & facility licence requests",
+      "Clinic capacity & public health alerts",
+      "Citizen wellness & inspection reports",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Permit renewal turnaround",
+      "Inspection SLA compliance",
+      "Active clinic backlog",
+    ],
+  },
+  education: {
+    typeId: "education",
+    label: "Education, Culture & Sport",
+    shortLabel: "Education",
+    services: [
+      "Scholarships & tertiary bursaries",
+      "School enrolment & transfer requests",
+      "Teacher & institution accreditation",
+      "Youth, sport & creative grants",
+    ],
+    dutiesIn: [
+      "Student scholarship & enrolment forms",
+      "Accreditation & grant applications",
+      "School-level attendance & capacity data",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Scholarship decision time",
+      "Grant disbursement cycle",
+      "Accreditation backlog",
+    ],
+  },
+  tourism: {
+    typeId: "tourism",
+    label: "Tourism, Aviation & Investment",
+    shortLabel: "Tourism",
+    services: [
+      "Hotel, villa & tour operator licences",
+      "Air-service & charter clearances",
+      "Tourism investment incentives",
+      "Visitor & hospitality standards grading",
+    ],
+    dutiesIn: [
+      "Hospitality & operator licence filings",
+      "Investor & airlift proposals",
+      "Arrival & occupancy telemetry",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Operator licence turnaround",
+      "Investor inquiry response time",
+      "Standards inspection rate",
+    ],
+  },
+  agriculture: {
+    typeId: "agriculture",
+    label: "Agriculture, Lands & Blue Economy",
+    shortLabel: "Agriculture",
+    services: [
+      "Farmer & fisherfolk registration",
+      "Agricultural & marine permits",
+      "Land lease & crown-land applications",
+      "Input subsidies & extension support",
+    ],
+    dutiesIn: [
+      "Land, fishing & import permit requests",
+      "Subsidy & extension service claims",
+      "Catch, harvest & food-security records",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Permit issuance time",
+      "Subsidy turnaround",
+      "Registered producer coverage",
+    ],
+  },
+  works: {
+    typeId: "works",
+    label: "Housing & Public Works",
+    shortLabel: "Housing & Works",
+    services: [
+      "Building & development permits",
+      "Public housing applications",
+      "Road, drainage & utility repair tickets",
+      "Contractor licensing & inspections",
+    ],
+    dutiesIn: [
+      "Development & housing applications",
+      "Citizen infrastructure repair reports",
+      "Site inspection & capital project status",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Building permit cycle time",
+      "Repair ticket resolution rate",
+      "Housing allocation backlog",
+    ],
+  },
+  ict_energy: {
+    typeId: "ict_energy",
+    label: "ICT, Utilities & Energy",
+    shortLabel: "ICT & Energy",
+    services: [
+      "Utility connection & solar grid permits",
+      "Telecom & spectrum authorisations",
+      "Service outage & billing escalations",
+      "Digital identity & e-service onboarding",
+    ],
+    dutiesIn: [
+      "Connection & renewable-energy requests",
+      "Utility outage & quality telemetry",
+      "Agency digital-service requests",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Connection & grid-tie turnaround",
+      "Outage resolution SLA",
+      "Digital service uptime",
+    ],
+  },
+  legal_labour: {
+    typeId: "legal_labour",
+    label: "Legal Affairs, Safety & Labour",
+    shortLabel: "Legal & Labour",
+    services: [
+      "Work permits & immigration clearances",
+      "Civil registry certificates & notarisation",
+      "Labour dispute & workplace filings",
+      "Public safety & licensing clearances",
+    ],
+    dutiesIn: [
+      "Work permit & civil-record applications",
+      "Employer & worker compliance filings",
+      "Clearance & legal review queues",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Work permit processing days",
+      "Certificate issuance turnaround",
+      "Dispute resolution cycle",
+    ],
+  },
+  foreign_trade: {
+    typeId: "foreign_trade",
+    label: "Foreign Affairs & Trade",
+    shortLabel: "Foreign & Trade",
+    services: [
+      "Passport, visa & consular services",
+      "Import & export trade licences",
+      "Diaspora & diplomatic clearances",
+      "CARICOM / OECS certificate of origin",
+    ],
+    dutiesIn: [
+      "Consular & travel document requests",
+      "Exporter & customs-origin filings",
+      "Treaty & bilateral trade schedules",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Consular request turnaround",
+      "Trade licence approval time",
+      "Origin certificate issuance",
+    ],
+  },
+  social: {
+    typeId: "social",
+    label: "Social & Urban Transformation",
+    shortLabel: "Social & Urban",
+    services: [
+      "Social assistance & household benefits",
+      "Community & NGO support grants",
+      "Senior, youth & disability services",
+      "Urban renewal & parish service requests",
+    ],
+    dutiesIn: [
+      "Household benefit & support applications",
+      "Community & parish service tickets",
+      "Vulnerability & eligibility records",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Benefit eligibility turnaround",
+      "Case resolution rate",
+      "Community grant cycle time",
+    ],
+  },
+  general: {
+    typeId: "general",
+    label: "Services to the public",
+    shortLabel: "Public services",
+    isGeneral: true,
+    services: [
+      "Citizen applications & permit intake",
+      "Ministry licences & renewals",
+      "Public enquiries & case tracking",
+      "Ministerial escalations & sign-offs",
+    ],
+    dutiesIn: [
+      "Citizen & business service requests",
+      "Ministry mandate & rules from the Brain",
+      "Service delivery status updates",
+    ],
+    automationSteps: STANDARD_AUTOMATION,
+    serviceKpis: [
+      "Average service turnaround",
+      "First-contact resolution rate",
+      "Open escalation backlog",
+    ],
+  },
+};
+
+const MATCH_RULES: readonly { typeId: PortfolioTypeId; pattern: RegExp }[] = [
+  { typeId: "agriculture", pattern: /\b(agriculture|fisheries|blue economy|food|lands?)\b/i },
+  { typeId: "finance", pattern: /\b(finance|treasury|budget|corporate governance|ppp|revenue)\b/i },
+  { typeId: "health", pattern: /\b(health|wellness|medical|hospital|environment)\b/i },
+  { typeId: "education", pattern: /\b(education|school|creative|sport|culture|youth)\b/i },
+  { typeId: "tourism", pattern: /\b(tourism|aviation|hospitality|investment|transport)\b/i },
+  { typeId: "works", pattern: /\b(housing|works|infrastructure|planning|public works)\b/i },
+  { typeId: "ict_energy", pattern: /\b(ict|information|communication|utilities|energy|digital|technology)\b/i },
+  { typeId: "legal_labour", pattern: /\b(legal|attorney|justice|safety|immigration|labour|labor|national security)\b/i },
+  { typeId: "foreign_trade", pattern: /\b(foreign|trade|external|diaspora|barbuda|caricom)\b/i },
+  { typeId: "social", pattern: /\b(social|urban|welfare|community|transformation)\b/i },
+];
+
+export function matchPortfolioType(
+  slugOrTitle: string,
+  mandate?: string | null,
+): PortfolioTemplate {
+  const haystack = `${slugOrTitle.replace(/[-_]+/g, " ")} ${mandate ?? ""}`;
+  for (const rule of MATCH_RULES) {
+    if (rule.pattern.test(haystack)) {
+      return PORTFOLIO_TEMPLATES[rule.typeId];
+    }
+  }
+  return PORTFOLIO_TEMPLATES.general;
+}
+
+const UPPER_TOKENS = new Set(["ppp", "ict", "icts", "gdp", "oecs", "caricom"]);
+const LOWER_WORDS = new Set(["and", "of", "the", "for", "in"]);
+
+export function formatMinistryName(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((word, idx) => {
+      const lower = word.toLowerCase();
+      if (UPPER_TOKENS.has(lower)) return lower.toUpperCase();
+      if (idx > 0 && LOWER_WORDS.has(lower)) return lower;
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    })
+    .join(" ");
+}
+
+export function resolveMinisterDisplay(
+  minister: string | null | undefined,
+  profileName?: string | null,
+): { confirmed: boolean; label: string } {
+  const candidate = (profileName ?? minister ?? "").trim();
+  if (!candidate) {
+    return { confirmed: false, label: UNCONFIRMED_MINISTER_LABEL };
+  }
+  return { confirmed: true, label: candidate };
+}
+
+export interface PortfolioSchematicInput {
+  id: string;
+  title: string;
+  subtitle: string;
+  template: PortfolioTemplate;
+  countryCode: string;
+  deskHref?: string | null;
+  egovHref?: string | null;
+  egovTitle?: string | null;
+}
+
+export function buildPortfolioWiringNode(input: PortfolioSchematicInput): WiringNode {
+  const { template } = input;
+  const egovNote = input.egovTitle
+    ? `Wired to ${input.egovTitle}`
+    : "E-government blueprint not yet drafted";
+  return {
+    id: `portfolio-${input.id}`,
+    parentId: "desk",
+    level: 2,
+    step: template.isGeneral ? "General template" : template.shortLabel,
+    title: input.title,
+    caption: `${input.subtitle} · ${egovNote}.`,
+    decision: "Which citizen services are automated, verified against the Brain, and live in e-government?",
+    parts: [
+      {
+        label: "Ministry duties in",
+        detail: template.dutiesIn.join(" · "),
+      },
+      ...template.automationSteps.map((step, i) => ({
+        label: `${i + 1}. ${step}`,
+        detail:
+          i === 4
+            ? egovNote
+            : "Automated workflow step connecting the minister’s desk to citizen delivery.",
+      })),
+    ],
+    outputs: [
+      ...template.services,
+      ...template.serviceKpis.map((k) => `KPI · ${k}`),
+    ],
+    feedsFrom: ["brain", "desk"],
+    feedsTo: ["egov", "desk", "brain"],
+  };
+}

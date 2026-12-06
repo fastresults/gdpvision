@@ -320,15 +320,45 @@ const MATCH_RULES: readonly { typeId: PortfolioTypeId; pattern: RegExp }[] = [
   { typeId: "social", pattern: /\b(social|urban|welfare|community|transformation)\b/i },
 ];
 
+const MANDATE_MATCH_RULES: readonly { typeId: PortfolioTypeId; pattern: RegExp }[] = [
+  { typeId: "agriculture", pattern: /\b(agriculture|fisheries|blue economy|farming)\b/i },
+  { typeId: "finance", pattern: /\b(finance|treasury|fiscal|revenue|corporate governance)\b/i },
+  { typeId: "health", pattern: /\b(health|healthcare|wellness|medical|hospital)\b/i },
+  { typeId: "education", pattern: /\b(education|school|curriculum|creative industries|sport)\b/i },
+  { typeId: "tourism", pattern: /\b(tourism|aviation|hospitality|visitor)\b/i },
+  { typeId: "works", pattern: /\b(housing|public works|civil works|roads|infrastructure)\b/i },
+  { typeId: "ict_energy", pattern: /\b(ict|icts|telecommunications|utilities|energy|digital)\b/i },
+  { typeId: "legal_labour", pattern: /\b(legal|attorney general|justice|public safety|immigration|labour|labor)\b/i },
+  { typeId: "foreign_trade", pattern: /\b(foreign affairs|foreign relations|diplomatic|international trade|diaspora)\b/i },
+  { typeId: "social", pattern: /\b(social welfare|urban renewal|social protection|social transformation)\b/i },
+];
+
+function matchEarliestRule(
+  text: string,
+  rules: readonly { typeId: PortfolioTypeId; pattern: RegExp }[],
+): PortfolioTemplate | null {
+  let bestTypeId: PortfolioTypeId | null = null;
+  let bestIndex = Number.POSITIVE_INFINITY;
+  for (const rule of rules) {
+    const m = rule.pattern.exec(text);
+    if (m && m.index < bestIndex) {
+      bestIndex = m.index;
+      bestTypeId = rule.typeId;
+    }
+  }
+  return bestTypeId ? PORTFOLIO_TEMPLATES[bestTypeId] : null;
+}
+
 export function matchPortfolioType(
   slugOrTitle: string,
   mandate?: string | null,
 ): PortfolioTemplate {
-  const haystack = `${slugOrTitle.replace(/[-_]+/g, " ")} ${mandate ?? ""}`;
-  for (const rule of MATCH_RULES) {
-    if (rule.pattern.test(haystack)) {
-      return PORTFOLIO_TEMPLATES[rule.typeId];
-    }
+  const titleText = slugOrTitle.replace(/[-_]+/g, " ");
+  const fromTitle = matchEarliestRule(titleText, MATCH_RULES);
+  if (fromTitle) return fromTitle;
+  if (mandate) {
+    const fromMandate = matchEarliestRule(mandate, MANDATE_MATCH_RULES);
+    if (fromMandate) return fromMandate;
   }
   return PORTFOLIO_TEMPLATES.general;
 }

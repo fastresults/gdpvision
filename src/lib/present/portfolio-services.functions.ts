@@ -12,9 +12,11 @@ import {
 
 export interface PublicPortfolioShapeItem {
   index: number;
+  ministryName: string;
   typeId: PortfolioTypeId;
   typeLabel: string;
   shortLabel: string;
+  systemName: string;
   isGeneral: boolean;
 }
 
@@ -56,7 +58,7 @@ function normalizeCountry(raw: unknown): string {
 
 /**
  * Public, anonymous portfolio shape for /present: returns counts and ministry
- * service types only — never minister names, slugs, or record text.
+ * portfolio names and service types — never minister names or private record text.
  */
 export const getPortfolioShape = createServerFn({ method: "GET" })
   .inputValidator((d: { country?: string }) => ({
@@ -90,9 +92,11 @@ export const getPortfolioShape = createServerFn({ method: "GET" })
         const tpl = matchPortfolioType(row.ministry_slug, row.mandate);
         return {
           index: idx + 1,
+          ministryName: formatMinistryName(row.ministry_slug),
           typeId: tpl.typeId,
           typeLabel: tpl.label,
           shortLabel: tpl.shortLabel,
+          systemName: tpl.systemName,
           isGeneral: Boolean(tpl.isGeneral),
         };
       });

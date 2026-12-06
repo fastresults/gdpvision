@@ -160,8 +160,8 @@ export function PortfolioFan({
                   onInspect(
                     buildPortfolioWiringNode({
                       id: `shape-${item.index}`,
-                      title: `${item.typeLabel} Portfolio`,
-                      subtitle: `Portfolio ${String(item.index).padStart(2, "0")} · ${shape.countryCode}`,
+                      title: item.ministryName,
+                      subtitle: `${item.systemName} · Portfolio ${String(item.index).padStart(2, "0")} · ${shape.countryCode}`,
                       template: tpl,
                       countryCode: shape.countryCode,
                       egovTitle: shape.hasEgovBlueprint
@@ -182,7 +182,10 @@ export function PortfolioFan({
                     <span className="font-mono text-[9.5px] text-ink-500">→ e-Gov</span>
                   </div>
                   <div className="mt-1 font-serif text-[14.5px] leading-snug text-ink-950">
-                    {item.typeLabel}
+                    {item.ministryName}
+                  </div>
+                  <div className="mt-0.5 font-mono text-[10px] text-gold-500">
+                    {item.systemName}
                   </div>
                   <ul className="mt-2 space-y-0.5 border-t border-line-100 pt-1.5 text-[11px] leading-snug text-ink-600">
                     {tpl.services.slice(0, 2).map((s) => (

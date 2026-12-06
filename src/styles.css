@@ -2525,3 +2525,21 @@
     animation: none;
   }
 }
+
+/* Signed-in operational workspace scope: sans display, dense hierarchy.
+   Document previews and print papers opt back into editorial serif via .workspace-paper. */
+.workspace {
+  --font-display: var(--font-sans);
+}
+
+.workspace .font-serif {
+  font-family: var(--font-sans);
+  letter-spacing: -0.015em;
+}
+
+.workspace .workspace-paper,
+.workspace .workspace-paper .font-serif {
+  --font-display: var(--font-serif);
+  font-family: var(--font-serif);
+  letter-spacing: normal;
+}

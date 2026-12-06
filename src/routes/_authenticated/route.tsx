@@ -16,9 +16,9 @@ export const Route = createFileRoute("/_authenticated")({
     return { user: data.user };
   },
   component: () => (
-    <>
+    <div className="workspace min-h-dvh">
       <Outlet />
       <AutoRunBeacon />
-    </>
+    </div>
   ),
 });

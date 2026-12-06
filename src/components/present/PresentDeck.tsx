@@ -20,6 +20,7 @@ import { TourPlayer } from "./TourPlayer";
 import { PresentToursIndex } from "./PresentToursIndex";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { PlatformWiringStep } from "./PlatformWiringStep";
+import { DataMaturityLadder } from "./DataMaturityLadder";
 import { PersonalMessageStep } from "./PersonalMessageStep";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn } from "@/lib/utils";
@@ -220,15 +221,6 @@ function ViewerReadiness() {
     </span>
   );
 }
-
-const LADDER = [
-  { n: 6, label: "Real-time measurement", note: "developed economies" },
-  { n: 5, label: "Quarterly target, regional pooling", note: "" },
-  { n: 4, label: "Consistent monthly indicators", note: "GDPVision" },
-  { n: 3, label: "Canonized framework", note: "GDPVision" },
-  { n: 2, label: "Structured national record", note: "GDPVision" },
-  { n: 1, label: "Unstructured", note: "most OECS states today" },
-];
 
 type RolloutBloc = "oecs" | "caricom";
 
@@ -956,27 +948,9 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                 </p>
               </Reveal>
             </div>
-            <div className="flex flex-col gap-3">
-              {LADDER.map((r, i) => {
-                const mine = r.n >= 2 && r.n <= 4;
-                return (
-                  <Reveal key={r.n} delay={900 - i * 120} className="flex items-center gap-4">
-                    <div
-                      className={cn(
-                        "flex-1 rounded-lg border px-5 py-4 text-lg",
-                        mine
-                          ? "border-ink-950 bg-paper-0 text-ink-950"
-                          : "border-line-200 text-ink-500",
-                      )}
-                      style={mine ? { borderWidth: 2 } : undefined}
-                    >
-                      {r.n} · {r.label}
-                    </div>
-                    <span className={cn(MICRO, "w-40", mine && "text-ink-950")}>{r.note}</span>
-                  </Reveal>
-                );
-              })}
-            </div>
+            <Reveal delay={260}>
+              <DataMaturityLadder />
+            </Reveal>
           </div>
         </Step>
 

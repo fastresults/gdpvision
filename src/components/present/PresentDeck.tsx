@@ -1,11 +1,4 @@
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, ExternalLink } from "lucide-react";
 import { CHAMBERS, type Chamber } from "@/lib/chambers";
@@ -17,7 +10,6 @@ import sealAsset from "@/assets/favicon-seal.png.asset.json";
 import { VaultDiagramTour } from "@/components/vault/VaultDiagramTour";
 import { LiveFrame } from "./LiveFrame";
 import { TourPlayer } from "./TourPlayer";
-import { PresentToursIndex } from "./PresentToursIndex";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { PlatformWiringStep } from "./PlatformWiringStep";
 import { DataMaturityLadder } from "./DataMaturityLadder";
@@ -154,7 +146,8 @@ function DecisionEngineStep() {
           </Reveal>
           <Reveal delay={200}>
             <p className={cn(LEDE, "mt-1 text-[clamp(1rem,1.2vw,1.15rem)]")}>
-              Bring information together, protect sensitive records and turn data into approved action—with clear responsibility for delivery.
+              Bring information together, protect sensitive records and turn data into approved
+              action—with clear responsibility for delivery.
             </p>
           </Reveal>
         </div>
@@ -187,12 +180,11 @@ function ChamberJourneyStep() {
       </Reveal>
       <Reveal delay={200}>
         <p className={cn(LEDE, "mt-3 text-[clamp(1rem,1.2vw,1.15rem)]")}>
-          Choose a situation facing government. Follow it into a Chamber—a connected digital workspace—and review the data, choices and actions it prepares for Cabinet and ministries.
+          Choose a situation facing government. Follow it into a Chamber—a connected digital
+          workspace—and review the data, choices and actions it prepares for Cabinet and ministries.
         </p>
       </Reveal>
-      <div
-        className="mt-6 flex min-h-[70dvh] w-full min-w-0 lg:h-[80dvh] lg:overflow-hidden"
-      >
+      <div className="mt-6 flex min-h-[70dvh] w-full min-w-0 lg:h-[80dvh] lg:overflow-hidden">
         <ChamberDecisionJourneys />
       </div>
     </Step>
@@ -333,9 +325,7 @@ function RolloutRegionsPanel() {
               onKeyDown={(e) => onTabKeyDown(e, key)}
               className={cn(
                 "-mb-px flex items-center gap-2.5 border-b-2 pb-3 pt-1 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-500",
-                selected
-                  ? item.activeBorder
-                  : "border-transparent text-ink-500 hover:text-ink-900",
+                selected ? item.activeBorder : "border-transparent text-ink-500 hover:text-ink-900",
               )}
             >
               <span className="font-serif text-xl font-medium tracking-tight">{item.label}</span>
@@ -421,9 +411,9 @@ function EgovStep() {
             The Second Brain builds the nation's website, and keeps it current
           </h2>
           <p className={cn(LEDE, "mt-5")}>
-            The same trusted data that briefs Cabinet feeds a public API. Chamber 09 turns it
-            into an eGov site that updates itself when the record changes. Shown here as a
-            demonstration for Antigua and Barbuda.
+            The same trusted data that briefs Cabinet feeds a public API. Chamber 09 turns it into
+            an eGov site that updates itself when the record changes. Shown here as a demonstration
+            for Antigua and Barbuda.
           </p>
         </div>
         <div className="prs-rise min-w-0 w-full" style={{ animationDelay: "200ms" }}>
@@ -858,8 +848,8 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
             </Reveal>
             <Reveal delay={260}>
               <p className={cn(LEDE, "mt-6 max-w-3xl text-[clamp(1.15rem,1.8vw,1.6rem)]")}>
-                Trusted national data, aligned to the world’s measuring bodies, turned into decisions,
-                growth and investment — under government control.
+                Trusted national data, aligned to the world’s measuring bodies, turned into
+                decisions, growth and investment — under government control.
               </p>
             </Reveal>
           </div>
@@ -925,8 +915,53 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
           </Reveal>
         </Step>
 
-        {/* Guided Tours index — routes directly to completed walkthroughs */}
-        <PresentToursIndex />
+        {/* 06 Chambers overview */}
+        <Step id="chambers" label="The chambers">
+          <Reveal>
+            <div className={MICRO}>10 · The chambers</div>
+          </Reveal>
+          <Reveal delay={100}>
+            <h2 className={cn(H2, "mt-5")}>Ten Chambers. One engine.</h2>
+          </Reveal>
+          <Reveal delay={240}>
+            <p className={cn(LEDE, "mt-5 max-w-4xl")}>
+              Each Chamber powers one part of the engine, reading from and writing to the same
+              trusted national record. The next ten steps open each one live for{" "}
+              {DEMO_COUNTRY === "ATG" ? "Antigua & Barbuda" : DEMO_COUNTRY}.
+            </p>
+          </Reveal>
+          <div className="mt-12 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {CHAMBERS.map((c, i) => (
+              <Reveal key={c.index} delay={400 + i * 110}>
+                <a
+                  href={`#chamber-${c.index}`}
+                  className="block h-full rounded-lg border border-line-200 bg-paper-0 p-5 transition-colors hover:border-ink-950"
+                >
+                  <div
+                    className="h-[3px] w-10 rounded-full"
+                    style={{ backgroundColor: `var(${c.accentVar})` }}
+                    aria-hidden
+                  />
+                  <div className="mt-3 flex items-start justify-between gap-3">
+                    <div className="font-mono text-sm" style={{ color: `var(${c.accentVar})` }}>
+                      {c.index}
+                    </div>
+                    <ChamberGlyph index={c.index} accentVar={c.accentVar} size={52} />
+                  </div>
+                  {CHAMBER_ENGINE_MAP[c.index] ? (
+                    <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
+                      {CHAMBER_ENGINE_MAP[c.index]}
+                    </div>
+                  ) : null}
+                  <div className="mt-4 text-lg leading-snug text-ink-950">
+                    {c.title.replace(/^The /, "")}
+                  </div>
+                  <p className="mt-2 text-[13px] leading-snug text-ink-950">{c.promise}</p>
+                </a>
+              </Reveal>
+            ))}
+          </div>
+        </Step>
 
         {/* 03 Why */}
         <Step id="why" label="The foundation" tone="tint">
@@ -1067,56 +1102,6 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
 
         <ChamberJourneyStep />
 
-        {/* 06 Chambers overview */}
-        <Step id="chambers" label="The chambers">
-          <Reveal>
-            <div className={MICRO}>10 · The chambers</div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-5")}>Ten Chambers. One engine.</h2>
-          </Reveal>
-          <Reveal delay={240}>
-            <p className={cn(LEDE, "mt-5 max-w-4xl")}>
-              Each Chamber powers one part of the engine, reading from and writing to the same
-              trusted national record. The next ten steps open each one live for{" "}
-              {DEMO_COUNTRY === "ATG" ? "Antigua & Barbuda" : DEMO_COUNTRY}.
-            </p>
-          </Reveal>
-          <div className="mt-12 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {CHAMBERS.map((c, i) => (
-              <Reveal key={c.index} delay={400 + i * 110}>
-                <a
-                  href={`#chamber-${c.index}`}
-                  className="block h-full rounded-lg border border-line-200 bg-paper-0 p-5 transition-colors hover:border-ink-950"
-                >
-                  <div
-                    className="h-[3px] w-10 rounded-full"
-                    style={{ backgroundColor: `var(${c.accentVar})` }}
-                    aria-hidden
-                  />
-                  <div className="mt-3 flex items-start justify-between gap-3">
-                    <div className="font-mono text-sm" style={{ color: `var(${c.accentVar})` }}>
-                      {c.index}
-                    </div>
-                    <ChamberGlyph index={c.index} accentVar={c.accentVar} size={52} />
-                  </div>
-                  {CHAMBER_ENGINE_MAP[c.index] ? (
-                    <div className="mt-3 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">
-                      {CHAMBER_ENGINE_MAP[c.index]}
-                    </div>
-                  ) : null}
-                  <div className="mt-4 text-lg leading-snug text-ink-950">
-                    {c.title.replace(/^The /, "")}
-                  </div>
-                  <p className="mt-2 text-[13px] leading-snug text-ink-950">
-                    {c.promise}
-                  </p>
-                </a>
-              </Reveal>
-            ))}
-          </div>
-        </Step>
-
         {/* 07–16 Chamber walk: circuit on the left, the live chamber on the right */}
         {CHAMBERS.map((c) => (
           <ChamberStep key={c.index} c={c} />
@@ -1132,9 +1117,7 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
             <div className={MICRO}>12 · Foreign direct investment</div>
           </Reveal>
           <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-5 max-w-5xl")}>
-              A country investors can underwrite.
-            </h2>
+            <h2 className={cn(H2, "mt-5 max-w-5xl")}>A country investors can underwrite.</h2>
           </Reveal>
           <Reveal delay={240}>
             <p className={cn(LEDE, "mt-5 max-w-4xl")}>

@@ -70,6 +70,46 @@ export type Database = {
         }
         Relationships: []
       }
+      briefing_links: {
+        Row: {
+          client_label: string
+          created_at: string
+          created_by: string
+          created_by_email: string | null
+          expires_at: string
+          id: string
+          last_opened_at: string | null
+          open_count: number
+          revoked_at: string | null
+          token_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          client_label: string
+          created_at?: string
+          created_by: string
+          created_by_email?: string | null
+          expires_at?: string
+          id?: string
+          last_opened_at?: string | null
+          open_count?: number
+          revoked_at?: string | null
+          token_hash: string
+        }
+        Update: {
+          client_label?: string
+          created_at?: string
+          created_by?: string
+          created_by_email?: string | null
+          expires_at?: string
+          id?: string
+          last_opened_at?: string | null
+          open_count?: number
+          revoked_at?: string | null
+          token_hash?: string
+        }
+        Relationships: []
+      }
       briefing_requests: {
         Row: {
           created_at: string

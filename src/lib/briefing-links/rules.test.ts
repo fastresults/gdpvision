@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import {
+  BRIEFING_LINK_TTL_HOURS,
+  BRIEFING_LINK_TTL_MS,
+  evaluateBriefingLink,
+  getBriefingLinkStatus,
+  isValidBriefingTokenFormat,
+} from "./rules";
+
+describe("briefing link 72-hour expiry and revocation rules", () => {
+  const createdMs = Date.parse("2026-12-06T12:00:00.000Z");
+  const expiresAt = new Date(createdMs + BRIEFING_LINK_TTL_MS).toISOString();
+
+  it("uses a fixed 72-hour lifetime", () => {
+    expect(BRIEFING_LINK_TTL_HOURS).toBe(72);
+    expect(BRIEFING_LINK_TTL_MS).toBe(72 * 60 * 60 * 1000);
+  });
+
+  it("allows an active link before 72 hours", () => {
+    const at71h59m = createdMs + BRIEFING_LINK_TTL_MS - 60_000;
+    expect(evaluateBriefingLink({ expires_at: expiresAt, revoked_at: null }, at71h59m)).toEqual({
+      ok: true,
+      expiresAt,
+    });
+    expect(getBriefingLinkStatus({ expires_at: expiresAt, revoked_at: null }, at71h59m)).toBe(
+      "active",
+    );
+  });
+
+  it("refuses a link at and after 72 hours", () => {
+    const at72h = createdMs + BRIEFING_LINK_TTL_MS;
+    const after72h = at72h + 1000;
+    expect(evaluateBriefingLink({ expires_at: expiresAt, revoked_at: null }, at72h)).toEqual({
+      ok: false,
+      reason: "expired",
+    });
+    expect(evaluateBriefingLink({ expires_at: expiresAt, revoked_at: null }, after72h)).toEqual({
+      ok: false,
+      reason: "expired",
+    });
+    expect(getBriefingLinkStatus({ expires_at: expiresAt, revoked_at: null }, at72h)).toBe(
+      "expired",
+    );
+  });
+
+  it("refuses a revoked link even before 72 hours", () => {
+    const at1h = createdMs + 3_600_000;
+    const revokedAt = new Date(createdMs + 1_800_000).toISOString();
+    expect(evaluateBriefingLink({ expires_at: expiresAt, revoked_at: revokedAt }, at1h)).toEqual({
+      ok: false,
+      reason: "revoked",
+    });
+    expect(getBriefingLinkStatus({ expires_at: expiresAt, revoked_at: revokedAt }, at1h)).toBe(
+      "revoked",
+    );
+  });
+
+  it("refuses an unknown token row", () => {
+    expect(evaluateBriefingLink(null, createdMs)).toEqual({ ok: false, reason: "invalid" });
+  });
+
+  it("validates hex token format", () => {
+    expect(isValidBriefingTokenFormat("a".repeat(64))).toBe(true);
+    expect(isValidBriefingTokenFormat("short")).toBe(false);
+    expect(isValidBriefingTokenFormat("z".repeat(64))).toBe(false);
+  });
+});

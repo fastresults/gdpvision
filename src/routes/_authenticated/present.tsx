@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { PresentDeck } from "@/components/present/PresentDeck";
+import { getMyCountryStatus } from "@/lib/country-admin.functions";
 
 const SITE_URL = "https://gdpvision.com";
 const TITLE = "GDPVision — The Economic Growth & Development Engine";
@@ -20,7 +21,16 @@ const VIEWER_ORIGINS = [
   "https://health.gdpvision.com",
 ];
 
-export const Route = createFileRoute("/present")({
+export const Route = createFileRoute("/_authenticated/present")({
+  beforeLoad: async ({ context }) => {
+    const status = await context.queryClient.ensureQueryData({
+      queryKey: ["my-country-status"],
+      queryFn: () => getMyCountryStatus(),
+    });
+    if (!status.isGlobalAdmin) {
+      throw redirect({ to: "/home" });
+    }
+  },
   head: () => ({
     meta: [
       { title: TITLE },

@@ -16,7 +16,6 @@ import { Route as BusinessCaseRouteImport } from './routes/business-case'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as KioskRouteImport } from './routes/kiosk'
 import { Route as McpRouteImport } from './routes/mcp'
-import { Route as PresentRouteImport } from './routes/present'
 import { Route as PresentAntiguaRouteImport } from './routes/present-antigua'
 import { Route as Present2RouteImport } from './routes/present2'
 import { Route as RecordRouteImport } from './routes/record'
@@ -29,8 +28,10 @@ import { Route as AuthenticatedEventsAdminRouteRouteImport } from './routes/_aut
 import { Route as AuthenticatedHomeRouteImport } from './routes/_authenticated/home'
 import { Route as AuthenticatedInstrumentRouteRouteImport } from './routes/_authenticated/instrument/route'
 import { Route as AuthenticatedNarrativeRouteRouteImport } from './routes/_authenticated/narrative/route'
+import { Route as AuthenticatedPresentRouteImport } from './routes/_authenticated/present'
 import { Route as ApiSiteUnlockRouteImport } from './routes/api/site-unlock'
 import { Route as AuthInviteRouteImport } from './routes/auth.invite'
+import { Route as BTokenRouteImport } from './routes/b.$token'
 import { Route as BusinessCaseBriefRouteImport } from './routes/business-case_.brief'
 import { Route as BusinessCaseCalculatorRouteImport } from './routes/business-case_.calculator'
 import { Route as DTokenRouteImport } from './routes/d.$token'
@@ -51,6 +52,7 @@ import { Route as DotlovableOauthConsentRouteImport } from './routes/[.]lovable.
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as AuthenticatedAdminActivityRouteImport } from './routes/_authenticated/admin/activity'
 import { Route as AuthenticatedAdminBrainRouteImport } from './routes/_authenticated/admin/brain'
+import { Route as AuthenticatedAdminBriefingLinksRouteImport } from './routes/_authenticated/admin/briefing-links'
 import { Route as AuthenticatedAdminCorpusAuditRouteImport } from './routes/_authenticated/admin/corpus-audit'
 import { Route as AuthenticatedAdminDocumentsRouteImport } from './routes/_authenticated/admin/documents'
 import { Route as AuthenticatedAdminEventsRouteImport } from './routes/_authenticated/admin/events'
@@ -249,11 +251,6 @@ const McpRoute = McpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PresentRoute = PresentRouteImport.update({
-  id: '/present',
-  path: '/present',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PresentAntiguaRoute = PresentAntiguaRouteImport.update({
   id: '/present-antigua',
   path: '/present-antigua',
@@ -318,6 +315,11 @@ const AuthenticatedNarrativeRouteRoute =
     path: '/narrative',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedPresentRoute = AuthenticatedPresentRouteImport.update({
+  id: '/present',
+  path: '/present',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiSiteUnlockRoute = ApiSiteUnlockRouteImport.update({
   id: '/api/site-unlock',
   path: '/api/site-unlock',
@@ -327,6 +329,11 @@ const AuthInviteRoute = AuthInviteRouteImport.update({
   id: '/invite',
   path: '/invite',
   getParentRoute: () => AuthRoute,
+} as any)
+const BTokenRoute = BTokenRouteImport.update({
+  id: '/b/$token',
+  path: '/b/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const BusinessCaseBriefRoute = BusinessCaseBriefRouteImport.update({
   id: '/business-case_/brief',
@@ -429,6 +436,12 @@ const AuthenticatedAdminBrainRoute = AuthenticatedAdminBrainRouteImport.update({
   path: '/brain',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
+const AuthenticatedAdminBriefingLinksRoute =
+  AuthenticatedAdminBriefingLinksRouteImport.update({
+    id: '/briefing-links',
+    path: '/briefing-links',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminCorpusAuditRoute =
   AuthenticatedAdminCorpusAuditRouteImport.update({
     id: '/corpus-audit',
@@ -1396,7 +1409,6 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRouteWithChildren
   '/kiosk': typeof KioskRouteWithChildren
   '/mcp': typeof McpRoute
-  '/present': typeof PresentRoute
   '/present-antigua': typeof PresentAntiguaRoute
   '/present2': typeof Present2Route
   '/record': typeof RecordRoute
@@ -1409,8 +1421,10 @@ export interface FileRoutesByFullPath {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/console': typeof AuthenticatedConsoleRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
+  '/present': typeof AuthenticatedPresentRoute
   '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
+  '/b/$token': typeof BTokenRoute
   '/business-case/brief': typeof BusinessCaseBriefRoute
   '/business-case/calculator': typeof BusinessCaseCalculatorRoute
   '/d/$token': typeof DTokenRoute
@@ -1430,6 +1444,7 @@ export interface FileRoutesByFullPath {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/admin/brain': typeof AuthenticatedAdminBrainRoute
+  '/admin/briefing-links': typeof AuthenticatedAdminBriefingLinksRoute
   '/admin/corpus-audit': typeof AuthenticatedAdminCorpusAuditRoute
   '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/admin/events': typeof AuthenticatedAdminEventsRoute
@@ -1600,7 +1615,6 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRouteWithChildren
   '/business-case': typeof BusinessCaseRoute
   '/mcp': typeof McpRoute
-  '/present': typeof PresentRoute
   '/present-antigua': typeof PresentAntiguaRoute
   '/present2': typeof Present2Route
   '/record': typeof RecordRoute
@@ -1609,8 +1623,10 @@ export interface FileRoutesByTo {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/console': typeof AuthenticatedConsoleRouteWithChildren
   '/home': typeof AuthenticatedHomeRoute
+  '/present': typeof AuthenticatedPresentRoute
   '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
+  '/b/$token': typeof BTokenRoute
   '/business-case/brief': typeof BusinessCaseBriefRoute
   '/business-case/calculator': typeof BusinessCaseCalculatorRoute
   '/d/$token': typeof DTokenRoute
@@ -1630,6 +1646,7 @@ export interface FileRoutesByTo {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/admin/brain': typeof AuthenticatedAdminBrainRoute
+  '/admin/briefing-links': typeof AuthenticatedAdminBriefingLinksRoute
   '/admin/corpus-audit': typeof AuthenticatedAdminCorpusAuditRoute
   '/admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/admin/events': typeof AuthenticatedAdminEventsRoute
@@ -1799,7 +1816,6 @@ export interface FileRoutesById {
   '/events': typeof EventsRouteWithChildren
   '/kiosk': typeof KioskRouteWithChildren
   '/mcp': typeof McpRoute
-  '/present': typeof PresentRoute
   '/present-antigua': typeof PresentAntiguaRoute
   '/present2': typeof Present2Route
   '/record': typeof RecordRoute
@@ -1812,8 +1828,10 @@ export interface FileRoutesById {
   '/.well-known/oauth-protected-resource': typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   '/_authenticated/console': typeof AuthenticatedConsoleRouteWithChildren
   '/_authenticated/home': typeof AuthenticatedHomeRoute
+  '/_authenticated/present': typeof AuthenticatedPresentRoute
   '/api/site-unlock': typeof ApiSiteUnlockRoute
   '/auth/invite': typeof AuthInviteRoute
+  '/b/$token': typeof BTokenRoute
   '/business-case_/brief': typeof BusinessCaseBriefRoute
   '/business-case_/calculator': typeof BusinessCaseCalculatorRoute
   '/d/$token': typeof DTokenRoute
@@ -1833,6 +1851,7 @@ export interface FileRoutesById {
   '/.lovable/oauth/consent': typeof DotlovableOauthConsentRoute
   '/_authenticated/admin/activity': typeof AuthenticatedAdminActivityRoute
   '/_authenticated/admin/brain': typeof AuthenticatedAdminBrainRoute
+  '/_authenticated/admin/briefing-links': typeof AuthenticatedAdminBriefingLinksRoute
   '/_authenticated/admin/corpus-audit': typeof AuthenticatedAdminCorpusAuditRoute
   '/_authenticated/admin/documents': typeof AuthenticatedAdminDocumentsRoute
   '/_authenticated/admin/events': typeof AuthenticatedAdminEventsRoute
@@ -2007,7 +2026,6 @@ export interface FileRouteTypes {
     | '/events'
     | '/kiosk'
     | '/mcp'
-    | '/present'
     | '/present-antigua'
     | '/present2'
     | '/record'
@@ -2020,8 +2038,10 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/console'
     | '/home'
+    | '/present'
     | '/api/site-unlock'
     | '/auth/invite'
+    | '/b/$token'
     | '/business-case/brief'
     | '/business-case/calculator'
     | '/d/$token'
@@ -2041,6 +2061,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/admin/activity'
     | '/admin/brain'
+    | '/admin/briefing-links'
     | '/admin/corpus-audit'
     | '/admin/documents'
     | '/admin/events'
@@ -2211,7 +2232,6 @@ export interface FileRouteTypes {
     | '/auth'
     | '/business-case'
     | '/mcp'
-    | '/present'
     | '/present-antigua'
     | '/present2'
     | '/record'
@@ -2220,8 +2240,10 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/console'
     | '/home'
+    | '/present'
     | '/api/site-unlock'
     | '/auth/invite'
+    | '/b/$token'
     | '/business-case/brief'
     | '/business-case/calculator'
     | '/d/$token'
@@ -2241,6 +2263,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/admin/activity'
     | '/admin/brain'
+    | '/admin/briefing-links'
     | '/admin/corpus-audit'
     | '/admin/documents'
     | '/admin/events'
@@ -2409,7 +2432,6 @@ export interface FileRouteTypes {
     | '/events'
     | '/kiosk'
     | '/mcp'
-    | '/present'
     | '/present-antigua'
     | '/present2'
     | '/record'
@@ -2422,8 +2444,10 @@ export interface FileRouteTypes {
     | '/.well-known/oauth-protected-resource'
     | '/_authenticated/console'
     | '/_authenticated/home'
+    | '/_authenticated/present'
     | '/api/site-unlock'
     | '/auth/invite'
+    | '/b/$token'
     | '/business-case_/brief'
     | '/business-case_/calculator'
     | '/d/$token'
@@ -2443,6 +2467,7 @@ export interface FileRouteTypes {
     | '/.lovable/oauth/consent'
     | '/_authenticated/admin/activity'
     | '/_authenticated/admin/brain'
+    | '/_authenticated/admin/briefing-links'
     | '/_authenticated/admin/corpus-audit'
     | '/_authenticated/admin/documents'
     | '/_authenticated/admin/events'
@@ -2617,7 +2642,6 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRouteWithChildren
   KioskRoute: typeof KioskRouteWithChildren
   McpRoute: typeof McpRoute
-  PresentRoute: typeof PresentRoute
   PresentAntiguaRoute: typeof PresentAntiguaRoute
   Present2Route: typeof Present2Route
   RecordRoute: typeof RecordRoute
@@ -2625,6 +2649,7 @@ export interface RootRouteChildren {
   VaultRoute: typeof VaultRoute
   Char91DotwellKnownChar93OauthProtectedResourceRoute: typeof Char91DotwellKnownChar93OauthProtectedResourceRoute
   ApiSiteUnlockRoute: typeof ApiSiteUnlockRoute
+  BTokenRoute: typeof BTokenRoute
   BusinessCaseBriefRoute: typeof BusinessCaseBriefRoute
   BusinessCaseCalculatorRoute: typeof BusinessCaseCalculatorRoute
   DTokenRoute: typeof DTokenRoute
@@ -2707,13 +2732,6 @@ declare module '@tanstack/react-router' {
       path: '/mcp'
       fullPath: '/mcp'
       preLoaderRoute: typeof McpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/present': {
-      id: '/present'
-      path: '/present'
-      fullPath: '/present'
-      preLoaderRoute: typeof PresentRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/present-antigua': {
@@ -2800,6 +2818,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNarrativeRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/present': {
+      id: '/_authenticated/present'
+      path: '/present'
+      fullPath: '/present'
+      preLoaderRoute: typeof AuthenticatedPresentRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/site-unlock': {
       id: '/api/site-unlock'
       path: '/api/site-unlock'
@@ -2813,6 +2838,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/invite'
       preLoaderRoute: typeof AuthInviteRouteImport
       parentRoute: typeof AuthRoute
+    }
+    '/b/$token': {
+      id: '/b/$token'
+      path: '/b/$token'
+      fullPath: '/b/$token'
+      preLoaderRoute: typeof BTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/business-case_/brief': {
       id: '/business-case_/brief'
@@ -2952,6 +2984,13 @@ declare module '@tanstack/react-router' {
       path: '/brain'
       fullPath: '/admin/brain'
       preLoaderRoute: typeof AuthenticatedAdminBrainRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/briefing-links': {
+      id: '/_authenticated/admin/briefing-links'
+      path: '/briefing-links'
+      fullPath: '/admin/briefing-links'
+      preLoaderRoute: typeof AuthenticatedAdminBriefingLinksRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/admin/corpus-audit': {
@@ -4290,6 +4329,7 @@ const AuthenticatedAdminCountriesCodeStudioRouteWithChildren =
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminActivityRoute: typeof AuthenticatedAdminActivityRoute
   AuthenticatedAdminBrainRoute: typeof AuthenticatedAdminBrainRoute
+  AuthenticatedAdminBriefingLinksRoute: typeof AuthenticatedAdminBriefingLinksRoute
   AuthenticatedAdminCorpusAuditRoute: typeof AuthenticatedAdminCorpusAuditRoute
   AuthenticatedAdminDocumentsRoute: typeof AuthenticatedAdminDocumentsRoute
   AuthenticatedAdminEventsRoute: typeof AuthenticatedAdminEventsRoute
@@ -4342,6 +4382,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
   {
     AuthenticatedAdminActivityRoute: AuthenticatedAdminActivityRoute,
     AuthenticatedAdminBrainRoute: AuthenticatedAdminBrainRoute,
+    AuthenticatedAdminBriefingLinksRoute: AuthenticatedAdminBriefingLinksRoute,
     AuthenticatedAdminCorpusAuditRoute: AuthenticatedAdminCorpusAuditRoute,
     AuthenticatedAdminDocumentsRoute: AuthenticatedAdminDocumentsRoute,
     AuthenticatedAdminEventsRoute: AuthenticatedAdminEventsRoute,
@@ -4618,6 +4659,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedNarrativeRouteRoute: typeof AuthenticatedNarrativeRouteRouteWithChildren
   AuthenticatedConsoleRoute: typeof AuthenticatedConsoleRouteWithChildren
   AuthenticatedHomeRoute: typeof AuthenticatedHomeRoute
+  AuthenticatedPresentRoute: typeof AuthenticatedPresentRoute
   AuthenticatedConciergeIdRoute: typeof AuthenticatedConciergeIdRoute
   AuthenticatedConciergeNewRoute: typeof AuthenticatedConciergeNewRoute
   AuthenticatedCounselArchiveRoute: typeof AuthenticatedCounselArchiveRoute
@@ -4640,6 +4682,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
     AuthenticatedNarrativeRouteRouteWithChildren,
   AuthenticatedConsoleRoute: AuthenticatedConsoleRouteWithChildren,
   AuthenticatedHomeRoute: AuthenticatedHomeRoute,
+  AuthenticatedPresentRoute: AuthenticatedPresentRoute,
   AuthenticatedConciergeIdRoute: AuthenticatedConciergeIdRoute,
   AuthenticatedConciergeNewRoute: AuthenticatedConciergeNewRoute,
   AuthenticatedCounselArchiveRoute: AuthenticatedCounselArchiveRoute,
@@ -4762,7 +4805,6 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRouteWithChildren,
   KioskRoute: KioskRouteWithChildren,
   McpRoute: McpRoute,
-  PresentRoute: PresentRoute,
   PresentAntiguaRoute: PresentAntiguaRoute,
   Present2Route: Present2Route,
   RecordRoute: RecordRoute,
@@ -4771,6 +4813,7 @@ const rootRouteChildren: RootRouteChildren = {
   Char91DotwellKnownChar93OauthProtectedResourceRoute:
     Char91DotwellKnownChar93OauthProtectedResourceRoute,
   ApiSiteUnlockRoute: ApiSiteUnlockRoute,
+  BTokenRoute: BTokenRoute,
   BusinessCaseBriefRoute: BusinessCaseBriefRoute,
   BusinessCaseCalculatorRoute: BusinessCaseCalculatorRoute,
   DTokenRoute: DTokenRoute,

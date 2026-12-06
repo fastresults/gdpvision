@@ -51,6 +51,7 @@ const ADMIN_CLUSTERS: AdminCluster[] = [
     links: [
       { to: "/admin", label: "Users", exact: true },
       { to: "/admin/invitations", label: "Invitations" },
+      { to: "/admin/briefing-links", label: "Briefing links" },
       { to: "/admin/partner-keys", label: "Partner API keys" },
     ],
   },

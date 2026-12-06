@@ -9,6 +9,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/` | `src/routes/index.tsx` |
 | `/.lovable/oauth/consent` | `src/routes/[.]lovable.oauth.consent.tsx` |
 | `/.well-known/oauth-protected-resource` | `src/routes/[.well-known]/oauth-protected-resource.ts` |
+| `/b/$token` | `src/routes/b.$token.tsx` |
 | `/business-case` | `src/routes/business-case.tsx` |
 | `/business-case_/brief` | `src/routes/business-case_.brief.tsx` |
 | `/business-case_/calculator` | `src/routes/business-case_.calculator.tsx` |
@@ -26,7 +27,6 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/op-eds/` | `src/routes/op-eds.index.tsx` |
 | `/op-eds/$slug` | `src/routes/op-eds.$slug.tsx` |
 | `/p/$token` | `src/routes/p.$token.tsx` |
-| `/present` | `src/routes/present.tsx` |
 | `/present-antigua` | `src/routes/present-antigua.tsx` |
 | `/present2` | `src/routes/present2.tsx` |
 | `/record` | `src/routes/record.tsx` |
@@ -65,6 +65,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/events-admin/sync` | `src/routes/_authenticated/events-admin/sync.tsx` |
 | `/_authenticated/home` | `src/routes/_authenticated/home.tsx` |
 | `/_authenticated/onboarding/country` | `src/routes/_authenticated/onboarding/country.tsx` |
+| `/_authenticated/present` | `src/routes/_authenticated/present.tsx` |
 
 ## console
 
@@ -95,6 +96,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/admin/audits/keying` | `src/routes/_authenticated/admin/audits.keying.tsx` |
 | `/_authenticated/admin/audits/log` | `src/routes/_authenticated/admin/audits.log.tsx` |
 | `/_authenticated/admin/brain` | `src/routes/_authenticated/admin/brain.tsx` |
+| `/_authenticated/admin/briefing-links` | `src/routes/_authenticated/admin/briefing-links.tsx` |
 | `/_authenticated/admin/corpus-audit` | `src/routes/_authenticated/admin/corpus-audit.tsx` |
 | `/_authenticated/admin/countries/` | `src/routes/_authenticated/admin/countries.index.tsx` |
 | `/_authenticated/admin/countries/$code/cabinet/` | `src/routes/_authenticated/admin/countries.$code.cabinet.index.tsx` |

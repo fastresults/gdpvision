@@ -827,11 +827,12 @@ const LEVEL_2_NODES: readonly WiringNode[] = [
     parentId: "systems",
     step: "04.5",
     title: "Activation · GDP Events & forums",
-    caption: "Investor summits, sector forums and national roundtables that turn strategy into real commitments.",
-    decision: "How do we convene investors, ministries and sector leaders around one verified agenda?",
+    caption: "Events that turn verified national data into foreign direct investment across national, regional and global reach.",
+    decision: "How do we turn Chamber briefs into investor leads, pledges and tracked FDI at local, regional and global levels?",
     parts: [
+      { label: "FDI pipeline", detail: "Verified brief → Event → Investor lead → Pledge → FDI tracked in Chamber 04 (Investment).", techName: "Chamber 04 + Events" },
       { label: "GDP Events & summits", detail: "Public event editions, agendas, speakers and registration built on verified briefs.", techName: "/events / event_series" },
-      { label: "Investor & diaspora forums", detail: "Targeted sector showcases backed by live Chamber dossiers.", techName: "Chamber 04 + Events" },
+      { label: "Local, regional & global reach", detail: "National editions, Caribbean OECS/CARICOM summits and global investor roadshows.", techName: "ACTIVATION_TIERS" },
       { label: "Commitment capture", detail: "Pledges, leads and follow-ups flow back into the Second Brain and Minister's Desk.", techName: "brain-sync.server.ts" },
     ],
     outputs: ["Convened investor & sector forums", "Tracked FDI & partner commitments"],
@@ -929,16 +930,46 @@ export interface EcosystemGroup {
   }[];
 }
 
-export const ACTIVATION_EVENTS: readonly { shortName: string; name: string }[] = [
-  { shortName: "Blue Economy", name: "Caribbean Blue Economy Summit" },
-  { shortName: "CGDPS", name: "Caribbean GDP Summit" },
-  { shortName: "CADIS", name: "Caribbean AI & Digital Infrastructure Summit" },
-  { shortName: "CHIS", name: "Caribbean Housing & Infrastructure Summit" },
-  { shortName: "CAFS", name: "Caribbean Agriculture & Food Sovereignty Summit" },
-  { shortName: "CEIS", name: "Caribbean Energy & Infrastructure Summit" },
-  { shortName: "CBIS", name: "Caribbean Business & Industry Summit" },
-  { shortName: "CHWIS", name: "Caribbean Health, Wellness & Innovation Summit" },
-  { shortName: "CIS", name: "Caribbean Investment Summit" },
+export type ActivationTier = "national" | "regional" | "global";
+
+export interface ActivationTierMeta {
+  id: ActivationTier;
+  label: string;
+  scope: string;
+  emptyLabel: string;
+}
+
+export const ACTIVATION_TIERS: readonly ActivationTierMeta[] = [
+  {
+    id: "national",
+    label: "National",
+    scope: "Country · prepared by the Chambers",
+    emptyLabel: "National editions — planned",
+  },
+  {
+    id: "regional",
+    label: "Regional",
+    scope: "Caribbean · OECS & CARICOM",
+    emptyLabel: "Regional summits — planned",
+  },
+  {
+    id: "global",
+    label: "Global",
+    scope: "Global · investors, diaspora, lenders",
+    emptyLabel: "Global investor roadshows — planned",
+  },
+];
+
+export const ACTIVATION_EVENTS: readonly { shortName: string; name: string; tier: ActivationTier }[] = [
+  { shortName: "Blue Economy", name: "Caribbean Blue Economy Summit", tier: "regional" },
+  { shortName: "CGDPS", name: "Caribbean GDP Summit", tier: "regional" },
+  { shortName: "CADIS", name: "Caribbean AI & Digital Infrastructure Summit", tier: "regional" },
+  { shortName: "CHIS", name: "Caribbean Housing & Infrastructure Summit", tier: "regional" },
+  { shortName: "CAFS", name: "Caribbean Agriculture & Food Sovereignty Summit", tier: "regional" },
+  { shortName: "CEIS", name: "Caribbean Energy & Infrastructure Summit", tier: "regional" },
+  { shortName: "CBIS", name: "Caribbean Business & Industry Summit", tier: "regional" },
+  { shortName: "CHWIS", name: "Caribbean Health, Wellness & Innovation Summit", tier: "regional" },
+  { shortName: "CIS", name: "Caribbean Investment Summit", tier: "regional" },
 ];
 
 export interface EcosystemEdge {
@@ -1043,14 +1074,14 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
     id: "activation",
     title: "Activation",
-    subtitle: "GDP Events, investor forums, sector summits",
+    subtitle: "Events that turn verified national data into foreign direct investment",
     whyItMatters:
-      "Convenes investors, diaspora and sector leaders around verified national briefs — feeding real commitments back into the system.",
+      "Chambers prepare the national case; local, regional and global events present it to investors, diaspora and lenders — feeding leads and FDI pledges back into the Second Brain and Desk.",
     drillNodeId: "activation",
     x: 842,
     y: 370,
     w: 322,
-    h: 320,
+    h: 820,
     icon: "activation",
     items: ACTIVATION_EVENTS.map((ev) => ({
       code: ev.shortName,
@@ -1092,11 +1123,11 @@ export const ECOSYSTEM_EDGES: readonly EcosystemEdge[] = [
   { id: "brain-egov", from: "brain", to: "egov", kind: "out", label: "Standards & verified records" },
   { id: "brain-activation", from: "brain", to: "activation", kind: "out", label: "Verified briefs & sector data" },
   { id: "egov-chambers", from: "egov", to: "chambers", kind: "in", label: "Service bottlenecks & telemetry" },
-  { id: "chambers-activation", from: "chambers", to: "activation", kind: "out", label: "Investment & sector agendas" },
+  { id: "chambers-activation", from: "chambers", to: "activation", kind: "out", label: "Investment-ready sector agendas" },
   { id: "chambers-desk", from: "chambers", to: "desk", kind: "out", label: "Decision-ready briefs" },
   { id: "egov-desk", from: "egov", to: "desk", kind: "in", label: "Live approvals & delivery status" },
   { id: "desk-egov", from: "desk", to: "egov", kind: "out", label: "Portfolio service systems & citizen approvals" },
-  { id: "activation-desk", from: "activation", to: "desk", kind: "in", label: "Investor leads & pledges" },
+  { id: "activation-desk", from: "activation", to: "desk", kind: "in", label: "Investor leads & FDI pledges" },
   { id: "desk-comms", from: "desk", to: "comms", kind: "out", label: "Approved decisions & releases" },
   { id: "comms-brain", from: "comms", to: "brain", kind: "feedback", label: "Results & coverage back in" },
   { id: "egov-brain", from: "egov", to: "brain", kind: "feedback", label: "Operational outcomes back in" },
@@ -1150,9 +1181,9 @@ export const ECOSYSTEM_WALKTHROUGH: readonly EcosystemWalkStep[] = [
   {
     id: "walk-pillars",
     step: "6 of 7",
-    title: "Activation & e-government make it real",
+    title: "Activation derives FDI across local, regional & global reach",
     caption:
-      "GDP Events convene investors while e-government systems speed up permits and services — both wired to the Brain.",
+      "Chambers prepare the case; local, regional and global events present it to investors — leads and FDI pledges flow back into the Second Brain and Desk.",
     focusGroups: ["egov", "activation", "brain", "chambers", "desk"],
   },
   {

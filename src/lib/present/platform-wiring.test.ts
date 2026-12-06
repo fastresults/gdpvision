@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHAMBERS } from "@/lib/chambers";
 import {
   ACTIVATION_EVENTS,
+  ACTIVATION_TIERS,
   ECOSYSTEM_EDGES,
   ECOSYSTEM_GROUPS,
   ECOSYSTEM_WALKTHROUGH,
@@ -83,5 +84,11 @@ describe("platform wiring schematic catalogue", () => {
 
     const activationGroup = ECOSYSTEM_GROUPS.find((g) => g.id === "activation");
     expect(activationGroup?.items).toHaveLength(ACTIVATION_EVENTS.length);
+
+    const validTiers = new Set(ACTIVATION_TIERS.map((t) => t.id));
+    expect([...validTiers]).toEqual(["national", "regional", "global"]);
+    for (const ev of ACTIVATION_EVENTS) {
+      expect(validTiers.has(ev.tier), `Event "${ev.name}" must have a valid tier`).toBe(true);
+    }
   });
 });

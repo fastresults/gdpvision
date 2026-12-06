@@ -18,6 +18,7 @@ import {
 } from "@/lib/present/platform-wiring";
 import { PORTFOLIO_TEMPLATES } from "@/lib/present/portfolio-services";
 import { getPortfolioShape } from "@/lib/present/portfolio-services.functions";
+import { ActivationReachPanel } from "@/components/present/ActivationReachPanel";
 
 const GROUP_BY_ID = new Map<EcosystemGroupId, EcosystemGroup>(
   ECOSYSTEM_GROUPS.map((g) => [g.id, g]),
@@ -587,7 +588,9 @@ export function EcosystemMap({
                       </p>
                     </>
                   )}
-                  {hasItems && group.items && (
+                  {group.id === "activation" ? (
+                    <ActivationReachPanel compact />
+                  ) : hasItems && group.items && (
                     <ul
                       className={
                         isEmphasis
@@ -789,7 +792,9 @@ export function EcosystemMap({
               <p className="mt-1.5 text-[12px] leading-relaxed text-ink-700">
                 {group.whyItMatters}
               </p>
-              {group.items && group.items.length > 0 && (
+              {group.id === "activation" ? (
+                <ActivationReachPanel />
+              ) : group.items && group.items.length > 0 && (
                 <ul className="mt-2 space-y-1 border-t border-line-100 pt-2 text-[11.5px] text-ink-700">
                   {group.items.map((item) => (
                     <li key={item.label} className="flex items-baseline gap-1.5">

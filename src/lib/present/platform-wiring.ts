@@ -1011,8 +1011,8 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     drillNodeId: "egov",
     x: 48,
     y: 370,
-    w: 300,
-    h: 320,
+    w: 324,
+    h: 356,
     icon: "egov",
     items: Object.values(PORTFOLIO_TEMPLATES).map((t) => ({
       code: t.systemName,

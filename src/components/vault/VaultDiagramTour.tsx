@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Volume2 } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PlaybackStrip } from "@/components/marketing/journeys/PlaybackStrip";
 import {
   SovereignVaultDiagram,
@@ -207,7 +207,7 @@ export function VaultDiagramTour() {
               onClick={handleBegin}
               className="btn-tour btn-tour-pulse inline-flex items-center gap-2.5 px-6 py-3 text-[13px]"
             >
-              <Volume2 className="h-4 w-4" aria-hidden="true" />
+              <VideoPlayIcon className="h-4 w-4" pulsing />
               Begin the tour
             </button>
             <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-ink-500">

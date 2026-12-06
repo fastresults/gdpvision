@@ -1,5 +1,6 @@
-import { PanelRightClose, PanelRightOpen, Square, Volume2 } from "lucide-react";
+import { PanelRightClose, PanelRightOpen, Square } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { cn } from "@/lib/utils";
 import { SCENARIOS, CHAMBER_NAMES, CHAMBER_PURPOSES } from "./dataDecisionScenarios";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -777,7 +778,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
                   className="btn-tour btn-tour-pulse h-10 gap-2 px-5 text-[13px]"
                   onClick={beginNarration}
                 >
-                  <Volume2 className="h-4 w-4" aria-hidden="true" />
+                  <VideoPlayIcon className="h-4 w-4" pulsing />
                   Begin the tour
                 </button>
               ) : (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, RotateCcw, Square, Volume2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pause, RotateCcw, Square } from "lucide-react";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -50,7 +50,7 @@ export function PlaybackStrip(props: PlaybackStripProps) {
             className="btn-tour mr-1.5 h-10 shrink-0 gap-2 px-4 text-[12.5px]"
             onClick={props.onBeginNarration}
           >
-            <Volume2 className="h-4 w-4" aria-hidden="true" />
+            <VideoPlayIcon className="h-4 w-4" pulsing={!hasPlayedOnce} />
             Begin the tour
           </button>
         )}

@@ -930,7 +930,7 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
 
         {/* 03 Why */}
         <Step id="why" label="The foundation" tone="tint">
-          <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
+          <div className="grid items-start gap-12 lg:items-stretch lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
             <div className="min-w-0">
               <Reveal>
                 <div className={MICRO}>02 · The foundation</div>
@@ -964,9 +964,23 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                 </div>
               </Reveal>
             </div>
-            <Reveal delay={260}>
-              <DataMaturityLadder />
-            </Reveal>
+            <div className="flex h-full min-w-0 flex-col gap-10">
+              <Reveal delay={260}>
+                <DataMaturityLadder />
+              </Reveal>
+              <Reveal delay={420} className="lg:mt-auto">
+                <figure className="border-t border-gold-500/60 pt-7">
+                  <blockquote className="font-serif text-[clamp(1.25rem,1.8vw,1.6rem)] italic leading-[1.4] tracking-[-0.01em] text-ink-900">
+                    “Growth is not declared. It is decided — one evidence-backed decision at a time.
+                    When the record is trusted, Cabinet moves with confidence, investors commit with
+                    conviction, and the economy follows.”
+                  </blockquote>
+                  <figcaption className="mt-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
+                    — The GDPVision principle
+                  </figcaption>
+                </figure>
+              </Reveal>
+            </div>
           </div>
         </Step>
 

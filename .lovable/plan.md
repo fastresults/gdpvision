@@ -1,18 +1,17 @@
-# Antigua National Ledger inside every proposal
+# Ask the Ledger on every proposal page
 
 ## What changes
-- A new "Antigua National Ledger" slide appears on all five proposal pages (and their client links), directly after the Chamber 01 slide.
-- It shows the same live ledger as the admin page: the country header with headline GDP figure and graded answer cells, the GDP visual studio, and Ask the Ledger.
-- A clear "Open the full National Ledger" button on the slide, plus a "National Ledger" link in the proposal's on-page navigation, jump to it. Signed-in admins also get "Open live" to the real admin ledger page.
+- The "Ask the Ledger" side panel from your screenshot appears on all five proposal pages and their client links: the vertical "ASK THE LEDGER" tab on the right edge, opening the same panel with suggested questions, voice input, typed questions, cited answers and clear-conversation.
+- It answers about Antigua & Barbuda, using the same Second Brain source order as the admin page (corpus first, country context second, live research third).
+- A "Open the National Ledger" link sits in the panel header and in the Chamber 01 slide, going to the full Antigua ledger page. Clients without an account see it as "Available in your sign-in workspace" instead of a broken link.
 
 ## Who sees what
-- Signed-in admins: everything live, including Ask the Ledger.
-- Clients opening a proposal link: the same figures and studio, read-only, checked against their valid link. Ask the Ledger shows a short "Ask during your briefing" note instead of running questions, so clients cannot spend AI credit or pin figures.
-- Expired or revoked links show nothing from the ledger.
+- Signed-in admins: full panel, including pinning figures.
+- Clients on a valid proposal link: can ask questions and hear voice input transcribed; pinning is hidden. Questions per link are capped (default 25) so a shared link cannot run up AI usage. Expired or revoked links show the tab disabled.
 
 ## Technical details
-- Extract the header/studio/ask sections from `admin/countries.$code.ledger.tsx` into `src/components/ledger/LedgerShowcase.tsx`; the admin route renders it unchanged.
-- Add `LedgerStep` to `PresentDeck.tsx` after `ChamberStep` for 01 (`id="national-ledger"`), country fixed to ATG; shared deck means all slots 1–5 and `/b/$token` inherit it.
-- Add public read functions in `src/lib/present/ledger-showcase.functions.ts` that verify the signed briefing viewer-pass cookie before returning overview/viz data; admins keep existing protected functions.
-- Update `src/components/present/AGENTS.md`, run `bun run headers && bun run map`.
-- Verify signed-in on `/present/1` and `/present/5`, and signed-out through a fresh client link and an expired one.
+- Reuse `AskTheLedger` (`src/components/ledger/AskTheLedger.tsx`) inside a new `PresentLedgerDrawer` mounted once in `PresentDeck.tsx`, so slots 1–5 and `/b/$token` inherit it; it registers with the single-active-audio rule and sits clear of the Back-to-top button and reading tray.
+- Add `askLedgerForBriefing` / `transcribeForBriefing` in `src/lib/present/ledger-ask.functions.ts` that verify the signed briefing viewer-pass cookie, enforce the per-link cap (new `briefing_links.ask_count` column, migration with existing grants/RLS), then call the same `.server.ts` helpers the admin ask uses; country fixed to ATG server-side.
+- Admins keep the existing protected functions.
+- Update `src/components/present/AGENTS.md`; run `bun run headers && bun run map`.
+- Verify signed-in on `/present/1` and `/present/5`, and signed-out via a fresh client link and an expired one.

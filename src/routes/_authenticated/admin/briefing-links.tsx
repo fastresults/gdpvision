@@ -35,9 +35,6 @@ export const Route = createFileRoute("/_authenticated/admin/briefing-links")({
 });
 
 function buildShareUrl(token: string): string {
-  if (typeof window !== "undefined" && window.location?.origin) {
-    return `${window.location.origin}/b/${token}`;
-  }
   return `https://gdpvision.com/b/${token}`;
 }
 

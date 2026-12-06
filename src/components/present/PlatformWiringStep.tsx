@@ -309,12 +309,10 @@ export function PlatformWiringStep() {
       <div>
         <div className={MICRO}>How the platform is wired</div>
         <h2 className={`${H2} mt-3 max-w-4xl`}>
-          One sovereign economic development platform — from the national record to every minister’s desk and out to the
-          country.
+          One Sovereign Engine for National Transformation.
         </h2>
         <p className={`${LEDE} mt-3 max-w-3xl`}>
-          Click any stage to drill down into its Chambers, working parts, inputs and outputs — or
-          open the full enterprise map.
+          A single sovereign engine: from national intelligence to ministerial command to public prosperity.
         </p>
       </div>
 

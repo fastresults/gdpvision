@@ -1089,7 +1089,12 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                   href={`#chamber-${c.index}`}
                   className="block h-full rounded-lg border border-line-200 bg-paper-0 p-5 transition-colors hover:border-ink-950"
                 >
-                  <div className="flex items-start justify-between gap-3">
+                  <div
+                    className="h-[3px] w-10 rounded-full"
+                    style={{ backgroundColor: `var(${c.accentVar})` }}
+                    aria-hidden
+                  />
+                  <div className="mt-3 flex items-start justify-between gap-3">
                     <div className="font-mono text-sm" style={{ color: `var(${c.accentVar})` }}>
                       {c.index}
                     </div>
@@ -1103,6 +1108,9 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                   <div className="mt-4 text-lg leading-snug text-ink-950">
                     {c.title.replace(/^The /, "")}
                   </div>
+                  <p className="mt-2 text-[13px] font-semibold leading-snug text-ink-950">
+                    {c.promise}
+                  </p>
                 </a>
               </Reveal>
             ))}

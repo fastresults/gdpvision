@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import secondBrainHatch from "@/assets/second-brain-hatch.png";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
 import {
   ECOSYSTEM_EDGES,
@@ -501,6 +502,7 @@ export function EcosystemMap({
               const isSelected = selectedId === group.id;
               const hasItems = (group.items?.length ?? 0) > 0;
               const isEmphasis = Boolean(group.emphasis);
+              const isBrain = group.id === "brain";
               return (
                 <div
                   key={group.id}
@@ -545,25 +547,46 @@ export function EcosystemMap({
                           : "border-line-200 hover:border-ink-500"
                   }`}
                 >
-                  <div className={`flex items-center ${isEmphasis ? "gap-2.5" : "gap-2"}`}>
-                    <GroupIcon kind={group.icon} size={isEmphasis ? "lg" : "default"} />
-                    <span
-                      className={`font-serif leading-tight text-ink-950 ${
-                        group.hub ? "text-[16px]" : isEmphasis ? "text-[17px]" : "text-[14px]"
-                      }`}
-                    >
-                      {group.title}
-                    </span>
-                  </div>
-                  <p
-                    className={`leading-snug ${
-                      isEmphasis
-                        ? "mt-1.5 text-[13px] text-ink-700"
-                        : "mt-1 text-[11px] text-ink-600"
-                    }`}
-                  >
-                    {group.subtitle}
-                  </p>
+                  {isBrain ? (
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={secondBrainHatch}
+                        alt=""
+                        aria-hidden="true"
+                        className="h-14 w-14 shrink-0 object-contain mix-blend-multiply"
+                      />
+                      <div className="min-w-0">
+                        <span className="block font-serif text-[16px] leading-tight text-ink-950">
+                          {group.title}
+                        </span>
+                        <p className="mt-1 text-[11px] leading-snug text-ink-600">
+                          {group.subtitle}
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <div className={`flex items-center ${isEmphasis ? "gap-2.5" : "gap-2"}`}>
+                        <GroupIcon kind={group.icon} size={isEmphasis ? "lg" : "default"} />
+                        <span
+                          className={`font-serif leading-tight text-ink-950 ${
+                            group.hub ? "text-[16px]" : isEmphasis ? "text-[17px]" : "text-[14px]"
+                          }`}
+                        >
+                          {group.title}
+                        </span>
+                      </div>
+                      <p
+                        className={`leading-snug ${
+                          isEmphasis
+                            ? "mt-1.5 text-[13px] text-ink-700"
+                            : "mt-1 text-[11px] text-ink-600"
+                        }`}
+                      >
+                        {group.subtitle}
+                      </p>
+                    </>
+                  )}
                   {hasItems && group.items && (
                     <ul
                       className={

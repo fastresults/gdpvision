@@ -110,6 +110,49 @@ export type Database = {
         }
         Relationships: []
       }
+      briefing_messages: {
+        Row: {
+          audio_mime: string | null
+          audio_path: string | null
+          created_at: string
+          display_name: string
+          photo_path: string | null
+          role_title: string
+          slot: string
+          transcript_final: string
+          transcript_raw: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audio_mime?: string | null
+          audio_path?: string | null
+          created_at?: string
+          display_name?: string
+          photo_path?: string | null
+          role_title?: string
+          slot: string
+          transcript_final?: string
+          transcript_raw?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          audio_mime?: string | null
+          audio_path?: string | null
+          created_at?: string
+          display_name?: string
+          photo_path?: string | null
+          role_title?: string
+          slot?: string
+          transcript_final?: string
+          transcript_raw?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       briefing_requests: {
         Row: {
           created_at: string

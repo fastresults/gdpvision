@@ -20,6 +20,7 @@ import { TourPlayer } from "./TourPlayer";
 import { PresentToursIndex } from "./PresentToursIndex";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { PlatformWiringStep } from "./PlatformWiringStep";
+import { PersonalMessageStep } from "./PersonalMessageStep";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -864,6 +865,11 @@ function PresentDeckContent() {
               Use the arrow keys or space to move through the briefing.
             </div>
           </Reveal>
+        </Step>
+
+        {/* Personal message exchange (between Cover and Platform wiring) */}
+        <Step id="personal-message" label="Personal briefing note" tone="tint">
+          <PersonalMessageStep />
         </Step>
 
         {/* 02 Platform wiring diagram + governance bullets */}

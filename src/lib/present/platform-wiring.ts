@@ -919,6 +919,7 @@ export interface EcosystemGroup {
   w: number;
   h: number;
   hub?: boolean;
+  emphasis?: boolean;
   insideFirewall?: boolean;
   icon: EcosystemIconKind;
   items?: readonly {
@@ -957,7 +958,7 @@ export interface EcosystemWalkStep {
   focusKinds?: readonly EcosystemEdgeKind[];
 }
 
-export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1036 } as const;
+export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1244 } as const;
 
 export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
@@ -1027,10 +1028,11 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     whyItMatters:
       "Ten specialised intelligence engines that turn Second Brain facts into tested scenarios, sector plans and Cabinet briefs.",
     drillNodeId: "chambers",
-    x: 412,
+    x: 396,
     y: 370,
-    w: 368,
-    h: 320,
+    w: 400,
+    h: 528,
+    emphasis: true,
     icon: "chambers",
     items: CHAMBERS.map((c) => ({
       code: c.index,
@@ -1063,7 +1065,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Brings Chamber briefs, live portfolio numbers, e-government bottlenecks and event commitments into one daily decision screen.",
     drillNodeId: "desk",
     x: 445,
-    y: 744,
+    y: 952,
     w: 310,
     h: 102,
     icon: "desk",
@@ -1076,7 +1078,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Ensures every public release, campaign and investor answer is two-official verified and consistent — with results flowing back in.",
     drillNodeId: "comms",
     x: 430,
-    y: 892,
+    y: 1100,
     w: 340,
     h: 110,
     icon: "comms",

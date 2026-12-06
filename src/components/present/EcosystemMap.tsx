@@ -22,10 +22,16 @@ const GROUP_BY_ID = new Map<EcosystemGroupId, EcosystemGroup>(
   ECOSYSTEM_GROUPS.map((g) => [g.id, g]),
 );
 
-function GroupIcon({ kind }: { kind: EcosystemIconKind }) {
+function GroupIcon({
+  kind,
+  size = "default",
+}: {
+  kind: EcosystemIconKind;
+  size?: "default" | "lg";
+}) {
   const common = {
     viewBox: "0 0 24 24",
-    className: "h-4 w-4 shrink-0 text-ink-800",
+    className: `${size === "lg" ? "h-5 w-5" : "h-4 w-4"} shrink-0 text-ink-800`,
     fill: "none",
     stroke: "currentColor",
     strokeWidth: 1.5,
@@ -494,6 +500,7 @@ export function EcosystemMap({
               const isHighlighted = !highlightedGroups || highlightedGroups.has(group.id);
               const isSelected = selectedId === group.id;
               const hasItems = (group.items?.length ?? 0) > 0;
+              const isEmphasis = Boolean(group.emphasis);
               return (
                 <div
                   key={group.id}
@@ -524,37 +531,60 @@ export function EcosystemMap({
                     opacity: isHighlighted ? 1 : 0.25,
                     transition: "opacity 200ms ease, border-color 180ms ease, box-shadow 180ms ease",
                   }}
-                  className={`absolute flex cursor-pointer flex-col rounded-xl border bg-paper-0 px-3.5 py-2.5 text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
+                  className={`absolute flex cursor-pointer flex-col rounded-xl border text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
+                    isEmphasis ? "bg-line-100 px-4 py-3" : "bg-paper-0 px-3.5 py-2.5"
+                  } ${
                     hasItems ? "justify-start overflow-hidden" : "justify-center"
                   } ${
                     isSelected
                       ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
                       : group.hub
                         ? "border-gold-500/80 shadow-sm"
-                        : "border-line-200 hover:border-ink-500"
+                        : isEmphasis
+                          ? "border-ink-300 hover:border-ink-500"
+                          : "border-line-200 hover:border-ink-500"
                   }`}
                 >
-                  <div className="flex items-center gap-2">
-                    <GroupIcon kind={group.icon} />
+                  <div className={`flex items-center ${isEmphasis ? "gap-2.5" : "gap-2"}`}>
+                    <GroupIcon kind={group.icon} size={isEmphasis ? "lg" : "default"} />
                     <span
                       className={`font-serif leading-tight text-ink-950 ${
-                        group.hub ? "text-[16px]" : "text-[14px]"
+                        group.hub ? "text-[16px]" : isEmphasis ? "text-[17px]" : "text-[14px]"
                       }`}
                     >
                       {group.title}
                     </span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-snug text-ink-600">
+                  <p
+                    className={`leading-snug ${
+                      isEmphasis
+                        ? "mt-1.5 text-[13px] text-ink-700"
+                        : "mt-1 text-[11px] text-ink-600"
+                    }`}
+                  >
                     {group.subtitle}
                   </p>
                   {hasItems && group.items && (
-                    <ul className="mt-2 space-y-0.5 border-t border-line-100 pt-1.5">
+                    <ul
+                      className={
+                        isEmphasis
+                          ? "mt-2.5 space-y-1 border-t border-line-200 pt-2"
+                          : "mt-2 space-y-0.5 border-t border-line-100 pt-1.5"
+                      }
+                    >
                       {group.items.map((item) => {
                         const targetNode = item.drillNodeId
                           ? getWiringNodeById(item.drillNodeId)
                           : undefined;
                         return (
-                          <li key={item.label} className="truncate text-[10px] leading-[1.35] text-ink-700">
+                          <li
+                            key={item.label}
+                            className={`truncate leading-[1.35] ${
+                              isEmphasis
+                                ? "text-[12px] text-ink-800"
+                                : "text-[10px] text-ink-700"
+                            }`}
+                          >
                             {targetNode ? (
                               <button
                                 type="button"
@@ -562,10 +592,16 @@ export function EcosystemMap({
                                   e.stopPropagation();
                                   onInspect(targetNode);
                                 }}
-                                className="inline-flex max-w-full items-baseline gap-1.5 truncate text-left hover:text-gold-500"
+                                className={`inline-flex max-w-full items-baseline truncate text-left hover:text-gold-500 ${
+                                  isEmphasis ? "gap-2" : "gap-1.5"
+                                }`}
                               >
                                 {item.code && (
-                                  <span className="shrink-0 font-mono text-[9px] text-gold-500">
+                                  <span
+                                    className={`shrink-0 font-mono text-gold-500 ${
+                                      isEmphasis ? "text-[11px]" : "text-[9px]"
+                                    }`}
+                                  >
                                     {item.code}
                                   </span>
                                 )}

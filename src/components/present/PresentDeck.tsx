@@ -29,6 +29,7 @@ import { Illustration } from "@/components/marketing/Illustration";
 import floorFirstAsset from "@/assets/illustrations/floor-first-masterpiece.jpg.asset.json";
 import { DataDecisionFlow } from "@/components/marketing/DataDecisionFlow";
 import { ChamberDecisionJourneys } from "@/components/marketing/ChamberDecisionJourneys";
+import { IndexBand } from "@/components/marketing/IndexBand";
 import { ViewerPreloadProvider, useViewerPreload } from "./ViewerPreloadCoordinator";
 
 /**
@@ -930,7 +931,7 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
         {/* 03 Why */}
         <Step id="why" label="The foundation" tone="tint">
           <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-            <div>
+            <div className="min-w-0">
               <Reveal>
                 <div className={MICRO}>02 · The foundation</div>
               </Reveal>
@@ -956,6 +957,11 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                   Governance is built in: the government owns the record, sets the permissions, and
                   decides what stays internal and what goes to investors.
                 </p>
+              </Reveal>
+              <Reveal delay={620}>
+                <div className="mt-10 min-w-0">
+                  <IndexBand embedded />
+                </div>
               </Reveal>
             </div>
             <Reveal delay={260}>

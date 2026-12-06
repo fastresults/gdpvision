@@ -11,7 +11,7 @@ import { useScrollerIntroduction } from "@/hooks/useScrollerIntroduction";
 
 import { MEASURING_BODIES } from "@/lib/marketing/global-indexes";
 
-export function IndexBand() {
+export function IndexBand({ embedded = false }: { embedded?: boolean }) {
   const { ref: rowRef, cancel } = useScrollerIntroduction<HTMLUListElement>();
   const [edge, setEdge] = useState({ start: true, end: false });
 
@@ -44,9 +44,39 @@ export function IndexBand() {
     el.scrollBy({ left: dir * el.clientWidth * 0.9, behavior: reduce ? "auto" : "smooth" });
   };
 
-  return (
-    <section id="measures" aria-labelledby="measures-title" className="border-b border-line-200 bg-canvas">
-      <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-6 sm:py-14 md:px-10 md:py-16">
+  const arrows = (
+    <div className="flex shrink-0 items-center gap-2.5">
+      <button
+        type="button"
+        className={`btn-primary rounded-full p-0 hover-scale ${embedded ? "h-10 w-10" : "h-12 w-12"}`}
+        onClick={() => page(-1)}
+        disabled={edge.start}
+        aria-label="Previous measures"
+      >
+        <ChevronLeft className={`mx-auto ${embedded ? "h-5 w-5" : "h-6 w-6"}`} strokeWidth={2.5} />
+      </button>
+      <button
+        type="button"
+        className={`btn-primary rounded-full p-0 hover-scale ${embedded ? "h-10 w-10" : "h-12 w-12"}`}
+        onClick={() => page(1)}
+        disabled={edge.end}
+        aria-label="Next measures"
+      >
+        <ChevronRight className={`mx-auto ${embedded ? "h-5 w-5" : "h-6 w-6"}`} strokeWidth={2.5} />
+      </button>
+    </div>
+  );
+
+  const content = (
+    <>
+      {embedded ? (
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+          <div className="min-w-0 font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
+            Built on the world’s trusted frameworks
+          </div>
+          {arrows}
+        </div>
+      ) : (
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-3xl">
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
@@ -66,40 +96,24 @@ export function IndexBand() {
               Cabinet, ministries and investors.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              className="btn-primary h-12 w-12 rounded-full p-0 hover-scale"
-              onClick={() => page(-1)}
-              disabled={edge.start}
-              aria-label="Previous measures"
-            >
-              <ChevronLeft className="mx-auto h-6 w-6" strokeWidth={2.5} />
-            </button>
-            <button
-              type="button"
-              className="btn-primary h-12 w-12 rounded-full p-0 hover-scale"
-              onClick={() => page(1)}
-              disabled={edge.end}
-              aria-label="Next measures"
-            >
-              <ChevronRight className="mx-auto h-6 w-6" strokeWidth={2.5} />
-            </button>
-          </div>
+          {arrows}
         </div>
+      )}
 
-        <div className="relative mt-8">
-          <ul
-            ref={rowRef}
-            tabIndex={0}
-            aria-label="Measuring bodies and their indexes"
-            className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500 [scrollbar-width:thin]"
-          >
-            {MEASURING_BODIES.map((b) => (
-              <li
-                key={b.key}
-                className="card-surface flex w-[78%] shrink-0 snap-start flex-col border-t-2 border-t-gold-500 sm:w-[280px]"
-              >
+      <div className={embedded ? "relative mt-5" : "relative mt-8"}>
+        <ul
+          ref={rowRef}
+          tabIndex={0}
+          aria-label="Measuring bodies and their indexes"
+          className="flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain pb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold-500 [scrollbar-width:thin]"
+        >
+          {MEASURING_BODIES.map((b) => (
+            <li
+              key={b.key}
+              className={`card-surface flex shrink-0 snap-start flex-col border-t-2 border-t-gold-500 ${
+                embedded ? "w-[82%] sm:w-[260px]" : "w-[78%] sm:w-[280px]"
+              }`}
+            >
                 <div className="px-5 pt-5">
                   <div className="flex h-20 items-center" aria-hidden="true">
                     {b.logo ? (
@@ -149,16 +163,29 @@ export function IndexBand() {
               </li>
             ))}
           </ul>
-          <div
-            aria-hidden
-            className={`pointer-events-none absolute inset-y-0 right-0 w-16 bg-gradient-to-l from-paper-0 to-transparent transition-opacity ${edge.end ? "opacity-0" : "opacity-100"}`}
-          />
-        </div>
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-y-0 right-0 w-14 bg-linear-to-l ${
+            embedded ? "from-paper-50" : "from-paper-0"
+          } to-transparent transition-opacity ${edge.end ? "opacity-0" : "opacity-100"}`}
+        />
+      </div>
 
-        <p className="mt-4 text-[12px] leading-relaxed text-ink-500">
-          Indexes are published independently by the bodies named. GDPVision is not affiliated with
-          or endorsed by them.
-        </p>
+      <p className="mt-3 text-[12px] leading-relaxed text-ink-500">
+        Indexes are published independently by the bodies named. GDPVision is not affiliated with
+        or endorsed by them.
+      </p>
+    </>
+  );
+
+  if (embedded) {
+    return <div className="min-w-0">{content}</div>;
+  }
+
+  return (
+    <section id="measures" aria-labelledby="measures-title" className="border-b border-line-200 bg-canvas">
+      <div className="mx-auto max-w-[1280px] px-5 py-12 sm:px-6 sm:py-14 md:px-10 md:py-16">
+        {content}
       </div>
     </section>
   );

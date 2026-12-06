@@ -309,7 +309,7 @@ export function PlatformWiringStep() {
       <div>
         <div className={MICRO}>How the platform is wired</div>
         <h2 className={`${H2} mt-3 max-w-4xl`}>
-          One sovereign system — from the national record to every minister’s desk and out to the
+          One sovereign economic development platform — from the national record to every minister’s desk and out to the
           country.
         </h2>
         <p className={`${LEDE} mt-3 max-w-3xl`}>

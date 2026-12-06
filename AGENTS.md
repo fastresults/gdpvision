@@ -14,6 +14,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 
 - **Events/nav**: `/events` and `/events-admin` use the main platform paper/ink/gold tokens (no `.theme-events`); events are editions of an `event_series`, upserted on series+edition; public nav comes only from `NAV_GROUPS`.
 - **Buttons**: `btn-primary`/`btn-secondary`/`btn-ghost`/`btn-accent` from `src/styles.css`; never inline `bg-ink-* text-paper-*`. Only `@theme inline` colour tokens exist.
+- **Video play controls**: every video-start arrow uses `VideoPlayIcon` (`src/components/media/VideoPlayIcon.tsx`) with `--amber-play` and `pulsing={!hasPlayedOnce}` so video starts stay visually distinct from non-video actions.
 - **Measuring-body logos**: use static official assets via `src/assets/measuring-bodies/*.asset.json`, with provenance in `sources.md` and a fixed contain-fit slot in `IndexBand`; this keeps institutional identity accurate without runtime lookup or layout shifts.
 - **JSON in UI**: `<PrettyJson>`; raw `JSON.stringify` only in `<textarea>`/collapsed `<details>`.
 - **Illustrations**: monochrome engraved graphite via `<Illustration>`; variants `mark`/`spot`/`aside`/`rule`, one per section, never full-bleed. Exceptions: marketing hero, `/present` closing `plate`, and the homepage password gate (`GateArtwork`). Spec: `docs/illustration-contract.md`.

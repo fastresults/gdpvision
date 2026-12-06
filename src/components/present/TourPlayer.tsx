@@ -6,11 +6,11 @@ import {
   Maximize2,
   Minimize2,
   Pause,
-  Play,
   RotateCcw,
   Volume2,
   VolumeX,
 } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { getCatalogEntry, type TourChapter } from "@/lib/present-tours";
 import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
 import { supabase } from "@/integrations/supabase/client";
@@ -93,6 +93,7 @@ export function TourPlayer({
   const collapseTimerRef = useRef<number | null>(null);
   const prevWideRef = useRef<boolean | undefined>(wide);
   const [playing, setPlaying] = useState(false);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
   const [muted, setMuted] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState<number>(record?.duration_sec ?? 0);
@@ -149,6 +150,7 @@ export function TourPlayer({
       collapseTimerRef.current = null;
     }
     setPlaying(true);
+    setHasPlayedOnce(true);
     onPlaybackChange?.(true);
   }
 
@@ -294,7 +296,11 @@ export function TourPlayer({
                     className="rounded px-2 py-1 text-xs hover:bg-paper-0/10"
                     aria-label={playing ? "Pause" : "Play"}
                   >
-                    {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                    {playing ? (
+                      <Pause className="h-4 w-4" />
+                    ) : (
+                      <VideoPlayIcon className="h-4 w-4" pulsing={!hasPlayedOnce} />
+                    )}
                   </button>
                   <button
                     type="button"

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
-import { Play, X } from "lucide-react";
+import { X } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { TourPlayer } from "@/components/present/TourPlayer";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +44,11 @@ export function ChamberPanel({
 }: ChamberPanelProps) {
   const [open, setOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
+  const openTour = () => {
+    setHasPlayedOnce(true);
+    setTourOpen(true);
+  };
   const bulletsId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -111,11 +117,11 @@ export function ChamberPanel({
             {tourKey ? (
               <button
                 type="button"
-                onClick={() => setTourOpen(true)}
+                onClick={openTour}
                 className="btn-tour btn-tour-pulse inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
                 aria-label={`Play Chamber ${index} guided tour`}
               >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                <VideoPlayIcon className="h-3.5 w-3.5" pulsing={!hasPlayedOnce} />
                 <span>Play tour</span>
               </button>
             ) : null}
@@ -154,12 +160,12 @@ export function ChamberPanel({
             {tourKey ? (
               <button
                 type="button"
-                onClick={() => setTourOpen(true)}
+                onClick={openTour}
                 aria-label={`Play Chamber ${index} guided tour`}
                 className="tour-play-badge absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2"
               >
                 <span className="tour-play-disc" aria-hidden>
-                  <Play className="h-6 w-6 fill-current" />
+                  <VideoPlayIcon className="h-6 w-6" pulsing={!hasPlayedOnce} />
                 </span>
                 <span className="tour-play-caption">Play tour</span>
               </button>

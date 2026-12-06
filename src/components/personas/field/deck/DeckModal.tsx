@@ -12,11 +12,11 @@ import {
   ChevronRight,
   Download,
   Loader2,
-  Play,
   Printer,
   RefreshCw,
   X,
 } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 
 import { PrintSurface, printSurface } from "@/components/print/PrintSurface";
 import type { ProgrammeDeck } from "@/lib/personas/programme-deck.functions";
@@ -169,7 +169,7 @@ export function DeckModal({
                   onClick={present}
                   className="btn-secondary inline-flex items-center gap-2"
                 >
-                  <Play size={14} />
+                  <VideoPlayIcon size={14} pulsing={!presenting} />
                   Present
                 </button>
 

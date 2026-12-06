@@ -1,6 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Play } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { CHAMBERS } from "@/lib/chambers";
 import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
 import type { PresentTourRecord } from "@/lib/present-tours";
@@ -55,6 +56,9 @@ function jumpTo(id: string) {
 }
 
 export function PresentToursIndex() {
+  const [selectedKeys, setSelectedKeys] = useState<Record<string, boolean>>({});
+  const markSelected = (key: string) =>
+    setSelectedKeys((prev) => (prev[key] ? prev : { ...prev, [key]: true }));
   const fetchTours = useServerFn(getEnabledPresentTours);
   const { data: toursMap } = useQuery({
     queryKey: ["present", "enabled-tours"],
@@ -106,11 +110,12 @@ export function PresentToursIndex() {
                 href={`#${item.targetId}`}
                 onClick={(e) => {
                   e.preventDefault();
+                  markSelected(item.key);
                   jumpTo(item.targetId);
                 }}
                 className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
               >
-                <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+                <VideoPlayIcon className="h-3.5 w-3.5" pulsing={!selectedKeys[item.key]} />
                 <span>{item.label}</span>
                 {item.durationSec ? (
                   <span className="font-mono text-[11px] text-ink-500 tabular-nums">
@@ -140,6 +145,7 @@ export function PresentToursIndex() {
                     href={`#${targetId}`}
                     onClick={(e) => {
                       e.preventDefault();
+                      markSelected(targetId);
                       jumpTo(targetId);
                     }}
                     className="group flex h-full flex-col justify-between rounded-md border border-ink-950/20 bg-paper-0 px-3.5 py-3 transition-colors hover:border-ink-950"
@@ -152,7 +158,7 @@ export function PresentToursIndex() {
                         {chamber.index}
                       </span>
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-ink-950">
-                        <Play className="h-2.5 w-2.5 fill-current" aria-hidden />
+                        <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
                         Ready
                       </span>
                     </div>
@@ -164,7 +170,7 @@ export function PresentToursIndex() {
                         {[duration, chapters > 0 ? `${chapters} ch` : ""].filter(Boolean).join(" · ")}
                       </span>
                       <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper-0">
-                        <Play className="h-2.5 w-2.5 fill-current" aria-hidden />
+                        <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
                         Play tour
                       </span>
                     </div>

@@ -1,5 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
-import { FileSpreadsheet, FileText, Film, Image as ImageIcon, Music, Pause, Play, Presentation, Sparkles } from "lucide-react";
+import { FileSpreadsheet, FileText, Film, Image as ImageIcon, Music, Pause, Presentation, Sparkles } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { useEffect, useRef, useState } from "react";
 
 import { formatBytes, formatDuration, type AssetKind, type MinistryAsset } from "@/lib/office/assets";
@@ -121,6 +122,7 @@ export function AssetDrawerPreview({
   const [pdfPage, setPdfPage] = useState(1);
   const [pdfTotal, setPdfTotal] = useState(asset.previewMeta?.pages ?? 1);
   const [playing, setPlaying] = useState(false);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [sortCol, setSortCol] = useState<number | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -131,6 +133,7 @@ export function AssetDrawerPreview({
     setPdfPage(1);
     setPdfTotal(asset.previewMeta?.pages ?? 1);
     setPlaying(false);
+    setHasPlayedOnce(false);
     if (asset.kind === "audio" || asset.kind === "video" || asset.kind === "pdf") {
       void fetchUrl({ data: { assetId: asset.id } })
         .then((res) => setMediaUrl(res.url))
@@ -207,6 +210,7 @@ export function AssetDrawerPreview({
       if (el.paused) {
         void el.play();
         setPlaying(true);
+        setHasPlayedOnce(true);
       } else {
         el.pause();
         setPlaying(false);
@@ -233,7 +237,7 @@ export function AssetDrawerPreview({
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <button type="button" disabled={!mediaUrl} onClick={togglePlay} className="btn-secondary gap-1 px-2.5 py-1 text-xs">
-              {playing ? <Pause size={12} /> : <Play size={12} />} {playing ? "Pause" : "Play"}
+              {playing ? <Pause size={12} /> : <VideoPlayIcon size={12} pulsing={!hasPlayedOnce} />} {playing ? "Pause" : "Play"}
             </button>
             <button type="button" onClick={cycleSpeed} className="btn-ghost office-num px-2 py-1 text-xs">
               {speed}x

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Play, RefreshCw, X } from "lucide-react";
+import { RefreshCw, X } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { BrainConstellation, type BrainFilter } from "@/components/country-data/BrainConstellation";
 import { TourPlayer } from "@/components/present/TourPlayer";
 import { getCountryBrainShape } from "@/lib/present/corpus-snapshot.functions";
@@ -10,6 +11,7 @@ import { DEMO_COUNTRY } from "@/lib/present/chambers";
 export function HomepageSecondBrain() {
   const [filter, setFilter] = useState<BrainFilter>({ country: DEMO_COUNTRY });
   const [tourOpen, setTourOpen] = useState(false);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
   const shape = useQuery({
     queryKey: ["present", "brain-shape", DEMO_COUNTRY],
     queryFn: () => getCountryBrainShape({ data: { country: DEMO_COUNTRY } }),
@@ -30,11 +32,14 @@ export function HomepageSecondBrain() {
           </span>
           <button
             type="button"
-            onClick={() => setTourOpen(true)}
+            onClick={() => {
+              setHasPlayedOnce(true);
+              setTourOpen(true);
+            }}
             className="btn-tour inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
             aria-label="Play Second Brain guided tour"
           >
-            <Play className="h-3.5 w-3.5 fill-current" aria-hidden />
+            <VideoPlayIcon className="h-3.5 w-3.5" pulsing={!hasPlayedOnce} />
             <span>Play tour</span>
           </button>
         </div>

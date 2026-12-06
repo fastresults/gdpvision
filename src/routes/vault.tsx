@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Play, X } from "lucide-react";
+import { ArrowLeft, X } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 
 import { BriefingForm } from "@/components/marketing/BriefingForm";
 import { FloatingBackToTop } from "@/components/marketing/FloatingBackToTop";
@@ -94,6 +95,7 @@ const SERVICE = [
 
 function VaultPage() {
   const [tourOpen, setTourOpen] = useState(false);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
   const [isPresentMode, setIsPresentMode] = useState(false);
 
   useEffect(() => {
@@ -135,11 +137,14 @@ function VaultPage() {
               <div className="mt-8 flex flex-wrap gap-3">
                 <button
                   type="button"
-                  onClick={() => setTourOpen(true)}
+                  onClick={() => {
+                    setHasPlayedOnce(true);
+                    setTourOpen(true);
+                  }}
                   className="btn-tour btn-tour-pulse inline-flex items-center gap-2.5 px-6 py-3 text-[13px]"
                   aria-label="Play Sovereign Vault guided tour"
                 >
-                  <Play className="h-4 w-4 fill-current" aria-hidden />
+                  <VideoPlayIcon className="h-4 w-4" pulsing={!hasPlayedOnce} />
                   <span>Play the Vault tour</span>
                 </button>
                 <a href="#vault-briefing" className="btn-primary px-5 py-2.5 text-xs">

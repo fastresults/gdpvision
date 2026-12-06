@@ -105,6 +105,7 @@
   --color-gold-500: var(--gold-500);
   --color-gold-300: var(--gold-300);
   --color-gold-hover: var(--gold-hover);
+  --color-amber-play: var(--amber-play);
   --color-gate-crimson: var(--gate-crimson);
   --color-signal-positive: var(--signal-positive);
   --color-signal-negative: var(--signal-negative);
@@ -197,6 +198,7 @@
   /* Chamber identity hues — reserved for chambers whose sector hue collides */
   --chamber-09: #2f5d8a; /* Digital Government Studio */
   --chamber-10: #6b5b3a; /* Sector Studio */
+  --amber-play: #ff9f1c;
 
   /* Motion tokens (PRD §11) */
   --dur-instant: 80ms;
@@ -2542,4 +2544,28 @@
   --font-display: var(--font-serif);
   font-family: var(--font-serif);
   letter-spacing: normal;
+}
+
+@keyframes play-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 3px rgb(255 159 28 / 0.55));
+  }
+  50% {
+    transform: scale(1.16);
+    filter: drop-shadow(0 0 10px rgb(255 159 28 / 0.95));
+  }
+}
+
+@utility play-cta {
+  color: var(--color-amber-play);
+  fill: currentColor;
+  filter: drop-shadow(0 0 4px rgb(255 159 28 / 0.6));
+}
+
+@utility play-cta-pulse {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: play-pulse 1.8s ease-in-out infinite;
+  }
 }

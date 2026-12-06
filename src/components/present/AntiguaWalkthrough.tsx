@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Play, X } from "lucide-react";
+import { X } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import masterPoster from "@/assets/tours/antigua_master_v3_poster.jpg.asset.json";
 import { cn } from "@/lib/utils";
 import { TourPlayer } from "./TourPlayer";
@@ -61,6 +62,7 @@ const WALKTHROUGHS: readonly WalkthroughItem[] = [
 
 export function AntiguaWalkthrough() {
   const [active, setActive] = useState<WalkthroughItem | null>(null);
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
 
   useEffect(() => {
     if (!active) return;
@@ -79,7 +81,10 @@ export function AntiguaWalkthrough() {
       <div className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
         <button
           type="button"
-          onClick={() => setActive(master)}
+          onClick={() => {
+            setHasPlayedOnce(true);
+            setActive(master);
+          }}
           className="group relative flex flex-col overflow-hidden rounded-sm border border-line-200 bg-paper-0 text-left transition-colors hover:border-ink-950"
         >
           <div className="relative aspect-video w-full overflow-hidden bg-ink-950">
@@ -91,7 +96,7 @@ export function AntiguaWalkthrough() {
             />
             <div className="absolute inset-0 flex items-center justify-center bg-ink-950/30 transition-colors group-hover:bg-ink-950/20">
               <span className="inline-flex items-center gap-2.5 rounded-full bg-paper-0 px-5 py-3 text-sm font-medium text-ink-950 shadow-lg">
-                <Play className="h-4 w-4 fill-current" />
+                <VideoPlayIcon className="h-4 w-4" pulsing={!hasPlayedOnce} />
                 <span>Launch full-screen walkthrough</span>
               </span>
             </div>

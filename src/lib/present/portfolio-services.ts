@@ -17,6 +17,8 @@ export interface PortfolioTemplate {
   typeId: PortfolioTypeId;
   label: string;
   shortLabel: string;
+  /** Branded Ministry OS instance name, e.g. "Finance OS". */
+  systemName: string;
   services: readonly string[];
   dutiesIn: readonly string[];
   automationSteps: readonly string[];
@@ -35,11 +37,25 @@ const STANDARD_AUTOMATION = [
   "Citizen notification & live e-government status",
 ] as const;
 
+/** The six workspaces every Ministry OS gives a ministry, whatever its portfolio. */
+export const MINISTRY_OS_TOOLKIT = [
+  { label: "Service desk", detail: "Citizen and business requests come in through one front door." },
+  { label: "Case workspace", detail: "Officers process, verify and track every case against the Second Brain." },
+  { label: "Approvals lane", detail: "Escalations rise to the Minister’s Desk when thresholds apply." },
+  { label: "Budget & procurement tracker", detail: "Allocation, spending, tenders and vendors in one view." },
+  { label: "KPI board", detail: "Service speed, backlog and delivery milestones reported to Cabinet." },
+  { label: "Communications outbox", detail: "Public notices, parliamentary answers and stakeholder replies." },
+] as const;
+
+export const MINISTRY_OS_STRAPLINE =
+  "Every ministry, one operating system. Every service, one front door.";
+
 export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
   finance: {
     typeId: "finance",
     label: "Finance & Governance",
     shortLabel: "Finance",
+    systemName: "Finance OS",
     services: [
       "Tax clearance & compliance certificates",
       "Duty concessions & investment waivers",
@@ -62,6 +78,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "health",
     label: "Health & Wellness",
     shortLabel: "Health",
+    systemName: "Health OS",
     services: [
       "Medical & practitioner licensing",
       "Food handler & facility health permits",
@@ -84,6 +101,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "education",
     label: "Education, Culture & Sport",
     shortLabel: "Education",
+    systemName: "Education OS",
     services: [
       "Scholarships & tertiary bursaries",
       "School enrolment & transfer requests",
@@ -106,6 +124,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "tourism",
     label: "Tourism, Aviation & Investment",
     shortLabel: "Tourism",
+    systemName: "Tourism OS",
     services: [
       "Hotel, villa & tour operator licences",
       "Air-service & charter clearances",
@@ -128,6 +147,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "agriculture",
     label: "Agriculture, Lands & Blue Economy",
     shortLabel: "Agriculture",
+    systemName: "Agriculture OS",
     services: [
       "Farmer & fisherfolk registration",
       "Agricultural & marine permits",
@@ -150,6 +170,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "works",
     label: "Housing & Public Works",
     shortLabel: "Housing & Works",
+    systemName: "Works OS",
     services: [
       "Building & development permits",
       "Public housing applications",
@@ -172,6 +193,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "ict_energy",
     label: "ICT, Utilities & Energy",
     shortLabel: "ICT & Energy",
+    systemName: "Digital OS",
     services: [
       "Utility connection & solar grid permits",
       "Telecom & spectrum authorisations",
@@ -194,6 +216,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "legal_labour",
     label: "Legal Affairs, Safety & Labour",
     shortLabel: "Legal & Labour",
+    systemName: "Justice OS",
     services: [
       "Work permits & immigration clearances",
       "Civil registry certificates & notarisation",
@@ -216,6 +239,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "foreign_trade",
     label: "Foreign Affairs & Trade",
     shortLabel: "Foreign & Trade",
+    systemName: "Foreign OS",
     services: [
       "Passport, visa & consular services",
       "Import & export trade licences",
@@ -238,6 +262,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "social",
     label: "Social & Urban Transformation",
     shortLabel: "Social & Urban",
+    systemName: "Social OS",
     services: [
       "Social assistance & household benefits",
       "Community & NGO support grants",
@@ -260,6 +285,7 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     typeId: "general",
     label: "Services to the public",
     shortLabel: "Public services",
+    systemName: "Public Service OS",
     isGeneral: true,
     services: [
       "Citizen applications & permit intake",
@@ -305,6 +331,26 @@ export function matchPortfolioType(
     }
   }
   return PORTFOLIO_TEMPLATES.general;
+}
+
+/** Drill-down schematic for one Ministry OS instance (public catalogue, no records). */
+export function buildMinistryOsNode(template: PortfolioTemplate): WiringNode {
+  return {
+    id: `ministry-os-${template.typeId}`,
+    parentId: "systems",
+    level: 2,
+    step: "Ministry OS",
+    title: template.systemName,
+    caption: `${template.label} — the ministry’s toolkit and workspaces, wired to the Second Brain, the Minister’s Desk and e-government.`,
+    decision: "Which duties does this ministry run digitally end to end, and how fast are citizens served?",
+    parts: [
+      ...MINISTRY_OS_TOOLKIT.map((t) => ({ label: t.label, detail: t.detail })),
+      { label: "Automation", detail: template.automationSteps.join(" → ") },
+    ],
+    outputs: [...template.services, ...template.serviceKpis.map((k) => `KPI · ${k}`)],
+    feedsFrom: ["brain", "desk"],
+    feedsTo: ["egov", "desk", "brain"],
+  };
 }
 
 const UPPER_TOKENS = new Set(["ppp", "ict", "icts", "gdp", "oecs", "caricom"]);

@@ -1,4 +1,8 @@
 import { CHAMBERS } from "@/lib/chambers";
+import {
+  PORTFOLIO_TEMPLATES,
+  buildMinistryOsNode,
+} from "@/lib/present/portfolio-services";
 
 export interface WiringStage {
   key: "brain" | "chambers" | "desk" | "systems" | "comms";
@@ -855,7 +859,15 @@ const LEVEL_2_NODES: readonly WiringNode[] = [
   },
 ];
 
-const ALL_WIRING_NODES: readonly WiringNode[] = [...LEVEL_1_NODES, ...LEVEL_2_NODES];
+const MINISTRY_OS_NODES: readonly WiringNode[] = Object.values(PORTFOLIO_TEMPLATES).map(
+  buildMinistryOsNode,
+);
+
+const ALL_WIRING_NODES: readonly WiringNode[] = [
+  ...LEVEL_1_NODES,
+  ...LEVEL_2_NODES,
+  ...MINISTRY_OS_NODES,
+];
 const NODE_BY_ID = new Map(ALL_WIRING_NODES.map((n) => [n.id, n]));
 
 export function getWiringNodes(): readonly WiringNode[] {
@@ -993,15 +1005,20 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
     id: "egov",
     title: "E-government systems",
-    subtitle: "Digital services, permits, approvals, payments",
+    subtitle: "Ministry OS for every portfolio · services, permits, payments",
     whyItMatters:
-      "Turns policy into faster digital services for citizens and investors, while feeding live operational telemetry back to the Brain.",
+      "Every ministry runs on its own Ministry OS — service desk, case workspace, approvals lane, budget tracker, KPI board and communications outbox — turning duties into fast digital services and feeding live telemetry back to the Brain.",
     drillNodeId: "egov",
     x: 48,
-    y: 454,
-    w: 280,
-    h: 124,
+    y: 370,
+    w: 300,
+    h: 320,
     icon: "egov",
+    items: Object.values(PORTFOLIO_TEMPLATES).map((t) => ({
+      code: t.systemName,
+      label: t.isGeneral ? "Any other ministry" : t.label,
+      drillNodeId: `ministry-os-${t.typeId}`,
+    })),
   },
   {
     id: "chambers",

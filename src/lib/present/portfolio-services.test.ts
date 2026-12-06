@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  MINISTRY_OS_TOOLKIT,
+  PORTFOLIO_TEMPLATES,
   UNCONFIRMED_MINISTER_LABEL,
+  buildMinistryOsNode,
   formatMinistryName,
   matchPortfolioType,
   resolveMinisterDisplay,
@@ -37,6 +40,22 @@ describe("portfolio service system catalogue", () => {
     expect(fallback.typeId).toBe("general");
     expect(fallback.isGeneral).toBe(true);
     expect(fallback.label).toBe("Services to the public");
+    expect(fallback.systemName).toBe("Public Service OS");
+  });
+
+  it("gives every Ministry OS template a unique name ending in OS and builds a 6-workspace schematic", () => {
+    const templates = Object.values(PORTFOLIO_TEMPLATES);
+    const names = templates.map((t) => t.systemName);
+    expect(new Set(names).size).toBe(templates.length);
+    for (const name of names) {
+      expect(name.endsWith(" OS")).toBe(true);
+    }
+
+    expect(MINISTRY_OS_TOOLKIT).toHaveLength(6);
+    const node = buildMinistryOsNode(PORTFOLIO_TEMPLATES.finance);
+    expect(node.id).toBe("ministry-os-finance");
+    expect(node.title).toBe("Finance OS");
+    expect(node.parts.length).toBeGreaterThanOrEqual(6);
   });
 
   it("returns the explicit unconfirmed label when no minister is recorded in the Second Brain", () => {

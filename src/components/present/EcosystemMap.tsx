@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
 import {
   ECOSYSTEM_EDGES,
@@ -13,6 +15,8 @@ import {
   type EcosystemIconKind,
   type WiringNode,
 } from "@/lib/present/platform-wiring";
+import { PORTFOLIO_TEMPLATES } from "@/lib/present/portfolio-services";
+import { getPortfolioShape } from "@/lib/present/portfolio-services.functions";
 
 const GROUP_BY_ID = new Map<EcosystemGroupId, EcosystemGroup>(
   ECOSYSTEM_GROUPS.map((g) => [g.id, g]),
@@ -203,6 +207,38 @@ export function EcosystemMap({
   const [walkIndex, setWalkIndex] = useState<number | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
 
+  const fetchShape = useServerFn(getPortfolioShape);
+  const shapeQuery = useQuery({
+    queryKey: ["present-portfolio-shape", countryCode],
+    queryFn: () => fetchShape({ data: { country: countryCode } }),
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const groups = useMemo<readonly EcosystemGroup[]>(() => {
+    const portfolios = shapeQuery.data?.portfolios;
+    if (!portfolios || portfolios.length === 0) return ECOSYSTEM_GROUPS;
+    const seen = new Set<string>();
+    const ministryOsItems: { code: string; label: string; drillNodeId: string }[] = [];
+    for (const p of portfolios) {
+      const tpl = PORTFOLIO_TEMPLATES[p.typeId];
+      if (seen.has(tpl.systemName)) continue;
+      seen.add(tpl.systemName);
+      ministryOsItems.push({
+        code: tpl.systemName,
+        label: tpl.isGeneral ? "Any other ministry" : tpl.label,
+        drillNodeId: `ministry-os-${tpl.typeId}`,
+      });
+    }
+    return ECOSYSTEM_GROUPS.map((g) =>
+      g.id === "egov" ? { ...g, items: ministryOsItems } : g,
+    );
+  }, [shapeQuery.data]);
+
+  const groupById = useMemo(
+    () => new Map<EcosystemGroupId, EcosystemGroup>(groups.map((g) => [g.id, g])),
+    [groups],
+  );
+
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mq.matches);
@@ -236,7 +272,7 @@ export function EcosystemMap({
     return edge.from === focusId || edge.to === focusId;
   }
 
-  const activeGroup = focusId ? GROUP_BY_ID.get(focusId) ?? null : null;
+  const activeGroup = focusId ? groupById.get(focusId) ?? null : null;
   const incomingEdges = useMemo(
     () => (activeGroup ? ECOSYSTEM_EDGES.filter((e) => e.to === activeGroup.id) : []),
     [activeGroup],
@@ -454,7 +490,7 @@ export function EcosystemMap({
             </svg>
 
             {/* Interactive group cards positioned in exact viewBox coordinates */}
-            {ECOSYSTEM_GROUPS.map((group) => {
+            {groups.map((group) => {
               const isHighlighted = !highlightedGroups || highlightedGroups.has(group.id);
               const isSelected = selectedId === group.id;
               const hasItems = (group.items?.length ?? 0) > 0;
@@ -670,7 +706,7 @@ export function EcosystemMap({
 
       {/* Mobile stacked flow (no overflow) */}
       <div className="space-y-2.5 lg:hidden">
-        {ECOSYSTEM_GROUPS.map((group, idx) => (
+        {groups.map((group, idx) => (
           <div key={group.id}>
             <button
               type="button"

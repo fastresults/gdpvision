@@ -22,8 +22,9 @@ import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { PlatformWiringStep } from "./PlatformWiringStep";
 import { DataMaturityLadder } from "./DataMaturityLadder";
 import { PersonalMessageStep } from "./PersonalMessageStep";
+import { BackToTopButton } from "./BackToTopButton";
 import { ChamberGlyph } from "./ChamberGlyph";
-import { cn } from "@/lib/utils";
+import { cn, scrollToTop } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
 import floorFirstAsset from "@/assets/illustrations/floor-first-masterpiece.jpg.asset.json";
 import { DataDecisionFlow } from "@/components/marketing/DataDecisionFlow";
@@ -756,6 +757,12 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
     [stepIndex],
   );
 
+  const goToTop = useCallback(() => {
+    targetRef.current = 0;
+    setStepIndex(0);
+    scrollToTop("smooth");
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -772,11 +779,14 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
         go(-1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goToTop();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go]);
+  }, [go, goToTop]);
 
   return (
     <div className="public-site prs-deck bg-canvas font-sans text-ink-950 antialiased">
@@ -1270,6 +1280,7 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
           </div>
         </Step>
       </main>
+      <BackToTopButton onBackToTop={goToTop} />
     </div>
   );
 }

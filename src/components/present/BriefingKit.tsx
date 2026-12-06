@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Wordmark } from "@/components/marketing/Wordmark";
-import { cn } from "@/lib/utils";
+import { cn, scrollToTop } from "@/lib/utils";
+import { BackToTopButton } from "./BackToTopButton";
 
 /**
  * Shared shell for the short, single-audience briefings (for example
@@ -118,6 +119,12 @@ export function BriefingShell({ tag, children }: { tag: string; children: ReactN
     [stepIndex],
   );
 
+  const goToTop = useCallback(() => {
+    targetRef.current = 0;
+    setStepIndex(0);
+    scrollToTop("smooth");
+  }, []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
@@ -134,11 +141,14 @@ export function BriefingShell({ tag, children }: { tag: string; children: ReactN
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "PageUp") {
         e.preventDefault();
         go(-1);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        goToTop();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [go]);
+  }, [go, goToTop]);
 
   return (
     <div className="public-site prs-deck bg-canvas font-sans text-ink-950 antialiased">
@@ -178,6 +188,7 @@ export function BriefingShell({ tag, children }: { tag: string; children: ReactN
         />
       </div>
       <main className="snap-y snap-proximity">{children}</main>
+      <BackToTopButton onBackToTop={goToTop} />
     </div>
   );
 }

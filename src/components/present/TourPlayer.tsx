@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { TOUR_ENDED_EVENT } from "./BackToTopButton";
 import {
   ExternalLink,
   Maximize2,
@@ -184,6 +185,9 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     }
     setPlaying(false);
     onPlaybackChange?.(false);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent(TOUR_ENDED_EVENT));
+    }
   }
 
   function togglePlay() {

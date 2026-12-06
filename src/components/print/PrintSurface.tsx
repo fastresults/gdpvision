@@ -20,6 +20,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
 
 const PORTAL_ID = "print-portal";
 const PAGE_STYLE_ID = "print-page-rule";
@@ -122,6 +123,7 @@ export function PrintSurface({
   return createPortal(
     <div id={rootId} data-print-root={id} {...rootProps}>
       {children}
+      <OwnershipNotice variant="print" />
     </div>,
     portalNode(),
   );

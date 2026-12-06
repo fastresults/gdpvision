@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { FileText, Home, Landmark, MessageCircle, Plus, Radar } from "lucide-react";
 
 import { CHAMBER_SLUGS } from "@/lib/executive/chambers";
+import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
 
 const CHAMBER_LABELS: Record<string, string> = {
   "01": "Ledger",
@@ -122,6 +123,7 @@ export function WorkspaceRail({ code, pathname }: { code: string; pathname: stri
           })}
         </div>
       </nav>
+      <OwnershipNotice variant="compact" />
     </aside>
   );
 }

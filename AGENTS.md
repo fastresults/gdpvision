@@ -36,6 +36,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 - **Briefing data**: `/present` gives public visitors only aggregate counts or anonymous shape (`getCorpusSnapshot`, `getCountryBrainShape`), never titles or text; real rows only for signed-in admins via protected fns. `CorpusMark` is the default Second Brain drawing in briefing circuits; the sovereign-corpus circuit intentionally uses the compact Elevating GDP puzzle mark.
 - **Briefing links & proposals**: `/present` redirects to `/present/1`, and `/present/$slot` (slots 1–5) is super-admin only (`_authenticated/present.tsx` + `present.$slot.tsx`); all five proposals share `PresentDeck` with per-proposal messages (`briefing_proposal_messages`), configurable link timers (`briefing_proposals`), and short server-verified client links at `/b/$token` (`briefing_links`, managed at `/admin/proposals`, pure rules in `src/lib/briefing-links/rules.ts`).
 - **Enterprise tour reproduction**: Keep its renderer, live geometry, speech timings and motion tests together under `docs/tours/enterprise-map-v2`; review encoded transitions before registration so production changes remain reproducible.
+- **Ownership & copyright**: render all copyright and IP notices through `OwnershipNotice` (`src/components/legal/OwnershipNotice.tsx`) so owner attribution stays consistent across public pages, proposals, tours, workspaces, and print views.
 
 ## Do not edit
 

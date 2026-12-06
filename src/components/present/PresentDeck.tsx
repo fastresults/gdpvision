@@ -13,6 +13,7 @@ import { TourPlayer } from "./TourPlayer";
 import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { PlatformWiringStep } from "./PlatformWiringStep";
 import { DataMaturityLadder } from "./DataMaturityLadder";
+import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
 import { PersonalMessageStep } from "./PersonalMessageStep";
 import { BackToTopButton } from "./BackToTopButton";
 import { ChamberGlyph } from "./ChamberGlyph";
@@ -1285,6 +1286,11 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
                   <a href="#cover" className="btn-ghost">
                     Start again
                   </a>
+                </div>
+              </Reveal>
+              <Reveal delay={560}>
+                <div className="mt-4 border-t border-line-200 pt-3">
+                  <OwnershipNotice variant="footer" confidential className="text-[10px]" />
                 </div>
               </Reveal>
             </div>

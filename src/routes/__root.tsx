@@ -18,6 +18,7 @@ import { ViewAsBanner } from "../lib/impersonation";
 import { NavRuntime } from "@/components/nav/NavControls";
 import { Toaster } from "@/components/ui/sonner";
 import { installMediaPlayGuard } from "@/lib/media/now-playing";
+import { PublicOwnershipFooter } from "@/components/legal/OwnershipNotice";
 
 function NotFoundComponent() {
   return (
@@ -114,6 +115,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         name: "description",
         content: "GDPVision — the sovereign decision instrument for Caribbean Cabinets.",
       },
+      { name: "author", content: "Adam Anderson — founder and creator of GDPVision.com" },
+      { name: "copyright", content: "© 2026 Adam Anderson. All rights reserved." },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:type", content: "website" },
     ],
@@ -182,6 +185,7 @@ function RootComponent() {
       <Toaster position="top-right" richColors closeButton />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      <PublicOwnershipFooter />
     </QueryClientProvider>
   );
 }

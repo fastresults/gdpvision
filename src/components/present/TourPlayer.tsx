@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { getCatalogEntry, type TourChapter } from "@/lib/present-tours";
+import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
 import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
@@ -445,6 +446,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
           </ol>
         </div>
       </div>
+      <OwnershipNotice variant="tour" />
     </div>
   );
 });

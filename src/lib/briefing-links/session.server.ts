@@ -6,10 +6,13 @@ export type BriefingViewerSession = {
   expiresAt?: string;
 };
 
+const SHORT_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
+const SHORT_CODE_LENGTH = 10;
+
 export function generateBriefingToken(): string {
-  const bytes = new Uint8Array(32);
+  const bytes = new Uint8Array(SHORT_CODE_LENGTH);
   crypto.getRandomValues(bytes);
-  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return Array.from(bytes, (b) => SHORT_ALPHABET[b % SHORT_ALPHABET.length]!).join("");
 }
 
 export async function hashBriefingToken(rawToken: string): Promise<string> {

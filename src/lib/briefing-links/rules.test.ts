@@ -59,9 +59,10 @@ describe("briefing link 72-hour expiry and revocation rules", () => {
     expect(evaluateBriefingLink(null, createdMs)).toEqual({ ok: false, reason: "invalid" });
   });
 
-  it("validates hex token format", () => {
+  it("validates short-link codes and legacy hex tokens", () => {
+    expect(isValidBriefingTokenFormat("k7m9p2x4q8")).toBe(true);
     expect(isValidBriefingTokenFormat("a".repeat(64))).toBe(true);
     expect(isValidBriefingTokenFormat("short")).toBe(false);
-    expect(isValidBriefingTokenFormat("z".repeat(64))).toBe(false);
+    expect(isValidBriefingTokenFormat("not-valid!")).toBe(false);
   });
 });

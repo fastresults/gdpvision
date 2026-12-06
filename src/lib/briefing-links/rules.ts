@@ -9,7 +9,11 @@ export type BriefingLinkCheckResult =
   | { ok: false; reason: BriefingLinkDenyReason };
 
 export function isValidBriefingTokenFormat(token: string): boolean {
-  return /^[a-f0-9]{32,128}$/i.test(token.trim());
+  const trimmed = token.trim();
+  return (
+    /^[23456789abcdefghjkmnpqrstuvwxyz]{8,16}$/i.test(trimmed) ||
+    /^[a-f0-9]{32,128}$/i.test(trimmed)
+  );
 }
 
 export function evaluateBriefingLink(

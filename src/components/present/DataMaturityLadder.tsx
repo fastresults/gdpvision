@@ -80,7 +80,7 @@ const RUNGS: LadderRung[] = [
     summary: "Fragmented PDFs, siloed ministry spreadsheets, annual lags and no shared audit trail.",
     modules: ["Disconnected spreadsheets", "Manual reporting"],
     governmentChange: "Decisions stall while ministries reconcile conflicting numbers across departments.",
-    investorView: "Numbers that conflict across agencies and arrive a year late.",
+    investorView: "Many small island states do not maintain indicators used by global indexes, weakening investor confidence and FDI readiness.",
     unlocks: "Higher perceived risk, slow approvals and investment going elsewhere.",
   },
 ];

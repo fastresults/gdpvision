@@ -1,4 +1,6 @@
-import { ChevronLeft, ChevronRight, Pause, Play, RotateCcw, Square, Volume2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ChevronLeft, ChevronRight, Pause, RotateCcw, Square, Volume2 } from "lucide-react";
+import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface PlaybackStripProps {
@@ -19,11 +21,20 @@ interface PlaybackStripProps {
 
 /** One shared playback vocabulary for national routes and Chamber examples. */
 export function PlaybackStrip(props: PlaybackStripProps) {
+  const [hasPlayedOnce, setHasPlayedOnce] = useState(props.playing);
+  useEffect(() => {
+    if (props.playing) setHasPlayedOnce(true);
+  }, [props.playing]);
+
+  const PlayIcon = (iconProps: { className?: string; "aria-hidden"?: "true" | boolean }) => (
+    <VideoPlayIcon pulsing={!hasPlayedOnce} {...iconProps} />
+  );
+
   const controls = [
     { label: "Previous step", Icon: ChevronLeft, action: props.onPrevious, disabled: props.first },
     {
       label: props.playing ? "Pause" : "Play",
-      Icon: props.playing ? Pause : Play,
+      Icon: props.playing ? Pause : PlayIcon,
       action: props.onToggle,
       disabled: props.reduced && !props.narrated,
     },

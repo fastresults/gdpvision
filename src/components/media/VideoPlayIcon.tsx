@@ -10,7 +10,8 @@ export function VideoPlayIcon({ pulsing = true, className, ...props }: VideoPlay
   return (
     <Play
       aria-hidden
-      className={cn("play-cta", pulsing && "play-cta-pulse", className)}
+      fill="currentColor"
+      className={cn("text-amber-play play-cta", pulsing && "play-cta-pulse", className)}
       {...props}
     />
   );

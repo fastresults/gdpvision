@@ -728,7 +728,6 @@ export function PresentDeck() {
 function PresentDeckContent() {
   const [stepIndex, setStepIndex] = useState(0);
   const [stepCount, setStepCount] = useState(0);
-  const [coverTourWide, setCoverTourWide] = useState(false);
   // Where a smooth scroll is heading. Lets two quick arrow presses count as two
   // steps instead of one, since the observer only reports once the scroll lands.
   const targetRef = useRef<number | null>(null);
@@ -827,7 +826,7 @@ function PresentDeckContent() {
       <main className="snap-y snap-proximity">
         {/* 01 Cover */}
         <Step id="cover" label="Cover" className="pt-28">
-          <Reveal className={cn("mb-12 flex justify-center", coverTourWide && "hidden")}>
+          <Reveal className="mb-12 flex justify-center">
             <img
               src={sealAsset.url}
               alt="GDPVision seal: Instrument of State"
@@ -837,7 +836,7 @@ function PresentDeckContent() {
               decoding="async"
             />
           </Reveal>
-          <div className={cn(coverTourWide && "hidden")}>
+          <div>
             <Reveal delay={120}>
               <div className={MICRO}>Briefing · October 2026</div>
             </Reveal>
@@ -858,27 +857,7 @@ function PresentDeckContent() {
               </p>
             </Reveal>
           </div>
-          <div
-            id="full-presentation-tour"
-            className={cn(
-              "mt-10 w-full min-w-0 transition-all duration-300",
-              coverTourWide ? "mx-auto max-w-[1400px]" : "max-w-[980px]",
-            )}
-          >
-            <div className={cn(MICRO, "mb-3 text-ink-500")}>
-              Start the guided tour · Whole presentation, start to finish
-            </div>
-            <TourPlayer
-              cardKey="present:full-presentation"
-              livePath="/present"
-              title="Whole Presentation Tour"
-              wide={coverTourWide}
-              onWide={() => setCoverTourWide(true)}
-              onNarrow={() => setCoverTourWide(false)}
-              onPlaybackChange={(isPlaying) => setCoverTourWide(isPlaying)}
-            />
-          </div>
-          <Reveal delay={400} className={cn(coverTourWide && "hidden")}>
+          <Reveal delay={400}>
             <div className={cn(MICRO, "mt-10 leading-7")}>
               Adam Anderson · OPEN Interactive · adam@madebyopen.com
               <br />

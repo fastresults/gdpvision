@@ -15,7 +15,6 @@ interface FeaturedTourTarget {
 }
 
 const FEATURED_TOUR_TARGETS: readonly FeaturedTourTarget[] = [
-  { key: "full-presentation", label: "Whole Presentation Tour", targetId: "cover", registryKey: "present:full-presentation" },
   { key: "platform-wiring", label: "Full Enterprise Map", targetId: "platform-wiring", registryKey: "present:platform-wiring" },
   { key: "vault", label: "Sovereign Vault Tour", targetId: "vault-tour", registryKey: "present:vault" },
   { key: "brain", label: "Second Brain 2.0 Tour", targetId: "antigua-brain", registryKey: "present:antigua-brain" },

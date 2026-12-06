@@ -31,6 +31,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 - **Briefing**: `/present` layout and viewer-preload rules live in `src/components/present/AGENTS.md`.
 - **Minister's Desk**: one-screen office dashboard; pure rules in `src/lib/office/desk.ts`; details open in the no-portal `DeskDrawer` so office theme tokens apply.
 - **Briefing data**: `/present` gives public visitors only aggregate counts or anonymous shape (`getCorpusSnapshot`, `getCountryBrainShape`), never titles or text; real rows only for signed-in admins via protected fns. `CorpusMark` is the default Second Brain drawing in briefing circuits; the sovereign-corpus circuit intentionally uses the compact Elevating GDP puzzle mark.
+- **Enterprise tour reproduction**: Keep its renderer, live geometry, speech timings and motion tests together under `docs/tours/enterprise-map-v2`; review encoded transitions before registration so production changes remain reproducible.
 
 ## Do not edit
 

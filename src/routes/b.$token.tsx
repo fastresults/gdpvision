@@ -27,9 +27,10 @@ export const Route = createFileRoute("/b/$token")({
 
 function BriefingLinkPage() {
   const result = Route.useLoaderData();
+  const { token } = Route.useParams();
 
   if (result.ok) {
-    return <PresentDeck proposalSlot={result.proposalSlot} />;
+    return <PresentDeck proposalSlot={result.proposalSlot} shareToken={token} />;
   }
 
   const isExpired = result.reason === "expired";

@@ -16,6 +16,9 @@ import { DataMaturityLadder } from "./DataMaturityLadder";
 import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
 import { PersonalMessageStep } from "./PersonalMessageStep";
 import { BackToTopButton } from "./BackToTopButton";
+import { AskTheLedger, type AskLedgerLink } from "@/components/ledger/AskTheLedger";
+import { useServerFn } from "@tanstack/react-start";
+import { askBriefingLedger, transcribeBriefingAudio } from "@/lib/present/ledger-public.functions";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn, scrollToTop } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -510,7 +513,13 @@ function EventStep({ ev, index }: { ev: GdpEvent; index: number }) {
   );
 }
 
-function ChamberStep({ c }: { c: Chamber }) {
+function ChamberStep({
+  c,
+  ledgerLink,
+}: {
+  c: Chamber;
+  ledgerLink?: AskLedgerLink;
+}) {
   const demo = chamberDemo(c.index);
   const [ref, on] = useInView<HTMLElement>(0.4);
   const [wide, setWide] = useState(false);
@@ -564,6 +573,18 @@ function ChamberStep({ c }: { c: Chamber }) {
             <Reveal delay={300}>
               <p className={cn(LEDE, "mt-2 text-[clamp(0.95rem,1.1vw,1.05rem)]")}>{c.purpose}</p>
             </Reveal>
+            {ledgerLink && (
+              <Reveal delay={360}>
+                <Link
+                  to={ledgerLink.to as never}
+                  params={ledgerLink.params as never}
+                  className="btn-secondary mt-4 inline-flex items-center gap-2 text-xs"
+                >
+                  <span>{ledgerLink.label ?? "Open National Ledger"}</span>
+                  <span aria-hidden>↗</span>
+                </Link>
+              </Reveal>
+            )}
           </div>
         </div>
 
@@ -705,17 +726,35 @@ function StandaloneTourStep({
 
 import type { ProposalSlot } from "@/lib/briefing-links/rules";
 
-export function PresentDeck({ proposalSlot = 1 }: { proposalSlot?: ProposalSlot }) {
+export function PresentDeck({
+  proposalSlot = 1,
+  shareToken,
+}: {
+  proposalSlot?: ProposalSlot;
+  shareToken?: string;
+}) {
   return (
     <ViewerPreloadProvider>
-      <PresentDeckContent proposalSlot={proposalSlot} />
+      <PresentDeckContent proposalSlot={proposalSlot} shareToken={shareToken} />
     </ViewerPreloadProvider>
   );
 }
 
-function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
+function PresentDeckContent({
+  proposalSlot,
+  shareToken,
+}: {
+  proposalSlot: ProposalSlot;
+  shareToken?: string;
+}) {
   const [stepIndex, setStepIndex] = useState(0);
   const [stepCount, setStepCount] = useState(0);
+  const briefingAsk = useServerFn(askBriefingLedger);
+  const briefingTranscribe = useServerFn(transcribeBriefingAudio);
+  const ledgerLink: AskLedgerLink = shareToken
+    ? { to: "/b/$token/ledger", params: { token: shareToken }, label: "Open National Ledger" }
+    : { to: "/present/$slot/ledger", params: { slot: String(proposalSlot) }, label: "Open National Ledger" };
+
   // Where a smooth scroll is heading. Lets two quick arrow presses count as two
   // steps instead of one, since the observer only reports once the scroll lands.
   const targetRef = useRef<number | null>(null);
@@ -1105,7 +1144,11 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
 
         {/* 07–16 Chamber walk: circuit on the left, the live chamber on the right */}
         {CHAMBERS.map((c) => (
-          <ChamberStep key={c.index} c={c} />
+          <ChamberStep
+            key={c.index}
+            c={c}
+            ledgerLink={c.index === "01" ? ledgerLink : undefined}
+          />
         ))}
 
         <MinisterDeskStep />
@@ -1297,6 +1340,33 @@ function PresentDeckContent({ proposalSlot }: { proposalSlot: ProposalSlot }) {
           </div>
         </Step>
       </main>
+      <AskTheLedger
+        countryCode="ATG"
+        countryName="Antigua & Barbuda"
+        defaultOpen={false}
+        allowPin={!shareToken}
+        ledgerLink={ledgerLink}
+        askOverride={
+          shareToken
+            ? ({ data }) =>
+                briefingAsk({
+                  data: {
+                    question: data.question,
+                    sectorCode: data.sectorCode,
+                    token: shareToken,
+                  },
+                })
+            : undefined
+        }
+        transcribeOverride={
+          shareToken
+            ? ({ data }) =>
+                briefingTranscribe({
+                  data: { base64: data.base64, mime: data.mime, token: shareToken },
+                })
+            : undefined
+        }
+      />
       <BackToTopButton onBackToTop={goToTop} />
     </div>
   );

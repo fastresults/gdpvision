@@ -72,6 +72,7 @@ export type Database = {
       }
       briefing_links: {
         Row: {
+          ask_count: number
           client_label: string
           created_at: string
           created_by: string
@@ -86,6 +87,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ask_count?: number
           client_label: string
           created_at?: string
           created_by: string
@@ -99,6 +101,7 @@ export type Database = {
           token_hash: string
         }
         Update: {
+          ask_count?: number
           client_label?: string
           created_at?: string
           created_by?: string
@@ -223,6 +226,7 @@ export type Database = {
       }
       briefing_proposals: {
         Row: {
+          ask_limit: number
           client_name: string
           created_at: string
           label: string
@@ -233,6 +237,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ask_limit?: number
           client_name?: string
           created_at?: string
           label: string
@@ -242,6 +247,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          ask_limit?: number
           client_name?: string
           created_at?: string
           label?: string

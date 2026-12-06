@@ -54,18 +54,31 @@ function fmtPct(part: number, total: number): string {
   return `${((part / total) * 100).toFixed(1)}%`;
 }
 
-const flowsQuery = (code: string, fetchFn: (input: { data: { countryCode: string } }) => Promise<CapitalFlowsOverview>) =>
+const flowsQuery = (
+  code: string,
+  fetchFn: (input: { data: { countryCode: string } }) => Promise<CapitalFlowsOverview>,
+  scope: string,
+) =>
   queryOptions({
-    queryKey: ["viz", "capital-flows", code],
+    queryKey: ["viz", "capital-flows", code, scope],
     queryFn: () => fetchFn({ data: { countryCode: code } }),
     staleTime: 60_000,
   });
 
 const FARM_TO_HOTEL_SHARE = 0.15; // default share of tourism spend reallocated from imports to local wages/agri
 
-export function SovereignSankey({ countryCode }: { countryCode: string }) {
+export function SovereignSankey({
+  countryCode,
+  fetchFlowsOverride,
+}: {
+  countryCode: string;
+  fetchFlowsOverride?: (input: { data: { countryCode: string } }) => Promise<CapitalFlowsOverview>;
+}) {
   const fetchFn = useServerFn(getCapitalFlows);
-  const { data: overview } = useSuspenseQuery(flowsQuery(countryCode, fetchFn as any));
+  const activeFetchFn = fetchFlowsOverride ?? (fetchFn as any);
+  const { data: overview } = useSuspenseQuery(
+    flowsQuery(countryCode, activeFetchFn, fetchFlowsOverride ? "briefing" : "admin"),
+  );
   const [hover, setHover] = useState<string | null>(null);
   const [farmToHotel, setFarmToHotel] = useState(false);
 

@@ -10,6 +10,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/.lovable/oauth/consent` | `src/routes/[.]lovable.oauth.consent.tsx` |
 | `/.well-known/oauth-protected-resource` | `src/routes/[.well-known]/oauth-protected-resource.ts` |
 | `/b/$token` | `src/routes/b.$token.tsx` |
+| `/b/$token_/ledger` | `src/routes/b.$token_.ledger.tsx` |
 | `/business-case` | `src/routes/business-case.tsx` |
 | `/business-case_/brief` | `src/routes/business-case_.brief.tsx` |
 | `/business-case_/calculator` | `src/routes/business-case_.calculator.tsx` |
@@ -68,6 +69,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/present` | `src/routes/_authenticated/present.tsx` |
 | `/_authenticated/present/` | `src/routes/_authenticated/present.index.tsx` |
 | `/_authenticated/present/$slot` | `src/routes/_authenticated/present.$slot.tsx` |
+| `/_authenticated/present/$slot_/ledger` | `src/routes/_authenticated/present.$slot_.ledger.tsx` |
 
 ## console
 

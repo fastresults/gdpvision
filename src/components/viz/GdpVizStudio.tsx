@@ -13,16 +13,35 @@ import { EvidenceRail } from "./EvidenceRail";
 import { SovereignSankey } from "./SovereignSankey";
 import { SectorDossierDrawer } from "@/components/sector/SectorDossierDrawer";
 
-const overviewQuery = (code: string, fetchFn: (input: { data: { countryCode: string } }) => Promise<VizOverview>) =>
+const overviewQuery = (
+  code: string,
+  fetchFn: (input: { data: { countryCode: string } }) => Promise<VizOverview>,
+  scope: string,
+) =>
   queryOptions({
-    queryKey: ["viz", "overview", code],
+    queryKey: ["viz", "overview", code, scope],
     queryFn: () => fetchFn({ data: { countryCode: code } }),
     staleTime: 60_000,
   });
 
-export function GdpVizStudio({ code }: { code: string }) {
+export function GdpVizStudio({
+  code,
+  fetchOverviewOverride,
+  fetchEvidenceOverride,
+  fetchFlowsOverride,
+  allowDossier = true,
+}: {
+  code: string;
+  fetchOverviewOverride?: (input: { data: { countryCode: string } }) => Promise<VizOverview>;
+  fetchEvidenceOverride?: (input: { data: { countryCode: string; sectorCode: string } }) => Promise<{ dossiers: any[]; memory: any[] }>;
+  fetchFlowsOverride?: (input: { data: { countryCode: string } }) => Promise<any>;
+  allowDossier?: boolean;
+}) {
   const fetchOverview = useServerFn(getVizOverview);
-  const { data: overview } = useSuspenseQuery(overviewQuery(code, fetchOverview as any));
+  const activeFetchOverview = fetchOverviewOverride ?? (fetchOverview as any);
+  const { data: overview } = useSuspenseQuery(
+    overviewQuery(code, activeFetchOverview, fetchOverviewOverride ? "briefing" : "admin"),
+  );
   const [sector, setSector] = useState<string | null>(null);
   const [dossierSector, setDossierSector] = useState<string | null>(null);
 
@@ -46,7 +65,7 @@ export function GdpVizStudio({ code }: { code: string }) {
           <GdpTreemap sectors={overview.sectors} selected={sector} onSelect={setSector} />
         </div>
         <div data-tour-anchor="ledger-evidence-rail">
-          <EvidenceRail countryCode={code} sector={selectedSector} />
+          <EvidenceRail countryCode={code} sector={selectedSector} fetchEvidenceOverride={fetchEvidenceOverride} />
         </div>
       </div>
 
@@ -68,12 +87,12 @@ export function GdpVizStudio({ code }: { code: string }) {
             <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">Profiling matrix</div>
             <h3 className="font-serif text-lg">Sector profiling</h3>
           </div>
-          <SectorProfilingMatrix countryCode={code} sectors={overview.sectors} series={overview.sectorKpiSeries} allKpis={overview.allKpis} selected={sector} onSelect={setSector} onOpenDossier={setDossierSector} />
+          <SectorProfilingMatrix countryCode={code} sectors={overview.sectors} series={overview.sectorKpiSeries} allKpis={overview.allKpis} selected={sector} onSelect={setSector} onOpenDossier={allowDossier ? setDossierSector : undefined} />
         </div>
       </div>
 
       <div data-tour-anchor="ledger-sankey">
-        <SovereignSankey countryCode={code} />
+        <SovereignSankey countryCode={code} fetchFlowsOverride={fetchFlowsOverride} />
       </div>
 
       <div data-tour-anchor="ledger-debt-horizon">

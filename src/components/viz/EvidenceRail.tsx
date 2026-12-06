@@ -3,12 +3,23 @@ import { useServerFn } from "@tanstack/react-start";
 import { getSectorEvidence } from "@/lib/country-viz/viz.functions";
 import type { SectorTile } from "@/lib/country-viz/viz.functions";
 
-export function EvidenceRail({ countryCode, sector }: { countryCode: string; sector: SectorTile | null }) {
+export function EvidenceRail({
+  countryCode,
+  sector,
+  fetchEvidenceOverride,
+}: {
+  countryCode: string;
+  sector: SectorTile | null;
+  fetchEvidenceOverride?: (input: {
+    data: { countryCode: string; sectorCode: string };
+  }) => Promise<{ dossiers: any[]; memory: any[] }>;
+}) {
   const fetchEv = useServerFn(getSectorEvidence);
+  const activeFetchEv = fetchEvidenceOverride ?? fetchEv;
   const { data, isLoading } = useQuery({
     enabled: !!sector,
-    queryKey: ["viz", "evidence", countryCode, sector?.code],
-    queryFn: () => fetchEv({ data: { countryCode, sectorCode: sector!.code } }),
+    queryKey: ["viz", "evidence", countryCode, sector?.code, fetchEvidenceOverride ? "briefing" : "admin"],
+    queryFn: () => activeFetchEv({ data: { countryCode, sectorCode: sector!.code } }),
   });
 
   if (!sector) {

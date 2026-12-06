@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
+import { Link } from "@tanstack/react-router";
 import { Mic, Square, Send, Trash2, Copy, RefreshCw, Pin, X, MessageSquare, ExternalLink } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -20,6 +21,7 @@ import {
 } from "@/lib/ledger.functions";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
+import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import { AskProgress } from "./AskProgress";
 import { ExpandActions } from "./ExpandActions";
 import { ArtifactPanel } from "./ArtifactPanel";
@@ -43,16 +45,34 @@ const SUGGESTIONS = [
 
 import { usePresentMode } from "@/lib/present-mode";
 
+export type AskLedgerLink = {
+  to: string;
+  params?: Record<string, string>;
+  label?: string;
+};
+
 export function AskTheLedger({
   countryCode,
   countryName,
   sectorCode,
   defaultOpen,
+  askOverride,
+  transcribeOverride,
+  allowPin = true,
+  ledgerLink,
 }: {
   countryCode: string;
   countryName: string;
   sectorCode?: string;
   defaultOpen?: boolean;
+  askOverride?: (input: {
+    data: { countryCode: string; question: string; sectorCode?: string };
+  }) => Promise<LedgerAnswer>;
+  transcribeOverride?: (input: {
+    data: { base64: string; mime: string };
+  }) => Promise<{ text: string }>;
+  allowPin?: boolean;
+  ledgerLink?: AskLedgerLink;
 }) {
   const presentMode = usePresentMode();
   if (presentMode) return null;
@@ -85,11 +105,13 @@ export function AskTheLedger({
   const askFn = useServerFn(askTheLedger);
   const pinFn = useServerFn(pinFigureSnapshot);
   const transcribeFn = useServerFn(transcribeAudio);
+  const activeAskFn = askOverride ?? askFn;
+  const activeTranscribeFn = transcribeOverride ?? transcribeFn;
   const recorder = useVoiceRecorder();
 
   const ask = useMutation({
     mutationFn: (payload: { id: string; question: string }) =>
-      askFn({ data: { countryCode, question: payload.question, sectorCode } }).then((res) => ({
+      activeAskFn({ data: { countryCode, question: payload.question, sectorCode } }).then((res) => ({
         id: payload.id,
         res,
       })),
@@ -105,7 +127,7 @@ export function AskTheLedger({
 
   const transcribe = useMutation({
     mutationFn: (clip: { base64: string; mime: string }) =>
-      transcribeFn({ data: { base64: clip.base64, mime: clip.mime } }),
+      activeTranscribeFn({ data: { base64: clip.base64, mime: clip.mime } }),
     onSuccess: ({ text }) => {
       if (text) setInput((prev) => (prev ? prev + " " + text : text));
     },
@@ -164,9 +186,13 @@ export function AskTheLedger({
 
   async function toggleMic() {
     if (recorder.state === "recording") {
+      releasePlayback("ask-the-ledger-mic");
       const clip = await recorder.stop();
       if (clip) transcribe.mutate({ base64: clip.base64, mime: clip.mime });
     } else {
+      claimPlayback("ask-the-ledger-mic", () => {
+        void recorder.stop();
+      });
       await recorder.start();
     }
   }
@@ -211,6 +237,16 @@ export function AskTheLedger({
             {sectorCode && <span className="ml-2 text-ink-500/70">· {sectorCode}</span>}
           </p>
           <p className="mt-0.5 truncate text-sm font-medium text-ink-950">Ask the Ledger</p>
+          {ledgerLink && (
+            <Link
+              to={ledgerLink.to as never}
+              params={ledgerLink.params as never}
+              className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-500 hover:text-ink-950"
+            >
+              <span>{ledgerLink.label ?? "Open National Ledger"}</span>
+              <ExternalLink className="h-3 w-3" />
+            </Link>
+          )}
         </div>
         <div className="flex items-center gap-1">
           <IconButton
@@ -261,7 +297,7 @@ export function AskTheLedger({
               countryName={countryName}
               loading={isLast && ask.isPending}
               onCancel={isLast && ask.isPending ? () => ask.reset() : undefined}
-              onPin={() => pin.mutate(t)}
+              onPin={allowPin ? () => pin.mutate(t) : undefined}
               pinPending={pin.isPending}
               onCopy={() => copyAnswer(t)}
               onRegenerate={() => regenerate(t)}
@@ -457,7 +493,7 @@ function TurnBlock({
   countryName: string;
   loading: boolean;
   onCancel?: () => void;
-  onPin: () => void;
+  onPin?: () => void;
   pinPending: boolean;
   onCopy: () => void;
   onRegenerate: () => void;
@@ -579,7 +615,7 @@ function TurnBlock({
               <RefreshCw className="h-3 w-3" />
               Regenerate
             </button>
-            {turn.answer.grounded && (
+            {turn.answer.grounded && onPin && (
               <button
                 onClick={onPin}
                 disabled={pinPending || !!turn.pinnedAt}

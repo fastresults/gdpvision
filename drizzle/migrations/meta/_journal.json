@@ -505,6 +505,13 @@
       "when": 1796586610387,
       "tag": "0071_create_briefing_proposals",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1796596675874,
+      "tag": "0072_briefing_ledger_ask_limits",
+      "breakpoints": true
     }
   ]
 }

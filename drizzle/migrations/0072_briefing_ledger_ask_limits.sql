@@ -1,0 +1,5 @@
+ALTER TABLE public.briefing_links
+  ADD COLUMN IF NOT EXISTS ask_count INTEGER NOT NULL DEFAULT 0;
+
+ALTER TABLE public.briefing_proposals
+  ADD COLUMN IF NOT EXISTS ask_limit INTEGER NOT NULL DEFAULT 50;

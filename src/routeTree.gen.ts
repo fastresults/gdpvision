@@ -95,6 +95,7 @@ import { Route as AuthenticatedNarrativeQueueRouteImport } from './routes/_authe
 import { Route as AuthenticatedOnboardingCountryRouteImport } from './routes/_authenticated/onboarding/country'
 import { Route as AuthenticatedPresentIndexRouteImport } from './routes/_authenticated/present.index'
 import { Route as AuthenticatedPresentSlotRouteImport } from './routes/_authenticated/present.$slot'
+import { Route as BTokenLedgerRouteImport } from './routes/b.$token_.ledger'
 import { Route as EventsSeriesSlugRouteImport } from './routes/events.series.$slug'
 import { Route as KioskApiKioskDataRouteImport } from './routes/kiosk.api.kiosk-data'
 import { Route as KioskApiUploadMediaRouteImport } from './routes/kiosk.api.upload-media'
@@ -129,6 +130,7 @@ import { Route as AuthenticatedNarrativeStrategyIndexRouteImport } from './route
 import { Route as AuthenticatedNarrativeStrategyIdRouteImport } from './routes/_authenticated/narrative/strategy.$id'
 import { Route as AuthenticatedNarrativeStrategyNewRouteImport } from './routes/_authenticated/narrative/strategy.new'
 import { Route as AuthenticatedNarrativeTraceIdRouteImport } from './routes/_authenticated/narrative/trace.$id'
+import { Route as AuthenticatedPresentSlotLedgerRouteImport } from './routes/_authenticated/present.$slot_.ledger'
 import { Route as ApiPublicDeckTokenRouteImport } from './routes/api/public/deck/$token'
 import { Route as ApiPublicDossierTokenRouteImport } from './routes/api/public/dossier/$token'
 import { Route as ApiPublicFieldTokenRouteImport } from './routes/api/public/field.$token'
@@ -694,6 +696,11 @@ const AuthenticatedPresentSlotRoute =
     path: '/$slot',
     getParentRoute: () => AuthenticatedPresentRoute,
   } as any)
+const BTokenLedgerRoute = BTokenLedgerRouteImport.update({
+  id: '/b/$token_/ledger',
+  path: '/b/$token/ledger',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EventsSeriesSlugRoute = EventsSeriesSlugRouteImport.update({
   id: '/series/$slug',
   path: '/series/$slug',
@@ -894,6 +901,12 @@ const AuthenticatedNarrativeTraceIdRoute =
     id: '/trace/$id',
     path: '/trace/$id',
     getParentRoute: () => AuthenticatedNarrativeRouteRoute,
+  } as any)
+const AuthenticatedPresentSlotLedgerRoute =
+  AuthenticatedPresentSlotLedgerRouteImport.update({
+    id: '/$slot_/ledger',
+    path: '/$slot/ledger',
+    getParentRoute: () => AuthenticatedPresentRoute,
   } as any)
 const ApiPublicDeckTokenRoute = ApiPublicDeckTokenRouteImport.update({
   id: '/api/public/deck/$token',
@@ -1499,6 +1512,7 @@ export interface FileRoutesByFullPath {
   '/narrative/queue': typeof AuthenticatedNarrativeQueueRoute
   '/onboarding/country': typeof AuthenticatedOnboardingCountryRoute
   '/present/$slot': typeof AuthenticatedPresentSlotRoute
+  '/b/$token/ledger': typeof BTokenLedgerRoute
   '/events/series/$slug': typeof EventsSeriesSlugRoute
   '/kiosk/api/kiosk-data': typeof KioskApiKioskDataRoute
   '/kiosk/api/upload-media': typeof KioskApiUploadMediaRoute
@@ -1537,6 +1551,7 @@ export interface FileRoutesByFullPath {
   '/narrative/strategy/$id': typeof AuthenticatedNarrativeStrategyIdRoute
   '/narrative/strategy/new': typeof AuthenticatedNarrativeStrategyNewRoute
   '/narrative/trace/$id': typeof AuthenticatedNarrativeTraceIdRoute
+  '/present/$slot/ledger': typeof AuthenticatedPresentSlotLedgerRoute
   '/api/public/deck/$token': typeof ApiPublicDeckTokenRoute
   '/api/public/dossier/$token': typeof ApiPublicDossierTokenRoute
   '/api/public/field/$token': typeof ApiPublicFieldTokenRoute
@@ -1703,6 +1718,7 @@ export interface FileRoutesByTo {
   '/narrative/queue': typeof AuthenticatedNarrativeQueueRoute
   '/onboarding/country': typeof AuthenticatedOnboardingCountryRoute
   '/present/$slot': typeof AuthenticatedPresentSlotRoute
+  '/b/$token/ledger': typeof BTokenLedgerRoute
   '/events/series/$slug': typeof EventsSeriesSlugRoute
   '/kiosk/api/kiosk-data': typeof KioskApiKioskDataRoute
   '/kiosk/api/upload-media': typeof KioskApiUploadMediaRoute
@@ -1741,6 +1757,7 @@ export interface FileRoutesByTo {
   '/narrative/strategy/$id': typeof AuthenticatedNarrativeStrategyIdRoute
   '/narrative/strategy/new': typeof AuthenticatedNarrativeStrategyNewRoute
   '/narrative/trace/$id': typeof AuthenticatedNarrativeTraceIdRoute
+  '/present/$slot/ledger': typeof AuthenticatedPresentSlotLedgerRoute
   '/api/public/deck/$token': typeof ApiPublicDeckTokenRoute
   '/api/public/dossier/$token': typeof ApiPublicDossierTokenRoute
   '/api/public/field/$token': typeof ApiPublicFieldTokenRoute
@@ -1911,6 +1928,7 @@ export interface FileRoutesById {
   '/_authenticated/narrative/queue': typeof AuthenticatedNarrativeQueueRoute
   '/_authenticated/onboarding/country': typeof AuthenticatedOnboardingCountryRoute
   '/_authenticated/present/$slot': typeof AuthenticatedPresentSlotRoute
+  '/b/$token_/ledger': typeof BTokenLedgerRoute
   '/events/series/$slug': typeof EventsSeriesSlugRoute
   '/kiosk/api/kiosk-data': typeof KioskApiKioskDataRoute
   '/kiosk/api/upload-media': typeof KioskApiUploadMediaRoute
@@ -1949,6 +1967,7 @@ export interface FileRoutesById {
   '/_authenticated/narrative/strategy/$id': typeof AuthenticatedNarrativeStrategyIdRoute
   '/_authenticated/narrative/strategy/new': typeof AuthenticatedNarrativeStrategyNewRoute
   '/_authenticated/narrative/trace/$id': typeof AuthenticatedNarrativeTraceIdRoute
+  '/_authenticated/present/$slot_/ledger': typeof AuthenticatedPresentSlotLedgerRoute
   '/api/public/deck/$token': typeof ApiPublicDeckTokenRoute
   '/api/public/dossier/$token': typeof ApiPublicDossierTokenRoute
   '/api/public/field/$token': typeof ApiPublicFieldTokenRoute
@@ -2124,6 +2143,7 @@ export interface FileRouteTypes {
     | '/narrative/queue'
     | '/onboarding/country'
     | '/present/$slot'
+    | '/b/$token/ledger'
     | '/events/series/$slug'
     | '/kiosk/api/kiosk-data'
     | '/kiosk/api/upload-media'
@@ -2162,6 +2182,7 @@ export interface FileRouteTypes {
     | '/narrative/strategy/$id'
     | '/narrative/strategy/new'
     | '/narrative/trace/$id'
+    | '/present/$slot/ledger'
     | '/api/public/deck/$token'
     | '/api/public/dossier/$token'
     | '/api/public/field/$token'
@@ -2328,6 +2349,7 @@ export interface FileRouteTypes {
     | '/narrative/queue'
     | '/onboarding/country'
     | '/present/$slot'
+    | '/b/$token/ledger'
     | '/events/series/$slug'
     | '/kiosk/api/kiosk-data'
     | '/kiosk/api/upload-media'
@@ -2366,6 +2388,7 @@ export interface FileRouteTypes {
     | '/narrative/strategy/$id'
     | '/narrative/strategy/new'
     | '/narrative/trace/$id'
+    | '/present/$slot/ledger'
     | '/api/public/deck/$token'
     | '/api/public/dossier/$token'
     | '/api/public/field/$token'
@@ -2535,6 +2558,7 @@ export interface FileRouteTypes {
     | '/_authenticated/narrative/queue'
     | '/_authenticated/onboarding/country'
     | '/_authenticated/present/$slot'
+    | '/b/$token_/ledger'
     | '/events/series/$slug'
     | '/kiosk/api/kiosk-data'
     | '/kiosk/api/upload-media'
@@ -2573,6 +2597,7 @@ export interface FileRouteTypes {
     | '/_authenticated/narrative/strategy/$id'
     | '/_authenticated/narrative/strategy/new'
     | '/_authenticated/narrative/trace/$id'
+    | '/_authenticated/present/$slot_/ledger'
     | '/api/public/deck/$token'
     | '/api/public/dossier/$token'
     | '/api/public/field/$token'
@@ -2699,6 +2724,7 @@ export interface RootRouteChildren {
   STokenRoute: typeof STokenRoute
   OpEdsIndexRoute: typeof OpEdsIndexRoute
   DotlovableOauthConsentRoute: typeof DotlovableOauthConsentRoute
+  BTokenLedgerRoute: typeof BTokenLedgerRoute
   ApiPublicDeckTokenRoute: typeof ApiPublicDeckTokenRoute
   ApiPublicDossierTokenRoute: typeof ApiPublicDossierTokenRoute
   ApiPublicFieldTokenRoute: typeof ApiPublicFieldTokenRoute
@@ -3324,6 +3350,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPresentSlotRouteImport
       parentRoute: typeof AuthenticatedPresentRoute
     }
+    '/b/$token_/ledger': {
+      id: '/b/$token_/ledger'
+      path: '/b/$token/ledger'
+      fullPath: '/b/$token/ledger'
+      preLoaderRoute: typeof BTokenLedgerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/events/series/$slug': {
       id: '/events/series/$slug'
       path: '/series/$slug'
@@ -3561,6 +3594,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/narrative/trace/$id'
       preLoaderRoute: typeof AuthenticatedNarrativeTraceIdRouteImport
       parentRoute: typeof AuthenticatedNarrativeRouteRoute
+    }
+    '/_authenticated/present/$slot_/ledger': {
+      id: '/_authenticated/present/$slot_/ledger'
+      path: '/$slot/ledger'
+      fullPath: '/present/$slot/ledger'
+      preLoaderRoute: typeof AuthenticatedPresentSlotLedgerRouteImport
+      parentRoute: typeof AuthenticatedPresentRoute
     }
     '/api/public/deck/$token': {
       id: '/api/public/deck/$token'
@@ -4715,11 +4755,13 @@ const AuthenticatedConsoleRouteWithChildren =
 interface AuthenticatedPresentRouteChildren {
   AuthenticatedPresentSlotRoute: typeof AuthenticatedPresentSlotRoute
   AuthenticatedPresentIndexRoute: typeof AuthenticatedPresentIndexRoute
+  AuthenticatedPresentSlotLedgerRoute: typeof AuthenticatedPresentSlotLedgerRoute
 }
 
 const AuthenticatedPresentRouteChildren: AuthenticatedPresentRouteChildren = {
   AuthenticatedPresentSlotRoute: AuthenticatedPresentSlotRoute,
   AuthenticatedPresentIndexRoute: AuthenticatedPresentIndexRoute,
+  AuthenticatedPresentSlotLedgerRoute: AuthenticatedPresentSlotLedgerRoute,
 }
 
 const AuthenticatedPresentRouteWithChildren =
@@ -4899,6 +4941,7 @@ const rootRouteChildren: RootRouteChildren = {
   STokenRoute: STokenRoute,
   OpEdsIndexRoute: OpEdsIndexRoute,
   DotlovableOauthConsentRoute: DotlovableOauthConsentRoute,
+  BTokenLedgerRoute: BTokenLedgerRoute,
   ApiPublicDeckTokenRoute: ApiPublicDeckTokenRoute,
   ApiPublicDossierTokenRoute: ApiPublicDossierTokenRoute,
   ApiPublicFieldTokenRoute: ApiPublicFieldTokenRoute,

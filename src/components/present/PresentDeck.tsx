@@ -902,6 +902,35 @@ function PresentDeckContent({
           </Reveal>
         </Step>
 
+        {/* 04 Where: the regions the engine rolls out across */}
+        <Step id="where" label="Where it starts">
+          <div className="grid items-start gap-12 lg:grid-cols-2">
+            <div>
+              <Reveal>
+                <div className={MICRO}>07 · Where it starts</div>
+              </Reveal>
+              <Reveal delay={100}>
+                <h2 className={cn(H2, "mt-5")}>Rolling out across the OECS and CARICOM.</h2>
+              </Reveal>
+              <Reveal delay={260}>
+                <p className={cn(LEDE, "mt-8")}>
+                  Piloted across the Caribbean with Antigua &amp; Barbuda as the live demonstration
+                  country.
+                </p>
+              </Reveal>
+              <Reveal delay={380}>
+                <p className={cn(LEDE, "mt-5")}>
+                  Every nation gets its own isolated, government-owned instance — ready to scale to
+                  emerging economies globally.
+                </p>
+              </Reveal>
+            </div>
+            <Reveal delay={240}>
+              <RolloutRegionsPanel />
+            </Reveal>
+          </div>
+        </Step>
+
         {/* Personal message exchange (between Cover and Platform wiring) */}
         <Step id="personal-message" label="Personal briefing note" tone="tint">
           <PersonalMessageStep proposalSlot={proposalSlot} />
@@ -1108,35 +1137,6 @@ function PresentDeckContent({
           livePath="/present-antigua"
           title="Antigua Master Walkthrough"
         />
-
-        {/* 04 Where: the regions the engine rolls out across */}
-        <Step id="where" label="Where it starts">
-          <div className="grid items-start gap-12 lg:grid-cols-2">
-            <div>
-              <Reveal>
-                <div className={MICRO}>07 · Where it starts</div>
-              </Reveal>
-              <Reveal delay={100}>
-                <h2 className={cn(H2, "mt-5")}>Rolling out across the OECS and CARICOM.</h2>
-              </Reveal>
-              <Reveal delay={260}>
-                <p className={cn(LEDE, "mt-8")}>
-                  Piloted across the Caribbean with Antigua &amp; Barbuda as the live demonstration
-                  country.
-                </p>
-              </Reveal>
-              <Reveal delay={380}>
-                <p className={cn(LEDE, "mt-5")}>
-                  Every nation gets its own isolated, government-owned instance — ready to scale to
-                  emerging economies globally.
-                </p>
-              </Reveal>
-            </div>
-            <Reveal delay={240}>
-              <RolloutRegionsPanel />
-            </Reveal>
-          </div>
-        </Step>
 
         <DecisionEngineStep />
 

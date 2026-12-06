@@ -42,13 +42,22 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent(props: ErrorComponentProps) {
-  const error = props.error as Error;
+  const rawError: unknown = props.error;
+  const errorMessage =
+    rawError instanceof Error
+      ? rawError.message
+      : typeof rawError === "string"
+        ? rawError
+        : null;
   const reset = props.reset;
-  console.error(error);
-  const router = useRouter();
+  console.error(rawError);
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+    try {
+      reportLovableError(rawError, { boundary: "tanstack_root_error_component" });
+    } catch {
+      // Keep the fallback error screen self-contained if reporting fails.
+    }
+  }, [rawError]);
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4">
@@ -59,15 +68,29 @@ function ErrorComponent(props: ErrorComponentProps) {
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
+        {errorMessage ? (
+          <p className="mt-3 rounded border border-border bg-muted/50 px-3 py-2 font-mono text-xs text-muted-foreground break-words">
+            {errorMessage}
+          </p>
+        ) : null}
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
             onClick={() => {
-              router.invalidate();
-              reset();
+              try {
+                reset();
+              } catch {
+                window.location.reload();
+              }
             }}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
+          </button>
+          <button
+            onClick={() => window.location.reload()}
+            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+          >
+            Reload page
           </button>
           <a
             href="/"

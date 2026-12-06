@@ -176,7 +176,10 @@ export function DataMaturityLadder() {
                           ? "border-dashed border-ink-500/60 bg-paper-100/60"
                           : "border-line-200 bg-paper-50/40",
                   )}
-                  style={isCore ? { borderWidth: 1.5 } : undefined}
+                  style={{
+                    ...(isCore ? { borderWidth: 1.5 } : {}),
+                    ...(isOpen ? { zoom: 1.25 } : {}),
+                  }}
                 >
                   {isCore && (
                     <span

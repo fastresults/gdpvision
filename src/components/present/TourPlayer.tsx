@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { forwardRef, useCallback, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { closeTourStage, openTourStage } from "./tour-stage";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -58,7 +58,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   ref,
 ) {
   const fetchTours = useServerFn(getEnabledPresentTours);
-  const { data: toursMap } = useQuery({
+  const { data: toursMap, refetch: refetchTours } = useQuery({
     queryKey: ["present", "enabled-tours"],
     queryFn: () => fetchTours(),
     staleTime: 60_000,
@@ -107,6 +107,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   const slotRef = useRef<HTMLDivElement>(null);
   const restingHeightRef = useRef(0);
   const stageId = useId();
+  const playbackRequestRef = useRef(0);
   const onNarrowRef = useRef(onNarrow);
   onNarrowRef.current = onNarrow;
   const [playing, setPlaying] = useState(false);
@@ -167,6 +168,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
       document.body.style.overflow = previousOverflow;
       document.body.style.paddingRight = previousPadding;
       container?.removeEventListener("keydown", trapFocus);
+      playbackRequestRef.current += 1;
       if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
       closeTourStage(stageId);
     };
@@ -243,23 +245,100 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     }
   }
 
+  type PlaybackIntent =
+    | { type: "play" | "restart"; unmute?: boolean }
+    | { type: "jump"; index: number };
+
+  const playWithLatestRecord = useCallback(async (intent: PlaybackIntent) => {
+    const applyIntent = (v: HTMLVideoElement, availableChapters: TourChapter[]) => {
+      if (intent.type === "restart") {
+        setActiveIdx(0);
+        v.currentTime = 0;
+        setCurrentTime(0);
+        if (intent.unmute) {
+          v.muted = false;
+          setMuted(false);
+        }
+      } else if (intent.type === "jump") {
+        const target = availableChapters[intent.index];
+        setActiveIdx(intent.index);
+        if (target) {
+          v.currentTime = target.startSec;
+          setCurrentTime(target.startSec);
+        }
+      }
+    };
+
+    // Start inside the original click gesture so a network refresh cannot cost autoplay permission.
+    const request = ++playbackRequestRef.current;
+    const initialVideo = videoRef.current;
+    if (initialVideo) {
+      applyIntent(initialVideo, chapters);
+      await initialVideo.play().catch(() => undefined);
+      if (request !== playbackRequestRef.current) return;
+    }
+
+    let latestRecord = record;
+    try {
+      const refreshed = await refetchTours();
+      latestRecord = refreshed.data?.[cardKey] ?? record;
+    } catch {
+      // A transient refresh failure must not disable the already-loaded tour.
+    }
+    if (request !== playbackRequestRef.current) return;
+
+    const v = videoRef.current;
+    if (!v) {
+      if (intent.type === "restart") setActiveIdx(0);
+      if (intent.type === "jump") setActiveIdx(intent.index);
+      return;
+    }
+
+    let sourceChanged = false;
+    if (latestRecord?.video_url) {
+      const nextUrl = new URL(latestRecord.video_url, window.location.origin).href;
+      if (v.src !== nextUrl) {
+        v.src = nextUrl;
+        v.load();
+        sourceChanged = true;
+      }
+      const nextPoster = latestRecord.poster_url
+        ? new URL(latestRecord.poster_url, window.location.origin).href
+        : "";
+      if (v.poster !== nextPoster) v.poster = nextPoster;
+      if (latestRecord.duration_sec) setDuration(latestRecord.duration_sec);
+    }
+
+    const latestChapters = latestRecord?.chapters?.length ? latestRecord.chapters : chapters;
+    if (sourceChanged || intent.type !== "play") applyIntent(v, latestChapters);
+    if (sourceChanged || v.paused) {
+      const desiredMuted = v.muted;
+      void v.play().catch(async () => {
+        if (request !== playbackRequestRef.current) return;
+        // Some browsers treat a post-request source swap as a new autoplay attempt.
+        v.muted = true;
+        try {
+          await v.play().catch(() => undefined);
+        } finally {
+          v.muted = desiredMuted;
+        }
+      });
+    }
+  }, [cardKey, record, chapters, refetchTours]);
+
   function togglePlay() {
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
-      void v.play().catch(() => undefined);
+      void playWithLatestRecord({ type: "play" });
     } else {
+      playbackRequestRef.current += 1;
       v.pause();
     }
   }
 
   function replay() {
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      void videoRef.current.play().catch(() => undefined);
-    } else {
-      setActiveIdx(0);
-    }
+    void playWithLatestRecord({ type: "restart" });
   }
 
   useImperativeHandle(
@@ -267,32 +346,19 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     () => ({
       playFromStart() {
         onWide?.();
-        const v = videoRef.current;
-        if (v) {
-          v.currentTime = 0;
-          v.muted = false;
-          void v.play().catch(() => {
-            // Browser blocked autoplay with sound; player is expanded with amber play arrow ready.
-          });
-        }
+        void playWithLatestRecord({ type: "restart", unmute: true });
       },
       pause() {
+        playbackRequestRef.current += 1;
         videoRef.current?.pause();
       },
     }),
-    [onWide],
+    [onWide, playWithLatestRecord],
   );
 
   function jumpTo(idx: number) {
     setChaptersOpen(false);
-    setActiveIdx(idx);
-    const v = videoRef.current;
-    const target = chapters[idx];
-    if (v && target) {
-      v.currentTime = target.startSec;
-      setCurrentTime(target.startSec);
-      if (v.paused) void v.play().catch(() => undefined);
-    }
+    void playWithLatestRecord({ type: "jump", index: idx });
   }
 
   const accentStyle = accentVar ? { borderColor: `var(${accentVar})` } : undefined;

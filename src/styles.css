@@ -107,6 +107,10 @@
   --color-gold-300: var(--gold-300);
   --color-gold-hover: var(--gold-hover);
   --color-amber-play: var(--amber-play);
+  --color-tour-red: var(--tour-red);
+  --color-tour-red-hover: var(--tour-red-hover);
+  --color-tour-red-glow: var(--tour-red-glow);
+  --color-tour-on-red: var(--tour-on-red);
   --color-gate-crimson: var(--gate-crimson);
   --color-signal-positive: var(--signal-positive);
   --color-signal-negative: var(--signal-negative);
@@ -200,6 +204,11 @@
   --chamber-09: #2f5d8a; /* Digital Government Studio */
   --chamber-10: #6b5b3a; /* Sector Studio */
   --amber-play: #ff9f1c;
+  /* Presentation tour/video controls: white on these reds stays above 4.5:1. */
+  --tour-red: #c8102e;
+  --tour-red-hover: #a80d26;
+  --tour-red-glow: #dc1f3a;
+  --tour-on-red: #ffffff;
 
   /* Motion tokens (PRD §11) */
   --dur-instant: 80ms;

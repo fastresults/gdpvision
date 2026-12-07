@@ -142,7 +142,7 @@ export function LiveFrame({
         <div className="flex shrink-0 items-center gap-1">
           <button
             type="button"
-            className="btn-ghost"
+            className="btn-ghost prs-media-btn"
             onClick={() => {
               setLoaded(false);
               setStatus("loading");
@@ -159,7 +159,7 @@ export function LiveFrame({
           {wide ? (
             <button
               type="button"
-              className="btn-ghost"
+              className="btn-ghost prs-media-btn"
               onClick={onNarrow}
               aria-label="Back to the step"
               title="Back to the step"
@@ -169,7 +169,7 @@ export function LiveFrame({
           ) : (
             <button
               type="button"
-              className="btn-ghost"
+              className="btn-ghost prs-media-btn"
               onClick={onWide}
               aria-label="Tour it larger"
               title="Larger"

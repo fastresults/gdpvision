@@ -302,7 +302,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
           </span>
         </div>
         <div className="flex items-center gap-1.5">
-          <button type="button" onClick={replay} className="btn-ghost px-2 py-1 text-xs" aria-label="Replay tour">
+          <button type="button" onClick={replay} className="btn-ghost prs-media-btn px-2 py-1 text-xs" aria-label="Replay tour">
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Replay</span>
           </button>
@@ -313,7 +313,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
                 if (wide) { videoRef.current?.pause(); onNarrow(); }
                 else onWide();
               }}
-              className="btn-ghost px-2 py-1 text-xs"
+              className="btn-ghost prs-media-btn px-2 py-1 text-xs"
               aria-label={wide ? "Standard width" : "Expand viewer"}
             >
               {wide ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -374,7 +374,8 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
                   <button
                     type="button"
                     onClick={togglePlay}
-                    className="btn-ghost rounded px-2 py-1 text-xs hover:bg-paper-0/10"
+                    className="btn-ghost prs-media-btn rounded px-2 py-1 text-xs hover:bg-paper-0/10"
+                    data-playing={playing}
                     aria-label={playing ? "Pause" : "Play"}
                   >
                     {playing ? (

@@ -134,7 +134,7 @@ export function PresentToursIndex() {
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper-0">
+                      <span className="prs-media-btn inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-paper-0">
                         <VideoPlayIcon className="h-2.5 w-2.5" pulsing={!selectedKeys[targetId]} />
                         Play tour
                       </span>

@@ -23,7 +23,13 @@ MEASURE = """() => {
   const taps = controls.filter(e => e.getBoundingClientRect().width < 43.5 || e.getBoundingClientRect().height < 43.5);
   const text = [...deck.querySelectorAll('p,span,button')].filter(e => visible(e) && e.textContent.trim() && !e.closest('svg'));
   const small = text.filter(e => parseFloat(getComputedStyle(e).fontSize) < 13.9);
-  return { width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
+  const red = [...deck.querySelectorAll('.btn-tour,.prs-media-btn')].filter(visible).filter(e => {
+    const cs = getComputedStyle(e), svg = e.querySelector('svg');
+    const idle = e.dataset.playing !== 'true' && !e.disabled && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return cs.color !== 'rgb(255, 255, 255)' || (svg && getComputedStyle(svg).color !== 'rgb(255, 255, 255)')
+      || !/^rgb\\((1[6-9]\\d|2\\d\\d), (\\d|[1-3]\\d), (\\d|[1-6]\\d)\\)/.test(cs.backgroundColor) || (cs.animationName === 'prs-red-pulse') !== idle;
+  });
+  return { red: red.map(e => (e.getAttribute('aria-label') || e.textContent.trim()).slice(0,40)), width: innerWidth, scrollWidth: document.documentElement.scrollWidth,
     hidden: [...deck.querySelectorAll('.prs-rise')].filter(e=>getComputedStyle(e).opacity==='0').length,
     taps: taps.map(e=>({label:e.getAttribute('aria-label') || e.textContent.trim().slice(0,60),width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height})),
     small: small.slice(0,20).map(e=>({text:e.textContent.trim().slice(0,40),size:getComputedStyle(e).fontSize})),
@@ -111,6 +117,7 @@ async def main():
                 assert not errors, f"Proposal {slot} has runtime errors"
                 if phone:
                     assert not metrics["taps"], f"Small controls at {width}: {metrics['taps'][:5]}"
+                    assert not metrics["red"], f"Tour controls off the red rule at {width}: {metrics['red'][:5]}"
                     assert not metrics["small"], f"Small text at {width}: {metrics['small'][:5]}"
                     assert not metrics["hidden"], f"Hidden sections at {width}"
                 if slot == 1:

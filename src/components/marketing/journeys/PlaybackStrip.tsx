@@ -37,9 +37,11 @@ export function PlaybackStrip(props: PlaybackStripProps) {
       Icon: props.playing ? Pause : PlayIcon,
       action: props.onToggle,
       disabled: props.reduced && !props.narrated,
+      media: true,
+      playing: props.playing,
     },
     { label: "Next step", Icon: ChevronRight, action: props.onNext, disabled: props.last },
-    { label: "Replay example", Icon: RotateCcw, action: props.onReplay, disabled: false },
+    { label: "Replay example", Icon: RotateCcw, action: props.onReplay, disabled: false, media: true },
   ];
   return (
     <TooltipProvider delayDuration={200}>
@@ -64,12 +66,13 @@ export function PlaybackStrip(props: PlaybackStripProps) {
             Stop
           </button>
         )}
-        {controls.map(({ label, Icon, action, disabled }) => (
+        {controls.map(({ label, Icon, action, disabled, media, playing }) => (
           <Tooltip key={label}>
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="btn-ghost h-11 w-11 shrink-0 p-0"
+                className={media ? "btn-ghost prs-media-btn h-11 w-11 shrink-0 p-0" : "btn-ghost h-11 w-11 shrink-0 p-0"}
+                data-playing={playing ? true : undefined}
                 aria-label={label}
                 disabled={disabled}
                 onClick={action}

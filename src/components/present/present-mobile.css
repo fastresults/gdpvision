@@ -131,3 +131,76 @@
 @media (prefers-reduced-motion: reduce) {
   .prs-deck { scroll-behavior: auto; }
 }
+/*
+ * Tour and video controls on the proposal decks: solid red, white glyph and label,
+ * slow pulse. White on --tour-red / --tour-red-glow stays above 4.5:1, and the white
+ * ring keeps the edge readable on dark player bars as well as light cards.
+ */
+.prs-deck :is(.btn-tour, .prs-media-btn),
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn) {
+  background-color: var(--tour-red);
+  border: 1px solid var(--tour-red);
+  color: var(--tour-on-red);
+  opacity: 1;
+  box-shadow:
+    0 0 0 1px var(--tour-on-red),
+    0 0 0 3px color-mix(in srgb, var(--tour-red) 45%, transparent);
+  animation: prs-red-pulse 3s ease-in-out infinite;
+}
+.prs-deck :is(.btn-tour, .prs-media-btn) :is(svg, span),
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn) :is(svg, span) {
+  color: var(--tour-on-red);
+}
+.prs-deck :is(.btn-tour, .prs-media-btn) .play-cta,
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn) .play-cta {
+  color: var(--tour-on-red);
+  filter: none;
+  animation: none;
+}
+.prs-deck :is(.btn-tour, .prs-media-btn):hover:not(:disabled),
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn):hover:not(:disabled) {
+  background-color: var(--tour-red-hover);
+  border-color: var(--tour-red-hover);
+  color: var(--tour-on-red);
+  animation-play-state: paused;
+}
+.prs-deck :is(.btn-tour, .prs-media-btn):focus-visible,
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn):focus-visible {
+  outline: 2px solid var(--tour-red);
+  outline-offset: 3px;
+}
+.prs-deck :is(.btn-tour, .prs-media-btn):is([data-playing="true"], :disabled),
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn):is([data-playing="true"], :disabled) {
+  animation: none;
+}
+.prs-deck :is(.btn-tour, .prs-media-btn):disabled,
+.prs-phone-sheet :is(.btn-tour, .prs-media-btn):disabled {
+  opacity: .55;
+}
+/* A play glyph that sits outside a red control stays legible on light surfaces. */
+.prs-deck .play-cta { color: var(--tour-red); filter: none; }
+.prs-deck .play-cta-pulse { animation-name: prs-glyph-pulse; animation-duration: 3s; }
+
+@keyframes prs-red-pulse {
+  0%, 100% {
+    background-color: var(--tour-red);
+    box-shadow:
+      0 0 0 1px var(--tour-on-red),
+      0 0 0 3px color-mix(in srgb, var(--tour-red) 45%, transparent);
+  }
+  50% {
+    background-color: var(--tour-red-glow);
+    box-shadow:
+      0 0 0 1px var(--tour-on-red),
+      0 0 0 9px color-mix(in srgb, var(--tour-red) 0%, transparent);
+  }
+}
+@keyframes prs-glyph-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.16); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prs-deck :is(.btn-tour, .prs-media-btn),
+  .prs-phone-sheet :is(.btn-tour, .prs-media-btn),
+  .prs-deck .play-cta-pulse { animation: none; }
+}

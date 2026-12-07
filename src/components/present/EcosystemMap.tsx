@@ -332,7 +332,8 @@ export function EcosystemMap({
               onToggleTour?.();
             }}
             aria-pressed={tourPlaying}
-            className="btn-secondary inline-flex items-center gap-2 text-[11px]"
+            data-playing={tourPlaying}
+            className="btn-secondary prs-media-btn inline-flex items-center gap-2 text-[11px]"
           >
             {tourPlaying ? (
               <>

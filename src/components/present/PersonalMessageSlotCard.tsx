@@ -292,7 +292,8 @@ export function PersonalMessageSlotCard({
                 <button
                   type="button"
                   onClick={togglePlay}
-                  className="btn-secondary inline-flex items-center gap-2 px-3 py-1.5 text-xs"
+                  className="btn-secondary prs-media-btn inline-flex items-center gap-2 px-3 py-1.5 text-xs"
+                  data-playing={playing}
                 >
                   {playing ? (
                     <Pause className="h-3.5 w-3.5 text-ink-950" />

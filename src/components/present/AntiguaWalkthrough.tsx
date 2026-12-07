@@ -95,7 +95,7 @@ export function AntiguaWalkthrough() {
               loading="lazy"
             />
             <div className="absolute inset-0 flex items-center justify-center bg-ink-950/30 transition-colors group-hover:bg-ink-950/20">
-              <span className="inline-flex items-center gap-2.5 rounded-full bg-paper-0 px-5 py-3 text-sm font-medium text-ink-950 shadow-lg">
+              <span className="prs-media-btn inline-flex items-center gap-2.5 rounded-full bg-paper-0 px-5 py-3 text-sm font-medium text-ink-950 shadow-lg">
                 <VideoPlayIcon className="h-4 w-4" pulsing={!hasPlayedOnce} />
                 <span>Launch full-screen walkthrough</span>
               </span>

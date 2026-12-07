@@ -1,4 +1,4 @@
-import governmentServicesHome from "@/assets/antigua-government-services-home.png.asset.json";
+import blueEconomySummitHome from "@/assets/caribbean-blue-economy-summit-home.png.asset.json";
 import {
   ACTIVATION_EVENTS,
   ACTIVATION_TIERS,
@@ -175,13 +175,13 @@ export function ActivationReachPanel({ compact = false }: { compact?: boolean })
           );
         })}
         <img
-          src={governmentServicesHome.url}
-          alt="Antigua & Barbuda Government Services home page: the national digital service platform"
+          src={blueEconomySummitHome.url}
+          alt="Caribbean Blue Economy Summit website: inaugural edition convened by the Government of Antigua & Barbuda"
           width={1920}
-          height={1205}
+          height={1026}
           loading="lazy"
           decoding="async"
-          data-activation-image="government-services"
+          data-activation-image="blue-economy-summit"
           className={`block h-auto w-full rounded-md border border-ink-700/80 ${compact ? "mt-1.5" : "mt-2"}`}
         />
       </div>

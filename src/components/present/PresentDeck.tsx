@@ -1050,7 +1050,11 @@ function PresentDeckContent({
             <p className={cn(LEDE, "mt-5 max-w-4xl")}>
               Each Chamber powers one part of the engine, reading from and writing to the same
               trusted national record. The next ten steps open each one live for{" "}
-              {DEMO_COUNTRY === "ATG" ? "Antigua & Barbuda" : DEMO_COUNTRY}.
+              {DEMO_COUNTRY === "ATG" ? "Antigua & Barbuda" : DEMO_COUNTRY}. Global capital,
+              lenders and rating bodies judge every country on the quality of its numbers. GDPVision
+              gives any government the institutional intelligence of a major economy — hosted on
+              its own servers, governed by its own officials, and built to turn verified data into
+              policy, investment and delivery.
             </p>
           </Reveal>
           <div className="mt-12 grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-5">

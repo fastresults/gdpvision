@@ -62,10 +62,13 @@ export function PortfolioFan({
           <h3 className="mt-1 font-serif text-[19px] leading-snug text-ink-950">
             {MINISTRY_OS_STRAPLINE}
           </h3>
+          <p className="mt-1 max-w-3xl text-[12.5px] leading-snug text-ink-600">
+            Synchronized continuously with the Second Brain, the Ten Chambers, and e-government — so every ministry’s daily delivery moves the national economy forward.
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-600">
           <span className="rounded-full border border-line-200 bg-paper-50 px-2 py-0.5 text-[9.5px] text-ink-700">
-            Second Brain · Chambers · e-Gov
+            Second Brain ⇄ Chambers ⇄ Ministry OS ⇄ e-Gov
           </span>
           <span>
             {totalCount > 0 ? `${totalCount} portfolios (${countryCode})` : "Loading portfolios…"}

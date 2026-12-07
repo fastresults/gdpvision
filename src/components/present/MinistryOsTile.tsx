@@ -132,14 +132,24 @@ export function MinistryOsTile({
           </p>
         </div>
 
-        {/* 2. Mini wiring circuit: Second Brain -> OS Core -> e-Gov */}
+        {/* 2. Mini wiring circuit: Second Brain ⇄ OS Core ⇄ e-Gov + Chambers sync */}
         <div className="border-b border-line-100 bg-paper-50/50 px-3 py-2">
           <svg
-            viewBox="0 0 220 52"
+            viewBox="0 0 220 62"
             role="img"
-            aria-label={`Second Brain wired to ${template.systemName} and e-government`}
-            className="h-[50px] w-full"
+            aria-label={`Continuous synchronization between Second Brain, ${template.systemName}, Chambers, and e-government`}
+            className="h-[58px] w-full"
           >
+            {/* Return sync arc: e-Gov back to Second Brain */}
+            <path
+              d="M 193 13 C 193 2, 27 2, 27 13"
+              fill="none"
+              stroke="var(--gold-500)"
+              strokeOpacity={active ? 0.65 : 0.35}
+              strokeWidth="1"
+              strokeDasharray="2 3"
+            />
+            {/* Main horizontal bus: Second Brain ⇄ OS Core ⇄ e-Gov */}
             <path
               d="M 52 26 C 72 26, 72 26, 86 26"
               fill="none"
@@ -156,8 +166,17 @@ export function MinistryOsTile({
               strokeDasharray="3 3"
               className="motion-reduce:animate-none"
             />
+            {/* Vertical drop from OS Core into Chambers */}
+            <path
+              d="M 110 43 L 110 59"
+              fill="none"
+              stroke="var(--gold-500)"
+              strokeWidth={active ? 1.8 : 1.3}
+              strokeDasharray="2 2"
+            />
             <circle cx="69" cy="26" r="2.2" fill="var(--gold-500)" className="animate-pulse motion-reduce:animate-none" />
             <circle cx="151" cy="26" r="2.2" fill="var(--gold-500)" className="animate-pulse motion-reduce:animate-none" />
+            <circle cx="110" cy="52" r="2" fill="var(--gold-500)" className="animate-pulse motion-reduce:animate-none" />
 
             <rect x="2" y="13" width="50" height="26" rx="6" fill="var(--paper-0)" stroke="var(--line-200)" />
             <text x="27" y="24" textAnchor="middle" fontSize="6.8" fontFamily="monospace" fill="var(--ink-500)">
@@ -181,7 +200,7 @@ export function MinistryOsTile({
               OS CORE
             </text>
             <text x="110" y="34" textAnchor="middle" fontSize="6.4" fontFamily="monospace" fill="var(--gold-500)">
-              AUTO
+              SYNCED
             </text>
 
             <rect x="168" y="13" width="50" height="26" rx="6" fill="var(--paper-0)" stroke="var(--line-200)" />
@@ -194,7 +213,10 @@ export function MinistryOsTile({
           </svg>
 
           {/* 3. Chamber plug-ins */}
-          <div className="mt-1 flex flex-wrap items-center gap-1" aria-label="Blueprint Chamber connections">
+          <div className="mb-1 text-center font-mono text-[8px] uppercase tracking-[0.14em] text-ink-500">
+            Synced with Chambers
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-1" aria-label="Blueprint Chamber connections">
             {template.chambers.map((ch) => (
               <span
                 key={ch}

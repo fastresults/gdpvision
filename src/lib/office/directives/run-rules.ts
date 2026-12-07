@@ -23,6 +23,8 @@ export const TASK_TOTAL_LIMIT_MS = 5 * 60_000;
 export const RUN_LIMIT_MS = 30 * 60_000;
 /** No directive stays open longer than this, whatever state it is in. */
 export const DIRECTIVE_OPEN_LIMIT_MS = 35 * 60_000;
+/** One planner call may take this long; planning makes at most two, so it stays inside five minutes. */
+export const PLANNER_CALL_LIMIT_MS = 120_000;
 export const TASK_LIMIT_REASON = "Stopped: this task passed the five-minute limit.";
 
 /** Time a task has left of its five minutes, counted from its first start. */

@@ -8,6 +8,7 @@ import {
   pickExpandKind,
   pickMinistryTemplate,
   planRunState,
+  PLANNER_CALL_LIMIT_MS,
   tasksToRetry,
   TASK_TOTAL_LIMIT_MS,
   taskTimeLeftMs,
@@ -92,6 +93,10 @@ describe("time limits", () => {
     // Out of time: a failure is final even with attempts left.
     expect(afterFailure(1, true, taskTimeLeftMs(iso(start), start + 5 * 60_000))).toBe("failed");
     expect(afterFailure(1, true, taskTimeLeftMs(iso(start), start + 60_000))).toBe("queued");
+  });
+
+  it("planning, with its one retry, stays inside five minutes", () => {
+    expect(2 * PLANNER_CALL_LIMIT_MS).toBeLessThanOrEqual(TASK_TOTAL_LIMIT_MS);
   });
 
   it("approved work stops 30 minutes after it started", () => {

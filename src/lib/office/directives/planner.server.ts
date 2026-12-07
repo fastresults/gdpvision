@@ -12,6 +12,7 @@ import {
   type PlannedTask,
   type PlanValidation,
 } from "./plan-rules";
+import { PLANNER_CALL_LIMIT_MS } from "./run-rules";
 
 const PLANNER_MODEL = "openai/gpt-6-astra" as const;
 
@@ -106,7 +107,16 @@ function buildInstructions(ctx: PlannerContext): string {
   ].join("\n");
 }
 
-async function callPlanner(instructions: string, input: string): Promise<unknown> {
+/** One planner call, stopped at its time limit so planning can never hang. */
+function callPlanner(instructions: string, input: string): Promise<unknown> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const limit = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error("The planner passed its time limit.")), PLANNER_CALL_LIMIT_MS);
+  });
+  return Promise.race([askPlanner(instructions, input), limit]).finally(() => clearTimeout(timer));
+}
+
+async function askPlanner(instructions: string, input: string): Promise<unknown> {
   const stream = await streamResponse({
     model: PLANNER_MODEL,
     instructions,
@@ -180,6 +190,15 @@ export async function planAndSave(params: {
   if (!d) throw new Error("Directive not found.");
   const scope = { directiveId, countryCode: d.country_code, ministryId: d.ministry_id, actorId: userId };
 
+  /**
+   * Record the planner's outcome only while the directive is still being planned. If it was cancelled or
+   * closed at its time limit in the meantime, a late planner result must not reopen it.
+   */
+  const settle = async (patch: Database["public"]["Tables"]["office_directives"]["Update"]): Promise<boolean> => {
+    const { data: row } = await supabase.from("office_directives").update(patch).eq("id", directiveId).eq("status", "planning").select("id").maybeSingle();
+    return Boolean(row);
+  };
+
   let result: PlanValidation;
   let ctx: PlannerContext;
   try {
@@ -197,18 +216,22 @@ export async function planAndSave(params: {
     result = await planDirective(ctx, d.directive_text, clarification);
   } catch (err) {
     console.error("[directives] planner failed", err);
-    await supabase.from("office_directives").update({ status: "plan_failed", error_message: "The planner could not be reached. Please try again." }).eq("id", directiveId);
-    await logDirectiveEvent(supabase, { ...scope, type: "plan_failed", detail: { reason: "planner_error" } });
+    const timedOut = err instanceof Error && /time limit/i.test(err.message);
+    await settle({
+      status: "plan_failed",
+      error_message: timedOut ? "The planner took too long and was stopped. Nothing was run. Please try again." : "The planner could not be reached. Please try again.",
+    });
+    await logDirectiveEvent(supabase, { ...scope, type: "plan_failed", detail: { reason: timedOut ? "planner_timeout" : "planner_error" } });
     return;
   }
 
   if (!result.ok) {
-    await supabase.from("office_directives").update({ status: "plan_failed", error_message: "The plan could not be validated after two attempts. Nothing was run." }).eq("id", directiveId);
+    await settle({ status: "plan_failed", error_message: "The plan could not be validated after two attempts. Nothing was run." });
     await logDirectiveEvent(supabase, { ...scope, type: "plan_failed", detail: { errors: result.errors.slice(0, 10) } });
     return;
   }
   if (result.kind === "clarify") {
-    await supabase.from("office_directives").update({ status: "needs_clarification", clarifying_question: result.question }).eq("id", directiveId);
+    if (!(await settle({ status: "needs_clarification", clarifying_question: result.question }))) return;
     await logDirectiveEvent(supabase, { ...scope, type: "clarification_asked", detail: { question: result.question } });
     return;
   }
@@ -240,7 +263,12 @@ export async function planAndSave(params: {
     })
     .select("id, version")
     .single();
-  if (planErr || !plan) throw new Error(planErr?.message ?? "Could not save the plan.");
+  if (planErr || !plan) {
+    console.error("[directives] plan save failed", planErr);
+    await settle({ status: "plan_failed", error_message: "The plan could not be saved. Nothing was run. Please try again." });
+    await logDirectiveEvent(supabase, { ...scope, type: "plan_failed", detail: { reason: "save_error" } });
+    return;
+  }
 
   const rows = result.tasks.map((task: PlannedTask, i: number) => ({
     plan_id: plan.id,
@@ -258,8 +286,18 @@ export async function planAndSave(params: {
     expected_output: task.expected_output,
   }));
   const { error: taskErr } = await supabase.from("office_directive_tasks").insert(rows);
-  if (taskErr) throw new Error(taskErr.message);
+  if (taskErr) {
+    console.error("[directives] task save failed", taskErr);
+    await supabase.from("office_directive_plans").update({ status: "cancelled" }).eq("id", plan.id).eq("status", "draft");
+    await settle({ status: "plan_failed", error_message: "The plan could not be saved. Nothing was run. Please try again." });
+    await logDirectiveEvent(supabase, { ...scope, type: "plan_failed", detail: { reason: "save_error" } });
+    return;
+  }
 
-  await supabase.from("office_directives").update({ status: "awaiting_confirmation", error_message: null }).eq("id", directiveId);
+  if (!(await settle({ status: "awaiting_confirmation", error_message: null }))) {
+    // Cancelled or closed while planning: the late draft is withdrawn.
+    await supabase.from("office_directive_plans").update({ status: "cancelled" }).eq("id", plan.id).eq("status", "draft");
+    return;
+  }
   await logDirectiveEvent(supabase, { ...scope, type: "plan_ready", detail: { plan_id: plan.id, version: plan.version, tasks: rows.length } });
 }

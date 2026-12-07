@@ -119,7 +119,7 @@ export function ChiefOfStaffPanel({
 
   // Live status: the database rings a private per-directive topic when a task or the directive changes.
   useEffect(() => {
-    if (!activeId || status !== "running") return;
+    if (!activeId || (status !== "running" && status !== "planning")) return;
     const key = ["office-directive", activeId];
     let timer: number | undefined;
     const refetch = () => {
@@ -138,7 +138,7 @@ export function ChiefOfStaffPanel({
         joined = true;
       });
     // Safety net if the live connection drops silently.
-    const poll = window.setInterval(refetch, 20_000);
+    const poll = window.setInterval(refetch, status === "planning" ? 5_000 : 20_000);
     return () => {
       window.clearTimeout(timer);
       window.clearInterval(poll);
@@ -407,6 +407,18 @@ export function ChiefOfStaffPanel({
           <p>{directive?.error_message ?? "The plan could not be drafted. Nothing was run."}</p>
           <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary mt-2 px-3 py-1.5 text-xs">
             Edit and try again
+          </button>
+        </div>
+      )}
+
+      {status === "planning" && !working && (
+        <div role="status" className="rounded border border-line-200 bg-paper-50 p-3 text-sm text-ink-950">
+          <p className="font-medium">Your task plan is being drafted.</p>
+          <p className="mt-1 text-xs text-ink-600">
+            Nothing runs until you approve it.{closesAt ? ` If no plan arrives, this directive closes on its own at ${closesAt}.` : ""}
+          </p>
+          <button type="button" onClick={cancelNow} className="btn-secondary mt-2 px-3 py-1.5 text-xs">
+            Cancel directive
           </button>
         </div>
       )}

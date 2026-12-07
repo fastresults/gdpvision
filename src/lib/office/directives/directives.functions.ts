@@ -71,7 +71,8 @@ export const issueDirective = createServerFn({ method: "POST" })
     });
     // Start the minute check that closes anything still open at the time limit.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    await supabaseAdmin.rpc("arm_directive_sweep");
+    const { error: armErr } = await supabaseAdmin.rpc("arm_directive_sweep");
+    if (armErr) console.error("[directives] time-limit check could not be started", armErr);
     await planAndSave({ supabase, userId, directiveId: row.id, priorities: data.priorities ?? [] });
     return { directiveId: row.id };
   });
@@ -112,6 +113,10 @@ export const getDirective = createServerFn({ method: "GET" })
   .inputValidator((input: { directiveId: string }) => z.object({ directiveId: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
+    // Apply the time limits before reading, so the limits hold whenever anyone looks, even if the minute check is late.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error: limitErr } = await supabaseAdmin.rpc("enforce_directive_limits");
+    if (limitErr) console.error("[directives] time limits could not be applied", limitErr);
     const { data: directive } = await supabase.from("office_directives").select("*").eq("id", data.directiveId).maybeSingle();
     if (!directive) throw new Error("Directive not found.");
     const { data: plan } = await supabase
@@ -299,6 +304,9 @@ export const confirmDirectivePlan = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { logDirectiveEvent } = await import("./planner.server");
     const { supabase, userId } = context;
+    // A plan that has passed its time limit is closed before it can be approved.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("enforce_directive_limits");
     const { data: d } = await supabase
       .from("office_directives")
       .update({ status: "running", run_started_at: new Date().toISOString() })
@@ -306,7 +314,7 @@ export const confirmDirectivePlan = createServerFn({ method: "POST" })
       .eq("status", "awaiting_confirmation")
       .select("id, country_code, ministry_id")
       .maybeSingle();
-    if (!d) throw new Error("This plan is not waiting for approval.");
+    if (!d) throw new Error("This plan is not waiting for approval. Plans that are not approved in time close automatically.");
     const { data: plan } = await supabase
       .from("office_directive_plans")
       .update({ status: "approved", approved_by: userId, approved_at: new Date().toISOString() })
@@ -349,7 +357,12 @@ export const cancelDirective = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!d) throw new Error("This directive has already finished.");
     await supabase.from("office_directive_plans").update({ status: "cancelled" }).eq("directive_id", d.id).in("status", ["draft", "approved"]);
-    await supabase.from("office_directive_tasks").update({ status: "cancelled" }).eq("directive_id", d.id).eq("status", "queued");
+    // Tasks in progress are stopped too: a result that arrives after this is not saved.
+    await supabase
+      .from("office_directive_tasks")
+      .update({ status: "cancelled", finished_at: new Date().toISOString() })
+      .eq("directive_id", d.id)
+      .in("status", ["queued", "running"]);
     await logDirectiveEvent(supabase, {
       directiveId: d.id,
       countryCode: d.country_code,

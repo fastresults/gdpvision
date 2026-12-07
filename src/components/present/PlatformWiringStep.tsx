@@ -588,8 +588,11 @@ export function PlatformWiringStep() {
       {/* 2. Two-column bullets */}
       <div className="border-t border-line-200 pt-10">
         <h3 className="font-display text-[clamp(1.65rem,2.8vw,2.4rem)] leading-tight text-ink-950">
-          How GDPVision changes the way small island states are governed.
+          Small states, governed like large economies.
         </h3>
+        <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-700">
+          GDPVision gives an island government the evidence, discipline and reach that capital rewards — without giving up an ounce of sovereignty.
+        </p>
         <div className="mt-7 grid gap-8 md:grid-cols-2 md:gap-10">
           {/* Left column: What changes in government */}
           <div>
@@ -616,20 +619,27 @@ export function PlatformWiringStep() {
           {/* Right column: The path to GDP growth */}
           <div>
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-500">
-              The path to GDP growth
+              From trusted data to national growth
             </div>
-            <ul className="mt-4 space-y-4">
-              {GDP_GROWTH_PATH_BULLETS.map((item) => (
-                <li
-                  key={item.title}
-                  className="border-l-2 border-gold-300 pl-4"
-                >
-                  <div className="font-serif text-[17px] leading-snug text-ink-950">
-                    {item.title}
+            <ul className="mt-4 space-y-2">
+              {GDP_GROWTH_PATH_BULLETS.map((item, idx) => (
+                <li key={item.title}>
+                  <div className="border-l-2 border-gold-300 pl-4">
+                    <div className="font-serif text-[17px] leading-snug text-ink-950">
+                      {item.title}
+                    </div>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ink-700">
+                      {item.body}
+                    </p>
                   </div>
-                  <p className="mt-1 text-[14px] leading-relaxed text-ink-700">
-                    {item.body}
-                  </p>
+                  {idx < GDP_GROWTH_PATH_BULLETS.length - 1 && (
+                    <div
+                      aria-hidden="true"
+                      className="pl-4 pt-1 font-mono text-[11px] leading-none text-gold-500"
+                    >
+                      →
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

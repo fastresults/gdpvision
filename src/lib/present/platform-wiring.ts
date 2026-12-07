@@ -77,47 +77,51 @@ export interface GovernanceBullet {
 
 export const GOVERNANCE_SHIFT_BULLETS: readonly GovernanceBullet[] = [
   {
-    title: "From fragments to one live picture",
-    body: "Ministries stop governing on delayed, disconnected spreadsheets and work from the same verified national record.",
+    title: "From scattered spreadsheets → one trusted national record.",
+    body: "Every ministry works from the same verified figures, updated as the economy moves.",
   },
   {
-    title: "From guesswork to tested options",
-    body: "Cabinet sees the trade-offs on jobs, revenue and debt before committing public funds.",
+    title: "From guesswork → decisions tested before money is spent.",
+    body: "Cabinet sees the effect on jobs, revenue and debt before it commits public funds.",
   },
   {
-    title: "Big-economy machinery inside a small state",
-    body: "Institutional capability once held only by the world’s largest economies now runs inside any island government.",
+    title: "From a thin civil service → institutional capacity at scale.",
+    body: "Ten Chambers give a small team the analysis, forecasting and delivery tools of a G20 finance ministry.",
   },
   {
-    title: "Sovereign control at every step",
-    body: "Private data never leaves government servers; every figure traces to its source and every release is approved by two named officials.",
+    title: "From invisible to globally measured.",
+    body: "The indicators global indexes rely on are kept, sourced and published, so the country is judged on facts rather than gaps.",
+  },
+  {
+    title: "Sovereign by design.",
+    body: "Private data stays behind the government firewall; every public figure traces to its source and is released by two named officials.",
   },
 ];
 
 export const GDP_GROWTH_PATH_BULLETS: readonly GovernanceBullet[] = [
   {
-    title: "1. Good governance",
-    body: "One trusted national record, traceable sources, and two-official sign-off build credibility with citizens, lenders and partners.",
+    title: "1. Trust.",
+    body: "One sourced national record earns credibility with citizens, lenders and rating bodies.",
   },
   {
-    title: "2. A working framework",
-    body: "Ten Chambers turn raw national data into tested policy, budget and sector decisions before money is spent.",
+    title: "2. Discipline.",
+    body: "Ten Chambers turn that record into tested policy, budgets and sector plans.",
   },
   {
-    title: "3. Foreign direct investment",
+    title: "3. Investment.",
     body: "Investor-ready evidence and answers on demand shorten due diligence from months to days.",
   },
   {
-    title: "4. Activation across ministries",
-    body: "Decisions move straight onto each Minister’s Desk with tracked follow-through and coordinated communications.",
+    title: "4. Delivery.",
+    body: "Decisions land on each Minister’s Desk and run through that ministry’s Ministry OS into e-government services, with follow-through tracked.",
   },
   {
-    title: "5. Supporting platforms within the framework",
-    body: "Events, eGov and sector tools make each GDP sector more efficient and easier to operate.",
+    title: "5. Activation.",
+    body: "GDP Events and investor forums carry the country’s verified story to national, regional and global capital.",
   },
   {
-    title: "6. The national GDP overhaul",
-    body: "When every core sector runs with higher efficiency and clearer capital allocation, sustained national GDP growth becomes possible.",
+    title: "6. Growth.",
+    body: "When every core sector runs efficiently and capital flows to where evidence points, sustained GDP growth becomes achievable.",
   },
 ];
 

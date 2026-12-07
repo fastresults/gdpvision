@@ -1,6 +1,14 @@
 import { getRequestHeader } from "@tanstack/react-start/server";
 import { getBriefingViewerPass, hashBriefingToken } from "@/lib/briefing-links/session.server";
-import { evaluateBriefingLink, parseProposalSlot, type ProposalSlot } from "@/lib/briefing-links/rules";
+import {
+  briefingAccessDeniedMessage,
+  briefingAskLimitMessage,
+  evaluateBriefingLink,
+  hasBriefingAsksLeft,
+  parseProposalSlot,
+  type BriefingLinkDenyReason,
+  type ProposalSlot,
+} from "@/lib/briefing-links/rules";
 import type { InstanceOverview, LedgerAnswer, FigureCitation } from "@/lib/ledger.functions";
 import type { VizOverview, SectorTile, MacroKpi, SectorKpiPoint } from "@/lib/country-viz/viz.functions";
 import type { CapitalFlowsOverview, FlowNode, FlowValue } from "@/lib/country-viz/flows.functions";
@@ -49,6 +57,7 @@ export async function requireBriefingOrAdminAccess(optionalToken?: string): Prom
   }
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  let denied: BriefingLinkDenyReason = "invalid";
 
   if (optionalToken && optionalToken.trim().length >= 6) {
     const tokenHash = await hashBriefingToken(optionalToken);
@@ -57,13 +66,15 @@ export async function requireBriefingOrAdminAccess(optionalToken?: string): Prom
       .select("id,expires_at,revoked_at,proposal_slot")
       .eq("token_hash", tokenHash)
       .maybeSingle();
-    if (row && evaluateBriefingLink(row).ok) {
+    const check = evaluateBriefingLink(row);
+    if (row && check.ok) {
       return {
         kind: "briefing",
         linkId: row.id,
         proposalSlot: parseProposalSlot(row.proposal_slot, 1),
       };
     }
+    if (!check.ok) denied = check.reason;
   }
 
   const authHeader = getRequestHeader("authorization");
@@ -87,25 +98,82 @@ export async function requireBriefingOrAdminAccess(optionalToken?: string): Prom
     }
   }
 
-  throw new Error("A valid briefing link or admin sign-in is required.");
+  throw new Error(briefingAccessDeniedMessage(denied));
 }
 
-export async function consumeBriefingAskQuota(linkId: string, proposalSlot: ProposalSlot): Promise<void> {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const [{ data: link }, { data: proposal }] = await Promise.all([
-    supabaseAdmin.from("briefing_links").select("ask_count").eq("id", linkId).maybeSingle(),
-    supabaseAdmin.from("briefing_proposals").select("ask_limit").eq("slot", proposalSlot).maybeSingle(),
-  ]);
-  const used = link?.ask_count ?? 0;
-  const limit = proposal?.ask_limit ?? DEFAULT_ASK_LIMIT;
-  if (used >= limit) {
-    throw new Error(`This briefing link has reached its ${limit}-question limit.`);
+/**
+ * Runs one AI request (a question or a drafted document) against a client link's
+ * question limit. The question is reserved with a compare-and-swap so two requests
+ * sent together cannot share one slot, and it is handed back when the request fails,
+ * so a visitor is only charged for answers they actually received.
+ */
+export async function withBriefingAskQuota<T>(access: BriefingAccess, run: () => Promise<T>): Promise<T> {
+  if (access.kind !== "briefing") return run();
+  await reserveBriefingAsk(access.linkId, access.proposalSlot);
+  try {
+    return await run();
+  } catch (err) {
+    await refundBriefingAsk(access.linkId);
+    throw err;
   }
-  await supabaseAdmin
-    .from("briefing_links")
-    .update({ ask_count: used + 1 })
-    .eq("id", linkId);
 }
+
+const QUOTA_ATTEMPTS = 5;
+
+async function reserveBriefingAsk(linkId: string, proposalSlot: ProposalSlot): Promise<void> {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: proposal } = await supabaseAdmin
+    .from("briefing_proposals")
+    .select("ask_limit")
+    .eq("slot", proposalSlot)
+    .maybeSingle();
+  const limit = proposal?.ask_limit ?? DEFAULT_ASK_LIMIT;
+
+  for (let attempt = 0; attempt < QUOTA_ATTEMPTS; attempt++) {
+    const { data: link } = await supabaseAdmin
+      .from("briefing_links")
+      .select("ask_count")
+      .eq("id", linkId)
+      .maybeSingle();
+    const used = link?.ask_count ?? 0;
+    if (!hasBriefingAsksLeft(used, limit)) throw new Error(briefingAskLimitMessage(limit));
+    const { data: updated, error } = await supabaseAdmin
+      .from("briefing_links")
+      .update({ ask_count: used + 1 })
+      .eq("id", linkId)
+      .eq("ask_count", used)
+      .select("id");
+    if (error) throw new Error("Ask the Ledger is unavailable right now — please try again shortly.");
+    if (updated && updated.length > 0) return;
+  }
+  throw new Error("Ask the Ledger is busy — please try again shortly.");
+}
+
+async function refundBriefingAsk(linkId: string): Promise<void> {
+  try {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    for (let attempt = 0; attempt < QUOTA_ATTEMPTS; attempt++) {
+      const { data: link } = await supabaseAdmin
+        .from("briefing_links")
+        .select("ask_count")
+        .eq("id", linkId)
+        .maybeSingle();
+      const used = link?.ask_count ?? 0;
+      if (used <= 0) return;
+      const { data: updated } = await supabaseAdmin
+        .from("briefing_links")
+        .update({ ask_count: used - 1 })
+        .eq("id", linkId)
+        .eq("ask_count", used)
+        .select("id");
+      if (updated && updated.length > 0) return;
+    }
+  } catch {
+    // Best effort: a missed refund only costs the visitor one question.
+  }
+}
+
+export const BRIEFING_COUNTRY_NAME = "Antigua & Barbuda";
 
 export async function loadAtgInstanceOverview(): Promise<InstanceOverview> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

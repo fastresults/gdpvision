@@ -100,3 +100,19 @@ describe("briefing link 72-hour expiry and revocation rules", () => {
     ).toThrow();
   });
 });
+describe("briefing link question limit", () => {
+  it("allows questions only while the link is under its limit", async () => {
+    const { hasBriefingAsksLeft } = await import("./rules");
+    expect(hasBriefingAsksLeft(0, 50)).toBe(true);
+    expect(hasBriefingAsksLeft(49, 50)).toBe(true);
+    expect(hasBriefingAsksLeft(50, 50)).toBe(false);
+    expect(hasBriefingAsksLeft(51, 50)).toBe(false);
+  });
+
+  it("tells an expired or revoked visitor what happened in plain words", async () => {
+    const { briefingAccessDeniedMessage, briefingAskLimitMessage } = await import("./rules");
+    expect(briefingAccessDeniedMessage("expired")).toContain("has expired");
+    expect(briefingAccessDeniedMessage("revoked")).toContain("no longer active");
+    expect(briefingAskLimitMessage(50)).toContain("50-question limit");
+  });
+});

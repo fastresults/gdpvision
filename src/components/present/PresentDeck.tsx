@@ -19,7 +19,11 @@ import { PersonalMessageStep } from "./PersonalMessageStep";
 import { BackToTopButton } from "./BackToTopButton";
 import { AskTheLedger, type AskLedgerLink } from "@/components/ledger/AskTheLedger";
 import { useServerFn } from "@tanstack/react-start";
-import { askBriefingLedger, transcribeBriefingAudio } from "@/lib/present/ledger-public.functions";
+import {
+  askBriefingLedger,
+  expandBriefingLedgerAnswer,
+  transcribeBriefingAudio,
+} from "@/lib/present/ledger-public.functions";
 import { ChamberGlyph } from "./ChamberGlyph";
 import { cn, scrollToTop } from "@/lib/utils";
 import { Illustration } from "@/components/marketing/Illustration";
@@ -724,6 +728,7 @@ function PresentDeckContent({
   const [stepCount, setStepCount] = useState(0);
   const briefingAsk = useServerFn(askBriefingLedger);
   const briefingTranscribe = useServerFn(transcribeBriefingAudio);
+  const briefingExpand = useServerFn(expandBriefingLedgerAnswer);
   const ledgerLink: AskLedgerLink = shareToken
     ? { to: "/b/$token/ledger", params: { token: shareToken }, label: "Open National Ledger" }
     : { to: "/present/$slot/ledger", params: { slot: String(proposalSlot) }, label: "Open National Ledger" };
@@ -1291,7 +1296,22 @@ function PresentDeckContent({
                 })
             : undefined
         }
-        transcribeOverride={
+expandOverride={
+          shareToken
+            ? ({ data }) =>
+                briefingExpand({
+                  data: {
+                    artifact: data.artifact,
+                    sourceQuestion: data.sourceQuestion,
+                    sourceAnswer: data.sourceAnswer,
+                    citations: data.citations,
+                    ...(data.refinement ? { refinement: data.refinement } : {}),
+                    ...(shareToken ? { token: shareToken } : {}),
+                  },
+                })
+            : undefined
+        }
+                transcribeOverride={
           shareToken
             ? ({ data }) =>
                 briefingTranscribe({

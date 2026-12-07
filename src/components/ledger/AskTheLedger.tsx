@@ -24,7 +24,7 @@ import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import { AskProgress } from "./AskProgress";
 import { ExpandActions } from "./ExpandActions";
-import { ArtifactPanel } from "./ArtifactPanel";
+import { ArtifactPanel, type ExpandLedgerFn } from "./ArtifactPanel";
 import { PhoneSheet } from "@/components/present/PhoneSheet";
 import { usePresentationPhone } from "@/components/present/usePresentationPhone";
 
@@ -60,6 +60,7 @@ export function AskTheLedger({
   defaultOpen,
   askOverride,
   transcribeOverride,
+  expandOverride,
   allowPin = true,
   ledgerLink,
   presentation = false,
@@ -74,6 +75,8 @@ export function AskTheLedger({
   transcribeOverride?: (input: {
     data: { base64: string; mime: string };
   }) => Promise<{ text: string }>;
+  /** Client links pass their link-scoped drafting action; signed-in pages omit it. */
+  expandOverride?: ExpandLedgerFn | undefined;
   allowPin?: boolean;
   ledgerLink?: AskLedgerLink;
   presentation?: boolean;
@@ -304,6 +307,7 @@ export function AskTheLedger({
               loading={isLast && ask.isPending}
               onCancel={isLast && ask.isPending ? () => ask.reset() : undefined}
               onPin={allowPin ? () => pin.mutate(t) : undefined}
+              expandOverride={expandOverride}
               pinPending={pin.isPending}
               onCopy={() => copyAnswer(t)}
               onRegenerate={() => regenerate(t)}
@@ -499,6 +503,7 @@ function TurnBlock({
   onCopy,
   onRegenerate,
   onToggleArtifact,
+  expandOverride,
 }: {
   turn: Turn;
   countryCode: string;
@@ -510,6 +515,7 @@ function TurnBlock({
   onCopy: () => void;
   onRegenerate: () => void;
   onToggleArtifact: (kind: LedgerArtifactKind) => void;
+  expandOverride?: ExpandLedgerFn | undefined;
 }) {
   const s = turn.answer?.structured ?? null;
   const activeArtifacts = new Set<LedgerArtifactKind>(turn.artifacts ?? []);
@@ -654,6 +660,7 @@ function TurnBlock({
                   onClose={() => onToggleArtifact(kind)}
                   renderCitations={renderCitations}
                   CitationRow={CitationRow}
+                  {...(expandOverride ? { expandOverride } : {})}
                 />
               ))}
             </>

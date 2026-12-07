@@ -9,7 +9,8 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import type { InstanceOverview, LedgerAnswer } from "@/lib/ledger.functions";
+import type { InstanceOverview, LedgerAnswer, LedgerArtifactResult } from "@/lib/ledger.functions";
+import { ArtifactRequestFields } from "@/lib/ledger-artifact";
 import type { VizOverview } from "@/lib/country-viz/viz.functions";
 import type { CapitalFlowsOverview } from "@/lib/country-viz/flows.functions";
 
@@ -30,6 +31,11 @@ const FlowsInput = z.object({
 const AskBriefingInput = z.object({
   question: z.string().min(2).max(1000),
   sectorCode: z.string().max(32).optional(),
+  token: z.string().max(128).optional(),
+});
+
+const ExpandBriefingInput = z.object({
+  ...ArtifactRequestFields,
   token: z.string().max(128).optional(),
 });
 
@@ -74,14 +80,24 @@ export const getBriefingCapitalFlows = createServerFn({ method: "POST" })
 export const askBriefingLedger = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => AskBriefingInput.parse(d))
   .handler(async ({ data }): Promise<LedgerAnswer> => {
-    const { requireBriefingOrAdminAccess, consumeBriefingAskQuota, runAtgAskTheLedger } = await import(
+    const { requireBriefingOrAdminAccess, withBriefingAskQuota, runAtgAskTheLedger } = await import(
       "./ledger-public.server"
     );
     const access = await requireBriefingOrAdminAccess(data.token);
-    if (access.kind === "briefing") {
-      await consumeBriefingAskQuota(access.linkId, access.proposalSlot);
-    }
-    return runAtgAskTheLedger(data.question, data.sectorCode);
+    return withBriefingAskQuota(access, () => runAtgAskTheLedger(data.question, data.sectorCode));
+  });
+
+/** Drafts a memo, brief, release, talking points or op-ed from an answer, for client-link visitors. */
+export const expandBriefingLedgerAnswer = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => ExpandBriefingInput.parse(d))
+  .handler(async ({ data }): Promise<LedgerArtifactResult> => {
+    const { requireBriefingOrAdminAccess, withBriefingAskQuota, BRIEFING_COUNTRY_NAME } = await import(
+      "./ledger-public.server"
+    );
+    const access = await requireBriefingOrAdminAccess(data.token);
+    const { token: _token, ...request } = data;
+    const { generateLedgerArtifact } = await import("@/lib/ledger-artifact.server");
+    return withBriefingAskQuota(access, () => generateLedgerArtifact(request, BRIEFING_COUNTRY_NAME));
   });
 
 export const transcribeBriefingAudio = createServerFn({ method: "POST" })

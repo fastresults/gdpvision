@@ -16,6 +16,7 @@ import {
   getBriefingSectorEvidence,
   getBriefingCapitalFlows,
   askBriefingLedger,
+  expandBriefingLedgerAnswer,
   transcribeBriefingAudio,
 } from "@/lib/present/ledger-public.functions";
 
@@ -48,6 +49,7 @@ export function LedgerShowcase({
   const briefingFlows = useServerFn(getBriefingCapitalFlows);
   const briefingAsk = useServerFn(askBriefingLedger);
   const briefingTranscribe = useServerFn(transcribeBriefingAudio);
+  const briefingExpand = useServerFn(expandBriefingLedgerAnswer);
 
   return (
     <div className="min-h-dvh bg-paper-0 text-ink-950">
@@ -109,7 +111,22 @@ export function LedgerShowcase({
                     })
                 : undefined
             }
-            transcribeOverride={
+expandOverride={
+              isBriefing
+                ? ({ data }) =>
+                    briefingExpand({
+                      data: {
+                        artifact: data.artifact,
+                        sourceQuestion: data.sourceQuestion,
+                        sourceAnswer: data.sourceAnswer,
+                        citations: data.citations,
+                        ...(data.refinement ? { refinement: data.refinement } : {}),
+                        ...(shareToken ? { token: shareToken } : {}),
+                      },
+                    })
+                : undefined
+            }
+                        transcribeOverride={
               isBriefing
                 ? ({ data }) =>
                     briefingTranscribe({

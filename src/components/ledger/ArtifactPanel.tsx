@@ -15,6 +15,26 @@ import {
   type LedgerArtifactResult,
 } from "@/lib/ledger.functions";
 
+/** Drafts a document from an answer; client links pass their own link-scoped version. */
+export type ExpandLedgerFn = (input: {
+  data: {
+    countryCode: string;
+    countryName: string;
+    artifact: LedgerArtifactKind;
+    sourceQuestion: string;
+    sourceAnswer: string;
+    citations: Array<{
+      n: number;
+      kind?: string;
+      title?: string | null;
+      url?: string | null;
+      org?: string | null;
+      excerpt?: string | null;
+    }>;
+    refinement?: string;
+  };
+}) => Promise<LedgerArtifactResult>;
+
 const ARTIFACT_LABEL: Record<LedgerArtifactKind, string> = {
   policy_memo: "Policy Memo",
   exec_brief: "Executive Brief",
@@ -33,6 +53,7 @@ export function ArtifactPanel({
   onClose,
   renderCitations,
   CitationRow,
+  expandOverride,
 }: {
   countryCode: string;
   countryName: string;
@@ -43,8 +64,10 @@ export function ArtifactPanel({
   onClose: () => void;
   renderCitations: (text: string, cites: FigureCitation[]) => React.ReactNode;
   CitationRow: React.ComponentType<{ cite: FigureCitation }>;
+  expandOverride?: ExpandLedgerFn;
 }) {
-  const expandFn = useServerFn(expandLedgerAnswer);
+  const signedInExpand = useServerFn(expandLedgerAnswer);
+  const expandFn: ExpandLedgerFn = expandOverride ?? signedInExpand;
   const [refinement, setRefinement] = useState("");
   const [refineOpen, setRefineOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -68,7 +91,7 @@ export function ArtifactPanel({
           })),
           refinement: r,
         },
-      }) as Promise<LedgerArtifactResult>,
+      }),
   });
 
   // Auto-fire on mount.

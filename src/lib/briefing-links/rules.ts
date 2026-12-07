@@ -123,3 +123,19 @@ export function formatRemainingTime(expiresAt: string, nowMs: number = Date.now(
   if (hours > 0) return `${hours}h ${minutes}m left`;
   return `${Math.max(1, minutes)}m left`;
 }
+
+/** A link may ask (or draft) only while it is under its question limit. */
+export function hasBriefingAsksLeft(used: number, limit: number): boolean {
+  return Number.isFinite(used) && Number.isFinite(limit) && used < limit;
+}
+
+/** Plain-language reason shown to a visitor whose link no longer grants access. */
+export function briefingAccessDeniedMessage(reason: BriefingLinkDenyReason): string {
+  if (reason === "expired") return "This briefing link has expired. Please ask your GDPVision contact for a new one.";
+  if (reason === "revoked") return "This briefing link is no longer active. Please ask your GDPVision contact for a new one.";
+  return "This page needs a valid briefing link. Please reopen the link you were sent.";
+}
+
+export function briefingAskLimitMessage(limit: number): string {
+  return `This briefing link has reached its ${limit}-question limit. Please ask your GDPVision contact for a new one.`;
+}

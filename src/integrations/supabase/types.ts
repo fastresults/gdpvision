@@ -8866,6 +8866,358 @@ export type Database = {
           },
         ]
       }
+      office_directive_events: {
+        Row: {
+          actor_id: string | null
+          country_code: string
+          created_at: string
+          detail: NonNullable<Json>
+          directive_id: string
+          event_type: string
+          id: string
+          ministry_id: string
+          task_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          country_code: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          directive_id: string
+          event_type: string
+          id?: string
+          ministry_id: string
+          task_id?: string | null
+        }
+        Update: {
+          actor_id?: string | null
+          country_code?: string
+          created_at?: string
+          detail?: NonNullable<Json>
+          directive_id?: string
+          event_type?: string
+          id?: string
+          ministry_id?: string
+          task_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_directive_events_directive_id_fkey"
+            columns: ["directive_id"]
+            isOneToOne: false
+            referencedRelation: "office_directives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_events_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_events_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "office_directive_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_directive_outputs: {
+        Row: {
+          asset_id: string | null
+          citations: NonNullable<Json>
+          content_markdown: string | null
+          country_code: string
+          created_at: string
+          directive_id: string
+          id: string
+          ministry_id: string
+          missing_data: NonNullable<Json>
+          output_type: string
+          payload: NonNullable<Json>
+          task_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          asset_id?: string | null
+          citations?: NonNullable<Json>
+          content_markdown?: string | null
+          country_code: string
+          created_at?: string
+          directive_id: string
+          id?: string
+          ministry_id: string
+          missing_data?: NonNullable<Json>
+          output_type: string
+          payload?: NonNullable<Json>
+          task_id: string
+          title: string
+        }
+        Update: {
+          asset_id?: string | null
+          citations?: NonNullable<Json>
+          content_markdown?: string | null
+          country_code?: string
+          created_at?: string
+          directive_id?: string
+          id?: string
+          ministry_id?: string
+          missing_data?: NonNullable<Json>
+          output_type?: string
+          payload?: NonNullable<Json>
+          task_id?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_directive_outputs_directive_id_fkey"
+            columns: ["directive_id"]
+            isOneToOne: false
+            referencedRelation: "office_directives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_outputs_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_outputs_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: true
+            referencedRelation: "office_directive_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_directive_plans: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          context_summary: NonNullable<Json>
+          country_code: string
+          created_at: string
+          directive_id: string
+          id: string
+          ministry_id: string
+          planner_model: string | null
+          status: string
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          context_summary?: NonNullable<Json>
+          country_code: string
+          created_at?: string
+          directive_id: string
+          id?: string
+          ministry_id: string
+          planner_model?: string | null
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          context_summary?: NonNullable<Json>
+          country_code?: string
+          created_at?: string
+          directive_id?: string
+          id?: string
+          ministry_id?: string
+          planner_model?: string | null
+          status?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_directive_plans_directive_id_fkey"
+            columns: ["directive_id"]
+            isOneToOne: false
+            referencedRelation: "office_directives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_plans_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_directive_tasks: {
+        Row: {
+          attempts: number
+          country_code: string
+          created_at: string
+          depends_on: string[]
+          description: string
+          directive_id: string
+          expected_output: string
+          failure_reason: string | null
+          finished_at: string | null
+          id: string
+          inputs: NonNullable<Json>
+          ministry_id: string
+          plan_id: string
+          position: number
+          stage: string
+          started_at: string | null
+          status: string
+          task_key: string
+          title: string
+          tool: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          country_code: string
+          created_at?: string
+          depends_on?: string[]
+          description?: string
+          directive_id: string
+          expected_output: string
+          failure_reason?: string | null
+          finished_at?: string | null
+          id?: string
+          inputs?: NonNullable<Json>
+          ministry_id: string
+          plan_id: string
+          position: number
+          stage: string
+          started_at?: string | null
+          status?: string
+          task_key: string
+          title: string
+          tool: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          country_code?: string
+          created_at?: string
+          depends_on?: string[]
+          description?: string
+          directive_id?: string
+          expected_output?: string
+          failure_reason?: string | null
+          finished_at?: string | null
+          id?: string
+          inputs?: NonNullable<Json>
+          ministry_id?: string
+          plan_id?: string
+          position?: number
+          stage?: string
+          started_at?: string | null
+          status?: string
+          task_key?: string
+          title?: string
+          tool?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_directive_tasks_directive_id_fkey"
+            columns: ["directive_id"]
+            isOneToOne: false
+            referencedRelation: "office_directives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_tasks_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_directive_tasks_plan_id_fkey"
+            columns: ["plan_id"]
+            isOneToOne: false
+            referencedRelation: "office_directive_plans"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      office_directives: {
+        Row: {
+          audio_path: string | null
+          clarification_answer: string | null
+          clarifying_question: string | null
+          country_code: string
+          created_at: string
+          created_by: string
+          directive_text: string
+          error_message: string | null
+          id: string
+          input_mode: string
+          ministry_id: string
+          status: string
+          summary: string | null
+          transcript: string | null
+          updated_at: string
+          user_role: string
+        }
+        ComputedFields: never
+        Insert: {
+          audio_path?: string | null
+          clarification_answer?: string | null
+          clarifying_question?: string | null
+          country_code: string
+          created_at?: string
+          created_by: string
+          directive_text: string
+          error_message?: string | null
+          id?: string
+          input_mode?: string
+          ministry_id: string
+          status?: string
+          summary?: string | null
+          transcript?: string | null
+          updated_at?: string
+          user_role?: string
+        }
+        Update: {
+          audio_path?: string | null
+          clarification_answer?: string | null
+          clarifying_question?: string | null
+          country_code?: string
+          created_at?: string
+          created_by?: string
+          directive_text?: string
+          error_message?: string | null
+          id?: string
+          input_mode?: string
+          ministry_id?: string
+          status?: string
+          summary?: string | null
+          transcript?: string | null
+          updated_at?: string
+          user_role?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_directives_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       office_task_events: {
         Row: {
           actor_id: string | null

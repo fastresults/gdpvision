@@ -24,6 +24,7 @@ import secondBrainHatch from "@/assets/second-brain-hatch.png";
 import governmentServicesHome from "@/assets/antigua-government-services-home.png.asset.json";
 import tenChambersOverview from "@/assets/ten-chambers-overview.png.asset.json";
 import nationalDataStores from "@/assets/national-data-stores.png.asset.json";
+import commsChannelDrafts from "@/assets/comms-channel-drafts.png.asset.json";
 import ministerDeskDashboard from "@/assets/minister-desk-dashboard.png.asset.json";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
@@ -570,6 +571,7 @@ export function EcosystemMap({
               const isDesk = group.id === "desk";
               const isNationalData = group.id === "national-data";
               const isLocalData = group.id === "local-data";
+              const isComms = group.id === "comms";
               return (
                 <div
                   key={group.id}
@@ -600,7 +602,7 @@ export function EcosystemMap({
                   className={`absolute flex cursor-pointer flex-col rounded-xl border text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
                     isEmphasis ? "bg-line-100 px-4 py-3" : "bg-paper-0 px-3.5 py-2.5"
                   } ${
-                    hasItems || isDesk || isNationalData || isLocalData || isBrain ? "justify-start overflow-hidden" : "justify-center"
+                    hasItems || isDesk || isNationalData || isLocalData || isBrain || isComms ? "justify-start overflow-hidden" : "justify-center"
                   } ${
                     isSelected
                       ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
@@ -692,6 +694,17 @@ export function EcosystemMap({
                       loading="lazy"
                       decoding="async"
                       className="mt-2.5 min-h-0 w-full flex-1 rounded-md border border-line-200 object-cover object-top"
+                    />
+                  )}
+                  {isComms && (
+                    <img
+                      src={commsChannelDrafts.url}
+                      alt="Channel drafts workspace with press release, PM statement, social, cabinet, radio and op-ed formats"
+                      width={1388}
+                      height={934}
+                      loading="lazy"
+                      decoding="async"
+                      className="mt-2.5 block h-auto w-full shrink-0 rounded-md border border-line-200"
                     />
                   )}
                   {group.id === "activation" ? (

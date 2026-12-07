@@ -1032,7 +1032,7 @@ export const SOVEREIGN_DATA_STORES: readonly { id: SovereignDataStoreIcon; label
   { id: "permits", label: "Permits & licences" },
 ];
 
-export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1915 } as const;
+export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 2135 } as const;
 
 export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
@@ -1154,7 +1154,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     x: 430,
     y: 1771,
     w: 340,
-    h: 110,
+    h: 330,
     icon: "comms",
   },
 ];

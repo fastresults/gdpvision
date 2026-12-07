@@ -78,6 +78,15 @@ export function describeDirectiveEvent(event: Pick<DirectiveEventView, "event_ty
       const total = num(d, "total");
       return `Run finished${done !== null && total !== null ? ` — ${done} of ${total} tasks completed` : ""}`;
     }
+    case "task_timed_out":
+      return `${task} stopped at the five-minute limit`;
+    case "directive_time_limit": {
+      const done = num(d, "completed");
+      const total = num(d, "total");
+      return `All remaining tasks stopped at the time limit${done !== null && total !== null ? ` — ${done} of ${total} tasks completed` : ""}`;
+    }
+    case "directive_expired":
+      return "Directive closed automatically at the 35-minute limit";
     case "retry_requested": {
       const n = num(d, "tasks");
       return `Retry requested${n !== null ? ` for ${n} task${n === 1 ? "" : "s"}` : ""}`;

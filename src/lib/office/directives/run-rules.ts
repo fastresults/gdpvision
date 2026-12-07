@@ -13,10 +13,40 @@ export interface RunTask {
 
 /** One first run plus two automatic retries. */
 export const MAX_TASK_ATTEMPTS = 3;
-/** A task that runs longer than this is stopped and counted as a failed attempt. */
+/** One attempt that runs longer than this is stopped and counted as a failed attempt. */
 export const TASK_TIME_LIMIT_MS = 150_000;
-/** A task still marked running after this long is treated as lost and re-queued. */
-export const STALE_RUNNING_MS = 6 * 60_000;
+/** An attempt still marked running after this long is treated as lost and re-queued. */
+export const STALE_RUNNING_MS = 3 * 60_000;
+/** No task may take longer than this in total, retries included. */
+export const TASK_TOTAL_LIMIT_MS = 5 * 60_000;
+/** Approved work is stopped after this long: every remaining task is terminated. */
+export const RUN_LIMIT_MS = 30 * 60_000;
+/** No directive stays open longer than this, whatever state it is in. */
+export const DIRECTIVE_OPEN_LIMIT_MS = 35 * 60_000;
+export const TASK_LIMIT_REASON = "Stopped: this task passed the five-minute limit.";
+
+/** Time a task has left of its five minutes, counted from its first start. */
+export function taskTimeLeftMs(firstStartedAt: string | null, now: number): number {
+  const first = firstStartedAt ? Date.parse(firstStartedAt) : now;
+  return Math.max(0, TASK_TOTAL_LIMIT_MS - (now - (Number.isFinite(first) ? first : now)));
+}
+
+/** How long the next attempt may run: the attempt limit, or what is left of the five minutes if that is less. */
+export function attemptLimitMs(firstStartedAt: string | null, now: number): number {
+  return Math.min(TASK_TIME_LIMIT_MS, taskTimeLeftMs(firstStartedAt, now));
+}
+
+/**
+ * When an open directive closes on its own. Approved work stops 30 minutes
+ * after it started, and nothing is open 35 minutes after the directive was opened.
+ */
+export function directiveDeadline(d: { status: string; opened_at: string; run_started_at: string | null }): number | null {
+  const open = ["planning", "needs_clarification", "awaiting_confirmation", "running", "plan_failed"];
+  if (!open.includes(d.status)) return null;
+  const hard = Date.parse(d.opened_at) + DIRECTIVE_OPEN_LIMIT_MS;
+  if (d.status !== "running") return hard;
+  return Math.min(hard, Date.parse(d.run_started_at ?? d.opened_at) + RUN_LIMIT_MS);
+}
 
 const TERMINAL = new Set(["complete", "failed", "blocked", "cancelled"]);
 const BROKEN = new Set(["failed", "blocked", "cancelled"]);
@@ -79,8 +109,9 @@ export function planRunState(tasks: readonly RunTask[]): RunPlanState {
 }
 
 /** After a failed attempt: try again, or stop and record the failure. */
-export function afterFailure(attempts: number, retryable: boolean): "queued" | "failed" {
-  return retryable && attempts < MAX_TASK_ATTEMPTS ? "queued" : "failed";
+export function afterFailure(attempts: number, retryable: boolean, timeLeftMs: number = TASK_TOTAL_LIMIT_MS): "queued" | "failed" {
+  // A retry with almost none of the five minutes left could not finish, so the task stops here.
+  return retryable && attempts < MAX_TASK_ATTEMPTS && timeLeftMs > 10_000 ? "queued" : "failed";
 }
 
 const FIGURE =
@@ -131,13 +162,13 @@ export function pickExpandKind(text: string): ExpandKind {
 
 /**
  * Tasks to put back in the queue when a finished run is retried: everything
- * that failed or was blocked, plus filing if it already ran, so the newly
+ * that failed, was blocked or was stopped at a time limit, plus filing if it already ran, so the newly
  * produced drafts are filed too. Completed work is never run again.
  */
 export function tasksToRetry(tasks: readonly RunTask[]): string[] {
-  const broken = tasks.filter((t) => t.status === "failed" || t.status === "blocked");
-  if (!broken.length) return [];
+  const unfinished = (t: RunTask) => t.status === "failed" || t.status === "blocked" || t.status === "cancelled";
+  if (!tasks.some(unfinished)) return [];
   return tasks
-    .filter((t) => t.status === "failed" || t.status === "blocked" || (t.stage === "filing" && t.status === "complete"))
+    .filter((t) => unfinished(t) || (t.stage === "filing" && t.status === "complete"))
     .map((t) => t.task_key);
 }

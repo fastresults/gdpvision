@@ -42,7 +42,7 @@ export function DirectiveRunSummary({
     .filter((o) => o.output_type !== "filing_receipt")
     .sort((a, b) => (positionOf.get(a.task_id) ?? 0) - (positionOf.get(b.task_id) ?? 0));
   const done = tasks.filter((t) => t.status === "complete").length;
-  const unfinished = tasks.filter((t) => t.status === "failed" || t.status === "blocked");
+  const unfinished = tasks.filter((t) => t.status === "failed" || t.status === "blocked" || t.status === "cancelled");
   const filed = produced.filter((o) => o.asset_id).length;
 
   return (

@@ -23,6 +23,7 @@ import {
   reviseDirectivePlan,
 } from "@/lib/office/directives/directives.functions";
 import { parseConfirmationCommand, type PlanEdit } from "@/lib/office/directives/plan-edit";
+import { directiveDeadline } from "@/lib/office/directives/run-rules";
 import type { MinisterOfficePayload } from "@/lib/office/office.functions";
 import { computeWeeklyDecisions } from "@/lib/office/priorities";
 import { transcribeAudio } from "@/lib/personas/transcribe.functions";
@@ -146,6 +147,21 @@ export function ChiefOfStaffPanel({
   }, [activeId, status, queryClient]);
 
   useEffect(() => () => stopCue(), []);
+
+  // Time limit: an open directive closes on its own, so re-read it just after its deadline.
+  const deadline = directive ? directiveDeadline(directive) : null;
+  useEffect(() => {
+    if (!activeId || deadline === null) return;
+    const key = ["office-directive", activeId];
+    const reread = () => void queryClient.invalidateQueries({ queryKey: key });
+    const first = window.setTimeout(reread, Math.max(0, deadline - Date.now()) + 5_000);
+    const second = window.setTimeout(reread, Math.max(0, deadline - Date.now()) + 70_000);
+    return () => {
+      window.clearTimeout(first);
+      window.clearTimeout(second);
+    };
+  }, [activeId, deadline, queryClient]);
+  const closesAt = deadline === null ? null : new Date(deadline).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
 
   // Completion beep: only when this panel watched the run end, never on a reload of finished work.
   const watched = useRef<{ id: string | null; status: string | null }>({ id: null, status: null });
@@ -326,7 +342,7 @@ export function ChiefOfStaffPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRequest]);
 
-  const composing = !activeId || status === "running" || finishedRun;
+  const composing = !activeId || status === "running" || finishedRun || status === "cancelled";
   const atGate = status === "awaiting_confirmation";
   const placeholder = atGate
     ? "“Yes, proceed”, “remove task 3”, “move task 4 up”, or describe a change…"
@@ -395,9 +411,19 @@ export function ChiefOfStaffPanel({
         </div>
       )}
 
+      {status === "cancelled" && (
+        <div role="status" data-testid="directive-closed" className="rounded border border-line-200 bg-paper-50 p-3 text-sm text-ink-950">
+          <p className="font-medium">This directive is closed.</p>
+          <p className="mt-1 text-xs text-ink-600">{directive?.error_message ?? "It was cancelled. Nothing further will run."}</p>
+        </div>
+      )}
+
       {atGate && (
         <div role="status" className="flex items-start justify-between gap-3 rounded border border-gold-500 bg-paper-50 p-3">
-          <p className="text-sm font-medium text-ink-950">{CONFIRMATION_PROMPT}</p>
+          <div>
+            <p className="text-sm font-medium text-ink-950">{CONFIRMATION_PROMPT}</p>
+            {closesAt && <p className="mt-1 text-xs text-ink-600">Unapproved plans close automatically at {closesAt}.</p>}
+          </div>
           {(promptBlocked || directive?.input_mode === "voice") && (
             <button
               type="button"
@@ -416,6 +442,9 @@ export function ChiefOfStaffPanel({
           <p className="mt-1 text-xs text-ink-600">
             {tasks.filter((t) => t.status === "complete").length} of {tasks.length} tasks complete. The work runs on the server —
             you can close this panel and come back.
+          </p>
+          <p className="mt-1 text-xs text-ink-600">
+            Limits: 5 minutes per task{closesAt ? `; any task still unfinished at ${closesAt} is stopped` : ""}.
           </p>
           <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary mt-2 px-3 py-1.5 text-xs">
             Cancel directive

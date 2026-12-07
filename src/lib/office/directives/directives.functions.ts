@@ -69,6 +69,9 @@ export const issueDirective = createServerFn({ method: "POST" })
       type: "directive_issued",
       detail: { role: userRole, input_mode: data.inputMode ?? "keyboard" },
     });
+    // Start the minute check that closes anything still open at the time limit.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    await supabaseAdmin.rpc("arm_directive_sweep");
     await planAndSave({ supabase, userId, directiveId: row.id, priorities: data.priorities ?? [] });
     return { directiveId: row.id };
   });
@@ -298,7 +301,7 @@ export const confirmDirectivePlan = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const { data: d } = await supabase
       .from("office_directives")
-      .update({ status: "running" })
+      .update({ status: "running", run_started_at: new Date().toISOString() })
       .eq("id", data.directiveId)
       .eq("status", "awaiting_confirmation")
       .select("id, country_code, ministry_id")
@@ -370,7 +373,8 @@ export const retryFailedDirectiveTasks = createServerFn({ method: "POST" })
     // Atomic: only one retry can reopen a finished run.
     const { data: d } = await supabase
       .from("office_directives")
-      .update({ status: "running" })
+      // A retry is a new run with its own clock: 30 minutes of work, closed by minute 35.
+      .update({ status: "running", opened_at: new Date().toISOString(), run_started_at: new Date().toISOString() })
       .eq("id", data.directiveId)
       .eq("status", "complete_with_failures")
       .select("id, country_code, ministry_id")
@@ -398,10 +402,10 @@ export const retryFailedDirectiveTasks = createServerFn({ method: "POST" })
     if (!ids.length) return reopen("This directive has no failed tasks to retry.");
     const { error } = await supabase
       .from("office_directive_tasks")
-      .update({ status: "queued", attempts: 0, failure_reason: null, started_at: null, finished_at: null })
+      .update({ status: "queued", attempts: 0, failure_reason: null, started_at: null, first_started_at: null, finished_at: null })
       .in("id", ids);
     if (error) return reopen("The tasks could not be queued again.");
-    const failed = (tasks ?? []).filter((t) => t.status === "failed" || t.status === "blocked").length;
+    const failed = (tasks ?? []).filter((t) => t.status === "failed" || t.status === "blocked" || t.status === "cancelled").length;
     await logDirectiveEvent(supabase, {
       directiveId: d.id,
       countryCode: d.country_code,

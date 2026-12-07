@@ -9068,6 +9068,7 @@ export type Database = {
           expected_output: string
           failure_reason: string | null
           finished_at: string | null
+          first_started_at: string | null
           id: string
           inputs: NonNullable<Json>
           ministry_id: string
@@ -9092,6 +9093,7 @@ export type Database = {
           expected_output: string
           failure_reason?: string | null
           finished_at?: string | null
+          first_started_at?: string | null
           id?: string
           inputs?: NonNullable<Json>
           ministry_id: string
@@ -9115,6 +9117,7 @@ export type Database = {
           expected_output?: string
           failure_reason?: string | null
           finished_at?: string | null
+          first_started_at?: string | null
           id?: string
           inputs?: NonNullable<Json>
           ministry_id?: string
@@ -9165,6 +9168,8 @@ export type Database = {
           id: string
           input_mode: string
           ministry_id: string
+          opened_at: string
+          run_started_at: string | null
           status: string
           summary: string | null
           transcript: string | null
@@ -9184,6 +9189,8 @@ export type Database = {
           id?: string
           input_mode?: string
           ministry_id: string
+          opened_at?: string
+          run_started_at?: string | null
           status?: string
           summary?: string | null
           transcript?: string | null
@@ -9202,6 +9209,8 @@ export type Database = {
           id?: string
           input_mode?: string
           ministry_id?: string
+          opened_at?: string
+          run_started_at?: string | null
           status?: string
           summary?: string | null
           transcript?: string | null
@@ -14272,6 +14281,10 @@ export type Database = {
       egov_other_approver_exists: {
         Args: { _country_code: string; _user_id: string }
         Returns: boolean
+      }
+      enforce_directive_limits: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       event_check_in: { Args: { _token: string }; Returns: Json }
       event_seats_taken: { Args: { _event_id: string }; Returns: number }

@@ -9,6 +9,9 @@ import type { CoreContext } from "@/lib/core-context";
 
 import {
   afterFailure,
+  attemptLimitMs,
+  TASK_LIMIT_REASON,
+  taskTimeLeftMs,
   findUncitedFigures,
   pickExpandKind,
   pickMinistryTemplate,
@@ -33,6 +36,7 @@ interface TaskRow {
   status: string;
   attempts: number;
   started_at: string | null;
+  first_started_at: string | null;
 }
 
 interface Citation {
@@ -396,17 +400,18 @@ async function runTool(scope: RunScope, task: TaskRow, upstream: UpstreamOutput[
 
 function readable(err: unknown): string {
   const raw = err instanceof Error ? err.message : String(err);
-  if (/time limit/i.test(raw)) return raw;
+  if (/time limit|five-minute limit/i.test(raw)) return raw;
   if (/rate limit|budget cap/i.test(raw)) return "The hourly limit for Ledger questions was reached. It will work again within the hour.";
   if (/429|quota|credits/i.test(raw)) return "The AI service is busy or out of allowance. Please try again shortly.";
   if (err instanceof FinalTaskError) return raw;
   return raw.length > 220 ? `${raw.slice(0, 217)}…` : raw;
 }
 
-function withTimeLimit<T>(work: Promise<T>): Promise<T> {
+function withTimeLimit<T>(work: Promise<T>, limitMs: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const limit = new Promise<never>((_resolve, reject) => {
-    timer = setTimeout(() => reject(new Error(`This task passed its time limit of ${Math.round(TASK_TIME_LIMIT_MS / 1000)} seconds.`)), TASK_TIME_LIMIT_MS);
+    const message = limitMs < TASK_TIME_LIMIT_MS ? TASK_LIMIT_REASON : `This task passed its time limit of ${Math.round(TASK_TIME_LIMIT_MS / 1000)} seconds.`;
+    timer = setTimeout(() => reject(new Error(message)), limitMs);
   });
   return Promise.race([work, limit]).finally(() => clearTimeout(timer));
 }
@@ -456,7 +461,7 @@ async function loadScope(db: Db, directiveId: string): Promise<{ scope: RunScope
   };
 }
 
-const TASK_COLUMNS = "id, task_key, position, title, description, tool, stage, inputs, depends_on, expected_output, status, attempts, started_at";
+const TASK_COLUMNS = "id, task_key, position, title, description, tool, stage, inputs, depends_on, expected_output, status, attempts, started_at, first_started_at";
 
 /**
  * Bring the plan up to date and claim work: re-queue lost tasks, mark blocked
@@ -465,12 +470,14 @@ const TASK_COLUMNS = "id, task_key, position, title, description, tool, stage, i
  */
 async function claimReady(scope: RunScope, planId: string, max: number): Promise<{ claimed: TaskRow[]; readyLeft: number; finished: boolean }> {
   const { db } = scope;
+  // Time limits first: a task past five minutes, or a directive past its limit, is stopped before anything is claimed.
+  await db.rpc("enforce_directive_limits");
   const read = async () => ((await db.from("office_directive_tasks").select(TASK_COLUMNS).eq("plan_id", planId).order("position")).data ?? []) as TaskRow[];
   let tasks = await read();
 
   const staleBefore = Date.now() - STALE_RUNNING_MS;
   for (const t of tasks.filter((x) => x.status === "running" && x.started_at && Date.parse(x.started_at) < staleBefore)) {
-    const next = afterFailure(t.attempts, true);
+    const next = afterFailure(t.attempts, true, taskTimeLeftMs(t.first_started_at, Date.now()));
     const reason = "The task stopped responding and was restarted.";
     await db.from("office_directive_tasks").update({ status: next, failure_reason: reason, ...(next === "failed" ? { finished_at: new Date().toISOString() } : {}) }).eq("id", t.id).eq("status", "running");
     await log(scope, next === "failed" ? "task_failed" : "task_retry", { reason, attempt: t.attempts }, t.id);
@@ -505,7 +512,14 @@ async function claimReady(scope: RunScope, planId: string, max: number): Promise
     }
     const { data: row } = await db
       .from("office_directive_tasks")
-      .update({ status: "running", attempts: t.attempts + 1, started_at: new Date().toISOString(), finished_at: null })
+      .update({
+        status: "running",
+        attempts: t.attempts + 1,
+        started_at: new Date().toISOString(),
+        // The five-minute clock starts at the first attempt and is not reset by retries.
+        ...(t.first_started_at ? {} : { first_started_at: new Date().toISOString() }),
+        finished_at: null,
+      })
       .eq("id", t.id)
       .eq("status", "queued")
       .eq("attempts", t.attempts)
@@ -534,8 +548,13 @@ async function runClaimedTask(scope: RunScope, planId: string, task: TaskRow): P
       }
     }
 
-    const out = await withTimeLimit(runTool(scope, task, upstream));
+    const limitMs = attemptLimitMs(task.first_started_at, Date.now());
+    if (limitMs < 5_000) throw new FinalTaskError(TASK_LIMIT_REASON);
+    const out = await withTimeLimit(runTool(scope, task, upstream), limitMs);
     if (!out.markdown.trim()) throw new Error("The task returned an empty result.");
+    // If a time limit stopped this task while it worked, its late result is not saved.
+    const { data: still } = await db.from("office_directive_tasks").select("status, attempts").eq("id", task.id).maybeSingle();
+    if (still?.status !== "running" || still.attempts !== task.attempts) return;
 
     // No uncited numbers: an analysis with figures and no source at all is rejected; single unsourced figures are flagged.
     if (task.stage === "analysis" || task.stage === "retrieval") {
@@ -567,7 +586,7 @@ async function runClaimedTask(scope: RunScope, planId: string, task: TaskRow): P
   } catch (err) {
     console.error("[directives] task failed", task.tool, err);
     const reason = readable(err);
-    const next = afterFailure(task.attempts, !(err instanceof FinalTaskError));
+    const next = afterFailure(task.attempts, !(err instanceof FinalTaskError), taskTimeLeftMs(task.first_started_at, Date.now()));
     await db
       .from("office_directive_tasks")
       .update({ status: next, failure_reason: reason, ...(next === "failed" ? { finished_at: new Date().toISOString() } : {}) })

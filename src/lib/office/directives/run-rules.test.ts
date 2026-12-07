@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { afterFailure, findUncitedFigures, pickExpandKind, pickMinistryTemplate, planRunState, type RunTask } from "./run-rules";
+import {
+  afterFailure,
+  attemptLimitMs,
+  directiveDeadline,
+  findUncitedFigures,
+  pickExpandKind,
+  pickMinistryTemplate,
+  planRunState,
+  tasksToRetry,
+  TASK_TOTAL_LIMIT_MS,
+  taskTimeLeftMs,
+  type RunTask,
+} from "./run-rules";
 
 const t = (task_key: string, status: string, depends_on: string[] = [], stage = "analysis"): RunTask => ({ task_key, status, depends_on, stage });
 
@@ -65,5 +77,35 @@ describe("choosing a document format", () => {
     expect(pickExpandKind("talking_points")).toBe("talking_points");
     expect(pickExpandKind("policy memo")).toBe("policy_memo");
     expect(pickExpandKind("executive_brief")).toBe("exec_brief");
+  });
+});
+
+describe("time limits", () => {
+  const start = Date.parse("2026-12-07T12:00:00Z");
+  const iso = (ms: number) => new Date(ms).toISOString();
+
+  it("no task lasts more than five minutes, retries included", () => {
+    expect(TASK_TOTAL_LIMIT_MS).toBe(5 * 60_000);
+    // 4 minutes in: the next attempt gets only the minute that is left.
+    expect(attemptLimitMs(iso(start), start + 4 * 60_000)).toBe(60_000);
+    expect(attemptLimitMs(iso(start), start + 5 * 60_000)).toBe(0);
+    // Out of time: a failure is final even with attempts left.
+    expect(afterFailure(1, true, taskTimeLeftMs(iso(start), start + 5 * 60_000))).toBe("failed");
+    expect(afterFailure(1, true, taskTimeLeftMs(iso(start), start + 60_000))).toBe("queued");
+  });
+
+  it("approved work stops 30 minutes after it started", () => {
+    expect(directiveDeadline({ status: "running", opened_at: iso(start), run_started_at: iso(start + 60_000) })).toBe(start + 31 * 60_000);
+  });
+
+  it("no directive is open more than 35 minutes after it was opened", () => {
+    expect(directiveDeadline({ status: "awaiting_confirmation", opened_at: iso(start), run_started_at: null })).toBe(start + 35 * 60_000);
+    // Approved late: the 35-minute limit cuts the run short.
+    expect(directiveDeadline({ status: "running", opened_at: iso(start), run_started_at: iso(start + 20 * 60_000) })).toBe(start + 35 * 60_000);
+    expect(directiveDeadline({ status: "complete", opened_at: iso(start), run_started_at: iso(start) })).toBeNull();
+  });
+
+  it("a retry also re-runs tasks that a time limit stopped", () => {
+    expect(tasksToRetry([t("t1", "complete"), t("t2", "cancelled"), t("t3", "complete", [], "filing")])).toEqual(["t2", "t3"]);
   });
 });

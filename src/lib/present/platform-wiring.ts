@@ -75,6 +75,18 @@ export interface GovernanceBullet {
   body: string;
 }
 
+export type GrowthPathIcon =
+  | "shield-check"
+  | "scale"
+  | "landmark"
+  | "route"
+  | "globe"
+  | "trending-up";
+
+export interface GrowthPathStep extends GovernanceBullet {
+  icon: GrowthPathIcon;
+}
+
 export const GOVERNANCE_SHIFT_BULLETS: readonly GovernanceBullet[] = [
   {
     title: "From scattered spreadsheets → one trusted national record.",
@@ -98,30 +110,36 @@ export const GOVERNANCE_SHIFT_BULLETS: readonly GovernanceBullet[] = [
   },
 ];
 
-export const GDP_GROWTH_PATH_BULLETS: readonly GovernanceBullet[] = [
+export const GDP_GROWTH_PATH_BULLETS: readonly GrowthPathStep[] = [
   {
-    title: "1. Trust.",
+    title: "Trust.",
     body: "One sourced national record earns credibility with citizens, lenders and rating bodies.",
+    icon: "shield-check",
   },
   {
-    title: "2. Discipline.",
+    title: "Discipline.",
     body: "Ten Chambers turn that record into tested policy, budgets and sector plans.",
+    icon: "scale",
   },
   {
-    title: "3. Investment.",
+    title: "Investment.",
     body: "Investor-ready evidence and answers on demand shorten due diligence from months to days.",
+    icon: "landmark",
   },
   {
-    title: "4. Delivery.",
+    title: "Delivery.",
     body: "Decisions land on each Minister’s Desk and run through that ministry’s Ministry OS into e-government services, with follow-through tracked.",
+    icon: "route",
   },
   {
-    title: "5. Activation.",
+    title: "Activation.",
     body: "GDP Events and investor forums carry the country’s verified story to national, regional and global capital.",
+    icon: "globe",
   },
   {
-    title: "6. Growth.",
+    title: "Growth.",
     body: "When every core sector runs efficiently and capital flows to where evidence points, sustained GDP growth becomes achievable.",
+    icon: "trending-up",
   },
 ];
 

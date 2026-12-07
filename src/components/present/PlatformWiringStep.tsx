@@ -1,4 +1,12 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  Globe,
+  Landmark,
+  Route,
+  Scale,
+  ShieldCheck,
+  TrendingUp,
+} from "lucide-react";
 import { CHAMBERS } from "@/lib/chambers";
 import { supabase } from "@/integrations/supabase/client";
 import { EcosystemMap } from "@/components/present/EcosystemMap";
@@ -11,8 +19,141 @@ import {
   getWiringChildren,
   getWiringNodeById,
   getWiringNodes,
+  type GrowthPathIcon,
   type WiringNode,
 } from "@/lib/present/platform-wiring";
+
+const GROWTH_PATH_ICONS: Record<GrowthPathIcon, typeof ShieldCheck> = {
+  "shield-check": ShieldCheck,
+  scale: Scale,
+  landmark: Landmark,
+  route: Route,
+  globe: Globe,
+  "trending-up": TrendingUp,
+};
+
+function GrowthPathSpine() {
+  const listRef = useRef<HTMLOListElement | null>(null);
+  const [revealed, setRevealed] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      !("IntersectionObserver" in window)
+    ) {
+      setRevealed(true);
+      return;
+    }
+    const el = listRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const lastIdx = GDP_GROWTH_PATH_BULLETS.length - 1;
+
+  return (
+    <ol ref={listRef} className="mt-5">
+      {GDP_GROWTH_PATH_BULLETS.map((item, idx) => {
+        const Icon = GROWTH_PATH_ICONS[item.icon];
+        const isLast = idx === lastIdx;
+        const stepNumber = String(idx + 1).padStart(2, "0");
+
+        if (isLast) {
+          return (
+            <li key={item.title} className="group pt-1">
+              <div
+                className={cn(
+                  "flex items-start gap-3.5 rounded-xl border border-gold-500/70 bg-paper-0 p-4 ring-1 ring-gold-300/60 transition-all duration-500 motion-reduce:transition-none sm:gap-4",
+                  revealed
+                    ? "translate-y-0 opacity-100"
+                    : "translate-y-1 opacity-75 motion-reduce:translate-y-0 motion-reduce:opacity-100",
+                )}
+                style={{ transitionDelay: `${idx * 90}ms` }}
+              >
+                <div
+                  aria-hidden="true"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-gold-500 bg-gold-500 text-paper-0 transition-transform duration-300 group-hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
+                >
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={2} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-gold-500">
+                    <span>{stepNumber}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>Outcome</span>
+                  </div>
+                  <div className="mt-0.5 font-serif text-[20px] leading-snug text-ink-950">
+                    {item.title}
+                  </div>
+                  <p className="mt-1 text-[14px] leading-relaxed text-ink-700">
+                    {item.body}
+                  </p>
+                </div>
+              </div>
+            </li>
+          );
+        }
+
+        return (
+          <li
+            key={item.title}
+            className="group flex items-stretch gap-3.5 sm:gap-4"
+          >
+            <div className="flex flex-col items-center">
+              <div
+                aria-hidden="true"
+                className={cn(
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-paper-0 text-gold-500 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-gold-500 group-hover:bg-paper-50 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0",
+                  revealed ? "border-gold-500/70" : "border-gold-300",
+                )}
+                style={{ transitionDelay: `${idx * 90}ms` }}
+              >
+                <Icon className="h-[18px] w-[18px]" strokeWidth={1.85} />
+              </div>
+              <div
+                aria-hidden="true"
+                className="relative my-1 w-[2px] flex-1 min-h-[24px] overflow-hidden rounded-full bg-line-200"
+              >
+                <div
+                  className={cn(
+                    "h-full w-full origin-top bg-gold-500 transition-transform duration-500 ease-out group-hover:bg-gold-hover motion-reduce:transition-none",
+                    revealed
+                      ? "scale-y-100"
+                      : "scale-y-0 motion-reduce:scale-y-100",
+                  )}
+                  style={{ transitionDelay: `${idx * 110 + 80}ms` }}
+                />
+              </div>
+            </div>
+
+            <div className="min-w-0 flex-1 pb-5 pt-0.5">
+              <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-gold-500">
+                {stepNumber}
+              </div>
+              <div className="mt-0.5 font-serif text-[19px] leading-snug text-ink-950">
+                {item.title}
+              </div>
+              <p className="mt-1 text-[14px] leading-relaxed text-ink-700">
+                {item.body}
+              </p>
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
 
 const MICRO = "font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500";
 const H2 =
@@ -621,28 +762,7 @@ export function PlatformWiringStep() {
             <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-gold-500">
               From trusted data to national growth
             </div>
-            <ul className="mt-4 space-y-2">
-              {GDP_GROWTH_PATH_BULLETS.map((item, idx) => (
-                <li key={item.title}>
-                  <div className="border-l-2 border-gold-300 pl-4">
-                    <div className="font-serif text-[17px] leading-snug text-ink-950">
-                      {item.title}
-                    </div>
-                    <p className="mt-1 text-[14px] leading-relaxed text-ink-700">
-                      {item.body}
-                    </p>
-                  </div>
-                  {idx < GDP_GROWTH_PATH_BULLETS.length - 1 && (
-                    <div
-                      aria-hidden="true"
-                      className="pl-4 pt-1 font-mono text-[11px] leading-none text-gold-500"
-                    >
-                      →
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+            <GrowthPathSpine />
           </div>
         </div>
       </div>

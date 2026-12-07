@@ -1011,6 +1011,27 @@ export interface EcosystemWalkStep {
   focusKinds?: readonly EcosystemEdgeKind[];
 }
 
+/** Kinds of sovereign record a government holds itself — shown as icons in the Local government data card.
+ * These are categories of store, not a claim that each is already connected. */
+export type SovereignDataStoreIcon =
+  | "vat" | "customs" | "revenue" | "treasury" | "civil" | "land"
+  | "companies" | "borders" | "social" | "health" | "education" | "permits";
+
+export const SOVEREIGN_DATA_STORES: readonly { id: SovereignDataStoreIcon; label: string }[] = [
+  { id: "vat", label: "VAT & sales tax" },
+  { id: "customs", label: "Customs & excise" },
+  { id: "revenue", label: "Inland revenue" },
+  { id: "treasury", label: "Treasury & budget" },
+  { id: "civil", label: "Civil registry" },
+  { id: "land", label: "Land & property" },
+  { id: "companies", label: "Companies registry" },
+  { id: "borders", label: "Immigration & ports" },
+  { id: "social", label: "Social security" },
+  { id: "health", label: "Health records" },
+  { id: "education", label: "Education records" },
+  { id: "permits", label: "Permits & licences" },
+];
+
 export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1697 } as const;
 
 export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
@@ -1037,7 +1058,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     x: 760,
     y: 44,
     w: 310,
-    h: 102,
+    h: 315,
     insideFirewall: true,
     icon: "local",
   },

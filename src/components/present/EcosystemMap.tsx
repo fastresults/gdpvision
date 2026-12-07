@@ -1,7 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowDown, ArrowUpRight, Pause } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Building2,
+  Coins,
+  FileCheck2,
+  GraduationCap,
+  HeartHandshake,
+  IdCard,
+  Landmark,
+  type LucideIcon,
+  MapPinned,
+  Pause,
+  PlaneLanding,
+  Receipt,
+  Ship,
+  Stethoscope,
+} from "lucide-react";
 import { PhoneSheet } from "./PhoneSheet";
 import secondBrainHatch from "@/assets/second-brain-hatch.png";
 import governmentServicesHome from "@/assets/antigua-government-services-home.png.asset.json";
@@ -12,6 +29,8 @@ import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
 import {
   ECOSYSTEM_EDGES,
+  SOVEREIGN_DATA_STORES,
+  type SovereignDataStoreIcon,
   ECOSYSTEM_GROUPS,
   ECOSYSTEM_VIEWBOX,
   getWiringNodeById,
@@ -107,6 +126,21 @@ function GroupIcon({
       );
   }
 }
+
+const DATA_STORE_ICONS: Record<SovereignDataStoreIcon, LucideIcon> = {
+  vat: Receipt,
+  customs: Ship,
+  revenue: Coins,
+  treasury: Landmark,
+  civil: IdCard,
+  land: MapPinned,
+  companies: Building2,
+  borders: PlaneLanding,
+  social: HeartHandshake,
+  health: Stethoscope,
+  education: GraduationCap,
+  permits: FileCheck2,
+};
 
 function buildEdgePath(edge: EcosystemEdge): string {
   const from = GROUP_BY_ID.get(edge.from);
@@ -477,6 +511,7 @@ export function EcosystemMap({
               const isBrain = group.id === "brain";
               const isDesk = group.id === "desk";
               const isNationalData = group.id === "national-data";
+              const isLocalData = group.id === "local-data";
               return (
                 <div
                   key={group.id}
@@ -507,7 +542,7 @@ export function EcosystemMap({
                   className={`absolute flex cursor-pointer flex-col rounded-xl border text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
                     isEmphasis ? "bg-line-100 px-4 py-3" : "bg-paper-0 px-3.5 py-2.5"
                   } ${
-                    hasItems || isDesk || isNationalData ? "justify-start overflow-hidden" : "justify-center"
+                    hasItems || isDesk || isNationalData || isLocalData ? "justify-start overflow-hidden" : "justify-center"
                   } ${
                     isSelected
                       ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
@@ -566,6 +601,36 @@ export function EcosystemMap({
                       decoding="async"
                       className="mt-2.5 min-h-0 w-full flex-1 rounded-md border border-line-200 object-cover object-top"
                     />
+                  )}
+                  {isLocalData && (
+                    <div
+                      data-tour-anchor="wiring-sovereign-stores"
+                      className="mt-2.5 flex min-h-0 flex-1 flex-col border-t border-line-100 pt-2"
+                    >
+                      <div className="font-mono text-[8.5px] uppercase tracking-[0.14em] text-gold-500">
+                        Sovereign data stores · by type
+                      </div>
+                      <ul className="mt-1.5 grid min-h-0 flex-1 grid-cols-4 gap-1">
+                        {SOVEREIGN_DATA_STORES.map((store) => {
+                          const StoreIcon = DATA_STORE_ICONS[store.id];
+                          return (
+                            <li
+                              key={store.id}
+                              className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-md border border-line-100 bg-paper-50 px-0.5 py-1 text-center"
+                            >
+                              <StoreIcon
+                                className="h-4 w-4 shrink-0 text-ink-800"
+                                strokeWidth={1.5}
+                                aria-hidden="true"
+                              />
+                              <span className="text-[8.5px] leading-[1.15] text-ink-700">
+                                {store.label}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </div>
                   )}
                   {isDesk && (
                     <img

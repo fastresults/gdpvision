@@ -76,6 +76,8 @@ type Props = {
   onSelectCountry?: (code: string) => void;
   /** Anonymous homepage presentation; other consumers retain their existing view. */
   publicView?: boolean;
+  /** Transparent, borderless canvas with no ambient blobs, starfield, or core halo. */
+  isolated?: boolean;
 };
 
 /**
@@ -93,6 +95,7 @@ export function BrainConstellation({
   onFilter,
   onSelectCountry,
   publicView = false,
+  isolated = false,
 }: Props) {
   const [hover, setHover] = useState<{ label: string; x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(1);
@@ -310,11 +313,23 @@ export function BrainConstellation({
         )}
       </div>
 
-      <div className={publicView ? "relative overflow-hidden border-y border-line-200 bg-paper-50" : "relative overflow-hidden rounded-2xl border border-line-200 bg-gradient-to-br from-slate-50 via-white to-slate-100"}>
-        {/* Ambient background blobs */}
-        <div className="pointer-events-none absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-sky-200/30 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -right-40 h-[560px] w-[560px] rounded-full bg-fuchsia-200/25 blur-3xl" />
-        <div className="pointer-events-none absolute top-1/3 right-1/4 h-[380px] w-[380px] rounded-full bg-emerald-200/20 blur-3xl" />
+      <div
+        className={
+          isolated
+            ? "relative overflow-hidden bg-transparent"
+            : publicView
+              ? "relative overflow-hidden border-y border-line-200 bg-paper-50"
+              : "relative overflow-hidden rounded-2xl border border-line-200 bg-gradient-to-br from-slate-50 via-white to-slate-100"
+        }
+      >
+        {!isolated && (
+          <>
+            {/* Ambient background blobs */}
+            <div className="pointer-events-none absolute -top-40 -left-40 h-[520px] w-[520px] rounded-full bg-sky-200/30 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-40 -right-40 h-[560px] w-[560px] rounded-full bg-fuchsia-200/25 blur-3xl" />
+            <div className="pointer-events-none absolute top-1/3 right-1/4 h-[380px] w-[380px] rounded-full bg-emerald-200/20 blur-3xl" />
+          </>
+        )}
 
         <svg ref={svgRef} viewBox={viewBox} aria-label={publicView ? "Antigua and Barbuda Second Brain, organised by sector" : undefined} className="relative block w-full h-auto" style={publicView ? undefined : { maxHeight: "82vh" }}>
           <defs>
@@ -342,26 +357,30 @@ export function BrainConstellation({
             ))}
           </defs>
 
-          {/* Ambient starfield — deep background twinkle */}
-          <g pointerEvents="none">
-            {starfield.map((st, i) => (
-              <circle key={`star-${i}`} cx={st.x} cy={st.y} r={st.r} fill="#0f172a" opacity={st.base}>
-                <animate
-                  attributeName="opacity"
-                  values={`${st.base};${st.base + 0.35};${st.base}`}
-                  dur={`${st.dur}s`}
-                  begin={`${st.delay}s`}
-                  repeatCount="indefinite"
-                />
-              </circle>
-            ))}
-          </g>
+          {!isolated && (
+            <>
+              {/* Ambient starfield — deep background twinkle */}
+              <g pointerEvents="none">
+                {starfield.map((st, i) => (
+                  <circle key={`star-${i}`} cx={st.x} cy={st.y} r={st.r} fill="#0f172a" opacity={st.base}>
+                    <animate
+                      attributeName="opacity"
+                      values={`${st.base};${st.base + 0.35};${st.base}`}
+                      dur={`${st.dur}s`}
+                      begin={`${st.delay}s`}
+                      repeatCount="indefinite"
+                    />
+                  </circle>
+                ))}
+              </g>
 
-          {/* Core halo glow — slow breath */}
-          <circle cx={cx} cy={cy} r={coreR + 180} fill="url(#coreHalo)">
-            <animate attributeName="r" values={`${coreR + 170};${coreR + 200};${coreR + 170}`} dur="7s" repeatCount="indefinite" />
-            <animate attributeName="opacity" values="0.85;1;0.85" dur="7s" repeatCount="indefinite" />
-          </circle>
+              {/* Core halo glow — slow breath */}
+              <circle cx={cx} cy={cy} r={coreR + 180} fill="url(#coreHalo)">
+                <animate attributeName="r" values={`${coreR + 170};${coreR + 200};${coreR + 170}`} dur="7s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.85;1;0.85" dur="7s" repeatCount="indefinite" />
+              </circle>
+            </>
+          )}
 
 
           {/* Country threads (curved) with flowing dots */}

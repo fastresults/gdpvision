@@ -67,6 +67,7 @@ export function AntiguaBrainStep() {
               centerLabel={DEMO_COUNTRY}
               filter={filter}
               onFilter={(f) => setFilter({ ...f, country: DEMO_COUNTRY })}
+              isolated
             />
           ) : (
             <div className="flex aspect-square items-center justify-center font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">

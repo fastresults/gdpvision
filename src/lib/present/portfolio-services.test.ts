@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { CHAMBERS } from "@/lib/chambers";
 import {
   MINISTRY_OS_TOOLKIT,
   PORTFOLIO_TEMPLATES,
   UNCONFIRMED_MINISTER_LABEL,
   buildMinistryOsNode,
+  buildPortfolioWiringNode,
   formatMinistryName,
   matchPortfolioType,
   resolveMinisterDisplay,
@@ -129,6 +131,31 @@ describe("portfolio service system catalogue", () => {
     expect(node.id).toBe("ministry-os-finance");
     expect(node.title).toBe("Finance OS");
     expect(node.parts.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("gives every Ministry OS template a unique icon and 2-3 valid Chamber connections", () => {
+    const validChambers = new Set(CHAMBERS.map((c) => c.index));
+    const templates = Object.values(PORTFOLIO_TEMPLATES);
+    const icons = templates.map((t) => t.icon);
+    expect(new Set(icons).size).toBe(templates.length);
+
+    for (const tpl of templates) {
+      expect(tpl.chambers.length).toBeGreaterThanOrEqual(2);
+      expect(tpl.chambers.length).toBeLessThanOrEqual(3);
+      for (const ch of tpl.chambers) {
+        expect(validChambers.has(ch)).toBe(true);
+      }
+    }
+
+    const wiring = buildPortfolioWiringNode({
+      id: "finance-corporate-governance-ppp",
+      title: "Finance Corporate Governance PPP",
+      subtitle: "Gaston Browne",
+      template: PORTFOLIO_TEMPLATES.finance,
+      countryCode: "ATG",
+    });
+    expect(wiring.parts[0]?.label).toContain("Connected Chambers");
+    expect(wiring.parts[0]?.detail).toContain("01 National Data Ledger");
   });
 
   it("returns the explicit unconfirmed label when no minister is recorded in the Second Brain", () => {

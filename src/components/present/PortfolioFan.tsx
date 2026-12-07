@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
+  MINISTRY_OS_STRAPLINE,
   PORTFOLIO_TEMPLATES,
   buildPortfolioWiringNode,
 } from "@/lib/present/portfolio-services";
+import { MinistryOsTile } from "@/components/present/MinistryOsTile";
 import {
   getPortfolioMinisters,
   getPortfolioShape,
@@ -55,13 +57,16 @@ export function PortfolioFan({
       <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line-100 pb-3">
         <div>
           <div className="font-mono text-[10px] uppercase tracking-[0.18em] text-gold-500">
-            Minister’s Desk → Portfolio Service Systems → E-government
+            Minister’s Desk → Ministry OS → E-government
           </div>
           <h3 className="mt-1 font-serif text-[19px] leading-snug text-ink-950">
-            One automated service system per ministry — generated from the Second Brain
+            {MINISTRY_OS_STRAPLINE}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.14em] text-ink-600">
+          <span className="rounded-full border border-line-200 bg-paper-50 px-2 py-0.5 text-[9.5px] text-ink-700">
+            Second Brain · Chambers · e-Gov
+          </span>
           <span>
             {totalCount > 0 ? `${totalCount} portfolios (${countryCode})` : "Loading portfolios…"}
           </span>
@@ -80,70 +85,32 @@ export function PortfolioFan({
           {admin.portfolios.map((item) => {
             const tpl = PORTFOLIO_TEMPLATES[item.typeId];
             return (
-              <div
+              <MinistryOsTile
                 key={item.slug}
-                data-portfolio-card={item.slug}
-                className="flex flex-col justify-between rounded-xl border border-line-200 bg-paper-50/70 p-3 transition-colors hover:border-gold-500"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.15em] text-gold-500">
-                      {item.isGeneral ? "General template" : item.shortLabel}
-                    </span>
-                    <span className="font-mono text-[9.5px] text-ink-500">→ e-Gov</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      onInspect(
-                        buildPortfolioWiringNode({
-                          id: item.slug,
-                          title: item.ministryTitle,
-                          subtitle: item.ministerLabel,
-                          template: tpl,
-                          countryCode: admin.countryCode,
-                          deskHref: item.deskHref,
-                          egovHref: item.egovHref,
-                          egovTitle: admin.egovPrdTitle,
-                        }),
-                      )
-                    }
-                    className="mt-1 block text-left font-serif text-[14.5px] leading-snug text-ink-950 hover:text-gold-500"
-                  >
-                    {item.ministryTitle}
-                  </button>
-                  <p
-                    className={`mt-1 text-[11.5px] leading-snug ${
-                      item.ministerConfirmed ? "text-ink-700" : "italic text-ink-500"
-                    }`}
-                  >
-                    {item.ministerLabel}
-                  </p>
-                  <ul className="mt-2 space-y-0.5 border-t border-line-100 pt-1.5 text-[11px] leading-snug text-ink-600">
-                    {tpl.services.slice(0, 2).map((s) => (
-                      <li key={s} className="truncate">
-                        · {s}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-line-100 pt-2 font-mono text-[10px]">
-                  <a href={item.deskHref} className="text-ink-950 underline hover:text-gold-500">
-                    Open desk
-                  </a>
-                  <span aria-hidden="true" className="text-line-200">
-                    ·
-                  </span>
-                  {item.egovHref ? (
-                    <a href={item.egovHref} className="text-gold-500 underline hover:text-ink-950">
-                      e-Gov blueprint
-                    </a>
-                  ) : (
-                    <span className="text-ink-500">Blueprint not yet drafted</span>
-                  )}
-                </div>
-              </div>
+                cardKey={item.slug}
+                template={tpl}
+                ministryTitle={item.ministryTitle}
+                subtitle={item.ministerLabel}
+                subtitleMuted={!item.ministerConfirmed}
+                statusLabel={item.egovHref ? "Blueprint drafted" : "In Second Brain"}
+                statusHighlight={Boolean(item.egovHref)}
+                deskHref={item.deskHref}
+                egovHref={item.egovHref}
+                onInspect={() =>
+                  onInspect(
+                    buildPortfolioWiringNode({
+                      id: item.slug,
+                      title: item.ministryTitle,
+                      subtitle: item.ministerLabel,
+                      template: tpl,
+                      countryCode: admin.countryCode,
+                      deskHref: item.deskHref,
+                      egovHref: item.egovHref,
+                      egovTitle: admin.egovPrdTitle,
+                    }),
+                  )
+                }
+              />
             );
           })}
         </div>
@@ -152,12 +119,20 @@ export function PortfolioFan({
           {shape.portfolios.map((item) => {
             const tpl = PORTFOLIO_TEMPLATES[item.typeId];
             return (
-              <button
+              <MinistryOsTile
                 key={item.index}
-                type="button"
-                data-portfolio-card={`shape-${item.index}`}
-                data-tour-anchor={`wiring-portfolio-${item.typeId}`}
-                onClick={() =>
+                cardKey={`shape-${item.index}`}
+                tourAnchor={`wiring-portfolio-${item.typeId}`}
+                template={tpl}
+                ministryTitle={item.ministryName}
+                subtitle={
+                  item.isGeneral
+                    ? "General template"
+                    : `Portfolio ${String(item.index).padStart(2, "0")} · ${shape.countryCode}`
+                }
+                statusLabel={shape.hasEgovBlueprint ? "Blueprint drafted" : "In Second Brain"}
+                statusHighlight={shape.hasEgovBlueprint}
+                onInspect={() =>
                   onInspect(
                     buildPortfolioWiringNode({
                       id: `shape-${item.index}`,
@@ -171,35 +146,7 @@ export function PortfolioFan({
                     }),
                   )
                 }
-                className="flex flex-col justify-between rounded-xl border border-line-200 bg-paper-50/70 p-3 text-left transition-colors hover:border-gold-500"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="font-mono text-[9.5px] uppercase tracking-[0.15em] text-gold-500">
-                      {item.isGeneral
-                        ? "General template"
-                        : `Portfolio ${String(item.index).padStart(2, "0")}`}
-                    </span>
-                    <span className="font-mono text-[9.5px] text-ink-500">→ e-Gov</span>
-                  </div>
-                  <div className="mt-1 font-serif text-[14.5px] leading-snug text-ink-950">
-                    {item.ministryName}
-                  </div>
-                  <div className="mt-0.5 font-mono text-[10px] text-gold-500">
-                    {item.systemName}
-                  </div>
-                  <ul className="mt-2 space-y-0.5 border-t border-line-100 pt-1.5 text-[11px] leading-snug text-ink-600">
-                    {tpl.services.slice(0, 2).map((s) => (
-                      <li key={s} className="truncate">
-                        · {s}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <div className="mt-2 border-t border-line-100 pt-1.5 font-mono text-[10px] text-ink-500">
-                  Inspect service schematic →
-                </div>
-              </button>
+              />
             );
           })}
         </div>

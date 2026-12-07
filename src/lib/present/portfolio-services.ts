@@ -1,4 +1,5 @@
 import type { WiringNode } from "@/lib/present/platform-wiring";
+import { CHAMBERS } from "@/lib/chambers";
 
 export type PortfolioTypeId =
   | "finance"
@@ -13,12 +14,51 @@ export type PortfolioTypeId =
   | "social"
   | "general";
 
+export type PortfolioIconName =
+  | "Landmark"
+  | "HeartPulse"
+  | "GraduationCap"
+  | "Plane"
+  | "Wheat"
+  | "HardHat"
+  | "Zap"
+  | "Scale"
+  | "Globe"
+  | "Users"
+  | "Building2";
+
+export type ToolkitIconName =
+  | "Inbox"
+  | "FolderKanban"
+  | "CheckSquare"
+  | "Wallet"
+  | "Gauge"
+  | "Send";
+
+export type ChamberIndex = "01" | "02" | "03" | "04" | "05" | "06" | "07" | "08" | "09" | "10";
+
+export const CHAMBER_SHORT_LABELS: Record<ChamberIndex, string> = {
+  "01": "Ledger",
+  "02": "Delivery",
+  "03": "Scenarios",
+  "04": "Investment",
+  "05": "Comms",
+  "06": "Cabinet",
+  "07": "Personas",
+  "08": "Mandate",
+  "09": "Digital Gov",
+  "10": "Sectors",
+};
+
 export interface PortfolioTemplate {
   typeId: PortfolioTypeId;
   label: string;
   shortLabel: string;
   /** Branded Ministry OS instance name, e.g. "Finance OS". */
   systemName: string;
+  icon: PortfolioIconName;
+  /** Two or three Chambers this Ministry OS draws on most in the blueprint. */
+  chambers: readonly ChamberIndex[];
   services: readonly string[];
   dutiesIn: readonly string[];
   automationSteps: readonly string[];
@@ -38,13 +78,18 @@ const STANDARD_AUTOMATION = [
 ] as const;
 
 /** The six workspaces every Ministry OS gives a ministry, whatever its portfolio. */
-export const MINISTRY_OS_TOOLKIT = [
-  { label: "Service desk", detail: "Citizen and business requests come in through one front door." },
-  { label: "Case workspace", detail: "Officers process, verify and track every case against the Second Brain." },
-  { label: "Approvals lane", detail: "Escalations rise to the Minister’s Desk when thresholds apply." },
-  { label: "Budget & procurement tracker", detail: "Allocation, spending, tenders and vendors in one view." },
-  { label: "KPI board", detail: "Service speed, backlog and delivery milestones reported to Cabinet." },
-  { label: "Communications outbox", detail: "Public notices, parliamentary answers and stakeholder replies." },
+export const MINISTRY_OS_TOOLKIT: readonly {
+  label: string;
+  shortLabel: string;
+  icon: ToolkitIconName;
+  detail: string;
+}[] = [
+  { label: "Service desk", shortLabel: "Service desk", icon: "Inbox", detail: "Citizen and business requests come in through one front door." },
+  { label: "Case workspace", shortLabel: "Cases", icon: "FolderKanban", detail: "Officers process, verify and track every case against the Second Brain." },
+  { label: "Approvals lane", shortLabel: "Approvals", icon: "CheckSquare", detail: "Escalations rise to the Minister’s Desk when thresholds apply." },
+  { label: "Budget & procurement tracker", shortLabel: "Budget", icon: "Wallet", detail: "Allocation, spending, tenders and vendors in one view." },
+  { label: "KPI board", shortLabel: "KPIs", icon: "Gauge", detail: "Service speed, backlog and delivery milestones reported to Cabinet." },
+  { label: "Communications outbox", shortLabel: "Comms", icon: "Send", detail: "Public notices, parliamentary answers and stakeholder replies." },
 ] as const;
 
 export const MINISTRY_OS_STRAPLINE =
@@ -56,6 +101,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Finance & Governance",
     shortLabel: "Finance",
     systemName: "Finance OS",
+    icon: "Landmark",
+    chambers: ["01", "03", "06"],
     services: [
       "Tax clearance & compliance certificates",
       "Duty concessions & investment waivers",
@@ -79,6 +126,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Health & Wellness",
     shortLabel: "Health",
     systemName: "Health OS",
+    icon: "HeartPulse",
+    chambers: ["01", "02", "08"],
     services: [
       "Medical & practitioner licensing",
       "Food handler & facility health permits",
@@ -102,6 +151,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Education, Culture & Sport",
     shortLabel: "Education",
     systemName: "Education OS",
+    icon: "GraduationCap",
+    chambers: ["02", "08", "10"],
     services: [
       "Scholarships & tertiary bursaries",
       "School enrolment & transfer requests",
@@ -125,6 +176,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Tourism, Aviation & Investment",
     shortLabel: "Tourism",
     systemName: "Tourism OS",
+    icon: "Plane",
+    chambers: ["04", "05", "10"],
     services: [
       "Hotel, villa & tour operator licences",
       "Air-service & charter clearances",
@@ -148,6 +201,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Agriculture, Lands & Blue Economy",
     shortLabel: "Agriculture",
     systemName: "Agriculture OS",
+    icon: "Wheat",
+    chambers: ["01", "04", "10"],
     services: [
       "Farmer & fisherfolk registration",
       "Agricultural & marine permits",
@@ -171,6 +226,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Housing & Public Works",
     shortLabel: "Housing & Works",
     systemName: "Works OS",
+    icon: "HardHat",
+    chambers: ["02", "06", "08"],
     services: [
       "Building & development permits",
       "Public housing applications",
@@ -194,6 +251,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "ICT, Utilities & Energy",
     shortLabel: "ICT & Energy",
     systemName: "Digital OS",
+    icon: "Zap",
+    chambers: ["04", "09", "10"],
     services: [
       "Utility connection & solar grid permits",
       "Telecom & spectrum authorisations",
@@ -217,6 +276,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Legal Affairs, Safety & Labour",
     shortLabel: "Legal & Labour",
     systemName: "Justice OS",
+    icon: "Scale",
+    chambers: ["06", "08", "09"],
     services: [
       "Work permits & immigration clearances",
       "Civil registry certificates & notarisation",
@@ -240,6 +301,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Foreign Affairs & Trade",
     shortLabel: "Foreign & Trade",
     systemName: "Foreign OS",
+    icon: "Globe",
+    chambers: ["04", "05", "06"],
     services: [
       "Passport, visa & consular services",
       "Import & export trade licences",
@@ -263,6 +326,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Social & Urban Transformation",
     shortLabel: "Social & Urban",
     systemName: "Social OS",
+    icon: "Users",
+    chambers: ["02", "05", "08"],
     services: [
       "Social assistance & household benefits",
       "Community & NGO support grants",
@@ -286,6 +351,8 @@ export const PORTFOLIO_TEMPLATES: Record<PortfolioTypeId, PortfolioTemplate> = {
     label: "Services to the public",
     shortLabel: "Public services",
     systemName: "Public Service OS",
+    icon: "Building2",
+    chambers: ["02", "08", "09"],
     isGeneral: true,
     services: [
       "Citizen applications & permit intake",
@@ -363,6 +430,15 @@ export function matchPortfolioType(
   return PORTFOLIO_TEMPLATES.general;
 }
 
+function describeChambers(indices: readonly ChamberIndex[]): string {
+  return indices
+    .map((idx) => {
+      const ch = CHAMBERS.find((c) => c.index === idx);
+      return ch ? `${ch.index} ${ch.title}` : idx;
+    })
+    .join(" · ");
+}
+
 /** Drill-down schematic for one Ministry OS instance (public catalogue, no records). */
 export function buildMinistryOsNode(template: PortfolioTemplate): WiringNode {
   return {
@@ -374,6 +450,7 @@ export function buildMinistryOsNode(template: PortfolioTemplate): WiringNode {
     caption: `${template.label} — the ministry’s toolkit and workspaces, wired to the Second Brain, the Minister’s Desk and e-government.`,
     decision: "Which duties does this ministry run digitally end to end, and how fast are citizens served?",
     parts: [
+      { label: "Connected Chambers (blueprint)", detail: describeChambers(template.chambers) },
       ...MINISTRY_OS_TOOLKIT.map((t) => ({ label: t.label, detail: t.detail })),
       { label: "Automation", detail: template.automationSteps.join(" → ") },
     ],
@@ -435,6 +512,10 @@ export function buildPortfolioWiringNode(input: PortfolioSchematicInput): Wiring
     caption: `${input.subtitle} · ${egovNote}.`,
     decision: "Which citizen services are automated, verified against the Brain, and live in e-government?",
     parts: [
+      {
+        label: "Connected Chambers (blueprint)",
+        detail: describeChambers(template.chambers),
+      },
       {
         label: "Ministry duties in",
         detail: template.dutiesIn.join(" · "),

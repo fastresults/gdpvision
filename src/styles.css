@@ -2569,3 +2569,90 @@
     animation: play-pulse 1.8s ease-in-out infinite;
   }
 }
+
+/* Ministry OS tile subtle motion (paused off-screen, disabled under reduced-motion) */
+@keyframes os-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes os-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0px color-mix(in oklab, var(--gold-500) 0%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 4px color-mix(in oklab, var(--gold-500) 45%, transparent));
+  }
+}
+
+@keyframes os-dash-flow {
+  to {
+    stroke-dashoffset: -12;
+  }
+}
+
+@keyframes os-live-dot {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes os-pulse-loop {
+  0% {
+    offset-distance: 0%;
+    opacity: 0.95;
+  }
+  48% {
+    offset-distance: 50%;
+    opacity: 0.95;
+  }
+  100% {
+    offset-distance: 100%;
+    opacity: 0.7;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .os-tile-enter {
+    animation: os-rise 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--os-index, 0) * 40ms);
+  }
+
+  .os-anim-breathe {
+    animation: os-breathe 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--os-index, 0) * 280ms);
+  }
+
+  .os-anim-dash {
+    animation: os-dash-flow 2.4s linear infinite;
+  }
+
+  .os-anim-live {
+    animation: os-live-dot 2.4s ease-in-out infinite;
+    animation-delay: calc(var(--os-index, 0) * 220ms);
+  }
+
+  .os-anim-pulse {
+    offset-path: path("M 52 26 L 168 26 C 193 26, 193 4, 110 4 C 27 4, 27 26, 52 26");
+    animation: os-pulse-loop 4.2s linear infinite;
+    animation-delay: calc(var(--os-index, 0) * 380ms);
+  }
+}
+
+[data-os-paused="true"] .os-anim-breathe,
+[data-os-paused="true"] .os-anim-dash,
+[data-os-paused="true"] .os-anim-live,
+[data-os-paused="true"] .os-anim-pulse {
+  animation-play-state: paused;
+}

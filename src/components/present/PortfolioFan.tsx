@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -25,6 +26,22 @@ export function PortfolioFan({
 }) {
   const fetchShape = useServerFn(getPortfolioShape);
   const fetchMinisters = useServerFn(getPortfolioMinisters);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "80px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const shapeQuery = useQuery({
     queryKey: ["present", "portfolio-shape", countryCode],
@@ -47,6 +64,7 @@ export function PortfolioFan({
 
   return (
     <section
+      ref={sectionRef}
       data-tour-anchor="wiring-portfolio-fan"
       aria-label="Ministerial portfolio service systems"
       className={`rounded-2xl border bg-paper-0 p-4 sm:p-5 transition-colors ${
@@ -85,17 +103,19 @@ export function PortfolioFan({
       {/* Cards */}
       {admin ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {admin.portfolios.map((item) => {
+          {admin.portfolios.map((item, idx) => {
             const tpl = PORTFOLIO_TEMPLATES[item.typeId];
             return (
               <MinistryOsTile
                 key={item.slug}
                 cardKey={item.slug}
+                index={idx}
+                inView={inView}
                 template={tpl}
                 ministryTitle={item.ministryTitle}
                 subtitle={item.ministerLabel}
                 subtitleMuted={!item.ministerConfirmed}
-                statusLabel={item.egovHref ? "Blueprint drafted" : "In Second Brain"}
+                statusLabel={item.egovHref ? "Drafted" : "In Brain"}
                 statusHighlight={Boolean(item.egovHref)}
                 deskHref={item.deskHref}
                 egovHref={item.egovHref}
@@ -119,13 +139,15 @@ export function PortfolioFan({
         </div>
       ) : shape && shape.portfolios.length > 0 ? (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {shape.portfolios.map((item) => {
+          {shape.portfolios.map((item, idx) => {
             const tpl = PORTFOLIO_TEMPLATES[item.typeId];
             return (
               <MinistryOsTile
                 key={item.index}
                 cardKey={`shape-${item.index}`}
                 tourAnchor={`wiring-portfolio-${item.typeId}`}
+                index={idx}
+                inView={inView}
                 template={tpl}
                 ministryTitle={item.ministryName}
                 subtitle={
@@ -133,7 +155,7 @@ export function PortfolioFan({
                     ? "General template"
                     : `Portfolio ${String(item.index).padStart(2, "0")} · ${shape.countryCode}`
                 }
-                statusLabel={shape.hasEgovBlueprint ? "Blueprint drafted" : "In Second Brain"}
+                statusLabel={shape.hasEgovBlueprint ? "Drafted" : "In Brain"}
                 statusHighlight={shape.hasEgovBlueprint}
                 onInspect={() =>
                   onInspect(

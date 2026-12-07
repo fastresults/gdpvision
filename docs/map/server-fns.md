@@ -7,7 +7,7 @@ are lifted from the top-of-file docblock — add them to any module missing them
 
 | Module | Exports | @domain | @tables | @ui |
 |--------|---------|---------|---------|-----|
-| `src/lib/admin.functions.ts` | listAdminUsers, grantRole, revokeRole, addBinding, removeBinding, setDefaultBinding, listCountries, listInstanceConfig, setInstanceConfig, listAuditLog, inviteUser | core | audit_log,countries,instance_bindings,instance_config,profiles,user_roles | src/routes/_authenticated/admin/audits.log.tsx; src/routes/_authenticated/admin/index.tsx; src/routes/_authenticated/onboarding/country.tsx |
+| `src/lib/admin.functions.ts` | listAdminUsers, grantRole, revokeRole, addBinding, removeBinding, setDefaultBinding, listCountries, listInstanceConfig, setInstanceConfig, listAuditLog, inviteUser, getAdminOverviewCounts | core | audit_log,countries,instance_bindings,instance_config,profiles,user_roles | src/routes/_authenticated/admin/audits.log.tsx; src/routes/_authenticated/admin/index.tsx; src/routes/_authenticated/onboarding/country.tsx |
 | `src/lib/api/example.functions.ts` | getGreeting | api | — | — |
 | `src/lib/audits.functions.ts` | runKeyingAudit, listKeyingAudits | core | countries,keying_audits,sectors | src/routes/_authenticated/admin/audits.keying.tsx |
 | `src/lib/briefing-links/links.functions.ts` | listBriefingProposals, updateBriefingProposal, listBriefingLinks, createBriefingLink, revokeBriefingLink, redeemBriefingLink | briefing-links | briefing_links, briefing_proposals | src/routes/_authenticated/admin/proposals.tsx; src/routes/_authenticated/admin/briefing-links.tsx; src/routes/b.$token.tsx |

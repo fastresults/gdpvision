@@ -67,6 +67,7 @@ import { Route as AuthenticatedAdminProformaRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminProposalsRouteImport } from './routes/_authenticated/admin/proposals'
 import { Route as AuthenticatedAdminScorecardsRouteImport } from './routes/_authenticated/admin/scorecards'
 import { Route as AuthenticatedAdminToursRouteImport } from './routes/_authenticated/admin/tours'
+import { Route as AuthenticatedAdminUsersRouteImport } from './routes/_authenticated/admin/users'
 import { Route as AuthenticatedAgencyIndexRouteImport } from './routes/_authenticated/agency.index'
 import { Route as AuthenticatedCodexIndexRouteImport } from './routes/_authenticated/codex/index'
 import { Route as AuthenticatedConciergeIndexRouteImport } from './routes/_authenticated/concierge.index'
@@ -527,6 +528,11 @@ const AuthenticatedAdminScorecardsRoute =
 const AuthenticatedAdminToursRoute = AuthenticatedAdminToursRouteImport.update({
   id: '/tours',
   path: '/tours',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedAdminUsersRoute = AuthenticatedAdminUsersRouteImport.update({
+  id: '/users',
+  path: '/users',
   getParentRoute: () => AuthenticatedAdminRouteRoute,
 } as any)
 const AuthenticatedAgencyIndexRoute =
@@ -1493,6 +1499,7 @@ export interface FileRoutesByFullPath {
   '/admin/proposals': typeof AuthenticatedAdminProposalsRoute
   '/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/concierge/$id': typeof AuthenticatedConciergeIdRoute
   '/concierge/new': typeof AuthenticatedConciergeNewRoute
   '/counsel/archive': typeof AuthenticatedCounselArchiveRoute
@@ -1699,6 +1706,7 @@ export interface FileRoutesByTo {
   '/admin/proposals': typeof AuthenticatedAdminProposalsRoute
   '/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/admin/tours': typeof AuthenticatedAdminToursRoute
+  '/admin/users': typeof AuthenticatedAdminUsersRoute
   '/concierge/$id': typeof AuthenticatedConciergeIdRoute
   '/concierge/new': typeof AuthenticatedConciergeNewRoute
   '/counsel/archive': typeof AuthenticatedCounselArchiveRoute
@@ -1909,6 +1917,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/proposals': typeof AuthenticatedAdminProposalsRoute
   '/_authenticated/admin/scorecards': typeof AuthenticatedAdminScorecardsRoute
   '/_authenticated/admin/tours': typeof AuthenticatedAdminToursRoute
+  '/_authenticated/admin/users': typeof AuthenticatedAdminUsersRoute
   '/_authenticated/concierge/$id': typeof AuthenticatedConciergeIdRoute
   '/_authenticated/concierge/new': typeof AuthenticatedConciergeNewRoute
   '/_authenticated/counsel/archive': typeof AuthenticatedCounselArchiveRoute
@@ -2124,6 +2133,7 @@ export interface FileRouteTypes {
     | '/admin/proposals'
     | '/admin/scorecards'
     | '/admin/tours'
+    | '/admin/users'
     | '/concierge/$id'
     | '/concierge/new'
     | '/counsel/archive'
@@ -2330,6 +2340,7 @@ export interface FileRouteTypes {
     | '/admin/proposals'
     | '/admin/scorecards'
     | '/admin/tours'
+    | '/admin/users'
     | '/concierge/$id'
     | '/concierge/new'
     | '/counsel/archive'
@@ -2539,6 +2550,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/proposals'
     | '/_authenticated/admin/scorecards'
     | '/_authenticated/admin/tours'
+    | '/_authenticated/admin/users'
     | '/_authenticated/concierge/$id'
     | '/_authenticated/concierge/new'
     | '/_authenticated/counsel/archive'
@@ -3152,6 +3164,13 @@ declare module '@tanstack/react-router' {
       path: '/tours'
       fullPath: '/admin/tours'
       preLoaderRoute: typeof AuthenticatedAdminToursRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/users': {
+      id: '/_authenticated/admin/users'
+      path: '/users'
+      fullPath: '/admin/users'
+      preLoaderRoute: typeof AuthenticatedAdminUsersRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
     '/_authenticated/agency/': {
@@ -4442,6 +4461,7 @@ interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminProposalsRoute: typeof AuthenticatedAdminProposalsRoute
   AuthenticatedAdminScorecardsRoute: typeof AuthenticatedAdminScorecardsRoute
   AuthenticatedAdminToursRoute: typeof AuthenticatedAdminToursRoute
+  AuthenticatedAdminUsersRoute: typeof AuthenticatedAdminUsersRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminAuditsKeyingRoute: typeof AuthenticatedAdminAuditsKeyingRoute
   AuthenticatedAdminAuditsLogRoute: typeof AuthenticatedAdminAuditsLogRoute
@@ -4496,6 +4516,7 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminProposalsRoute: AuthenticatedAdminProposalsRoute,
     AuthenticatedAdminScorecardsRoute: AuthenticatedAdminScorecardsRoute,
     AuthenticatedAdminToursRoute: AuthenticatedAdminToursRoute,
+    AuthenticatedAdminUsersRoute: AuthenticatedAdminUsersRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
     AuthenticatedAdminAuditsKeyingRoute: AuthenticatedAdminAuditsKeyingRoute,
     AuthenticatedAdminAuditsLogRoute: AuthenticatedAdminAuditsLogRoute,

@@ -172,6 +172,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/_authenticated/admin/proposals` | `src/routes/_authenticated/admin/proposals.tsx` |
 | `/_authenticated/admin/scorecards` | `src/routes/_authenticated/admin/scorecards.tsx` |
 | `/_authenticated/admin/tours` | `src/routes/_authenticated/admin/tours.tsx` |
+| `/_authenticated/admin/users` | `src/routes/_authenticated/admin/users.tsx` |
 
 ## instrument
 

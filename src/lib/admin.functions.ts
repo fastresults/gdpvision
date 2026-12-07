@@ -289,3 +289,37 @@ export const inviteUser = createServerFn({ method: "POST" })
     return { ok: true, userId: res.user?.id ?? null };
   });
 
+// -- Admin overview summary counts -------------------------------------------
+
+export const getAdminOverviewCounts = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const nowIso = new Date().toISOString();
+    const [countriesRes, invitesRes, linksRes, eventsRes] = await Promise.all([
+      context.supabase.from("countries").select("code", { count: "exact", head: true }),
+      context.supabase
+        .from("invitations")
+        .select("id", { count: "exact", head: true })
+        .is("accepted_at", null)
+        .is("revoked_at", null)
+        .gt("expires_at", nowIso),
+      (context.supabase as any)
+        .from("briefing_links")
+        .select("id", { count: "exact", head: true })
+        .is("revoked_at", null)
+        .gt("expires_at", nowIso),
+      (context.supabase as any)
+        .from("events")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "published")
+        .eq("archived", false),
+    ]);
+    return {
+      countries: countriesRes.count ?? 0,
+      pendingInvitations: invitesRes.count ?? 0,
+      activeProposalLinks: linksRes.count ?? 0,
+      publishedEvents: eventsRes.count ?? 0,
+    };
+  });
+

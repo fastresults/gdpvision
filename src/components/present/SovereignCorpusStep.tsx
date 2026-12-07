@@ -190,10 +190,10 @@ export function SovereignCorpusStep({ on }: { on?: boolean }) {
     <div
       className={cn(
         "grid w-full min-w-0 items-center gap-10 lg:gap-0",
-        wide ? "grid-cols-1" : "lg:grid-cols-2",
+        "lg:grid-cols-2",
       )}
     >
-      <div className={cn("lg:pl-24 lg:pr-10", wide && "hidden")}>
+      <div className="lg:pl-24 lg:pr-10">
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
           04 · The sovereign corpus
         </div>

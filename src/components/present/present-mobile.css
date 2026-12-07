@@ -23,6 +23,37 @@
 .prs-phone-sheet :where(h3) { font-size: 1.25rem; }
 .prs-phone-sheet :where(div, section, article) { min-width: 0; }
 
+/*
+ * Expanded tour = a window over the page. The section underneath never changes size, so
+ * nothing above or below can move; tour-stage.ts restores the viewer's position on close.
+ */
+.prs-tour-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 59;
+  background: color-mix(in srgb, var(--ink-950) 62%, transparent);
+}
+.prs-tour[data-expanded="true"] {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 60;
+  width: min(94vw, calc((94dvh - 5.5rem) * 16 / 9));
+  max-height: 94dvh;
+  transform: translate(-50%, -50%);
+  transition: none;
+}
+.prs-tour[data-expanded="true"] .prs-tour-video { max-height: none; }
+/*
+ * A transformed ancestor would trap the fixed window inside its section. TourPlayer marks
+ * its reveal wrappers as finished for good, so the entrance never replays on close.
+ */
+.prs-rise[data-rise-done][data-rise-done][data-rise-done] {
+  opacity: 1;
+  transform: none;
+  animation: none;
+}
+
 @media (width < 768px), (height < 500px) and (pointer: coarse) {
   .prs-deck { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
   .prs-deck :where(div, section, article, aside) { min-width: 0; }
@@ -81,6 +112,9 @@
     height: 100dvh;
     display: flex;
     flex-direction: column;
+    width: 100%;
+    max-height: none;
+    transform: none;
     border-radius: 0;
     padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);

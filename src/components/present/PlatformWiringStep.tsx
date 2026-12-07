@@ -721,10 +721,7 @@ export function PlatformWiringStep() {
 
       {/* Guided tour · The whole platform, step by step */}
       <div
-        className={cn(
-          "mx-auto w-full max-w-[980px] min-w-0",
-          tourWide && "max-w-[1400px]",
-        )}
+        className="mx-auto w-full max-w-[980px] min-w-0"
       >
         <TourPlayer
           ref={tourRef}

@@ -509,7 +509,6 @@ function ChamberStep({
       data-step
       className={cn(
         "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
-        wide && "lg:px-8",
         on && "is-on",
       )}
     >
@@ -521,7 +520,6 @@ function ChamberStep({
         <div
           className={cn(
             "grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-10",
-            wide && "hidden",
           )}
         >
           <div className="min-w-0">
@@ -590,7 +588,6 @@ function MinisterDeskStep() {
       data-step
       className={cn(
         "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-16 md:px-16 lg:px-24 lg:pt-[68px] lg:pb-8",
-        wide && "lg:px-8",
         on && "is-on",
       )}
     >
@@ -602,7 +599,6 @@ function MinisterDeskStep() {
         <div
           className={cn(
             "grid gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-end lg:gap-10",
-            wide && "hidden",
           )}
         >
           <div className="min-w-0">
@@ -671,8 +667,8 @@ function StandaloneTourStep({
 }) {
   const [wide, setWide] = useState(false);
   return (
-    <Step id={id} label={label} tone={tone} className={cn(wide && "lg:px-8")}>
-      <div className={cn(wide && "hidden")}>
+    <Step id={id} label={label} tone={tone}>
+      <div>
         <Reveal>
           <div className={MICRO}>{eyebrow}</div>
         </Reveal>
@@ -683,7 +679,7 @@ function StandaloneTourStep({
           <p className={cn(LEDE, "mt-3 max-w-3xl text-[clamp(1rem,1.25vw,1.15rem)]")}>{lede}</p>
         </Reveal>
       </div>
-      <div className={cn("w-full", wide ? "mt-0" : "mt-6")}>
+      <div className="mt-6 w-full">
         <TourPlayer
           cardKey={cardKey}
           livePath={livePath}

@@ -87,10 +87,10 @@ function DecisionStep() {
       <div
         className={cn(
           "grid w-full min-w-0 items-center gap-10 lg:gap-0",
-          wide ? "grid-cols-1" : "lg:grid-cols-2",
+          "lg:grid-cols-2",
         )}
       >
-        <div className={cn("lg:pl-24 lg:pr-10", wide && "hidden")}>
+        <div className="lg:pl-24 lg:pr-10">
           <Kicker n={8}>One decision, start to finish</Kicker>
           <Reveal delay={100}>
             <h2 className={cn(H2, "mt-4 text-[clamp(1.9rem,3.4vw,3.2rem)] leading-[1.05]")}>

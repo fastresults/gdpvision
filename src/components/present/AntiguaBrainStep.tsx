@@ -49,7 +49,7 @@ export function AntiguaBrainStep() {
 
   return (
     <div className="w-full min-w-0 lg:pl-24">
-      <div className={cn("mx-auto w-full max-w-[980px] min-w-0", wide && "hidden")}>
+      <div className="mx-auto w-full max-w-[980px] min-w-0">
         <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500">
           05 · Antigua &amp; Barbuda · the Second Brain
         </div>
@@ -92,10 +92,7 @@ export function AntiguaBrainStep() {
         </div>}
       </div>
       <div
-        className={cn(
-          "prs-rise mx-auto mt-8 w-full max-w-[980px] min-w-0",
-          wide && "max-w-[1400px]",
-        )}
+        className="prs-rise mx-auto mt-8 w-full max-w-[980px] min-w-0"
         style={{ animationDelay: "200ms" }}
       >
         <TourPlayer

@@ -1,4 +1,5 @@
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { forwardRef, useEffect, useId, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { closeTourStage, openTourStage } from "./tour-stage";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { TOUR_ENDED_EVENT } from "./BackToTopButton";
@@ -103,7 +104,11 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const collapseTimerRef = useRef<number | null>(null);
-  const prevWideRef = useRef<boolean | undefined>(wide);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const restingHeightRef = useRef(0);
+  const stageId = useId();
+  const onNarrowRef = useRef(onNarrow);
+  onNarrowRef.current = onNarrow;
   const [playing, setPlaying] = useState(false);
   const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -113,12 +118,36 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   const [chaptersOpen, setChaptersOpen] = useState(false);
   const isMobile = usePresentationPhone();
 
+  // Expanded = a fixed window over the page. The slot keeps the player's place in the
+  // section so nothing around it moves, and the stage restores the viewer's position.
   useEffect(() => {
-    if (!wide || !isMobile) return;
-    const previousOverflow = document.body.style.overflow;
-    const previousFocus = document.activeElement;
-    document.body.style.overflow = "hidden";
     const container = containerRef.current;
+    if (!container || wide || typeof ResizeObserver === "undefined") return;
+    const remember = () => { restingHeightRef.current = container.getBoundingClientRect().height; };
+    remember();
+    const observer = new ResizeObserver(remember);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [wide]);
+
+  useLayoutEffect(() => {
+    if (!wide) return;
+    const slot = slotRef.current;
+    const container = containerRef.current;
+    if (slot && restingHeightRef.current) slot.style.height = `${restingHeightRef.current}px`;
+    for (let el = slot?.parentElement; el; el = el.parentElement) {
+      if (el.classList.contains("prs-rise")) el.setAttribute("data-rise-done", "");
+    }
+    const previousOverflow = document.body.style.overflow;
+    const previousPadding = document.body.style.paddingRight;
+    const previousFocus = document.activeElement;
+    const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+    openTourStage(stageId, () => {
+      videoRef.current?.pause();
+      onNarrowRef.current?.();
+    });
+    document.body.style.overflow = "hidden";
+    if (scrollbar > 0) document.body.style.paddingRight = `${scrollbar}px`;
     container?.focus({ preventScroll: true });
     const trapFocus = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !container || container.querySelector("dialog[open]")) return;
@@ -134,11 +163,14 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     };
     container?.addEventListener("keydown", trapFocus);
     return () => {
+      if (slot) slot.style.height = "";
       document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPadding;
       container?.removeEventListener("keydown", trapFocus);
       if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+      closeTourStage(stageId);
     };
-  }, [wide, isMobile]);
+  }, [wide, stageId]);
 
   const currentChapterIdx = useMemo(() => {
     if (!videoUrl) return activeIdx;
@@ -160,29 +192,18 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   }, []);
 
   useEffect(() => {
-    if (prevWideRef.current === wide) return;
-    prevWideRef.current = wide;
-    const raf = window.requestAnimationFrame(() => {
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      containerRef.current?.scrollIntoView({
-        block: wide ? "center" : "nearest",
-        behavior: reduced ? "auto" : "smooth",
-      });
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [wide]);
-
-  useEffect(() => {
     if (!wide) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
+        // The open tour owns Escape; sections underneath must not also react to it.
+        e.stopPropagation();
         const v = videoRef.current;
         if (v && !v.paused) v.pause();
         onNarrow?.();
       }
     }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
   }, [wide, onNarrow]);
 
   function handleVideoPlay() {
@@ -226,7 +247,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     const v = videoRef.current;
     if (!v) return;
     if (v.paused) {
-      void v.play();
+      void v.play().catch(() => undefined);
     } else {
       v.pause();
     }
@@ -235,7 +256,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   function replay() {
     if (videoRef.current) {
       videoRef.current.currentTime = 0;
-      void videoRef.current.play();
+      void videoRef.current.play().catch(() => undefined);
     } else {
       setActiveIdx(0);
     }
@@ -245,11 +266,6 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     ref,
     () => ({
       playFromStart() {
-        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        containerRef.current?.scrollIntoView({
-          block: "center",
-          behavior: reduced ? "auto" : "smooth",
-        });
         onWide?.();
         const v = videoRef.current;
         if (v) {
@@ -275,21 +291,29 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
     if (v && target) {
       v.currentTime = target.startSec;
       setCurrentTime(target.startSec);
-      if (v.paused) void v.play();
+      if (v.paused) void v.play().catch(() => undefined);
     }
   }
 
   const accentStyle = accentVar ? { borderColor: `var(${accentVar})` } : undefined;
 
   return (
+    <div ref={slotRef} className="prs-tour-slot w-full min-w-0">
+    {wide && (
+      <div
+        className="prs-tour-backdrop"
+        aria-hidden
+        onClick={() => { videoRef.current?.pause(); onNarrow?.(); }}
+      />
+    )}
     <div
       ref={containerRef}
       data-tour-player={cardKey}
       data-expanded={Boolean(wide)}
       tabIndex={-1}
-      role={isMobile && wide ? "dialog" : undefined}
-      aria-modal={isMobile && wide ? true : undefined}
-      aria-label={isMobile && wide ? title : undefined}
+      role={wide ? "dialog" : undefined}
+      aria-modal={wide ? true : undefined}
+      aria-label={wide ? title : undefined}
       className={cn(
         "prs-tour w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0 transition-all duration-300 motion-reduce:transition-none",
         wide && "shadow-2xl ring-1 ring-ink-950/15",
@@ -451,8 +475,8 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
 
         <div
           className={cn(
-            "hidden max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3 lg:flex",
-            wide && "hidden",
+            "hidden max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3",
+            !wide && "lg:flex",
           )}
         >
           <div className="px-2 pb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-500">
@@ -505,6 +529,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
         </ol>
       </PhoneSheet>
       <OwnershipNotice variant="tour" />
+    </div>
     </div>
   );
 });

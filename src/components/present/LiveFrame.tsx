@@ -1,3 +1,4 @@
+import { restoreScroll } from "./tour-stage";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -41,6 +42,8 @@ export function LiveFrame({
   const [status, setStatus] = useState<"loading" | "ready" | "slow" | "signin">("loading");
   const frameRef = useRef<HTMLIFrameElement>(null);
   const settledRef = useRef(false);
+  // Where the viewer was before enlarging, so "Back to the step" returns there.
+  const restingTopRef = useRef<number | null>(null);
   const { update } = useViewerPreload();
 
   const settle = useCallback(() => {
@@ -160,7 +163,11 @@ export function LiveFrame({
             <button
               type="button"
               className="btn-ghost prs-media-btn"
-              onClick={onNarrow}
+              onClick={() => {
+                onNarrow();
+                const top = restingTopRef.current;
+                if (top !== null) requestAnimationFrame(() => restoreScroll(top));
+              }}
               aria-label="Back to the step"
               title="Back to the step"
             >
@@ -170,7 +177,10 @@ export function LiveFrame({
             <button
               type="button"
               className="btn-ghost prs-media-btn"
-              onClick={onWide}
+              onClick={() => {
+                restingTopRef.current = window.scrollY;
+                onWide();
+              }}
               aria-label="Tour it larger"
               title="Larger"
             >

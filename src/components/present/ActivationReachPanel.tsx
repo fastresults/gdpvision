@@ -1,3 +1,4 @@
+import governmentServicesHome from "@/assets/antigua-government-services-home.png.asset.json";
 import {
   ACTIVATION_EVENTS,
   ACTIVATION_TIERS,
@@ -173,6 +174,16 @@ export function ActivationReachPanel({ compact = false }: { compact?: boolean })
             </div>
           );
         })}
+        <img
+          src={governmentServicesHome.url}
+          alt="Antigua & Barbuda Government Services home page: the national digital service platform"
+          width={1920}
+          height={1205}
+          loading="lazy"
+          decoding="async"
+          data-activation-image="government-services"
+          className={`block h-auto w-full rounded-md border border-ink-700/80 ${compact ? "mt-1.5" : "mt-2"}`}
+        />
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { TourPlayer } from "@/components/present/TourPlayer";
@@ -45,9 +46,14 @@ export function ChamberPanel({
   const [open, setOpen] = useState(false);
   const [tourOpen, setTourOpen] = useState(false);
   const [hasPlayedOnce, setHasPlayedOnce] = useState(false);
+  const tourButtonRef = useRef<HTMLButtonElement>(null);
   const openTour = () => {
     setHasPlayedOnce(true);
     setTourOpen(true);
+  };
+  const closeTour = () => {
+    setTourOpen(false);
+    requestAnimationFrame(() => tourButtonRef.current?.focus());
   };
   const bulletsId = useId();
   const frameRef = useRef<HTMLDivElement>(null);
@@ -62,11 +68,16 @@ export function ChamberPanel({
 
   useEffect(() => {
     if (!tourOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setTourOpen(false);
+      if (e.key === "Escape") closeTour();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [tourOpen]);
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -116,6 +127,7 @@ export function ChamberPanel({
             ) : null}
             {tourKey ? (
               <button
+                ref={tourButtonRef}
                 type="button"
                 onClick={openTour}
                 className="btn-tour btn-tour-pulse inline-flex items-center gap-2 px-4 py-2 text-[12.5px]"
@@ -225,42 +237,45 @@ export function ChamberPanel({
         </div>
       </div>
 
-      {tourOpen && tourKey ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Chamber ${index} — ${title} guided tour`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink-950/80 p-3 sm:p-6 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setTourOpen(false);
-          }}
-        >
-          <div className="relative w-full max-w-[1280px] max-h-[92vh] overflow-y-auto rounded-lg border border-line-200 bg-paper-0 shadow-2xl">
-            <div className="flex items-center justify-between gap-4 border-b border-line-200 px-4 py-3 sm:px-5">
-              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-600">
-                Chamber {index} · {title} · Guided Tour
-              </span>
-              <button
-                type="button"
-                onClick={() => setTourOpen(false)}
-                className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
-                aria-label="Close tour"
-              >
-                <X className="h-4 w-4" aria-hidden />
-                <span>Close</span>
-              </button>
-            </div>
-            <div className="p-3 sm:p-5">
-              <TourPlayer
-                cardKey={tourKey}
-                livePath={tourLivePath ?? `/admin/countries/ATG/ledger`}
-                title={`Chamber ${index} — ${title}`}
-                accentVar={accentVar}
-              />
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {tourOpen && tourKey && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label={`Chamber ${index} — ${title} guided tour`}
+              className="fixed inset-0 z-[90] flex items-center justify-center bg-ink-950/80 p-3 sm:p-6 backdrop-blur-sm"
+              onClick={(e) => {
+                if (e.target === e.currentTarget) closeTour();
+              }}
+            >
+              <div className="relative w-full max-w-[1280px] max-h-[92vh] overflow-y-auto rounded-lg border border-line-200 bg-paper-0 shadow-2xl">
+                <div className="flex items-center justify-between gap-4 border-b border-line-200 px-4 py-3 sm:px-5">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-600">
+                    Chamber {index} · {title} · Guided Tour
+                  </span>
+                  <button
+                    type="button"
+                    onClick={closeTour}
+                    className="btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-xs"
+                    aria-label="Close tour"
+                  >
+                    <X className="h-4 w-4" aria-hidden />
+                    <span>Close</span>
+                  </button>
+                </div>
+                <div className="p-3 sm:p-5">
+                  <TourPlayer
+                    cardKey={tourKey}
+                    livePath={tourLivePath ?? `/admin/countries/ATG/ledger`}
+                    title={`Chamber ${index} — ${title}`}
+                    accentVar={accentVar}
+                  />
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </article>
   );
 }

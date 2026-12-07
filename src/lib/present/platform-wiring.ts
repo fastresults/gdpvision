@@ -1011,7 +1011,7 @@ export interface EcosystemWalkStep {
   focusKinds?: readonly EcosystemEdgeKind[];
 }
 
-export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1482 } as const;
+export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1697 } as const;
 
 export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
@@ -1024,7 +1024,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     x: 68,
     y: 44,
     w: 304,
-    h: 102,
+    h: 315,
     icon: "national",
   },
   {
@@ -1049,7 +1049,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "The living hub of the entire ecosystem: reconciles national and local data into one cited, sovereign source of truth.",
     drillNodeId: "brain",
     x: 425,
-    y: 205,
+    y: 420,
     w: 350,
     h: 118,
     hub: true,
@@ -1064,7 +1064,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Every ministry runs on its own Ministry OS — service desk, case workspace, approvals lane, budget tracker, KPI board and communications outbox — turning duties into fast digital services and feeding live telemetry back to the Brain.",
     drillNodeId: "egov",
     x: 48,
-    y: 370,
+    y: 585,
     w: 324,
     h: 480,
     icon: "egov",
@@ -1082,7 +1082,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Ten specialised intelligence engines that turn Second Brain facts into tested scenarios, sector plans and Cabinet briefs.",
     drillNodeId: "chambers",
     x: 396,
-    y: 370,
+    y: 585,
     w: 400,
     h: 548,
     emphasis: true,
@@ -1101,7 +1101,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Chambers prepare the national case; local, regional and global events present it to investors, diaspora and lenders — feeding leads and FDI pledges back into the Second Brain and Desk.",
     drillNodeId: "activation",
     x: 842,
-    y: 370,
+    y: 585,
     w: 322,
     h: 975,
     icon: "activation",
@@ -1118,7 +1118,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Brings Chamber briefs, live portfolio numbers, e-government bottlenecks and event commitments into one daily decision screen.",
     drillNodeId: "desk",
     x: 396,
-    y: 952,
+    y: 1167,
     w: 400,
     h: 340,
     icon: "desk",
@@ -1131,7 +1131,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Ensures every public release, campaign and investor answer is two-official verified and consistent — with results flowing back in.",
     drillNodeId: "comms",
     x: 430,
-    y: 1338,
+    y: 1553,
     w: 340,
     h: 110,
     icon: "comms",

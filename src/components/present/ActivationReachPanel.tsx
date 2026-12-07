@@ -1,9 +1,32 @@
+import aidiWeekHome from "@/assets/aidi-week-home.png.asset.json";
+import infrastructureSummitHome from "@/assets/caribbean-infrastructure-public-works-summit-home.png.asset.json";
 import blueEconomySummitHome from "@/assets/caribbean-blue-economy-summit-home.png.asset.json";
 import {
   ACTIVATION_EVENTS,
   ACTIVATION_TIERS,
   type ActivationTier,
 } from "@/lib/present/platform-wiring";
+
+const EVENT_SITE_IMAGES = [
+  {
+    id: "blue-economy-summit",
+    src: blueEconomySummitHome.url,
+    height: 1026,
+    alt: "Caribbean Blue Economy Summit website: inaugural edition convened by the Government of Antigua & Barbuda",
+  },
+  {
+    id: "aidi-week",
+    src: aidiWeekHome.url,
+    height: 1042,
+    alt: "AIDI Week ’27 website: AI & Digital Infrastructure Week delegate wall and public sector pass",
+  },
+  {
+    id: "infrastructure-public-works-summit",
+    src: infrastructureSummitHome.url,
+    height: 1040,
+    alt: "CIPWS ’27 website: Caribbean Infrastructure & Public Works Summit, AUA Conference Center, Antigua",
+  },
+] as const;
 
 function TierMapOutline({ tier, compact }: { tier: ActivationTier; compact: boolean }) {
   const sizeClass = compact ? "h-6 w-9 shrink-0" : "h-8 w-12 shrink-0";
@@ -174,16 +197,19 @@ export function ActivationReachPanel({ compact = false }: { compact?: boolean })
             </div>
           );
         })}
-        <img
-          src={blueEconomySummitHome.url}
-          alt="Caribbean Blue Economy Summit website: inaugural edition convened by the Government of Antigua & Barbuda"
-          width={1920}
-          height={1026}
-          loading="lazy"
-          decoding="async"
-          data-activation-image="blue-economy-summit"
-          className={`block h-auto w-full rounded-md border border-ink-700/80 ${compact ? "mt-1.5" : "mt-2"}`}
-        />
+        {EVENT_SITE_IMAGES.map((image) => (
+          <img
+            key={image.id}
+            src={image.src}
+            alt={image.alt}
+            width={1920}
+            height={image.height}
+            loading="lazy"
+            decoding="async"
+            data-activation-image={image.id}
+            className={`block h-auto w-full rounded-md border border-ink-700/80 ${compact ? "mt-1.5" : "mt-2"}`}
+          />
+        ))}
       </div>
     </div>
   );

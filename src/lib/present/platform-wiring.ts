@@ -1103,7 +1103,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     x: 842,
     y: 370,
     w: 322,
-    h: 820,
+    h: 975,
     icon: "activation",
     items: ACTIVATION_EVENTS.map((ev) => ({
       code: ev.shortName,

@@ -1084,7 +1084,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     x: 396,
     y: 370,
     w: 400,
-    h: 528,
+    h: 548,
     emphasis: true,
     icon: "chambers",
     items: CHAMBERS.map((c) => ({

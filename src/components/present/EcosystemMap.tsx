@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUpRight, Pause } from "lucide-react";
 import { PhoneSheet } from "./PhoneSheet";
 import secondBrainHatch from "@/assets/second-brain-hatch.png";
 import governmentServicesHome from "@/assets/antigua-government-services-home.png.asset.json";
+import tenChambersOverview from "@/assets/ten-chambers-overview.png.asset.json";
 import ministerDeskDashboard from "@/assets/minister-desk-dashboard.png.asset.json";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
@@ -622,6 +623,17 @@ export function EcosystemMap({
                         );
                       })}
                     </ul>
+                  )}
+                  {group.id === "chambers" && (
+                    <img
+                      src={tenChambersOverview.url}
+                      alt="The ten Chambers at a glance, each with its engine and a one-line statement of what it does"
+                      width={1844}
+                      height={796}
+                      loading="lazy"
+                      decoding="async"
+                      className="mt-2.5 block h-auto w-full shrink-0 rounded-md border border-line-200"
+                    />
                   )}
                   {group.id === "egov" && (
                     <img

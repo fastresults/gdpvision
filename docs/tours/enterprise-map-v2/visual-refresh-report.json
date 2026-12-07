@@ -1,0 +1,39 @@
+{
+  "refresh": "Current presentation visuals with approved narration and timing preserved",
+  "capture": {
+    "route": "/present/1?present=1#platform-wiring",
+    "mode": "Light, 1920x1080 viewport, 2x image capture, reduced motion for stable plates",
+    "portfolioShape": "Anonymous public ministry shapes; named minister records excluded",
+    "mapRoot": [0, 0, 1052, 1870.125],
+    "fanRoot": [0, 0, 1342, 1154.125],
+    "mapAnchors": 52,
+    "fanAnchors": 11,
+    "connectorPaths": 15,
+    "pageErrors": []
+  },
+  "preservation": {
+    "chapters": 7,
+    "cameraBeats": 63,
+    "durationSec": 353.0833333333333,
+    "scriptTimingUnchanged": true,
+    "puckAudioReused": true,
+    "masteredSoundtrackReused": true,
+    "newNarrationGenerated": false
+  },
+  "preRenderReview": {
+    "arrivalStills": 63,
+    "midGlideStills": 56,
+    "imageIntegrityChecked": 119,
+    "clippedTargets": 0,
+    "rendererTestsPassed": 9,
+    "sharedRendererTestsPassed": 9,
+    "presentationTestsPassed": 16,
+    "humanListeningReview": "Not repeated; the installed mastered soundtrack is reused without modification"
+  },
+  "encodedPreviewReview": {
+    "narratedClips": 56,
+    "beforeDuringAfterFrames": 168,
+    "errors": [],
+    "result": "All transitions visually reviewed and approved for final rendering"
+  }
+}

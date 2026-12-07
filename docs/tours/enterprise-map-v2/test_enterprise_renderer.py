@@ -23,7 +23,7 @@ class ReviewedMotion(unittest.TestCase):
  def test_all_chambers_targeted(self):
   ch=next(c for c in self.chapters if c['id']=='chambers')
   for i in range(1,11):self.assertIn(r.A[f'wiring-item-chamber-{i:02}'],[b['spot'] for b in ch['beats']])
- def test_measured_event(self):self.assertEqual(r.EVENT,[841.34375,398.5,24.015625,10])
+ def test_measured_event(self):self.assertEqual(r.EVENT,[841.34375,777.375,24.015625,10])
  def test_no_clipped_spot(self):
   for ch in self.chapters:
    for b in ch['beats']:

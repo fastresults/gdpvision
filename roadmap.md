@@ -1,5 +1,11 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+## Enterprise map current-visual refresh
+- [x] Capture the current map and Ministry OS fan; remeasure all anchors, labels, and connector paths.
+- [x] Reapply the approved 63 camera beats and mastered soundtrack without changing script, voice, or chapter timing.
+- [x] Review every camera still and narrated transition preview; run renderer and presentation regression tests.
+- [ ] Render and register the refreshed 1080p tour, retain prior assets, and verify real playback and seeking.
+
 ## Homepage unlock flicker
 - [x] Remove the measured blank/fade gap while loading the unlocked homepage; frame-by-frame unlock verification, scrolling, and all seven password tests pass. Native form, auth and briefing entry paths have no matching pre-load fade.
 

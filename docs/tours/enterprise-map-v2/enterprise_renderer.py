@@ -23,15 +23,23 @@ a=lambda k:A['wiring-'+k]; e=lambda k:'wiring-edge-'+k
 EVENT=json.load(open(ROOT/'event-measurement.json'))['event']
 CORE=A['wiring-map-canvas']; TOP=U(a('node-national-data'),a('node-local-data'),a('node-brain'),a('node-egov'),a('item-chamber-10'))
 # beat: (phrase, frame, spot(s), traces[(edge,phrase,dur)], extra additive spots[(rect,phrase)])
+FAN=world['fan']['root']
+ACT=a('node-activation')
+CHAMBERS=a('node-chambers')
+CHAMBER_SPREAD=U(a('node-egov'),CHAMBERS,[ACT[0],ACT[1],ACT[2],CHAMBERS[3]])
+LOWER=U(a('node-egov'),CHAMBERS,ACT,a('node-desk'),a('node-comms'))
+INVESTMENT=U(ACT,a('item-chamber-04'))
+FINANCE_TOURISM_WORKS=U(F['wiring-portfolio-finance'],F['wiring-portfolio-tourism'],F['wiring-portfolio-works'])
+# All frames and spots derive from the current measured DOM. Timing remains tied to the approved Puck recording.
 CH=[
  ('moment','map','The national challenge',[
   ('A stronger tourism economy',TOP,TOP,[],[]),
   ("The IMF's recent review",U(a('node-national-data'),a('node-brain')),a('node-national-data'),[],[]),
-  ('Now imagine your government',U(a('node-chambers'),a('node-egov')),a('node-chambers'),[],[(a('item-ministry-os-tourism'),'tourism -linked'),(a('item-ministry-os-works'),'infrastructure proposal')]),
-  ('Instead of treating finance',U(a('node-egov'),a('node-chambers')),a('item-ministry-os-finance'),[],[(a('item-ministry-os-tourism'),'tourism, and works'),(a('item-ministry-os-works'),'and works as')]),
+  ('Now imagine your government',U(CHAMBERS,a('node-egov')),CHAMBERS,[],[(a('item-ministry-os-tourism'),'tourism -linked'),(a('item-ministry-os-works'),'infrastructure proposal')]),
+  ('Instead of treating finance',U(a('node-egov'),CHAMBERS),a('item-ministry-os-finance'),[],[(a('item-ministry-os-tourism'),'tourism, and works'),(a('item-ministry-os-works'),'and works as')]),
   ('GDP Vision gives',TOP,a('node-brain'),[(e('brain-egov'),'connected framework',1.2),(e('brain-chambers'),'connected framework',1.2),(e('brain-activation'),'connected framework',1.2)],[]),
   ('Follow the map',U(a('node-national-data'),a('node-local-data'),a('node-brain')),a('node-brain'),[(e('nat-brain'),'Follow the map',1.2),(e('loc-brain'),'Follow the map',1.2)],[]),
-  ('turn it into decisions',U(a('node-brain'),a('item-chamber-01'),a('item-chamber-10')),a('node-chambers'),[(e('brain-chambers'),'turn it into decisions',1.0)],[]),
+  ('turn it into decisions',U(a('node-brain'),CHAMBERS),CHAMBERS,[(e('brain-chambers'),'turn it into decisions',1.0)],[]),
   ('and carry those decisions',U(a('item-chamber-08'),a('node-desk'),a('node-comms')),a('node-desk'),[(e('chambers-desk'),'and carry those decisions',1.0),(e('desk-comms'),'into delivery',0.8)],[]),
   ('This is the Economic',CORE,CORE,[],[]),
  ]),
@@ -40,57 +48,57 @@ CH=[
   ('Local government data',U(a('node-local-data'),a('node-brain')),a('node-local-data'),[],[]),
   ('2nd Brain',U(a('node-national-data'),a('node-local-data'),a('node-brain')),a('node-brain'),[],[]),
   ('Follow the incoming connections',U(a('node-national-data'),a('node-local-data'),a('node-brain')),U(a('node-national-data'),a('node-local-data'),a('node-brain')),[(e('nat-brain'),'incoming connections',1.2),(e('loc-brain'),'incoming connections',1.2)],[]),
-  ('the Sovereign Firewall',U(a('firewall'),[354,22,602,290]),a('firewall'),[],[(WO['SOVEREIGN FIREWALL'][0],'Sovereign Firewall.')]),
-  ('Only permitted material',U(a('node-brain'),a('node-egov')[:2]+[1,1],[1020,325,1,1]),a('node-brain'),[(e('brain-egov'),'is shared.',1.0),(e('brain-chambers'),'is shared.',1.0),(e('brain-activation'),'is shared.',1.0)],[]),
+  ('the Sovereign Firewall',a('firewall'),a('firewall'),[],[(WO['SOVEREIGN FIREWALL'][0],'Sovereign Firewall.')]),
+  ('Only permitted material',U(a('node-brain'),a('node-egov'),ACT),a('node-brain'),[(e('brain-egov'),'is shared.',1.0),(e('brain-chambers'),'is shared.',1.0),(e('brain-activation'),'is shared.',1.0)],[]),
   ('The map describes',TOP,TOP,[],[]),
-  ('It does not mean',U(a('node-egov'),a('node-chambers')),U(a('item-ministry-os-agriculture'),a('item-ministry-os-tourism')),[],[]),
+  ('It does not mean',U(a('node-egov'),CHAMBERS),U(a('item-ministry-os-agriculture'),a('item-ministry-os-tourism')),[],[]),
  ]),
  ('chambers','map','The connected decision workspaces',[
-  ('The chambers are',U(a('node-chambers')[:2]+[350,300],a('node-egov')),U(a('item-chamber-01'),a('item-chamber-10'),[348,325,350,60]),[(e('brain-chambers'),'connected digital',1.0),(e('egov-chambers'),'connected digital',1.0),(e('chambers-activation'),'connected digital',1.0)],[]),
- ]+[(ph,[43,325,977,300],a(f'item-chamber-{i:02d}'),tr,[]) for i,ph,tr in [
+  ('The chambers are',U(CHAMBERS,a('node-egov')),U(a('item-chamber-01'),a('item-chamber-10')),[(e('brain-egov'),'connected digital',1.0),(e('egov-chambers'),'connected digital',1.0),(e('chambers-activation'),'connected digital',1.0)],[]),
+  ]+[(ph,CHAMBER_SPREAD,a(f'item-chamber-{i:02d}'),tr,[]) for i,ph,tr in [
   (1,'National data ledger',[]),(2,'Ministry growth and delivery',[(e('egov-chambers'),'to portfolios.',0.9)]),(3,'Policy scenario engines',[]),
   (4,'Investment and resilient',[(e('chambers-activation'),'shapes the investment',1.0)]),(5,'National confidence',[]),(6,'Cabinet decisions',[]),
   (7,'Policy and leadership',[]),(8,'Mandate delivery',[]),(9,'Digital government planning',[]),(10,'Sector growth',[])]]+[
-  ('Instead of asking every',U(a('node-brain'),a('item-chamber-10')),a('node-chambers')[:3]+[300],[(e('brain-chambers'),'the same evidence',1.0)],[]),
+  ('Instead of asking every',U(a('node-brain'),CHAMBERS),CHAMBERS,[(e('brain-chambers'),'the same evidence',1.0)],[]),
  ]),
  ('desk','map',"The Minister's desk",[
   ('Now followed the decision',U(a('item-chamber-06'),a('node-desk')),a('node-desk'),[(e('chambers-desk'),'decision down to',1.2)],[]),
   ('For finance,',U(a('node-egov'),a('node-desk')),a('item-ministry-os-finance'),[],[]),
   ('For tourism,',U(a('node-egov'),a('node-desk')),a('item-ministry-os-tourism'),[],[]),
   ('For works,',U(a('node-egov'),a('node-desk')),a('item-ministry-os-works'),[],[]),
-  ('Instead of a briefing',U(a('node-desk'),[150,640,1,1],[1000,940,1,1],a('item-chamber-10')),a('node-desk'),[(e('chambers-desk'),'incoming work,',1.0),(e('egov-desk'),'incoming work,',1.0),(e('activation-desk'),'incoming work,',1.0),(e('desk-egov'),'outgoing replies,',1.0),(e('desk-comms'),'outgoing replies,',1.0)],[]),
+  ('Instead of a briefing',LOWER,a('node-desk'),[(e('chambers-desk'),'incoming work,',1.0),(e('egov-desk'),'incoming work,',1.0),(e('activation-desk'),'incoming work,',1.0),(e('desk-egov'),'outgoing replies,',1.0),(e('desk-comms'),'outgoing replies,',1.0)],[]),
   ('The links to',U(a('node-egov'),a('node-desk')),a('node-egov'),[(e('desk-egov'),'hand -off',1.2)],[]),
   ('Results back',U(a('node-egov'),a('node-desk')),a('node-desk'),[(e('egov-desk'),'Results back',1.2)],[]),
   ('Human officials',U(a('node-desk'),a('item-chamber-08'),a('node-comms')),a('node-desk'),[],[]),
-  ('This is coordination',[0,300,1052,780],[0,300,1052,780],[],[]),
+  ('This is coordination',LOWER,LOWER,[],[]),
  ]),
  ('services','fan','Ministry OS and citizen services',[
-  ('each ministry needs',[0,0,1342,485],[0,0,1342,485],[],[]),
-  ('Finance OS',[0,0,1342,485],F['wiring-portfolio-finance'],[],[(F['wiring-portfolio-tourism'],'Tourism OS'),(F['wiring-portfolio-works'],'and Works OS')]),
-  ('Instead of asking citizens',[0,0,1342,485],[0,0,1342,485],[],[]),
-  ('For an illustrative permit',U(F['wiring-portfolio-works'],F['wiring-portfolio-ict_energy'],F['wiring-portfolio-education']),F['wiring-portfolio-works'],[],[(FW['Building & development permits'][0],'permit request,')]),
-  ('These are service designs',[0,0,1342,485],[0,0,1342,485],[],[(FW['10 PORTFOLIOS (ATG)'][0],'recorded ministries,')]),
-  ('The e -government blueprint',[0,0,1342,485],FW['WIRED TO E-GOVERNMENT BLUEPRINT'][0],[],[]),
+  ('each ministry needs',FAN,FAN,[],[]),
+  ('Finance OS',FINANCE_TOURISM_WORKS,F['wiring-portfolio-finance'],[],[(F['wiring-portfolio-tourism'],'Tourism OS'),(F['wiring-portfolio-works'],'and Works OS')]),
+  ('Instead of asking citizens',FAN,FAN,[],[]),
+  ('For an illustrative permit',F['wiring-portfolio-works'],F['wiring-portfolio-works'],[],[(FW['Building & development permits'][0],'permit request,')]),
+  ('These are service designs',FAN,FAN,[],[(FW['10 PORTFOLIOS (ATG)'][0],'recorded ministries,')]),
+  ('The e -government blueprint',FAN,FW['WIRED TO E-GOVERNMENT BLUEPRINT'][0],[],[]),
  ]),
  ('investment','map','Activation and the investment pathway',[
-  ('Investment does not',U(a('node-activation')[:2]+[282,420],a('item-chamber-04')),U(a('node-activation')[:2]+[282,60]),[],[]),
-  ('Start with the verified',U(a('node-activation')[:2]+[282,420],a('item-chamber-04')),a('fdi-pipeline'),[(e('chambers-activation'),'foreign direct',0.8)],[(WO['Verified brief'][0],'verified brief,'),(EVENT,'then the event,'),(WO['Investor lead'][0],'investor lead.'),(WO['Pledge'][0],'A pledge'),(WO['FDI (Chamber 04)'][0],'foreign direct'),(a('item-chamber-04'),'foreign direct')]),
-  ('Instead of judging',U(a('node-activation')[:2]+[282,420]),a('activation-reach'),[(e('chambers-activation'),'foreign direct',0.01)],[]),
-  ('National reach',U(a('node-activation')[:2]+[282,420]),a('tier-national'),[],[]),
-  ('Regional reach',U(a('node-activation')[:2]+[282,420]),a('tier-regional'),[],[]),
-  ('Global reach',U(a('node-activation')[:2]+[282,420]),a('tier-global'),[],[]),
-  ('National and global additions',U(a('node-activation')[:2]+[282,420]),a('tier-national'),[],[(a('tier-global'),'National and global additions')]),
-  ('Event information',U(a('node-brain'),a('node-activation')[:2]+[282,120]),a('node-brain'),[(e('activation-brain'),'already feeds',1.2)],[]),
-  ('Investor conversion',U(a('node-desk'),a('node-activation')[:2]+[282,720]),a('wiring-edge-activation-desk'[7:]) if False else A['wiring-edge-activation-desk'],[(e('activation-desk'),'Investor conversion',1.2)],[]),
+  ('Investment does not',INVESTMENT,a('activation-reach'),[],[]),
+  ('Start with the verified',INVESTMENT,a('fdi-pipeline'),[(e('chambers-activation'),'foreign direct',0.8)],[(WO['Verified brief'][0],'verified brief,'),(EVENT,'then the event,'),(WO['Investor lead'][0],'investor lead.'),(WO['Pledge'][0],'A pledge'),(WO['FDI (Chamber 04)'][0],'foreign direct'),(a('item-chamber-04'),'foreign direct')]),
+  ('Instead of judging',ACT,a('activation-reach'),[(e('chambers-activation'),'foreign direct',0.01)],[]),
+  ('National reach',ACT,a('tier-national'),[],[]),
+  ('Regional reach',ACT,a('tier-regional'),[],[]),
+  ('Global reach',ACT,a('tier-global'),[],[]),
+  ('National and global additions',ACT,a('tier-national'),[],[(a('tier-global'),'National and global additions')]),
+  ('Event information',U(a('node-brain'),ACT),a('node-brain'),[(e('activation-brain'),'already feeds',1.2)],[]),
+  ('Investor conversion',U(a('node-desk'),ACT),A['wiring-edge-activation-desk'],[(e('activation-desk'),'Investor conversion',1.2)],[]),
  ]),
  ('result','map','The decision, the return loop, the result',[
-  ('Return to our',U([330,325,420,300]),U(a('item-chamber-01'),a('item-chamber-10')),[],[]),
-  ('Cabinet can compare',U([330,325,420,300]),a('item-chamber-06'),[],[]),
+  ('Return to our',CHAMBERS,U(a('item-chamber-01'),a('item-chamber-10')),[],[]),
+  ('Cabinet can compare',CHAMBERS,a('item-chamber-06'),[],[]),
   ('finance checks',U(a('node-egov'),a('item-chamber-06')),a('item-ministry-os-finance'),[],[]),
-  ('the investment agency',U(a('node-activation')[:2]+[282,420],a('item-chamber-04')),a('fdi-pipeline'),[],[]),
-  ('Your communications team',U(a('node-desk'),a('node-comms'),[300,1060,1,1]),a('node-comms'),[(e('desk-comms'),'communications team',1.0)],[]),
-  ('Follow the return',U(a('node-comms'),[90,640,1,1]),a('node-comms'),[(e('comms-brain'),'return connection',1.9)],[]),
-  ('second brain.',U(a('node-brain'),[90,180,1,1],[90,560,1,1]),a('node-brain'),[(e('comms-brain'),'return connection',0.01)],[]),
+  ('the investment agency',INVESTMENT,a('fdi-pipeline'),[],[]),
+  ('Your communications team',U(a('node-desk'),a('node-comms')),a('node-comms'),[(e('desk-comms'),'communications team',1.0)],[]),
+  ('Follow the return',U(a('node-comms'),a('node-brain')),a('node-comms'),[(e('comms-brain'),'return connection',1.9)],[]),
+  ('second brain.',U(a('node-brain'),a('node-comms')),a('node-brain'),[(e('comms-brain'),'return connection',0.01)],[]),
   ('That feedback loop',CORE,CORE,[(e('comms-brain'),'feedback loop',0.01),(e('egov-brain'),'feedback loop',1.0),(e('activation-brain'),'feedback loop',1.0)],[]),
   ('framework linking',CORE,CORE,[],[(a('node-brain'),'linking evidence,'),(a('node-chambers'),'judgment,'),(a('node-desk'),'responsibility,'),(a('node-activation'),'investment,'),(a('node-comms'),'public communication.')]),
   ('GDP Vision equips',CORE,CORE,[],[]),
@@ -122,7 +130,7 @@ BG=(238,240,244); GOLD=(196,152,68); INK=(20,38,64)
 TOPB=96; VH=1064-TOPB
 FONT=ImageFont.truetype('/usr/share/fonts/noto/NotoSerif.ttf',34)
 FONT2=ImageFont.truetype('/usr/share/fonts/noto/NotoSans.ttf',18) if False else ImageFont.truetype('/usr/share/fonts/noto/NotoSerif.ttf',18)
-WS={'map':(1052,1090.5),'fan':(1342,485)}
+WS={'map':tuple(M['root'][2:]),'fan':tuple(world['fan']['root'][2:])}
 def fit(rect,wname):
     x,y,w,h=rect; pad=22
     c=min(CMAX,1920/(w+2*pad),VH/(h+2*pad))

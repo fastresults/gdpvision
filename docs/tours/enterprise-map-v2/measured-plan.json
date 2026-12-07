@@ -12,12 +12,12 @@
           "spokenAt": 0.0,
           "anchor": "wiring-node-national-data",
           "rect": [
-            561.88,
-            103.92,
-            227.48,
-            76.33
+            60.5,
+            39.5,
+            266,
+            275.625
           ],
-          "zoom": 1,
+          "zoom": 0.8580609418282549,
           "phrase": "A stronger tourism economy",
           "matchScore": 1.0
         },
@@ -26,10 +26,10 @@
           "spokenAt": 39.46,
           "anchor": "wiring-node-brain",
           "rect": [
-            829.03,
-            224.41,
-            261.91,
-            88.3
+            372.875,
+            368.5,
+            306.25,
+            294
           ],
           "zoom": 1,
           "phrase": "the Second Brain",
@@ -40,10 +40,10 @@
           "spokenAt": 44.34,
           "anchor": "wiring-node-desk",
           "rect": [
-            844,
-            783.41,
-            231.97,
-            76.33
+            347.5,
+            1212.875,
+            350,
+            297.5
           ],
           "zoom": 1,
           "phrase": "and delivery",
@@ -66,10 +66,10 @@
           "spokenAt": 0.0,
           "anchor": "wiring-node-national-data",
           "rect": [
-            322.48,
-            123.72,
-            364.28,
-            122.22
+            60.5,
+            39.5,
+            266,
+            275.625
           ],
           "zoom": 1.12,
           "phrase": "National data",
@@ -80,12 +80,12 @@
           "spokenAt": 12.32,
           "anchor": "wiring-node-local-data",
           "rect": [
-            1151.72,
-            123.72,
-            371.47,
-            122.22
+            666,
+            39.5,
+            271.25,
+            275.625
           ],
-          "zoom": 1.12,
+          "zoom": 1.15,
           "phrase": "Local government data",
           "matchScore": 1.0
         },
@@ -94,10 +94,10 @@
           "spokenAt": 27.62,
           "anchor": "wiring-node-brain",
           "rect": [
-            750.28,
-            316.66,
-            419.41,
-            141.39
+            372.875,
+            368.5,
+            306.25,
+            294
           ],
           "zoom": 1.12,
           "phrase": "gives these records",
@@ -108,10 +108,10 @@
           "spokenAt": 35.16,
           "anchor": "wiring-firewall",
           "rect": [
-            724.23,
-            98.86,
-            826.25,
-            382.87
+            354.5,
+            22,
+            602,
+            657.125
           ],
           "zoom": 1.12,
           "phrase": "sovereign firewall",
@@ -134,12 +134,12 @@
           "spokenAt": 5.34,
           "anchor": "wiring-item-chamber-01",
           "rect": [
-            732.53,
-            240.5,
-            445.33,
-            25.19
+            364.5,
+            780.75,
+            316,
+            17.1875
           ],
-          "zoom": 1.12,
+          "zoom": 1.15,
           "phrase": "National Data Ledger",
           "matchScore": 1.0
         },
@@ -148,12 +148,12 @@
           "spokenAt": 5.34,
           "anchor": "wiring-item-chamber-01",
           "rect": [
-            732.53,
-            240.5,
-            445.33,
-            25.19
+            364.5,
+            780.75,
+            316,
+            17.1875
           ],
-          "zoom": 1.12,
+          "zoom": 1.15,
           "phrase": "National Data Ledger",
           "matchScore": 1.0
         },
@@ -162,12 +162,12 @@
           "spokenAt": 8.0,
           "anchor": "wiring-item-chamber-02",
           "rect": [
-            732.53,
-            269.69,
-            445.33,
-            25.19
+            364.5,
+            801.9375,
+            316,
+            17.1875
           ],
-          "zoom": 1.12,
+          "zoom": 1.15,
           "phrase": "Ministry Growth and Delivery",
           "matchScore": 1.0
         },
@@ -176,10 +176,10 @@
           "spokenAt": 11.74,
           "anchor": "wiring-item-chamber-03",
           "rect": [
-            732.53,
-            298.88,
-            445.33,
-            25.19
+            364.5,
+            823.125,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Policy Scenario Engine",
@@ -190,10 +190,10 @@
           "spokenAt": 18.14,
           "anchor": "wiring-item-chamber-04",
           "rect": [
-            732.53,
-            328.06,
-            445.33,
-            25.19
+            364.5,
+            844.3125,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Investment and Resilience Studio",
@@ -204,10 +204,10 @@
           "spokenAt": 21.14,
           "anchor": "wiring-item-chamber-05",
           "rect": [
-            732.53,
-            357.25,
-            445.33,
-            25.19
+            364.5,
+            865.5,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "National Confidence and Communications",
@@ -218,10 +218,10 @@
           "spokenAt": 25.02,
           "anchor": "wiring-item-chamber-06",
           "rect": [
-            732.53,
-            386.44,
-            445.33,
-            25.19
+            364.5,
+            886.6875,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Cabinet Decisions and Delivery",
@@ -232,10 +232,10 @@
           "spokenAt": 28.419999999999998,
           "anchor": "wiring-item-chamber-07",
           "rect": [
-            732.53,
-            415.62,
-            445.33,
-            25.19
+            364.5,
+            907.875,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Policy and Leadership Persona Lab",
@@ -246,10 +246,10 @@
           "spokenAt": 32.4,
           "anchor": "wiring-item-chamber-08",
           "rect": [
-            732.53,
-            444.81,
-            445.33,
-            25.19
+            364.5,
+            929.0625,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Mandate Delivery and Accountability",
@@ -260,10 +260,10 @@
           "spokenAt": 35.66,
           "anchor": "wiring-item-chamber-09",
           "rect": [
-            732.53,
-            474,
-            445.33,
-            25.19
+            364.5,
+            950.25,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Digital Government Planning Studio",
@@ -274,10 +274,10 @@
           "spokenAt": 39.48,
           "anchor": "wiring-item-chamber-10",
           "rect": [
-            732.53,
-            503.19,
-            445.33,
-            25.19
+            364.5,
+            971.4375,
+            316,
+            17.1875
           ],
           "zoom": 1.12,
           "phrase": "Sector Growth and Delivery Studio",
@@ -300,10 +300,10 @@
           "spokenAt": 1.82,
           "anchor": "wiring-node-desk",
           "rect": [
-            844,
-            783.41,
-            231.97,
-            76.33
+            347.5,
+            1212.875,
+            350,
+            297.5
           ],
           "zoom": 1,
           "phrase": "Minister's Desk",
@@ -314,10 +314,10 @@
           "spokenAt": 28.08,
           "anchor": "wiring-node-egov",
           "rect": [
-            546.91,
-            347.88,
-            242.45,
-            266.39
+            43,
+            703.625,
+            283.5,
+            420
           ],
           "zoom": 1,
           "phrase": "e-government",
@@ -328,12 +328,12 @@
           "spokenAt": 32.56,
           "anchor": "wiring-edge-egov-desk",
           "rect": [
-            677.66,
-            611.67,
-            168.97,
-            212.85
+            198.92498779296875,
+            1123.625,
+            148.57501220703125,
+            133.875
           ],
-          "zoom": 1,
+          "zoom": 1.137819570966794,
           "phrase": "results back",
           "matchScore": 1.0
         }
@@ -354,12 +354,12 @@
           "spokenAt": 5.26,
           "anchor": "wiring-portfolio-fan",
           "rect": [
-            110,
-            200,
-            1700,
-            531.62
+            0,
+            0,
+            1342,
+            1154.125
           ],
-          "zoom": 1,
+          "zoom": 0.9533423611966022,
           "phrase": "Finance OS",
           "matchScore": 1.0
         },
@@ -368,12 +368,12 @@
           "spokenAt": 5.26,
           "anchor": "wiring-portfolio-finance",
           "rect": [
-            799,
-            295.12,
-            322,
-            201.75
+            545.796875,
+            161.75,
+            250.390625,
+            479.6875
           ],
-          "zoom": 1,
+          "zoom": 0.9533423611966022,
           "phrase": "Finance OS",
           "matchScore": 1.0
         },
@@ -382,12 +382,12 @@
           "spokenAt": 13.5,
           "anchor": "wiring-portfolio-fan",
           "rect": [
-            110,
-            200,
-            1700,
-            531.62
+            0,
+            0,
+            1342,
+            1154.125
           ],
-          "zoom": 1,
+          "zoom": 0.8079290558163797,
           "phrase": "Instead of asking citizens",
           "matchScore": 1.0
         }
@@ -408,10 +408,10 @@
           "spokenAt": 10.64,
           "anchor": "wiring-fdi-pipeline",
           "rect": [
-            1264.98,
-            244.12,
-            355.86,
-            40
+            752.75,
+            772.375,
+            251.75,
+            30
           ],
           "zoom": 1.12,
           "phrase": "verified brief",
@@ -422,10 +422,10 @@
           "spokenAt": 10.64,
           "anchor": "wiring-fdi-pipeline",
           "rect": [
-            1264.98,
-            244.12,
-            355.86,
-            40
+            752.75,
+            772.375,
+            251.75,
+            30
           ],
           "zoom": 1.12,
           "phrase": "verified brief",
@@ -436,10 +436,10 @@
           "spokenAt": 27.02,
           "anchor": "wiring-tier-national",
           "rect": [
-            1271.98,
-            295.12,
-            341.86,
-            77.38
+            759.75,
+            813.375,
+            237.75,
+            58.3125
           ],
           "zoom": 1.12,
           "phrase": "National",
@@ -450,10 +450,10 @@
           "spokenAt": 29.3,
           "anchor": "wiring-tier-regional",
           "rect": [
-            1271.98,
-            389.25,
-            341.86,
-            230.56
+            759.75,
+            888.4375,
+            237.75,
+            144.984375
           ],
           "zoom": 1.12,
           "phrase": "Regional",
@@ -464,10 +464,10 @@
           "spokenAt": 33.5,
           "anchor": "wiring-tier-global",
           "rect": [
-            1271.98,
-            636.56,
-            341.86,
-            77.38
+            759.75,
+            1050.171875,
+            237.75,
+            58.3125
           ],
           "zoom": 1.12,
           "phrase": "Global",
@@ -490,12 +490,12 @@
           "spokenAt": 3.08,
           "anchor": "wiring-node-desk",
           "rect": [
-            844,
-            783.41,
-            231.97,
-            76.33
+            347.5,
+            1212.875,
+            350,
+            297.5
           ],
-          "zoom": 1,
+          "zoom": 1.15,
           "phrase": "Cabinet can compare",
           "matchScore": 1.0
         },
@@ -504,12 +504,12 @@
           "spokenAt": 3.08,
           "anchor": "wiring-node-desk",
           "rect": [
-            844,
-            783.41,
-            231.97,
-            76.33
+            347.5,
+            1212.875,
+            350,
+            297.5
           ],
-          "zoom": 1,
+          "zoom": 1.15,
           "phrase": "Cabinet can compare",
           "matchScore": 1.0
         },
@@ -518,10 +518,10 @@
           "spokenAt": 13.38,
           "anchor": "wiring-node-comms",
           "rect": [
-            832.78,
-            894.16,
-            254.42,
-            82.31
+            377.25,
+            1550.625,
+            297.5,
+            288.75
           ],
           "zoom": 1,
           "phrase": "communications team",
@@ -532,10 +532,10 @@
           "spokenAt": 21.98,
           "anchor": "wiring-edge-comms-brain",
           "rect": [
-            596.78,
-            255.14,
-            238.63,
-            682.8
+            104.3544921875,
+            503.25,
+            272.8955078125,
+            1191.75
           ],
           "zoom": 1,
           "phrase": "back to the second brain",
@@ -546,10 +546,10 @@
           "spokenAt": 30.36,
           "anchor": "wiring-map-canvas",
           "rect": [
-            510,
-            70,
-            900,
-            932.92
+            0,
+            0,
+            1052,
+            1870.125
           ],
           "zoom": 1,
           "phrase": "whole system",

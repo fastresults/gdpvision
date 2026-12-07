@@ -96,26 +96,26 @@ const STATEMENT_ITEMS = [
   {
     key: "what",
     label: "What it is",
-    title: "A sovereign economic engine, not another report.",
-    body: "GDPVision unifies a country's official statistics, global measuring-body benchmarks, ministry mandates, sector dossiers and investor intelligence into one living national record. Four connected engines — decisions, sectors, investment and forecasts — turn that record into ready-to-act work for Cabinet.",
+    title: "A living national operating system, not another static report.",
+    body: "GDPVision unifies official statistics, global measuring-body benchmarks, ministry mandates, sector dossiers and investor intelligence into one Second Brain. Ten Chambers, each Minister’s Desk and Ministry OS turn that record into daily executive action.",
   },
   {
     key: "why",
-    label: "Before & Now · Why it was created",
-    title: "From flying blind on fragments to deciding with full sight.",
-    body: "Before: data trapped in silos, months out of date, and costly consultant reports that gathered dust while opportunities passed. With GDPVision: every minister walks into Cabinet with the same verified numbers, the options tested, and the trade-offs in plain view.",
+    label: "The shift",
+    title: "From siloed spreadsheets to Cabinet-ready decisions.",
+    body: "Before: delayed ministry data, missing global-index indicators and costly consultant PDFs that expire on arrival. Now: every minister enters Cabinet with the same verified numbers, tested policy options and trade-offs on jobs, revenue and debt in plain sight.",
   },
   {
     key: "who",
-    label: "Who benefits",
-    title: "Every leader who decides, and every citizen who lives with the result.",
-    body: "The Prime Minister and Cabinet gain a single source of truth. Ministries and statistics offices stop chasing spreadsheets and start delivering. Investors and lenders see a country that knows its own numbers. Citizens get public money spent where it actually creates jobs and growth.",
+    label: "Who it serves",
+    title: "Built for the people who govern — and the country that counts on them.",
+    body: "The Prime Minister and Cabinet gain one trusted record. Ministries run their daily work through Ministry OS instead of chasing spreadsheets. Investors and lenders see a country that commands its own numbers. Citizens see public funds directed where they build real jobs.",
   },
   {
     key: "outcome",
-    label: "The economic outcome",
-    title: "Faster investment, sharper policy, and growth you can prove.",
-    body: "When a government can answer an investor in days instead of months, test a policy's impact on GDP and jobs before committing public funds, and track delivery against the mandate, capital moves faster and waste shrinks. Modelled potential is always kept separate from measured results.",
+    label: "The economic payoff",
+    title: "Shorter due diligence, sharper budgets, and credible growth.",
+    body: "When a government answers investors in days instead of months, stress-tests policies before spending public funds, and tracks delivery through e-government, capital moves with conviction and waste shrinks. Modelled potential is always kept distinct from measured results.",
   },
 ];
 
@@ -344,14 +344,13 @@ export function MarketingHome() {
               id="statement-title"
               className="mt-6 font-serif text-[27px] leading-[1.18] tracking-tight text-ink-950 sm:text-[34px] md:text-[42px]"
             >
-              Before GDPVision, nations governed on fragments. Now they govern from one living
-              economic brain.
+              One sovereign economic brain. Ten working Chambers. Zero blind decisions.
             </h2>
             <p className="mt-5 max-w-3xl text-[16px] leading-relaxed text-ink-700 md:text-[18px]">
-              For decades, only the world&rsquo;s largest economies had the institutional machinery
-              to see their economy clearly, test decisions before spending, and answer investors
-              with confidence. GDPVision puts that capability inside any government — on its own
-              servers, under its own control.
+              Global capital, lenders and rating bodies judge every country on the quality of its
+              numbers. GDPVision gives any government the institutional intelligence of a major
+              economy — hosted on its own servers, governed by its own officials, and built to turn
+              verified data into policy, investment and delivery.
             </p>
           </div>
 
@@ -370,9 +369,8 @@ export function MarketingHome() {
           </div>
 
           <p className="mt-8 max-w-3xl border-t border-line-200 pt-5 text-[13px] leading-relaxed text-ink-500">
-            The game changer: world-class economic intelligence that stays sovereign — every figure
-            traceable to its source, every release approved by two named officials, and every model
-            under your government&rsquo;s control.
+            Sovereign by design: private data never leaves government servers, every public figure
+            traces to its source, and every release requires two-official sign-off.
           </p>
         </div>
       </section>

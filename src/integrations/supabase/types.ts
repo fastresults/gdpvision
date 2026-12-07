@@ -14203,6 +14203,10 @@ export type Database = {
         Args: { _email: string; _user_id: string }
         Returns: boolean
       }
+      arm_directive_sweep: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       can_approve_egov: {
         Args: { _country_code: string; _user_id: string }
         Returns: boolean
@@ -14342,6 +14346,14 @@ export type Database = {
       }
       is_admin_or_steward: { Args: { _user_id: string }; Returns: boolean }
       is_indices_steward: { Args: Record<PropertyKey, never>; Returns: boolean }
+      kick_directive_runner: {
+        Args: { _count?: number; _directive_id: string; _preview?: boolean }
+        Returns: undefined
+      }
+      kick_stalled_directives: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       log_governance: {
         Args: {
           _action: string

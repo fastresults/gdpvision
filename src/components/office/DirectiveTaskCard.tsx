@@ -1,7 +1,9 @@
-import { ArrowDown, ArrowUp, Check, Pencil, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Loader2, Pencil, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
+import { CitedMarkdown } from "@/components/citations/CitedMarkdown";
 import { DIRECTIVE_TOOLS } from "@/lib/office/directives/plan-rules";
+import { MAX_TASK_ATTEMPTS } from "@/lib/office/directives/run-rules";
 
 export interface DirectiveTaskView {
   id: string;
@@ -13,7 +15,28 @@ export interface DirectiveTaskView {
   stage: string;
   depends_on: string[];
   status: string;
+  attempts: number;
+  failure_reason: string | null;
 }
+
+export interface DirectiveOutputView {
+  task_id: string;
+  title: string;
+  output_type: string;
+  content_markdown: string | null;
+  citations: unknown;
+  missing_data: unknown;
+  asset_id: string | null;
+}
+
+const STATUS_TONE: Record<string, string> = {
+  queued: "bg-paper-100 text-ink-700",
+  running: "bg-gold-500 text-ink-950",
+  complete: "bg-ink-950 text-paper-0",
+  failed: "bg-signal-red text-paper-0",
+  blocked: "bg-paper-100 text-signal-red",
+  cancelled: "bg-paper-100 text-ink-500",
+};
 
 const TOOL_LABEL = new Map<string, string>(DIRECTIVE_TOOLS.map((t) => [t.id, t.label]));
 
@@ -34,6 +57,7 @@ export function DirectiveTaskCard({
   editable,
   busy,
   showStatus,
+  output,
   onMove,
   onRemove,
   onReword,
@@ -45,6 +69,8 @@ export function DirectiveTaskCard({
   editable: boolean;
   busy: boolean;
   showStatus: boolean;
+  /** The saved result of this task, once it has one. */
+  output?: DirectiveOutputView | null;
   onMove: (toPosition: number) => void;
   onRemove: () => void;
   onReword: (title: string, description: string) => void;
@@ -111,7 +137,10 @@ export function DirectiveTaskCard({
             <div className="flex items-start justify-between gap-2">
               <h4 className="text-sm font-semibold text-ink-950">{task.title}</h4>
               {showStatus && (
-                <span className="shrink-0 rounded bg-paper-100 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-700">
+                <span
+                  className={`inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] ${STATUS_TONE[task.status] ?? STATUS_TONE["queued"]}`}
+                >
+                  {task.status === "running" && <Loader2 size={10} className="animate-spin" />}
                   {STATUS_LABEL[task.status] ?? task.status}
                 </span>
               )}
@@ -122,6 +151,14 @@ export function DirectiveTaskCard({
               <span className="normal-case tracking-normal">{TOOL_LABEL.get(task.tool) ?? task.tool}</span>
               {needs.length > 0 && <span>After {needs.map((n) => `task ${n}`).join(", ")}</span>}
             </div>
+            {showStatus && task.failure_reason && task.status !== "complete" && (
+              <p className={`mt-2 text-xs ${task.status === "queued" || task.status === "running" ? "text-ink-600" : "text-signal-red"}`}>
+                {task.status === "queued" || task.status === "running"
+                  ? `Attempt ${Math.min(task.attempts + (task.status === "queued" ? 1 : 0), MAX_TASK_ATTEMPTS)} of ${MAX_TASK_ATTEMPTS} — last attempt: ${task.failure_reason}`
+                  : task.failure_reason}
+              </p>
+            )}
+            {showStatus && output && <TaskResult output={output} />}
             {editable && (
               <div className="mt-2 flex items-center gap-1.5">
                 <button type="button" className={iconBtn} disabled={busy || task.position === 1} onClick={() => onMove(task.position - 1)} aria-label={`Move task ${task.position} up`}>
@@ -142,5 +179,57 @@ export function DirectiveTaskCard({
         )}
       </div>
     </li>
+  );
+}
+
+function TaskResult({ output }: { output: DirectiveOutputView }) {
+  const missing = Array.isArray(output.missing_data) ? output.missing_data.filter((m): m is string => typeof m === "string") : [];
+  const sources = (Array.isArray(output.citations) ? output.citations : []).flatMap((c, i) =>
+    c && typeof c === "object" && "title" in c && typeof c.title === "string"
+      ? [{ n: "n" in c && typeof c.n === "number" ? c.n : i + 1, title: c.title, url: "url" in c && typeof c.url === "string" ? c.url : null }]
+      : [],
+  );
+  return (
+    <div className="mt-2 space-y-2">
+      {missing.length > 0 && (
+        <div className="rounded border border-signal-red bg-paper-50 px-2.5 py-2 text-xs text-ink-950">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal-red">Data missing</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            {missing.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      <details className="rounded border border-line-200 bg-paper-50">
+        <summary className="cursor-pointer px-2.5 py-1.5 text-xs font-medium text-ink-950">
+          View result
+          <span className="ml-2 font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
+            {[sources.length ? `${sources.length} source${sources.length === 1 ? "" : "s"}` : "", output.asset_id ? "filed in library" : ""]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        </summary>
+        <div className="max-h-[420px] overflow-y-auto border-t border-line-200 px-3 py-2">
+          <CitedMarkdown
+            source={output.content_markdown ?? ""}
+            citations={sources.filter((c) => c.url).map((c) => ({ n: c.n, title: c.title, url: c.url as string }))}
+            className="workspace-paper text-[13px] text-ink-800"
+          />
+          {sources.length > 0 && (
+            <div className="mt-3 border-t border-line-200 pt-2">
+              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-500">Sources</p>
+              <ol className="mt-1 space-y-0.5 text-xs text-ink-700">
+                {sources.map((c) => (
+                  <li key={c.n}>
+                    <span className="tabular-nums text-ink-500">[{c.n}]</span> {c.title}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </div>
+      </details>
+    </div>
   );
 }

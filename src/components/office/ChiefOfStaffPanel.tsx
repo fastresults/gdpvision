@@ -4,7 +4,8 @@ import { Loader2, Mic, Send, Sparkles, Square, Volume2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import confirmPrompt from "@/assets/office/cos-confirm.mp3.asset.json";
-import { DirectiveTaskCard, type DirectiveTaskView } from "@/components/office/DirectiveTaskCard";
+import standbyPrompt from "@/assets/office/cos-standby.mp3.asset.json";
+import { DirectiveTaskCard, type DirectiveOutputView, type DirectiveTaskView } from "@/components/office/DirectiveTaskCard";
 import { useVoiceRecorder, type RecordedClip } from "@/hooks/useVoiceRecorder";
 import { supabase } from "@/integrations/supabase/client";
 import { playBeep, playSpoken, stopCue } from "@/lib/office/directives/cues";
@@ -23,6 +24,7 @@ import type { MinisterOfficePayload } from "@/lib/office/office.functions";
 import { computeWeeklyDecisions } from "@/lib/office/priorities";
 import { transcribeAudio } from "@/lib/personas/transcribe.functions";
 
+export const STANDBY_PROMPT = "Stand by for confirmation of task completion.";
 export const CONFIRMATION_PROMPT =
   "Thank you. As I see it, these are your tasks and this is the sequence. Would you like me to proceed?";
 
@@ -103,6 +105,40 @@ export function ChiefOfStaffPanel({
   const tasks = (detail.data?.tasks ?? []) as DirectiveTaskView[];
   const status = directive?.status ?? null;
   const positionOf = useMemo(() => new Map(tasks.map((t) => [t.task_key, t.position])), [tasks]);
+  const outputByTask = useMemo(
+    () => new Map(((detail.data?.outputs ?? []) as DirectiveOutputView[]).map((o) => [o.task_id, o])),
+    [detail.data?.outputs],
+  );
+  const finishedRun = status === "complete" || status === "complete_with_failures";
+
+  // Live status: the database rings a private per-directive topic when a task or the directive changes.
+  useEffect(() => {
+    if (!activeId || status !== "running") return;
+    const key = ["office-directive", activeId];
+    let timer: number | undefined;
+    const refetch = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => void queryClient.invalidateQueries({ queryKey: key }), 250);
+    };
+    let joined = false;
+    const channel = supabase
+      .channel(`directive:${activeId}`, { config: { private: true } })
+      .on("broadcast", { event: "changed" }, refetch)
+      .subscribe((state) => {
+        if (state !== "SUBSCRIBED") return;
+        // Missed rings are not replayed: refetch on a reconnect, or when the first join finds stale data.
+        const age = Date.now() - (queryClient.getQueryState(key)?.dataUpdatedAt ?? 0);
+        if (joined || age > 10_000) refetch();
+        joined = true;
+      });
+    // Safety net if the live connection drops silently.
+    const poll = window.setInterval(refetch, 20_000);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearInterval(poll);
+      void supabase.removeChannel(channel);
+    };
+  }, [activeId, status, queryClient]);
 
   useEffect(() => () => stopCue(), []);
 
@@ -173,8 +209,10 @@ export function ChiefOfStaffPanel({
     run("Approving…", async () => {
       if (!activeId) return;
       stopCue();
+      const spoken = directive?.input_mode === "voice" || via === "voice";
       await confirm({ data: { directiveId: activeId, via } });
       await refresh(activeId, false);
+      if (spoken) void playSpoken(standbyPrompt.url);
     });
 
   const cancelNow = () =>
@@ -252,7 +290,7 @@ export function ChiefOfStaffPanel({
         window.setTimeout(() => handleCommand(said, "voice"), 0);
       } else {
         setText(said);
-        if (!status || status === "running") {
+        if (composing) {
           setClip(recorded);
           setTranscript(said);
         }
@@ -268,7 +306,7 @@ export function ChiefOfStaffPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRequest]);
 
-  const composing = !activeId || status === "running";
+  const composing = !activeId || status === "running" || finishedRun;
   const atGate = status === "awaiting_confirmation";
   const placeholder = atGate
     ? "“Yes, proceed”, “remove task 3”, “move task 4 up”, or describe a change…"
@@ -353,10 +391,11 @@ export function ChiefOfStaffPanel({
       )}
 
       {status === "running" && (
-        <div role="status" className="rounded border border-line-200 bg-paper-50 p-3 text-sm text-ink-950">
-          <p className="font-medium">Plan approved. {tasks.length} tasks are queued in this order.</p>
+        <div role="status" className="rounded border border-gold-500 bg-paper-50 p-3 text-sm text-ink-950">
+          <p className="font-medium">{STANDBY_PROMPT}</p>
           <p className="mt-1 text-xs text-ink-600">
-            Running the tasks is the next part of this build, so nothing has been produced or filed yet.
+            {tasks.filter((t) => t.status === "complete").length} of {tasks.length} tasks complete. The work runs on the server —
+            you can close this panel and come back.
           </p>
           <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary mt-2 px-3 py-1.5 text-xs">
             Cancel directive
@@ -364,7 +403,16 @@ export function ChiefOfStaffPanel({
         </div>
       )}
 
-      {tasks.length > 0 && (atGate || status === "running") && (
+      {finishedRun && (
+        <div role="status" className={`rounded border bg-paper-50 p-3 text-sm text-ink-950 ${status === "complete" ? "border-line-200" : "border-signal-red"}`}>
+          <p className="font-medium">
+            {status === "complete" ? "All tasks are complete." : "The run has ended, and some tasks did not finish."}
+          </p>
+          <p className="mt-1 text-xs text-ink-600">{directive?.summary} Drafts are saved in the ministry library; nothing has been published.</p>
+        </div>
+      )}
+
+      {tasks.length > 0 && (atGate || status === "running" || finishedRun) && (
         <ol aria-label="Task plan" className="space-y-2">
           {tasks.map((task) => (
             <DirectiveTaskCard
@@ -374,7 +422,8 @@ export function ChiefOfStaffPanel({
               needs={task.depends_on.map((k) => positionOf.get(k)).filter((n): n is number => typeof n === "number").sort((a, b) => a - b)}
               editable={atGate}
               busy={Boolean(working)}
-              showStatus={status === "running"}
+              showStatus={status === "running" || finishedRun}
+              output={outputByTask.get(task.id) ?? null}
               onMove={(toPosition) => applyEdit({ op: "move", taskKey: task.task_key, toPosition })}
               onRemove={() => applyEdit({ op: "remove", taskKey: task.task_key })}
               onReword={(title, description) => applyEdit({ op: "reword", taskKey: task.task_key, title, description })}
@@ -414,7 +463,7 @@ export function ChiefOfStaffPanel({
           }}
           className="space-y-2"
         >
-          {composing && status === "running" && (
+          {composing && activeId && (
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">New directive</p>
           )}
           <textarea

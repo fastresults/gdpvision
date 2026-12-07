@@ -236,6 +236,7 @@ Regenerate with `bun run map`. Do not hand-edit.
 | `/api/public/dossier/$token` | `src/routes/api/public/dossier/$token.ts` |
 | `/api/public/field/$token` | `src/routes/api/public/field.$token.ts` |
 | `/api/public/hooks/cadence-daily` | `src/routes/api/public/hooks/cadence-daily.ts` |
+| `/api/public/hooks/directive-run` | `src/routes/api/public/hooks/directive-run.ts` |
 | `/api/public/hooks/indices` | `src/routes/api/public/hooks/indices.ts` |
 | `/api/public/hooks/ledger-qa` | `src/routes/api/public/hooks/ledger-qa.ts` |
 | `/api/public/hooks/narrative-harvest` | `src/routes/api/public/hooks/narrative-harvest.ts` |

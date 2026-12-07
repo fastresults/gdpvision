@@ -121,7 +121,10 @@ export const getDirective = createServerFn({ method: "GET" })
       plan
         ? supabase.from("office_directive_tasks").select("*").eq("plan_id", plan.id).order("position")
         : Promise.resolve({ data: [] }),
-      supabase.from("office_directive_outputs").select("id, task_id, title, output_type, asset_id, created_at").eq("directive_id", directive.id),
+      supabase
+        .from("office_directive_outputs")
+        .select("id, task_id, title, output_type, content_markdown, citations, missing_data, asset_id, created_at")
+        .eq("directive_id", directive.id),
       supabase.from("office_directive_events").select("id, event_type, detail, actor_id, task_id, created_at").eq("directive_id", directive.id).order("created_at"),
     ]);
     return {
@@ -135,7 +138,7 @@ export const getDirective = createServerFn({ method: "GET" })
 
 const OPEN_STATUSES = ["planning", "needs_clarification", "awaiting_confirmation", "running", "plan_failed"] as const;
 
-/** The signed-in user's most recent unfinished directive for a ministry, so a reload restores it. */
+/** The signed-in user's most recent directive for a ministry from the last day (running or finished), so a reload restores it. */
 export const getOpenDirective = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { countryCode: string; ministryId: string }) =>
@@ -148,7 +151,8 @@ export const getOpenDirective = createServerFn({ method: "GET" })
       .eq("country_code", data.countryCode.toUpperCase())
       .eq("ministry_id", data.ministryId)
       .eq("created_by", context.userId)
-      .in("status", [...OPEN_STATUSES])
+      .neq("status", "cancelled")
+      .gte("created_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle();
@@ -309,6 +313,10 @@ export const confirmDirectivePlan = createServerFn({ method: "POST" })
       type: "plan_approved",
       detail: { plan_id: plan.id, version: plan.version, via: data.via ?? "keyboard" },
     });
+    // Hand the plan to the server runner; from here it runs without this page.
+    const { startDirectiveRun } = await import("./executor.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
+    await startDirectiveRun(d.id, new URL(getRequest().url).hostname);
     return { directiveId: d.id };
   });
 

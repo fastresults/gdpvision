@@ -76,7 +76,7 @@ export const DIRECTIVE_TOOLS: readonly DirectiveTool[] = [
   {
     id: "build_growth_plan",
     label: "Build a response plan",
-    wraps: "generateMinisterPlan",
+    wraps: "generateLedgerArtifact (document writer)",
     purpose: "Draft a coordinated plan from earlier findings.",
     stages: ["synthesis"],
     requiredInputs: ["objective"],

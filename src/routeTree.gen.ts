@@ -136,6 +136,7 @@ import { Route as ApiPublicDeckTokenRouteImport } from './routes/api/public/deck
 import { Route as ApiPublicDossierTokenRouteImport } from './routes/api/public/dossier/$token'
 import { Route as ApiPublicFieldTokenRouteImport } from './routes/api/public/field.$token'
 import { Route as ApiPublicHooksCadenceDailyRouteImport } from './routes/api/public/hooks/cadence-daily'
+import { Route as ApiPublicHooksDirectiveRunRouteImport } from './routes/api/public/hooks/directive-run'
 import { Route as ApiPublicHooksIndicesRouteImport } from './routes/api/public/hooks/indices'
 import { Route as ApiPublicHooksLedgerQaRouteImport } from './routes/api/public/hooks/ledger-qa'
 import { Route as ApiPublicHooksNarrativeHarvestRouteImport } from './routes/api/public/hooks/narrative-harvest'
@@ -935,6 +936,12 @@ const ApiPublicHooksCadenceDailyRoute =
     path: '/api/public/hooks/cadence-daily',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicHooksDirectiveRunRoute =
+  ApiPublicHooksDirectiveRunRouteImport.update({
+    id: '/api/public/hooks/directive-run',
+    path: '/api/public/hooks/directive-run',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicHooksIndicesRoute = ApiPublicHooksIndicesRouteImport.update({
   id: '/api/public/hooks/indices',
   path: '/api/public/hooks/indices',
@@ -1563,6 +1570,7 @@ export interface FileRoutesByFullPath {
   '/api/public/dossier/$token': typeof ApiPublicDossierTokenRoute
   '/api/public/field/$token': typeof ApiPublicFieldTokenRoute
   '/api/public/hooks/cadence-daily': typeof ApiPublicHooksCadenceDailyRoute
+  '/api/public/hooks/directive-run': typeof ApiPublicHooksDirectiveRunRoute
   '/api/public/hooks/indices': typeof ApiPublicHooksIndicesRoute
   '/api/public/hooks/ledger-qa': typeof ApiPublicHooksLedgerQaRoute
   '/api/public/hooks/narrative-harvest': typeof ApiPublicHooksNarrativeHarvestRoute
@@ -1770,6 +1778,7 @@ export interface FileRoutesByTo {
   '/api/public/dossier/$token': typeof ApiPublicDossierTokenRoute
   '/api/public/field/$token': typeof ApiPublicFieldTokenRoute
   '/api/public/hooks/cadence-daily': typeof ApiPublicHooksCadenceDailyRoute
+  '/api/public/hooks/directive-run': typeof ApiPublicHooksDirectiveRunRoute
   '/api/public/hooks/indices': typeof ApiPublicHooksIndicesRoute
   '/api/public/hooks/ledger-qa': typeof ApiPublicHooksLedgerQaRoute
   '/api/public/hooks/narrative-harvest': typeof ApiPublicHooksNarrativeHarvestRoute
@@ -1981,6 +1990,7 @@ export interface FileRoutesById {
   '/api/public/dossier/$token': typeof ApiPublicDossierTokenRoute
   '/api/public/field/$token': typeof ApiPublicFieldTokenRoute
   '/api/public/hooks/cadence-daily': typeof ApiPublicHooksCadenceDailyRoute
+  '/api/public/hooks/directive-run': typeof ApiPublicHooksDirectiveRunRoute
   '/api/public/hooks/indices': typeof ApiPublicHooksIndicesRoute
   '/api/public/hooks/ledger-qa': typeof ApiPublicHooksLedgerQaRoute
   '/api/public/hooks/narrative-harvest': typeof ApiPublicHooksNarrativeHarvestRoute
@@ -2197,6 +2207,7 @@ export interface FileRouteTypes {
     | '/api/public/dossier/$token'
     | '/api/public/field/$token'
     | '/api/public/hooks/cadence-daily'
+    | '/api/public/hooks/directive-run'
     | '/api/public/hooks/indices'
     | '/api/public/hooks/ledger-qa'
     | '/api/public/hooks/narrative-harvest'
@@ -2404,6 +2415,7 @@ export interface FileRouteTypes {
     | '/api/public/dossier/$token'
     | '/api/public/field/$token'
     | '/api/public/hooks/cadence-daily'
+    | '/api/public/hooks/directive-run'
     | '/api/public/hooks/indices'
     | '/api/public/hooks/ledger-qa'
     | '/api/public/hooks/narrative-harvest'
@@ -2614,6 +2626,7 @@ export interface FileRouteTypes {
     | '/api/public/dossier/$token'
     | '/api/public/field/$token'
     | '/api/public/hooks/cadence-daily'
+    | '/api/public/hooks/directive-run'
     | '/api/public/hooks/indices'
     | '/api/public/hooks/ledger-qa'
     | '/api/public/hooks/narrative-harvest'
@@ -2741,6 +2754,7 @@ export interface RootRouteChildren {
   ApiPublicDossierTokenRoute: typeof ApiPublicDossierTokenRoute
   ApiPublicFieldTokenRoute: typeof ApiPublicFieldTokenRoute
   ApiPublicHooksCadenceDailyRoute: typeof ApiPublicHooksCadenceDailyRoute
+  ApiPublicHooksDirectiveRunRoute: typeof ApiPublicHooksDirectiveRunRoute
   ApiPublicHooksIndicesRoute: typeof ApiPublicHooksIndicesRoute
   ApiPublicHooksLedgerQaRoute: typeof ApiPublicHooksLedgerQaRoute
   ApiPublicHooksNarrativeHarvestRoute: typeof ApiPublicHooksNarrativeHarvestRoute
@@ -3647,6 +3661,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/hooks/cadence-daily'
       fullPath: '/api/public/hooks/cadence-daily'
       preLoaderRoute: typeof ApiPublicHooksCadenceDailyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/hooks/directive-run': {
+      id: '/api/public/hooks/directive-run'
+      path: '/api/public/hooks/directive-run'
+      fullPath: '/api/public/hooks/directive-run'
+      preLoaderRoute: typeof ApiPublicHooksDirectiveRunRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/indices': {
@@ -4967,6 +4988,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicDossierTokenRoute: ApiPublicDossierTokenRoute,
   ApiPublicFieldTokenRoute: ApiPublicFieldTokenRoute,
   ApiPublicHooksCadenceDailyRoute: ApiPublicHooksCadenceDailyRoute,
+  ApiPublicHooksDirectiveRunRoute: ApiPublicHooksDirectiveRunRoute,
   ApiPublicHooksIndicesRoute: ApiPublicHooksIndicesRoute,
   ApiPublicHooksLedgerQaRoute: ApiPublicHooksLedgerQaRoute,
   ApiPublicHooksNarrativeHarvestRoute: ApiPublicHooksNarrativeHarvestRoute,

@@ -1066,7 +1066,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     x: 48,
     y: 370,
     w: 324,
-    h: 356,
+    h: 480,
     icon: "egov",
     items: Object.values(PORTFOLIO_TEMPLATES).map((t) => ({
       code: t.systemName,

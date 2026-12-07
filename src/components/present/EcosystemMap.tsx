@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUpRight, Pause } from "lucide-react";
 import { PhoneSheet } from "./PhoneSheet";
 import secondBrainHatch from "@/assets/second-brain-hatch.png";
+import governmentServicesHome from "@/assets/antigua-government-services-home.png.asset.json";
 import ministerDeskDashboard from "@/assets/minister-desk-dashboard.png.asset.json";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
@@ -621,6 +622,17 @@ export function EcosystemMap({
                         );
                       })}
                     </ul>
+                  )}
+                  {group.id === "egov" && (
+                    <img
+                      src={governmentServicesHome.url}
+                      alt="Antigua & Barbuda Government Services home page: the national digital service platform"
+                      width={1920}
+                      height={1205}
+                      loading="lazy"
+                      decoding="async"
+                      className="mt-2.5 block h-auto w-full shrink-0 rounded-md border border-line-200"
+                    />
                   )}
                 </div>
               );

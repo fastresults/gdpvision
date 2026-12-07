@@ -39,33 +39,6 @@ const H2 =
   "font-display text-[clamp(2.4rem,5vw,4.6rem)] leading-[1.02] tracking-[-0.01em] text-ink-950";
 const LEDE = "text-[clamp(1.1rem,1.6vw,1.45rem)] leading-[1.5] text-ink-700";
 
-const STATEMENT_ITEMS = [
-  {
-    key: "what",
-    label: "What it is",
-    title: "A living national operating system, not another static report.",
-    body: "GDPVision unifies official statistics, global measuring-body benchmarks, ministry mandates, sector dossiers and investor intelligence into one Second Brain. Ten Chambers, each Minister’s Desk and Ministry OS turn that record into daily executive action.",
-  },
-  {
-    key: "why",
-    label: "The shift",
-    title: "From siloed spreadsheets to Cabinet-ready decisions.",
-    body: "Before: delayed ministry data, missing global-index indicators and costly consultant PDFs that expire on arrival. Now: every minister enters Cabinet with the same verified numbers, tested policy options and trade-offs on jobs, revenue and debt in plain sight.",
-  },
-  {
-    key: "who",
-    label: "Who it serves",
-    title: "Built for the people who govern — and the country that counts on them.",
-    body: "The Prime Minister and Cabinet gain one trusted record. Ministries run their daily work through Ministry OS instead of chasing spreadsheets. Investors and lenders see a country that commands its own numbers. Citizens see public funds directed where they build real jobs.",
-  },
-  {
-    key: "outcome",
-    label: "The economic payoff",
-    title: "Shorter due diligence, sharper budgets, and credible growth.",
-    body: "When a government answers investors in days instead of months, stress-tests policies before spending public funds, and tracks delivery through e-government, capital moves with conviction and waste shrinks. Modelled potential is always kept distinct from measured results.",
-  },
-];
-
 function useInView<T extends HTMLElement>(threshold = 0.45) {
   const ref = useRef<T>(null);
   const [on, setOn] = useState(false);
@@ -995,47 +968,6 @@ function PresentDeckContent({
         {/* 02 Platform wiring diagram + governance bullets */}
         <Step id="platform-wiring" label="How the platform is wired">
           <PlatformWiringStep />
-        </Step>
-
-        {/* Statement — What GDPVision is, why it was created, who benefits, economic outcome */}
-        <Step id="statement" label="What GDPVision is" tone="tint">
-          <Reveal>
-            <div className={MICRO}>Why GDPVision exists</div>
-          </Reveal>
-          <Reveal delay={100}>
-            <h2 className={cn(H2, "mt-4 max-w-5xl text-[clamp(1.9rem,3.6vw,3.3rem)]")}>
-              One sovereign economic brain. Ten working Chambers. Zero blind decisions.
-            </h2>
-          </Reveal>
-          <Reveal delay={180}>
-            <p className={cn(LEDE, "mt-4 max-w-3xl")}>
-              Global capital, lenders and rating bodies judge every country on the quality of its
-              numbers. GDPVision gives any government the institutional intelligence of a major
-              economy — hosted on its own servers, governed by its own officials, and built to turn
-              verified data into policy, investment and delivery.
-            </p>
-          </Reveal>
-          <div className="mt-10 grid gap-5 md:grid-cols-2 md:gap-6">
-            {STATEMENT_ITEMS.map((item, i) => (
-              <Reveal key={item.key} delay={220 + i * 80}>
-                <article className="card-surface flex h-full flex-col p-6 sm:p-7">
-                  <div className="font-mono text-[10.5px] uppercase tracking-[0.2em] text-gold-500">
-                    {item.label}
-                  </div>
-                  <h3 className="mt-3 font-serif text-[21px] leading-snug text-ink-950 sm:text-[23px]">
-                    {item.title}
-                  </h3>
-                  <p className="mt-3 text-[14.5px] leading-relaxed text-ink-700">{item.body}</p>
-                </article>
-              </Reveal>
-            ))}
-          </div>
-          <Reveal delay={520}>
-            <p className="mt-8 max-w-3xl border-t border-line-200 pt-5 text-[13px] leading-relaxed text-ink-500">
-              Sovereign by design: private data never leaves government servers, every public
-              figure traces to its source, and every release requires two-official sign-off.
-            </p>
-          </Reveal>
         </Step>
 
         {/* 06 Chambers overview */}

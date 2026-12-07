@@ -45,6 +45,7 @@ export function AntiguaBrainStep() {
     staleTime: 10 * 60_000,
   });
   const rows: BrainRow[] = (admin && full.data) || shape.data || [];
+  const sectors = Array.from(new Set(rows.map((row) => row.sector_code).filter((sector): sector is string => Boolean(sector)))).sort();
 
   return (
     <div className="w-full min-w-0 lg:pl-24">
@@ -75,6 +76,20 @@ export function AntiguaBrainStep() {
             </div>
           )}
         </div>
+        {rows.length > 0 && <div className="mt-4 border-t border-line-200 pt-4 md:hidden">
+          <div className="mb-3 grid grid-cols-2 gap-3 text-base text-ink-700">
+            <span><strong className="tabular-nums text-ink-950">{rows.length}</strong> records</span>
+            <span><strong className="tabular-nums text-ink-950">{sectors.length}</strong> sectors</span>
+          </div>
+          <label className="block text-sm text-ink-600">
+            Sector
+            <select aria-label="Second Brain sector" value={filter.sector ?? ""} className="mt-2 w-full min-w-0 border border-line-200 bg-paper-0 px-3 py-3 text-base text-ink-950"
+              onChange={(event) => setFilter({ ...filter, sector: event.target.value || undefined })}>
+              <option value="">All sectors</option>
+              {sectors.map((sector) => <option key={sector} value={sector}>{sector.replace(/_/g, " ")}</option>)}
+            </select>
+          </label>
+        </div>}
       </div>
       <div
         className={cn(

@@ -6,6 +6,7 @@ import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import { SCENARIOS, CHAMBER_NAMES, CHAMBER_PURPOSES } from "./dataDecisionScenarios";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { FlowDiagramStage } from "./FlowDiagramStage";
+import { PhoneReadingTray } from "@/components/present/PhoneReadingTray";
 import { PlaybackStrip } from "./journeys/PlaybackStrip";
 import {
   FLOW_NARRATION_BY_TITLE,
@@ -803,7 +804,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
           </div>
           {touchControls && (
             <div
-              className="mb-3 min-h-[100px] shrink-0 border-b border-line-200 pb-3 text-[13px] leading-5 text-ink-700"
+              className="mb-3 min-h-0 shrink-0 border-b border-line-200 pb-3 text-[13px] leading-5 text-ink-700"
               aria-live="polite"
               aria-atomic="true"
             >
@@ -834,7 +835,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
           <div
             className={cn(
               "border-l-2 border-gold-500 pl-3 shrink-0",
-              presentation ? "mb-2 min-h-[58px]" : "mb-3 min-h-[64px]",
+              presentation ? "mb-2 min-h-0" : "mb-3 min-h-[64px]",
             )}
             aria-live="polite"
           >
@@ -1176,6 +1177,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
           </div>
         </div>
       </FlowDiagramStage>
+      <PhoneReadingTray enabled={presentation} title={sel ? "Selected connection" : "How this flow works"}>
       <aside
         id="decision-flow-guide"
         className={cn(
@@ -1339,6 +1341,7 @@ export function DataDecisionFlow({ presentation = false }: { presentation?: bool
           )}
         </div>
       </aside>
+      </PhoneReadingTray>
 
       {/* Screen-reader outline */}
       <div className="sr-only">

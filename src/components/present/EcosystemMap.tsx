@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Pause } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Pause } from "lucide-react";
+import { PhoneSheet } from "./PhoneSheet";
 import secondBrainHatch from "@/assets/second-brain-hatch.png";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
@@ -220,6 +221,7 @@ export function EcosystemMap({
   const [selectedId, setSelectedId] = useState<EcosystemGroupId | null>(null);
   const [hoveredId, setHoveredId] = useState<EcosystemGroupId | null>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [phoneGroup, setPhoneGroup] = useState<EcosystemGroup | null>(null);
 
   const fetchShape = useServerFn(getPortfolioShape);
   const shapeQuery = useQuery({
@@ -731,56 +733,60 @@ export function EcosystemMap({
       </div>
 
       {/* Mobile stacked flow (no overflow) */}
-      <div className="space-y-2.5 lg:hidden">
-        {groups.map((group, idx) => (
-          <div key={group.id}>
-            <button
-              type="button"
-              onClick={() => openDrillDown(group)}
-              className={`flex w-full flex-col rounded-xl border bg-paper-0 p-3.5 text-left shadow-xs ${
-                group.hub ? "border-gold-500" : "border-line-200"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 font-serif text-[16px] text-ink-950">
-                  <GroupIcon kind={group.icon} />
-                  {group.title}
-                </span>
-                {group.insideFirewall && (
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.14em] text-gold-500">
-                    Firewall
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 text-[12.5px] text-ink-600">{group.subtitle}</p>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-ink-700">
-                {group.whyItMatters}
-              </p>
-              {group.id === "activation" ? (
-                <ActivationReachPanel />
-              ) : group.items && group.items.length > 0 && (
-                <ul className="mt-2 space-y-1 border-t border-line-100 pt-2 text-[11.5px] text-ink-700">
-                  {group.items.map((item) => (
-                    <li key={item.label} className="flex items-baseline gap-1.5">
-                      {item.code && (
-                        <span className="shrink-0 font-mono text-[10px] text-gold-500">
-                          {item.code}
-                        </span>
-                      )}
-                      <span>{item.label}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </button>
-            {idx < ECOSYSTEM_GROUPS.length - 1 && (
-              <div className="py-1 text-center font-mono text-[12px] text-ink-400" aria-hidden="true">
-                ↓
-              </div>
-            )}
-          </div>
+      <div className="relative space-y-3 lg:hidden" data-mobile-ecosystem>
+        <div className="pointer-events-none absolute inset-y-4 left-6 w-px bg-gold-500/50" aria-hidden />
+        {[...groups].sort((a, b) => {
+          const order = ["national-data", "local-data", "brain", "chambers", "desk", "egov", "activation", "comms"];
+          return order.indexOf(a.id) - order.indexOf(b.id);
+        }).map((group) => (
+          <button key={group.id} type="button" onClick={() => setPhoneGroup(group)}
+            className="btn-secondary relative grid w-full grid-cols-[40px_minmax(0,1fr)_20px] items-start gap-3 rounded-lg p-4 text-left">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-gold-500/50 bg-paper-50">
+              <GroupIcon kind={group.icon} size="lg" />
+            </span>
+            <span className="min-w-0">
+              <span className="block font-serif text-xl leading-snug">{group.title}</span>
+              <span className="mt-1 block text-base leading-relaxed text-ink-600">{group.subtitle}</span>
+              <span className="mt-2 block text-sm text-gold-hover">
+                {group.insideFirewall ? "Sovereign firewall · " : ""}
+                {ECOSYSTEM_EDGES.filter((edge) => edge.from === group.id || edge.to === group.id).length} connections
+              </span>
+            </span>
+            <ArrowUpRight className="mt-1 h-5 w-5 text-gold-500" aria-hidden />
+          </button>
         ))}
       </div>
+
+      <PhoneSheet open={Boolean(phoneGroup)} title={phoneGroup?.title ?? "Connected system"} onClose={() => setPhoneGroup(null)}>
+        {phoneGroup && <div className="space-y-5">
+          <p>{phoneGroup.whyItMatters}</p>
+          {phoneGroup.id === "activation" && <ActivationReachPanel />}
+          {phoneGroup.items && <ul className="divide-y divide-line-200">
+            {phoneGroup.items.map((item) => {
+              const node = item.drillNodeId ? getWiringNodeById(item.drillNodeId) : undefined;
+              return <li key={item.label} className="py-2">
+                {node ? <button type="button" className="btn-ghost w-full justify-between text-left" onClick={() => { setPhoneGroup(null); onInspect(node); }}>
+                  <span>{item.code} {item.label}</span><ArrowUpRight className="h-4 w-4 shrink-0" />
+                </button> : <span>{item.code} {item.label}</span>}
+              </li>;
+            })}
+          </ul>}
+          <h3 className="border-t border-line-200 pt-4 font-serif text-xl">Connected systems</h3>
+          <ul className="space-y-3">
+            {ECOSYSTEM_EDGES.filter((edge) => edge.from === phoneGroup.id || edge.to === phoneGroup.id).map((edge) => {
+              const incoming = edge.to === phoneGroup.id;
+              const target = groupById.get(incoming ? edge.from : edge.to);
+              return target ? <li key={edge.id}>
+                <button type="button" className="btn-secondary w-full justify-start gap-3 text-left" onClick={() => setPhoneGroup(target)}>
+                  <ArrowDown className={`h-4 w-4 shrink-0 ${incoming ? "rotate-180" : ""}`} />
+                  <span><span className="block font-medium">{target.title}</span><span className="block text-sm text-ink-600">{edge.label}</span></span>
+                </button>
+              </li> : null;
+            })}
+          </ul>
+          <button type="button" className="btn-secondary w-full" onClick={() => { const group = phoneGroup; setPhoneGroup(null); openDrillDown(group); }}>Inspect detailed schematic →</button>
+        </div>}
+      </PhoneSheet>
 
       {/* Live ministerial portfolio service systems fan (Desk -> Portfolios -> e-Gov) */}
       <PortfolioFan

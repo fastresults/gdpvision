@@ -1,5 +1,7 @@
 # /present briefing components
 
+- **Mobile-first sections**: Every shared-deck section must have a native phone layout and pass `scripts/qa/present-mobile.py` at 360, 390 and 430px; diagrams use the same catalogue data and `PhoneSheet` rather than shrinking a desktop canvas. `present-mobile.css` scopes readable type and touch targets to proposals, and `LiveFrame` uses an unscaled phone viewport for external sites.
+
 - **Briefing flow fit**: `/present` fits only the desktop Data & Decision Flow diagram on a fixed reference canvas; keep the reserved-space reading tray outside that transform and flush to the slide’s right edge so it remains readable and collapsible. Mobile keeps the native stacked flow.
 - **Platform wiring slide**: `PlatformWiringStep` sits directly after the opening Cover slide on `/present` (`id="platform-wiring"`). All drill-down schematic nodes, parts, and connections — plus the hub-and-spoke `EcosystemMap` ("Full enterprise map" view) — come only from `src/lib/present/platform-wiring.ts` (with Chamber titles read from `CHAMBERS`).
 - **Ministerial portfolio fan**: `PortfolioFan` (inside `EcosystemMap`) wires Minister's Desk → per-ministry Portfolio Service Systems → E-government using `src/lib/present/portfolio-services.ts` and `portfolio-services.functions.ts` (`getPortfolioShape` public anonymous shape only; `getPortfolioMinisters` signed-in names & links via `requireSupabaseAuth`).

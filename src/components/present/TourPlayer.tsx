@@ -17,6 +17,8 @@ import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
 import { getEnabledPresentTours } from "@/lib/present-tours/tours.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
+import { usePresentationPhone } from "./usePresentationPhone";
+import { PhoneSheet } from "./PhoneSheet";
 
 interface Props {
   cardKey: string;
@@ -108,6 +110,35 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState<number>(record?.duration_sec ?? 0);
   const [activeIdx, setActiveIdx] = useState(0);
+  const [chaptersOpen, setChaptersOpen] = useState(false);
+  const isMobile = usePresentationPhone();
+
+  useEffect(() => {
+    if (!wide || !isMobile) return;
+    const previousOverflow = document.body.style.overflow;
+    const previousFocus = document.activeElement;
+    document.body.style.overflow = "hidden";
+    const container = containerRef.current;
+    container?.focus({ preventScroll: true });
+    const trapFocus = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !container || container.querySelector("dialog[open]")) return;
+      const buttons = Array.from(container.querySelectorAll<HTMLElement>("button:not(:disabled), a[href], input"))
+        .filter((element) => element.getClientRects().length > 0);
+      const first = buttons[0];
+      const last = buttons.at(-1);
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === container)) {
+        event.preventDefault(); last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first?.focus();
+      }
+    };
+    container?.addEventListener("keydown", trapFocus);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      container?.removeEventListener("keydown", trapFocus);
+      if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true });
+    };
+  }, [wide, isMobile]);
 
   const currentChapterIdx = useMemo(() => {
     if (!videoUrl) return activeIdx;
@@ -237,6 +268,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   );
 
   function jumpTo(idx: number) {
+    setChaptersOpen(false);
     setActiveIdx(idx);
     const v = videoRef.current;
     const target = chapters[idx];
@@ -252,14 +284,20 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
   return (
     <div
       ref={containerRef}
+      data-tour-player={cardKey}
+      data-expanded={Boolean(wide)}
+      tabIndex={-1}
+      role={isMobile && wide ? "dialog" : undefined}
+      aria-modal={isMobile && wide ? true : undefined}
+      aria-label={isMobile && wide ? title : undefined}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0 transition-all duration-300 motion-reduce:transition-none",
+        "prs-tour w-full min-w-0 overflow-hidden rounded-sm border border-line-200 bg-paper-0 transition-all duration-300 motion-reduce:transition-none",
         wide && "shadow-2xl ring-1 ring-ink-950/15",
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line-200 bg-paper-50 px-4 py-2.5">
+      <div className="prs-tour-header flex flex-wrap items-center justify-between gap-2 border-b border-line-200 bg-paper-50 px-4 py-2.5">
         <div className="min-w-0">
-          <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
+          <span className="prs-tour-title font-mono text-[11px] uppercase tracking-[0.16em] text-ink-500">
             {videoUrl ? "Guided tour" : "Interactive walkthrough"} · {title}
           </span>
         </div>
@@ -271,7 +309,10 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
           {onWide && onNarrow && (
             <button
               type="button"
-              onClick={wide ? onNarrow : onWide}
+              onClick={() => {
+                if (wide) { videoRef.current?.pause(); onNarrow(); }
+                else onWide();
+              }}
               className="btn-ghost px-2 py-1 text-xs"
               aria-label={wide ? "Standard width" : "Expand viewer"}
             >
@@ -294,7 +335,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
 
       <div
         className={cn(
-          "grid min-w-0 grid-cols-1",
+          "prs-tour-grid grid min-w-0 grid-cols-1",
           wide
             ? "grid-cols-1"
             : "lg:grid-cols-[minmax(0,1fr)_280px]",
@@ -309,13 +350,14 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
           {videoUrl ? (
             <div
               className={cn(
-                "relative aspect-video w-full bg-ink-950",
+                "prs-tour-video relative aspect-video w-full bg-ink-950",
                 wide && "max-h-[82dvh]",
               )}
             >
               <video
                 ref={videoRef}
                 src={videoUrl}
+                preload="none"
                 poster={record?.poster_url ?? undefined}
                 muted={muted}
                 playsInline
@@ -327,12 +369,12 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
                 onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || duration)}
                 className="h-full w-full cursor-pointer object-contain"
               />
-              <div className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-ink-950/80 px-3 py-2 text-paper-0">
+              <div className="prs-tour-controls absolute inset-x-0 bottom-0 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 bg-ink-950/80 px-3 py-2 text-paper-0">
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={togglePlay}
-                    className="rounded px-2 py-1 text-xs hover:bg-paper-0/10"
+                    className="btn-ghost rounded px-2 py-1 text-xs hover:bg-paper-0/10"
                     aria-label={playing ? "Pause" : "Play"}
                   >
                     {playing ? (
@@ -344,7 +386,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
                   <button
                     type="button"
                     onClick={() => setMuted((m) => !m)}
-                    className="rounded px-2 py-1 text-xs hover:bg-paper-0/10"
+                    className="btn-ghost rounded px-2 py-1 text-xs hover:bg-paper-0/10"
                     aria-label={muted ? "Unmute" : "Mute"}
                   >
                     {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
@@ -408,7 +450,7 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
 
         <div
           className={cn(
-            "flex max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3",
+            "hidden max-h-[420px] flex-col overflow-y-auto bg-paper-0 p-3 lg:flex",
             wide && "hidden",
           )}
         >
@@ -446,6 +488,21 @@ export const TourPlayer = forwardRef<TourPlayerHandle, Props>(function TourPlaye
           </ol>
         </div>
       </div>
+      <div className="prs-tour-chapter-toggle border-t border-line-200 p-3 lg:hidden">
+        <button type="button" className="btn-secondary w-full justify-between gap-3 text-left" onClick={() => setChaptersOpen(true)} aria-label="Open tour chapters">
+          <span>Chapters</span><span className="min-w-0 truncate text-sm text-ink-600">{activeChapter?.title}</span>
+        </button>
+      </div>
+      <PhoneSheet open={chaptersOpen} onClose={() => setChaptersOpen(false)} title="Tour chapters">
+        <ol className="space-y-2">
+          {chapters.map((chapter, idx) => <li key={`${chapter.title}-${idx}`}>
+            <button type="button" className="btn-secondary w-full flex-col items-start gap-1 text-left" aria-current={idx === currentChapterIdx ? "step" : undefined} onClick={() => jumpTo(idx)}>
+              <span className="flex w-full items-start justify-between gap-3"><span>{chapter.title}</span><span className="shrink-0 font-mono text-sm">{formatSec(chapter.startSec)}</span></span>
+              <span className="text-sm text-ink-600">{chapter.press}</span>
+            </button>
+          </li>)}
+        </ol>
+      </PhoneSheet>
       <OwnershipNotice variant="tour" />
     </div>
   );

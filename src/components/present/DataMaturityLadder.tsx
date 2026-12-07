@@ -167,7 +167,7 @@ export function DataMaturityLadder() {
               <div key={rung.n} className="flex flex-col gap-2">
                 <div
                   className={cn(
-                    "relative rounded-lg border transition-colors",
+                    "prs-maturity-rung relative rounded-lg border transition-colors",
                     isCore
                       ? "border-ink-950 bg-paper-0"
                       : isHorizon

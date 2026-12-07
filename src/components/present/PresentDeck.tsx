@@ -36,10 +36,10 @@ import { ViewerPreloadProvider, useViewerPreload } from "./ViewerPreloadCoordina
 
 const MICRO = "font-mono text-[11px] uppercase tracking-[0.2em] text-ink-500";
 const H2 =
-  "font-display text-[clamp(2.4rem,5vw,4.6rem)] leading-[1.02] tracking-[-0.01em] text-ink-950";
-const LEDE = "text-[clamp(1.1rem,1.6vw,1.45rem)] leading-[1.5] text-ink-700";
+  "font-display text-3xl leading-[1.12] sm:text-4xl lg:text-6xl text-ink-950";
+const LEDE = "text-base leading-relaxed sm:text-lg lg:text-xl text-ink-700";
 
-function useInView<T extends HTMLElement>(threshold = 0.45) {
+function useInView<T extends HTMLElement>(threshold = 0.01) {
   const ref = useRef<T>(null);
   const [on, setOn] = useState(false);
   useEffect(() => {
@@ -47,7 +47,7 @@ function useInView<T extends HTMLElement>(threshold = 0.45) {
     if (!el) return;
     const io = new IntersectionObserver(
       (es) => es.some((e) => e.isIntersecting) && (setOn(true), io.disconnect()),
-      { threshold },
+      { threshold: Math.min(threshold, 0.01) },
     );
     io.observe(el);
     return () => io.disconnect();
@@ -72,14 +72,14 @@ function Step({ id, tone = "paper", children, className, contentClassName }: Ste
       ref={ref}
       data-step
       className={cn(
-        "prs-step relative flex min-h-dvh scroll-mt-16 snap-start flex-col justify-center border-b border-line-200 px-6 py-20 md:px-16 lg:px-24",
+        "prs-step relative flex scroll-mt-16 flex-col justify-center border-b border-line-200 px-5 py-12 md:min-h-dvh md:snap-start md:px-16 md:py-20 lg:px-24",
         tone === "tint" && "bg-paper-100/50",
         on && "is-on",
         className,
       )}
     >
       <div
-        className="pointer-events-none absolute left-6 top-20 bottom-20 w-[2px] bg-ink-950 md:left-10"
+        className="pointer-events-none absolute top-20 bottom-20 hidden w-[2px] bg-ink-950 md:left-10 md:block"
         aria-hidden
       />
       <div className={cn("mx-auto w-full max-w-[1400px]", contentClassName)}>{children}</div>
@@ -161,7 +161,7 @@ function ChamberJourneyStep() {
           workspace—and review the data, choices and actions it prepares for Cabinet and ministries.
         </p>
       </Reveal>
-      <div className="mt-6 flex min-h-[70dvh] w-full min-w-0 lg:h-[80dvh] lg:overflow-hidden">
+      <div className="mt-6 flex min-h-0 w-full min-w-0 lg:h-[80dvh] lg:overflow-hidden">
         <ChamberDecisionJourneys />
       </div>
     </Step>
@@ -744,7 +744,7 @@ function PresentDeckContent({
           if (targetRef.current === i) targetRef.current = null;
         });
       },
-      { threshold: 0.55 },
+      { threshold: 0, rootMargin: "-20% 0px -70% 0px" },
     );
     steps.forEach((s) => io.observe(s));
     return () => io.disconnect();
@@ -756,7 +756,7 @@ function PresentDeckContent({
       const from = targetRef.current ?? stepIndex;
       const next = Math.min(steps.length - 1, Math.max(0, from + dir));
       targetRef.current = next;
-      steps[next]?.scrollIntoView({ behavior: "smooth", block: "start" });
+      steps[next]?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     },
     [stepIndex],
   );
@@ -764,13 +764,13 @@ function PresentDeckContent({
   const goToTop = useCallback(() => {
     targetRef.current = 0;
     setStepIndex(0);
-    scrollToTop("smooth");
+    scrollToTop(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "IFRAME"))
+      if (t?.closest("input, textarea, iframe, button, a, select, [role='dialog'], dialog"))
         return;
       if (
         e.key === "ArrowRight" ||
@@ -795,10 +795,10 @@ function PresentDeckContent({
   return (
     <div className="public-site prs-deck bg-canvas font-sans text-ink-950 antialiased">
       {/* Fixed chrome */}
-      <header className="fixed inset-x-0 top-0 z-40 flex items-center justify-between border-b border-line-200 bg-paper-0/90 px-5 py-3 backdrop-blur md:px-10">
-        <Link to="/" className="flex items-center gap-3">
+      <header className="prs-header fixed inset-x-0 top-0 z-40 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border-b border-line-200 bg-paper-0/90 px-5 py-3 backdrop-blur md:flex md:justify-between md:px-10">
+        <Link to="/" onClick={() => scrollToTop()} className="flex min-w-0 items-center gap-3">
           <Wordmark className="h-6" />
-          <span className={MICRO}>Briefing</span>
+          <span className={cn(MICRO, "hidden sm:inline")}>Briefing</span>
         </Link>
         <div className="flex items-center gap-4">
           <ViewerReadiness />
@@ -832,16 +832,16 @@ function PresentDeckContent({
         />
       </div>
 
-      <main className="snap-y snap-proximity">
+      <main className="md:snap-y md:snap-proximity">
         {/* 01 Cover */}
-        <Step id="cover" label="Cover" className="pt-28">
-          <Reveal className="mb-12 flex justify-center">
+        <Step id="cover" label="Cover" className="prs-cover pt-24 md:pt-28">
+          <Reveal className="mb-6 flex justify-center md:mb-12">
             <img
               src={sealAsset.url}
               alt="GDPVision seal: Instrument of State"
               width={1319}
               height={1341}
-              className="h-auto w-[min(clamp(480px,66vh,780px),100%)]"
+              className="prs-cover-seal h-auto w-52 sm:w-72 md:w-[min(66vh,780px)]"
               decoding="async"
             />
           </Reveal>
@@ -850,27 +850,25 @@ function PresentDeckContent({
               <div className={MICRO}>Briefing · October 2026</div>
             </Reveal>
             <Reveal delay={220}>
-              <h1 className="mt-6 font-display text-[clamp(3.6rem,9vw,9rem)] leading-[0.95] tracking-[-0.02em] text-ink-950">
+              <h1 className="mt-4 font-display text-5xl leading-[1.04] sm:text-7xl lg:text-9xl text-ink-950">
                 GDPVision
               </h1>
             </Reveal>
             <Reveal delay={240}>
-              <p className="mt-4 font-display text-[clamp(1.5rem,2.6vw,2.4rem)] leading-tight text-ink-900">
+              <p className="mt-4 font-display text-2xl leading-tight sm:text-3xl lg:text-4xl text-ink-900">
                 The Economic Growth &amp; Development Engine.
               </p>
             </Reveal>
             <Reveal delay={260}>
-              <p className={cn(LEDE, "mt-6 max-w-3xl text-[clamp(1.15rem,1.8vw,1.6rem)]")}>
+              <p className={cn(LEDE, "mt-5 max-w-3xl")}>
                 Trusted national data, aligned to the world’s measuring bodies, turned into
                 decisions, growth and investment — under government control.
               </p>
             </Reveal>
           </div>
           <Reveal delay={400}>
-            <div className={cn(MICRO, "mt-10 leading-7")}>
+            <div className={cn(MICRO, "mt-6 leading-7 md:mt-10")}>
               Adam Anderson · OPEN Interactive · adam@madebyopen.com
-              <br />
-              Use the arrow keys or space to move through the briefing.
             </div>
           </Reveal>
         </Step>
@@ -1015,7 +1013,7 @@ function PresentDeckContent({
                   <div className="mt-4 text-lg leading-snug text-ink-950">
                     {c.title.replace(/^The /, "")}
                   </div>
-                  <p className="mt-2 text-[13px] leading-snug text-ink-950">{c.promise}</p>
+                  <p className="mt-2 text-base leading-relaxed text-ink-950 sm:text-[13px] sm:leading-snug">{c.promise}</p>
                 </a>
               </Reveal>
             ))}
@@ -1275,6 +1273,7 @@ function PresentDeckContent({
         </Step>
       </main>
       <AskTheLedger
+        presentation
         countryCode="ATG"
         countryName="Antigua & Barbuda"
         defaultOpen={false}
@@ -1301,6 +1300,7 @@ function PresentDeckContent({
             : undefined
         }
       />
+      <div className="prs-mobile-dock md:hidden" aria-hidden />
       <BackToTopButton onBackToTop={goToTop} />
     </div>
   );

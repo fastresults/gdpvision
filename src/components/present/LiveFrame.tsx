@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ExternalLink, Maximize2, Minimize2, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useViewerPreload, type ViewerPreloadState } from "./ViewerPreloadCoordinator";
+import { usePresentationPhone } from "./usePresentationPhone";
 
 /**
  * The framed live panel in the briefing: one chrome for every embedded page,
@@ -90,6 +91,7 @@ export function LiveFrame({
   }, [preloadId, settle, update]);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [viewportWidth, setViewportWidth] = useState(0);
+  const isMobile = usePresentationPhone();
 
   useEffect(() => {
     const viewport = viewportRef.current;
@@ -103,7 +105,7 @@ export function LiveFrame({
     return () => observer.disconnect();
   }, []);
 
-  const canvasWidth = Math.max(DESKTOP_CANVAS_WIDTH, viewportWidth);
+  const canvasWidth = isMobile ? Math.max(viewportWidth, 320) : Math.max(DESKTOP_CANVAS_WIDTH, viewportWidth);
   const scale = viewportWidth > 0 ? viewportWidth / canvasWidth : 1;
 
   return (
@@ -206,7 +208,7 @@ export function LiveFrame({
             height: `${100 / scale}%`,
             transform: `scale(${scale})`,
           }}
-          loading="eager"
+          loading={isMobile ? "lazy" : "eager"}
           referrerPolicy="no-referrer-when-downgrade"
           allow="fullscreen; clipboard-read; clipboard-write"
         />

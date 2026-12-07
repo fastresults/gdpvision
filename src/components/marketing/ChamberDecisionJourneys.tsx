@@ -327,7 +327,7 @@ export function ChamberDecisionJourneys() {
         </div>
       </aside>
 
-      <section className="flex min-h-[620px] min-w-0 flex-1 flex-col lg:min-h-0">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col">
         <div className="shrink-0 border-l-2 border-gold-500 pl-3" aria-live="polite">
           <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
             Chamber {journey.chamber} · {journey.method.name} · {JOURNEY_ACTS[act]}

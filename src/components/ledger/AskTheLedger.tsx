@@ -25,6 +25,8 @@ import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
 import { AskProgress } from "./AskProgress";
 import { ExpandActions } from "./ExpandActions";
 import { ArtifactPanel } from "./ArtifactPanel";
+import { PhoneSheet } from "@/components/present/PhoneSheet";
+import { usePresentationPhone } from "@/components/present/usePresentationPhone";
 
 type Turn = {
   id: string;
@@ -60,6 +62,7 @@ export function AskTheLedger({
   transcribeOverride,
   allowPin = true,
   ledgerLink,
+  presentation = false,
 }: {
   countryCode: string;
   countryName: string;
@@ -73,10 +76,13 @@ export function AskTheLedger({
   }) => Promise<{ text: string }>;
   allowPin?: boolean;
   ledgerLink?: AskLedgerLink;
+  presentation?: boolean;
 }) {
   const presentMode = usePresentMode();
   if (presentMode) return null;
-  const isMobile = useIsMobile();
+  const regularMobile = useIsMobile();
+  const presentationPhone = usePresentationPhone();
+  const isMobile = presentation ? presentationPhone : regularMobile;
   const [open, setOpen] = useState(defaultOpen ?? !isMobile);
 
   const [input, setInput] = useState("");
@@ -230,7 +236,7 @@ export function AskTheLedger({
   const panel = (
     <div className="flex h-full w-full flex-col bg-paper-0">
       {/* Header */}
-      <header className="flex items-center justify-between gap-2 border-b border-line-200 px-4 py-3">
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-line-200 px-4 py-3">
         <div className="min-w-0">
           <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-500">
             Second Brain · {countryName}
@@ -241,7 +247,7 @@ export function AskTheLedger({
             <Link
               to={ledgerLink.to as never}
               params={ledgerLink.params as never}
-              className="mt-1 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-500 hover:text-ink-950"
+              className="btn-ghost mt-1 inline-flex items-center gap-1 px-0 font-mono text-[10px] uppercase tracking-[0.16em] text-gold-500 hover:text-ink-950"
             >
               <span>{ledgerLink.label ?? "Open National Ledger"}</span>
               <ExternalLink className="h-3 w-3" />
@@ -279,7 +285,7 @@ export function AskTheLedger({
                 <button
                   key={s}
                   onClick={() => submit(s)}
-                  className="rounded-none border border-line-200 bg-paper-0 px-3 py-2 text-left text-xs text-ink-700 hover:border-ink-950 hover:text-ink-950"
+                  className="btn-secondary justify-start rounded-none px-3 py-3 text-left text-xs"
                 >
                   {s}
                 </button>
@@ -375,12 +381,13 @@ export function AskTheLedger({
             }}
             rows={isMobile ? 2 : 2}
             placeholder="Ask about a figure, sector, or trend…"
-            className="min-h-[3rem] flex-1 resize-none border border-line-200 bg-paper-0 px-3 py-2 text-base text-ink-950 placeholder:text-ink-500 focus:border-ink-950 focus:outline-none md:text-sm"
+            aria-label="Your question"
+            className="min-h-[3rem] min-w-0 flex-1 resize-none border border-line-200 bg-paper-0 px-3 py-2 text-base text-ink-950 placeholder:text-ink-500 focus:border-ink-950 focus:outline-none md:text-sm"
           />
           <button
             type="submit"
             disabled={ask.isPending || !input.trim()}
-            className="flex h-11 min-w-[44px] items-center justify-center border border-ink-950 bg-ink-950 px-3 text-paper-0 hover:opacity-90 disabled:opacity-40"
+            className="btn-primary h-11 min-w-[44px] shrink-0 px-3 disabled:opacity-40"
             aria-label="Send question"
           >
             <Send className="h-4 w-4" />
@@ -393,14 +400,14 @@ export function AskTheLedger({
   // Mobile: floating button + bottom sheet.
   // Reserve room at the bottom for the Console's persistent tab bar
   // (~64px + iOS safe-area) so Study / Ask / Send stay reachable.
-  const MOBILE_BOTTOM_GAP = "calc(64px + env(safe-area-inset-bottom))";
+  const MOBILE_BOTTOM_GAP = presentation ? "0px" : "calc(64px + env(safe-area-inset-bottom))";
   if (isMobile) {
     return (
       <>
         {!open && (
           <button
             onClick={() => setOpen(true)}
-            className="fixed right-4 z-40 flex h-14 items-center gap-2 rounded-full border border-ink-950 bg-ink-950 px-5 text-paper-0 shadow-2xl"
+            className={`${presentation ? "prs-ask-launcher" : ""} btn-primary fixed right-4 z-40 h-11 gap-2 rounded-full px-4 shadow-lg`}
             aria-label="Open Ask the Ledger"
             style={{ bottom: `calc(1rem + ${MOBILE_BOTTOM_GAP})` }}
           >
@@ -408,7 +415,12 @@ export function AskTheLedger({
             <span className="text-sm font-medium">Ask the Ledger</span>
           </button>
         )}
-        {open && (
+        {presentation ? (
+          <PhoneSheet open={open} onClose={() => setOpen(false)} title="Ask the Ledger" hideHeader
+            style={{ bottom: `${keyboardInset}px`, height: `calc(100dvh - ${keyboardInset}px)`, maxHeight: `calc(100dvh - ${keyboardInset}px)`, borderRadius: 0 }}>
+            {panel}
+          </PhoneSheet>
+        ) : open && (
           <div
             className="fixed inset-x-0 top-0 z-40 flex flex-col bg-paper-0"
             style={{ bottom: `calc(${MOBILE_BOTTOM_GAP} + ${keyboardInset}px)` }}

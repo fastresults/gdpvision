@@ -35,7 +35,7 @@ export function BackToTopButton({ onBackToTop }: { onBackToTop: () => void }) {
       title="Back to top"
       style={{ bottom: "calc(1rem + env(safe-area-inset-bottom, 0px))" }}
       className={cn(
-        "btn-primary fixed right-4 z-50 h-11 rounded-full px-4 shadow-lg ring-1 ring-gold-500/50 transition-[box-shadow,transform] duration-200 hover:ring-2 hover:ring-gold-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold-500 md:right-6 md:h-12 md:px-5",
+        "prs-back-top btn-primary fixed right-4 z-30 h-11 rounded-full px-4 shadow-lg ring-1 ring-gold-500/50 transition-[box-shadow,transform] duration-200 hover:ring-2 hover:ring-gold-500 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-gold-500 md:right-6 md:h-12 md:px-5",
         highlighted && "ring-2 ring-gold-500 motion-safe:animate-pulse",
       )}
     >

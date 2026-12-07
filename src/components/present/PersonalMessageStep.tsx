@@ -73,6 +73,7 @@ export function PersonalMessageStep({
         }
       >
         {showRecipient && (
+          <div className="grid min-w-0 gap-4 border-b border-line-200 pb-6 md:contents">
           <PersonalMessageSlotCard
             proposalSlot={proposalSlot}
             slot={slots.recipient}
@@ -82,8 +83,10 @@ export function PersonalMessageStep({
             isAdmin={isAdmin}
             onUpdated={handleUpdated}
           />
+          </div>
         )}
         {showAdmin && (
+          <div className="grid min-w-0 gap-4 md:contents">
           <PersonalMessageSlotCard
             proposalSlot={proposalSlot}
             slot={slots.admin}
@@ -93,6 +96,7 @@ export function PersonalMessageStep({
             isAdmin={isAdmin}
             onUpdated={handleUpdated}
           />
+          </div>
         )}
       </div>
     </div>

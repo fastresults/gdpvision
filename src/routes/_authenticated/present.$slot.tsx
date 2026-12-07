@@ -16,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/present/$slot")({
     return {
       meta: [
         { title },
+        { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
         { name: "description", content: description },
         { name: "robots", content: "noindex, nofollow" },
         { property: "og:title", content: title },

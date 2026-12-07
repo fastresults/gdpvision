@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PlaybackStrip } from "@/components/marketing/journeys/PlaybackStrip";
 import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
+import { MobileVaultDiagram } from "./MobileVaultDiagram";
 import {
   SovereignVaultDiagram,
   type VaultTourStepId,
@@ -207,7 +208,7 @@ export function VaultDiagramTour() {
 
   return (
     <div className="mt-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-line-200 py-3.5">
+      <div className="flex flex-col items-start gap-3 border-y border-line-200 py-3.5 sm:flex-row sm:items-center sm:justify-between">
         {!active ? (
           <div className="flex flex-wrap items-center gap-3">
             <button
@@ -250,7 +251,8 @@ export function VaultDiagramTour() {
         )}
       </div>
 
-      <div className="mt-6 overflow-x-auto">
+      <MobileVaultDiagram activeStep={currentStep?.id ?? null} steps={VAULT_TOUR_STEPS} />
+      <div className="mt-6 hidden overflow-x-auto lg:block">
         <SovereignVaultDiagram
           activeStep={currentStep?.id ?? null}
           className="mx-auto min-w-[760px] max-w-[1200px]"

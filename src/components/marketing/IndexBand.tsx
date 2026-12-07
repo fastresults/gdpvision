@@ -48,7 +48,7 @@ export function IndexBand({ embedded = false }: { embedded?: boolean }) {
     <div className="flex shrink-0 items-center gap-2.5">
       <button
         type="button"
-        className={`btn-primary rounded-full p-0 hover-scale ${embedded ? "h-10 w-10" : "h-12 w-12"}`}
+        className={`btn-primary rounded-full p-0 hover-scale ${embedded ? "h-11 w-11" : "h-12 w-12"}`}
         onClick={() => page(-1)}
         disabled={edge.start}
         aria-label="Previous measures"
@@ -57,7 +57,7 @@ export function IndexBand({ embedded = false }: { embedded?: boolean }) {
       </button>
       <button
         type="button"
-        className={`btn-primary rounded-full p-0 hover-scale ${embedded ? "h-10 w-10" : "h-12 w-12"}`}
+        className={`btn-primary rounded-full p-0 hover-scale ${embedded ? "h-11 w-11" : "h-12 w-12"}`}
         onClick={() => page(1)}
         disabled={edge.end}
         aria-label="Next measures"
@@ -144,7 +144,7 @@ export function IndexBand({ embedded = false }: { embedded?: boolean }) {
                         href={i.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-ink-950 underline decoration-line-200 underline-offset-4 hover:decoration-ink-950"
+                        className={embedded ? "flex min-h-11 items-center text-ink-950 underline decoration-line-200 underline-offset-4 hover:decoration-ink-950" : "text-ink-950 underline decoration-line-200 underline-offset-4 hover:decoration-ink-950"}
                       >
                         {i.name}
                       </a>

@@ -114,7 +114,7 @@ export function ActivationReachPanel({ compact = false }: { compact?: boolean })
   };
 
   return (
-    <div className={compact ? "mt-1.5 space-y-1" : "mt-2.5 space-y-2"}>
+    <div className={compact ? "prs-activation mt-1.5 space-y-1" : "prs-activation mt-2.5 space-y-2"}>
       <div
         data-tour-anchor="wiring-fdi-pipeline"
         className={`rounded-md border border-line-200 bg-paper-50 font-mono text-ink-700 ${

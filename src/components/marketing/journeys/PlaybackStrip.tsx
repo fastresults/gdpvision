@@ -43,7 +43,7 @@ export function PlaybackStrip(props: PlaybackStripProps) {
   ];
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="flex flex-wrap items-center gap-1.5" aria-label="Example playback">
+      <div className="prs-playback-strip flex flex-wrap items-center gap-2" aria-label="Example playback">
         {props.onBeginNarration && !props.narrated && (
           <button
             type="button"
@@ -69,7 +69,7 @@ export function PlaybackStrip(props: PlaybackStripProps) {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                className="btn-ghost h-9 w-9 shrink-0 p-0"
+                className="btn-ghost h-11 w-11 shrink-0 p-0"
                 aria-label={label}
                 disabled={disabled}
                 onClick={action}

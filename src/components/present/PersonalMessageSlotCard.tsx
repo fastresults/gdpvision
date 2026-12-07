@@ -215,8 +215,8 @@ export function PersonalMessageSlotCard({
   return (
     <>
       {/* Photo column */}
-      <div className="flex flex-col gap-3">
-        <div className="relative aspect-[4/5] w-full overflow-hidden border border-line-200 bg-paper-100">
+      <div className="flex min-w-0 flex-col gap-3">
+        <div className="relative mx-auto aspect-[4/5] w-36 overflow-hidden border border-line-200 bg-paper-100 md:w-full">
           {slot.photoUrl ? (
             <img
               src={slot.photoUrl}

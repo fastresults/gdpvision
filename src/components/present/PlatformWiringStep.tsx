@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { EcosystemMap } from "@/components/present/EcosystemMap";
 import { TourPlayer, type TourPlayerHandle } from "@/components/present/TourPlayer";
 import { cn } from "@/lib/utils";
+import { usePresentationPhone } from "./usePresentationPhone";
+import { PhoneSheet } from "./PhoneSheet";
 import {
   GDP_GROWTH_PATH_BULLETS,
   GOVERNANCE_SHIFT_BULLETS,
@@ -381,6 +383,8 @@ export function PlatformWiringStep() {
   const [tourWide, setTourWide] = useState(false);
   const [tourPlaying, setTourPlaying] = useState(false);
   const [hasPlayedTour, setHasPlayedTour] = useState(false);
+  const isMobile = usePresentationPhone();
+  const [phoneDetail, setPhoneDetail] = useState<WiringNode | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -426,6 +430,10 @@ export function PlatformWiringStep() {
   }
 
   function drillIntoNode(node: WiringNode) {
+    if (isMobile) {
+      setPhoneDetail(node);
+      return;
+    }
     setExpanded(false);
     if (node.level === 1) {
       setCustomNode(null);
@@ -463,7 +471,7 @@ export function PlatformWiringStep() {
       {/* 1. Drill-down Enterprise Wiring Schematic */}
       <div
         aria-label="GDPVision platform wiring diagram"
-        className="rounded-sm border border-line-200 bg-paper-50 p-5 sm:p-7"
+        className="prs-map-surface rounded-sm border border-line-200 bg-paper-50 p-5 sm:p-7"
       >
         {/* Top control bar: Breadcrumb + Technical view (signed-in) + Expand all */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-line-200 pb-4">
@@ -699,6 +707,17 @@ export function PlatformWiringStep() {
           </div>
         </div>
       </div>
+
+      <PhoneSheet open={Boolean(phoneDetail)} title={phoneDetail?.title ?? "System details"} onClose={() => setPhoneDetail(null)}>
+        {phoneDetail && (phoneDetail.level === 1 ? (
+          <div className="space-y-4">
+            <p>{phoneDetail.caption}</p>
+            {getWiringChildren(phoneDetail.id).map((node) => <button type="button" key={node.id} className="btn-secondary w-full flex-col items-start text-left" onClick={() => setPhoneDetail(node)}>
+              <span className="font-serif text-xl">{node.title}</span><span className="mt-1 text-base text-ink-600">{node.caption}</span>
+            </button>)}
+          </div>
+        ) : <Level3Schematic node={phoneDetail} techView={techView} onJump={drillIntoNode} />)}
+      </PhoneSheet>
 
       {/* Guided tour · The whole platform, step by step */}
       <div

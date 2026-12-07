@@ -13,6 +13,7 @@ export const Route = createFileRoute("/b/$token")({
   head: () => ({
     meta: [
       { title: TITLE },
+      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "description", content: DESCRIPTION },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: TITLE },

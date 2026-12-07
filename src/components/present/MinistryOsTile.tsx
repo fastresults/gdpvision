@@ -147,7 +147,7 @@ export function MinistryOsTile({
             viewBox="0 0 220 62"
             role="img"
             aria-label={`Continuous synchronization between Second Brain, ${template.systemName}, Chambers, and e-government`}
-            className="h-[60px] w-full overflow-visible"
+            className="prs-ministry-circuit h-[60px] w-full overflow-visible"
           >
             {/* Return sync arc: e-Gov back to Second Brain */}
             <path
@@ -252,7 +252,7 @@ export function MinistryOsTile({
           <div className="mb-1.5 font-mono text-[8.5px] uppercase tracking-[0.14em] text-ink-500">
             6 workspaces
           </div>
-          <div className="grid grid-cols-6 gap-1">
+          <div className="prs-ministry-toolkit grid grid-cols-6 gap-1">
             {MINISTRY_OS_TOOLKIT.map((tool, toolIdx) => {
               const ToolIcon = TOOLKIT_ICONS[tool.icon];
               return (
@@ -264,6 +264,7 @@ export function MinistryOsTile({
                   className="flex h-6 items-center justify-center rounded border border-line-100 bg-paper-50 text-ink-700 transition-[transform,border-color,color] duration-150 group-hover:-translate-y-0.5 group-hover:border-gold-500/40 group-hover:text-ink-950 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0"
                 >
                   <ToolIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="prs-ministry-toolkit-label hidden">{tool.label}</span>
                 </span>
               );
             })}

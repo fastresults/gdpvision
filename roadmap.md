@@ -1,5 +1,13 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+## Mobile-first proposal rebuild
+- [x] Audit the shared deck at phone, tablet and desktop widths.
+- [x] Rebuild shared phone typography, section spacing, cover and personal notes.
+- [x] Make enterprise drill-downs, foundation, brain and operating-system cards phone-native.
+- [x] Make tours, decision controls and floating tools touch-safe and keyboard-safe.
+- [x] Keep repeatable mobile checks and verify all five slots at 360/390/430px and landscape; tablet/desktop and 14 regression tests pass.
+- [ ] Verify an active signed-out client link and real public question submission — waiting for an active client link from the owner; access and expiry rules unchanged.
+
 ## Enterprise map tour v2
 - [x] Research saved records and public national context; gate a detailed, truthful Puck script.
 - [x] Add fine-grained map anchors; capture readable, measured connections and portfolio details.

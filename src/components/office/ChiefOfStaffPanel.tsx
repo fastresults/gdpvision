@@ -5,9 +5,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import confirmPrompt from "@/assets/office/cos-confirm.mp3.asset.json";
 import standbyPrompt from "@/assets/office/cos-standby.mp3.asset.json";
+import { DirectiveAuditTrail, DirectiveRunSummary } from "@/components/office/DirectiveRunSummary";
 import { DirectiveTaskCard, type DirectiveOutputView, type DirectiveTaskView } from "@/components/office/DirectiveTaskCard";
 import { useVoiceRecorder, type RecordedClip } from "@/hooks/useVoiceRecorder";
 import { supabase } from "@/integrations/supabase/client";
+import type { DirectiveEventView } from "@/lib/office/directives/audit";
 import { playBeep, playSpoken, stopCue } from "@/lib/office/directives/cues";
 import {
   answerDirectiveClarification,
@@ -17,6 +19,7 @@ import {
   getDirective,
   getOpenDirective,
   issueDirective,
+  retryFailedDirectiveTasks,
   reviseDirectivePlan,
 } from "@/lib/office/directives/directives.functions";
 import { parseConfirmationCommand, type PlanEdit } from "@/lib/office/directives/plan-edit";
@@ -75,6 +78,7 @@ export function ChiefOfStaffPanel({
   const revise = useServerFn(reviseDirectivePlan);
   const confirm = useServerFn(confirmDirectivePlan);
   const cancel = useServerFn(cancelDirective);
+  const retry = useServerFn(retryFailedDirectiveTasks);
   const transcribe = useServerFn(transcribeAudio);
 
   const [directiveId, setDirectiveId] = useState<string | null>(null);
@@ -86,6 +90,7 @@ export function ChiefOfStaffPanel({
   const [error, setError] = useState<string | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
   const [promptBlocked, setPromptBlocked] = useState(false);
+  const [focus, setFocus] = useState<{ taskId: string; n: number } | null>(null);
   const rec = useVoiceRecorder();
   const recording = rec.state === "recording";
 
@@ -141,6 +146,14 @@ export function ChiefOfStaffPanel({
   }, [activeId, status, queryClient]);
 
   useEffect(() => () => stopCue(), []);
+
+  // Completion beep: only when this panel watched the run end, never on a reload of finished work.
+  const watched = useRef<{ id: string | null; status: string | null }>({ id: null, status: null });
+  useEffect(() => {
+    const before = watched.current;
+    if (before.id === activeId && before.status === "running" && finishedRun) void playBeep();
+    watched.current = { id: activeId, status };
+  }, [activeId, status, finishedRun]);
 
   /** Beep, then the spoken prompt for voice directives. Runs only when a plan has just been drafted. */
   const announcePlan = async (spoken: boolean) => {
@@ -225,6 +238,13 @@ export function ChiefOfStaffPanel({
       setDismissed(true);
       if (status === "plan_failed") setText(kept);
       void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
+    });
+
+  const retryNow = () =>
+    run("Queuing the failed tasks again…", async () => {
+      if (!activeId) return;
+      await retry({ data: { directiveId: activeId } });
+      await refresh(activeId, false);
     });
 
   const reviseNow = (note: string) =>
@@ -404,12 +424,16 @@ export function ChiefOfStaffPanel({
       )}
 
       {finishedRun && (
-        <div role="status" className={`rounded border bg-paper-50 p-3 text-sm text-ink-950 ${status === "complete" ? "border-line-200" : "border-signal-red"}`}>
-          <p className="font-medium">
-            {status === "complete" ? "All tasks are complete." : "The run has ended, and some tasks did not finish."}
-          </p>
-          <p className="mt-1 text-xs text-ink-600">{directive?.summary} Drafts are saved in the ministry library; nothing has been published.</p>
-        </div>
+        <DirectiveRunSummary
+          complete={status === "complete"}
+          tasks={tasks}
+          outputs={(detail.data?.outputs ?? []) as DirectiveOutputView[]}
+          countryCode={office.countryCode}
+          ministrySlug={office.ministry.slug}
+          busy={Boolean(working)}
+          onViewResult={(taskId) => setFocus((f) => ({ taskId, n: (f?.n ?? 0) + 1 }))}
+          onRetry={retryNow}
+        />
       )}
 
       {tasks.length > 0 && (atGate || status === "running" || finishedRun) && (
@@ -424,6 +448,7 @@ export function ChiefOfStaffPanel({
               busy={Boolean(working)}
               showStatus={status === "running" || finishedRun}
               output={outputByTask.get(task.id) ?? null}
+              {...(focus?.taskId === task.id ? { focusSignal: focus.n } : {})}
               onMove={(toPosition) => applyEdit({ op: "move", taskKey: task.task_key, toPosition })}
               onRemove={() => applyEdit({ op: "remove", taskKey: task.task_key })}
               onReword={(title, description) => applyEdit({ op: "reword", taskKey: task.task_key, title, description })}
@@ -499,6 +524,15 @@ export function ChiefOfStaffPanel({
             </button>
           </div>
         </form>
+      )}
+
+      {directive && status !== "planning" && (
+        <DirectiveAuditTrail
+          events={(detail.data?.events ?? []) as DirectiveEventView[]}
+          tasks={tasks}
+          viewerId={detail.data?.viewerId ?? null}
+          actors={detail.data?.actors ?? {}}
+        />
       )}
     </div>
   );

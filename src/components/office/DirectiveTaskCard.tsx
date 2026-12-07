@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Check, Loader2, Pencil, Trash2, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CitedMarkdown } from "@/components/citations/CitedMarkdown";
 import { DIRECTIVE_TOOLS } from "@/lib/office/directives/plan-rules";
@@ -58,6 +58,7 @@ export function DirectiveTaskCard({
   busy,
   showStatus,
   output,
+  focusSignal,
   onMove,
   onRemove,
   onReword,
@@ -71,6 +72,8 @@ export function DirectiveTaskCard({
   showStatus: boolean;
   /** The saved result of this task, once it has one. */
   output?: DirectiveOutputView | null;
+  /** Changes each time the summary asks to show this task's result. */
+  focusSignal?: number;
   onMove: (toPosition: number) => void;
   onRemove: () => void;
   onReword: (title: string, description: string) => void;
@@ -78,11 +81,19 @@ export function DirectiveTaskCard({
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description);
+  const cardRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (!focusSignal || !cardRef.current) return;
+    const result = cardRef.current.querySelector("details");
+    if (result) result.open = true;
+    cardRef.current.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [focusSignal]);
   const iconBtn =
     "inline-flex size-7 items-center justify-center rounded border border-line-200 bg-paper-0 text-ink-700 transition-colors hover:border-ink-950 hover:text-ink-950 disabled:opacity-40";
 
   return (
     <li
+      ref={cardRef}
       data-testid={`directive-task-${task.position}`}
       className="grid grid-cols-[auto_minmax(0,1fr)] gap-3 rounded border border-line-200 bg-paper-0 p-3"
     >

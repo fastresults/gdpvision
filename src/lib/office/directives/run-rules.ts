@@ -128,3 +128,16 @@ export function pickExpandKind(text: string): ExpandKind {
   if (/exec|brief|summary|one.?page/.test(s)) return "exec_brief";
   return "policy_memo";
 }
+
+/**
+ * Tasks to put back in the queue when a finished run is retried: everything
+ * that failed or was blocked, plus filing if it already ran, so the newly
+ * produced drafts are filed too. Completed work is never run again.
+ */
+export function tasksToRetry(tasks: readonly RunTask[]): string[] {
+  const broken = tasks.filter((t) => t.status === "failed" || t.status === "blocked");
+  if (!broken.length) return [];
+  return tasks
+    .filter((t) => t.status === "failed" || t.status === "blocked" || (t.stage === "filing" && t.status === "complete"))
+    .map((t) => t.task_key);
+}

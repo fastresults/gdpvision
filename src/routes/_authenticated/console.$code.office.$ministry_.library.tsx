@@ -24,6 +24,8 @@ export const Route = createFileRoute("/_authenticated/console/$code/office/$mini
       { name: "robots", content: "noindex" },
     ],
   }),
+  validateSearch: (search: Record<string, unknown>): { asset?: string } =>
+    typeof search["asset"] === "string" && /^[0-9a-f-]{36}$/i.test(search["asset"]) ? { asset: search["asset"] } : {},
   loader: async ({ params, context }) => {
     await Promise.all([
       context.queryClient.ensureQueryData(officeQuery(params.code, params.ministry)),
@@ -45,5 +47,6 @@ function MinistryLibraryPage() {
   const { code, ministry } = Route.useParams();
   const { data: initialTheme } = useSuspenseQuery(officeThemeQuery());
   const { data } = useSuspenseQuery(officeQuery(code, ministry));
-  return <MinistryLibraryView office={data} initialTheme={initialTheme} />;
+  const { asset } = Route.useSearch();
+  return <MinistryLibraryView office={data} initialTheme={initialTheme} {...(asset ? { initialAssetId: asset } : {})} />;
 }

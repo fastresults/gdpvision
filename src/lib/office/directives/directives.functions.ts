@@ -8,6 +8,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { applyPlanEdit, type PlanEdit } from "./plan-edit";
+import { tasksToRetry } from "./run-rules";
 
 const prioritiesSchema = z.array(z.string().max(200)).max(8).optional();
 
@@ -127,12 +128,21 @@ export const getDirective = createServerFn({ method: "GET" })
         .eq("directive_id", directive.id),
       supabase.from("office_directive_events").select("id, event_type, detail, actor_id, task_id, created_at").eq("directive_id", directive.id).order("created_at"),
     ]);
+    // Names for the audit trail. A name the viewer may not read is simply left out.
+    const actorIds = [...new Set((events.data ?? []).map((e) => e.actor_id).filter((id): id is string => Boolean(id) && id !== context.userId))];
+    const { data: people } = actorIds.length
+      ? await supabase.from("profiles").select("id, display_name").in("id", actorIds)
+      : { data: [] };
+    const actors: Record<string, string> = {};
+    for (const p of people ?? []) if (p.display_name) actors[p.id] = p.display_name;
     return {
       directive,
       plan: plan ?? null,
       tasks: tasks.data ?? [],
       outputs: outputs.data ?? [],
       events: events.data ?? [],
+      actors,
+      viewerId: context.userId,
     };
   });
 
@@ -344,5 +354,64 @@ export const cancelDirective = createServerFn({ method: "POST" })
       actorId: userId,
       type: "directive_cancelled",
     });
+    return { directiveId: d.id };
+  });
+
+/**
+ * Run the failed and blocked tasks of a finished directive again. Completed
+ * work is kept; the person who presses retry becomes the one the run acts for.
+ */
+export const retryFailedDirectiveTasks = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { directiveId: string }) => z.object({ directiveId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { logDirectiveEvent } = await import("./planner.server");
+    const { supabase, userId } = context;
+    // Atomic: only one retry can reopen a finished run.
+    const { data: d } = await supabase
+      .from("office_directives")
+      .update({ status: "running" })
+      .eq("id", data.directiveId)
+      .eq("status", "complete_with_failures")
+      .select("id, country_code, ministry_id")
+      .maybeSingle();
+    if (!d) throw new Error("This directive has no failed tasks to retry.");
+    const reopen = async (message: string): Promise<never> => {
+      await supabase.from("office_directives").update({ status: "complete_with_failures" }).eq("id", d.id).eq("status", "running");
+      throw new Error(message);
+    };
+    const { data: plan } = await supabase
+      .from("office_directive_plans")
+      .update({ approved_by: userId })
+      .eq("directive_id", d.id)
+      .eq("status", "approved")
+      .select("id")
+      .maybeSingle();
+    if (!plan) return reopen("There is no approved plan to retry.");
+    const { data: tasks } = await supabase
+      .from("office_directive_tasks")
+      .select("id, task_key, stage, depends_on, status")
+      .eq("plan_id", plan.id)
+      .order("position");
+    const keys = new Set(tasksToRetry(tasks ?? []));
+    const ids = (tasks ?? []).filter((t) => keys.has(t.task_key)).map((t) => t.id);
+    if (!ids.length) return reopen("This directive has no failed tasks to retry.");
+    const { error } = await supabase
+      .from("office_directive_tasks")
+      .update({ status: "queued", attempts: 0, failure_reason: null, started_at: null, finished_at: null })
+      .in("id", ids);
+    if (error) return reopen("The tasks could not be queued again.");
+    const failed = (tasks ?? []).filter((t) => t.status === "failed" || t.status === "blocked").length;
+    await logDirectiveEvent(supabase, {
+      directiveId: d.id,
+      countryCode: d.country_code,
+      ministryId: d.ministry_id,
+      actorId: userId,
+      type: "retry_requested",
+      detail: { tasks: failed },
+    });
+    const { startDirectiveRun } = await import("./executor.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
+    await startDirectiveRun(d.id, new URL(getRequest().url).hostname);
     return { directiveId: d.id };
   });

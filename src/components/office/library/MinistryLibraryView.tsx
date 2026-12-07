@@ -51,9 +51,12 @@ function KindIcon({ kind, size = 18 }: { kind: AssetKind; size?: number }) {
 export function MinistryLibraryView({
   office,
   initialTheme = "light",
+  initialAssetId,
 }: {
   office: MinisterOfficePayload;
   initialTheme?: OfficeTheme;
+  /** Open this document's detail on arrival (links from a directive's summary). */
+  initialAssetId?: string;
 }) {
   const queryClient = useQueryClient();
   const fetchAssets = useServerFn(listMinistryAssets);
@@ -65,7 +68,7 @@ export function MinistryLibraryView({
   const [sensitivityFilter, setSensitivityFilter] = useState<AssetSensitivity | "all">("all");
   const [search, setSearch] = useState("");
   const [dragging, setDragging] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialAssetId ?? null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const queryKey = ["ministry-assets", office.countryCode, office.ministry.id] as const;

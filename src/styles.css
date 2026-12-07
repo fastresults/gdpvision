@@ -447,72 +447,7 @@
   }
 }
 
-/*
- * tour-play-badge — the circular gold play control shown on a Chamber
- * screenshot. Same gold-plate language as btn-tour, sized to sit on an image.
- */
-.tour-play-badge {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  user-select: none;
-}
-.tour-play-badge:focus-visible {
-  outline: 2px solid var(--gold-300);
-  outline-offset: 4px;
-  border-radius: 9999px;
-}
-.tour-play-disc {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 9999px;
-  background-color: var(--gold-500);
-  color: var(--paper-0);
-  box-shadow:
-    0 0 0 5px color-mix(in oklab, var(--gold-500) 28%, transparent),
-    0 0 0 12px color-mix(in oklab, var(--gold-500) 11%, transparent),
-    0 16px 34px -14px color-mix(in oklab, var(--gold-500) 85%, transparent);
-  transition:
-    background-color var(--dur-fast) var(--ease-instrument),
-    transform var(--dur-base) var(--ease-instrument);
-}
-.tour-play-badge:hover .tour-play-disc {
-  background-color: var(--gold-hover);
-  transform: scale(1.06);
-}
-.tour-play-badge:active .tour-play-disc {
-  transform: scale(0.98);
-}
-.tour-play-caption {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.25rem 0.6rem;
-  border-radius: 9999px;
-  background-color: var(--gold-500);
-  color: var(--paper-0);
-  font-weight: 600;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--gold-500) 80%, transparent);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .tour-play-disc {
-    transition: none;
-  }
-  .tour-play-badge:hover .tour-play-disc,
-  .tour-play-badge:active .tour-play-disc {
-    transform: none;
-  }
   .btn-tour-pulse {
     animation: none;
   }

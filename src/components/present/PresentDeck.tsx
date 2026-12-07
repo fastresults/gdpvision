@@ -14,6 +14,7 @@ import { AntiguaBrainStep } from "./AntiguaBrainStep";
 import { PlatformWiringStep } from "./PlatformWiringStep";
 import { DataMaturityLadder } from "./DataMaturityLadder";
 import { OwnershipNotice } from "@/components/legal/OwnershipNotice";
+import { DesktopOnlyGate } from "./DesktopOnlyNotice";
 import { PersonalMessageStep } from "./PersonalMessageStep";
 import { BackToTopButton } from "./BackToTopButton";
 import { AskTheLedger, type AskLedgerLink } from "@/components/ledger/AskTheLedger";
@@ -706,10 +707,13 @@ export function PresentDeck({
   proposalSlot?: ProposalSlot;
   shareToken?: string;
 }) {
+  // Client links never get the bypass; /present/$slot is super-admin only.
   return (
-    <ViewerPreloadProvider>
-      <PresentDeckContent proposalSlot={proposalSlot} shareToken={shareToken} />
-    </ViewerPreloadProvider>
+    <DesktopOnlyGate allowBypass={!shareToken}>
+      <ViewerPreloadProvider>
+        <PresentDeckContent proposalSlot={proposalSlot} shareToken={shareToken} />
+      </ViewerPreloadProvider>
+    </DesktopOnlyGate>
   );
 }
 

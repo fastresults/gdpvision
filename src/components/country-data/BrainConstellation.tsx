@@ -78,6 +78,8 @@ type Props = {
   publicView?: boolean;
   /** Transparent, borderless canvas with no ambient blobs, starfield, or core halo. */
   isolated?: boolean;
+  /** Display-only thumbnail: no legend, pills, zoom or hover, and clicks pass through to the parent. */
+  compact?: boolean;
 };
 
 /**
@@ -96,12 +98,13 @@ export function BrainConstellation({
   onSelectCountry,
   publicView = false,
   isolated = false,
+  compact = false,
 }: Props) {
   const [hover, setHover] = useState<{ label: string; x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const svgRef = useRef<SVGSVGElement>(null);
   useEffect(() => {
-    if (!publicView) return;
+    if (!publicView && !compact) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => {
       const svg = svgRef.current;
@@ -114,7 +117,7 @@ export function BrainConstellation({
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
-  }, [publicView]);
+  }, [publicView, compact]);
 
   const size = 900;
   const cx = size / 2;
@@ -127,13 +130,14 @@ export function BrainConstellation({
   const zoomOut = () => setZoom((z) => Math.max(MIN_ZOOM, Math.round((z - ZOOM_STEP) * 100) / 100));
 
   const viewBox = useMemo(() => {
+    if (compact) return `60 60 ${size - 120} ${size - 120}`;
     if (zoom === 1) return `0 0 ${size} ${size}`;
     const w = size / zoom;
     const h = size / zoom;
     const x = (size - w) / 2;
     const y = (size - h) / 2;
     return `${x} ${y} ${w} ${h}`;
-  }, [zoom]);
+  }, [zoom, compact]);
 
   const grouped = useMemo(() => {
     const byCountry = new Map<string, BrainRow[]>();
@@ -276,7 +280,7 @@ export function BrainConstellation({
   return (
     <div className={`relative w-full ${publicView ? "home-brain-view" : ""}`}>
       {/* Legend chip strip */}
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-ink-500">
+      <div hidden={compact} className="mb-3 flex flex-wrap items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-ink-500">
         {KINDS.map((k) => (
           <button
             key={k}
@@ -331,7 +335,7 @@ export function BrainConstellation({
           </>
         )}
 
-        <svg ref={svgRef} viewBox={viewBox} aria-label={publicView ? "Antigua and Barbuda Second Brain, organised by sector" : undefined} className="relative block w-full h-auto" style={publicView ? undefined : { maxHeight: "82vh" }}>
+        <svg ref={svgRef} viewBox={viewBox} aria-label={publicView ? "Antigua and Barbuda Second Brain, organised by sector" : undefined} className={`relative block w-full h-auto ${compact ? "pointer-events-none" : ""}`} style={publicView ? undefined : { maxHeight: "82vh" }}>
           <defs>
             <radialGradient id="coreGrad" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#1e293b" stopOpacity="1" />
@@ -743,7 +747,7 @@ export function BrainConstellation({
         </svg>
 
         {/* Footer stat pills */}
-        <div className={publicView ? "pointer-events-none flex flex-wrap gap-1.5 px-3 pb-3 pr-28" : "pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-1.5"}>
+        <div hidden={compact} className={publicView ? "pointer-events-none flex flex-wrap gap-1.5 px-3 pb-3 pr-28" : "pointer-events-none absolute bottom-3 left-3 flex flex-wrap gap-1.5"}>
           <Pill label="rows" value={activeRows.length} />
           <Pill label="sectors" value={sectorList.length} />
           <Pill label="verified" value={activeRows.filter((r) => r.verified).length} tone="emerald" />
@@ -760,7 +764,7 @@ export function BrainConstellation({
         )}
 
         {/* Zoom controls */}
-        <div className="pointer-events-auto absolute bottom-3 right-3 flex items-center gap-1 rounded-full border border-line-200 bg-white/80 px-1 py-0.5 backdrop-blur">
+        <div hidden={compact} className="pointer-events-auto absolute bottom-3 right-3 flex items-center gap-1 rounded-full border border-line-200 bg-white/80 px-1 py-0.5 backdrop-blur">
           <button
             onClick={zoomOut}
             disabled={zoom <= MIN_ZOOM}

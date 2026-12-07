@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -44,6 +44,64 @@ import {
 import { PORTFOLIO_TEMPLATES } from "@/lib/present/portfolio-services";
 import { getPortfolioShape } from "@/lib/present/portfolio-services.functions";
 import { ActivationReachPanel } from "@/components/present/ActivationReachPanel";
+import { BrainConstellation, type BrainFilter } from "@/components/country-data/BrainConstellation";
+import { getCountryBrainShape } from "@/lib/present/corpus-snapshot.functions";
+import { DEMO_COUNTRY } from "@/lib/present/chambers";
+
+const BRAIN_THUMB_FILTER: BrainFilter = { country: DEMO_COUNTRY };
+const noopFilter = () => {};
+
+/** The real Antigua Second Brain (anonymous shape only), display-only, at the top of the Brain card.
+ * Shares its query with AntiguaBrainStep; shows the hatch engraving until the shape is ready. */
+function EcosystemBrainLive() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) setSeen(true);
+      },
+      { rootMargin: "600px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  const shape = useQuery({
+    queryKey: ["present", "brain-shape", DEMO_COUNTRY],
+    queryFn: () => getCountryBrainShape({ data: { country: DEMO_COUNTRY } }),
+    staleTime: 10 * 60_000,
+    enabled: seen,
+  });
+  const rows = shape.data ?? [];
+  return (
+    <div
+      ref={ref}
+      data-ecosystem-brain={rows.length > 0 ? "live" : "fallback"}
+      className="aspect-square min-h-0 w-[70%] shrink"
+    >
+      {rows.length > 0 ? (
+        <BrainConstellation
+          rows={rows}
+          mode="single"
+          centerLabel={DEMO_COUNTRY}
+          filter={BRAIN_THUMB_FILTER}
+          onFilter={noopFilter}
+          isolated
+          compact
+        />
+      ) : (
+        <img
+          src={secondBrainHatch}
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-contain p-8 mix-blend-multiply"
+        />
+      )}
+    </div>
+  );
+}
 
 const GROUP_BY_ID = new Map<EcosystemGroupId, EcosystemGroup>(
   ECOSYSTEM_GROUPS.map((g) => [g.id, g]),
@@ -447,7 +505,7 @@ export function EcosystemMap({
                 x="404"
                 y="24"
                 width="688"
-                height="533"
+                height="751"
                 rx="28"
                 stroke="var(--gold-500)"
                 strokeWidth="1.5"
@@ -457,7 +515,7 @@ export function EcosystemMap({
               />
               <text
                 x="1074"
-                y="543"
+                y="761"
                 textAnchor="end"
                 fill="var(--gold-500)"
                 fontSize="11"
@@ -542,7 +600,7 @@ export function EcosystemMap({
                   className={`absolute flex cursor-pointer flex-col rounded-xl border text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
                     isEmphasis ? "bg-line-100 px-4 py-3" : "bg-paper-0 px-3.5 py-2.5"
                   } ${
-                    hasItems || isDesk || isNationalData || isLocalData ? "justify-start overflow-hidden" : "justify-center"
+                    hasItems || isDesk || isNationalData || isLocalData || isBrain ? "justify-start overflow-hidden" : "justify-center"
                   } ${
                     isSelected
                       ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
@@ -554,14 +612,9 @@ export function EcosystemMap({
                   }`}
                 >
                   {isBrain ? (
-                    <div className="flex items-center gap-3">
-                      <img
-                        src={secondBrainHatch}
-                        alt=""
-                        aria-hidden="true"
-                        className="h-14 w-14 shrink-0 object-contain mix-blend-multiply"
-                      />
-                      <div className="min-w-0">
+                    <div className="flex h-full min-h-0 flex-col items-center">
+                      <EcosystemBrainLive />
+                      <div className="mt-1 w-full min-w-0 text-center">
                         <span className="block font-serif text-[16px] leading-tight text-ink-950">
                           {group.title}
                         </span>

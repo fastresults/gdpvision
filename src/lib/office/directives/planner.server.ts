@@ -172,6 +172,8 @@ export async function planAndSave(params: {
   userId: string;
   directiveId: string;
   priorities: string[];
+  /** A change the user asked for at the confirmation gate; the planner redrafts with it. */
+  revision?: string;
 }): Promise<void> {
   const { supabase, userId, directiveId } = params;
   const { data: d } = await supabase.from("office_directives").select("*").eq("id", directiveId).maybeSingle();
@@ -182,10 +184,16 @@ export async function planAndSave(params: {
   let ctx: PlannerContext;
   try {
     ctx = await loadPlannerContext({ supabase, userId, countryCode: d.country_code, ministryId: d.ministry_id, priorities: params.priorities });
-    const clarification =
+    const answered =
       d.clarifying_question && d.clarification_answer
         ? { question: d.clarifying_question, answer: d.clarification_answer }
         : null;
+    const clarification = params.revision
+      ? {
+          question: answered ? `${answered.question} — and what should change in the drafted plan?` : "What should change in the drafted plan?",
+          answer: answered ? `${answered.answer}\n${params.revision}` : params.revision,
+        }
+      : answered;
     result = await planDirective(ctx, d.directive_text, clarification);
   } catch (err) {
     console.error("[directives] planner failed", err);

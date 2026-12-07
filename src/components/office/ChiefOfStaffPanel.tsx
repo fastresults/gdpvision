@@ -1,31 +1,55 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Mic, MicOff, PhoneOff, Send, Sparkles, Volume2 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Loader2, Mic, Send, Sparkles, Square, Volume2 } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
-import { useLiveVoice, type LiveEvent } from "@/hooks/use-live-voice";
+import confirmPrompt from "@/assets/office/cos-confirm.mp3.asset.json";
+import { DirectiveTaskCard, type DirectiveTaskView } from "@/components/office/DirectiveTaskCard";
+import { useVoiceRecorder, type RecordedClip } from "@/hooks/useVoiceRecorder";
 import { supabase } from "@/integrations/supabase/client";
-import { runChiefOfStaffTurn } from "@/lib/office/agent.functions";
-import type { AgentStep } from "@/lib/office/agent.server";
+import { playBeep, playSpoken, stopCue } from "@/lib/office/directives/cues";
+import {
+  answerDirectiveClarification,
+  cancelDirective,
+  confirmDirectivePlan,
+  editDirectivePlan,
+  getDirective,
+  getOpenDirective,
+  issueDirective,
+  reviseDirectivePlan,
+} from "@/lib/office/directives/directives.functions";
+import { parseConfirmationCommand, type PlanEdit } from "@/lib/office/directives/plan-edit";
 import type { MinisterOfficePayload } from "@/lib/office/office.functions";
+import { computeWeeklyDecisions } from "@/lib/office/priorities";
+import { transcribeAudio } from "@/lib/personas/transcribe.functions";
 
-type ChatMessage = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  steps?: AgentStep[];
-  citations?: Array<{ id: string; title: string; kind: string }>;
-};
+export const CONFIRMATION_PROMPT =
+  "Thank you. As I see it, these are your tasks and this is the sequence. Would you like me to proceed?";
 
-const QUICK_PROMPTS = [
-  "What is open on my Work Board?",
-  "Draft a Cabinet note on our top off-track pledge",
-  "Prepare a press line on our latest KPIs",
+const EXAMPLES = [
+  "Analyse our top off-track pledge and draft a Cabinet note on how to recover it",
+  "Review our latest KPIs and prepare a press release on the results",
 ];
+
+const EXT: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/mpeg": "mp3" };
+
+/** Requests handed over from the desk are issued once, even if the drawer is reopened. */
+let lastHandledRequestId: number | null = null;
+
+async function uploadRecording(clip: RecordedClip, countryCode: string, ministryId: string): Promise<string | undefined> {
+  const { data } = await supabase.auth.getUser();
+  const userId = data.user?.id;
+  if (!userId) return undefined;
+  const mime = clip.mime.split(";")[0] ?? "audio/webm";
+  const bytes = Uint8Array.from(atob(clip.base64), (c) => c.charCodeAt(0));
+  const path = `${countryCode.toUpperCase()}/${ministryId}/${userId}/${crypto.randomUUID()}.${EXT[mime] ?? "webm"}`;
+  const { error } = await supabase.storage.from("directive-audio").upload(path, new Blob([bytes], { type: mime }), { contentType: mime });
+  return error ? undefined : path;
+}
 
 export function ChiefOfStaffPanel({
   office,
   urgentCount,
-  onTasksChanged,
   initialRequest,
 }: {
   office: MinisterOfficePayload;
@@ -34,266 +58,399 @@ export function ChiefOfStaffPanel({
   /** A request handed over from the desk's Ask bar or a tool button; `id` changes per request. */
   initialRequest?: { id: number; prompt?: string; voice?: boolean } | null;
 }) {
-  const runTurn = useServerFn(runChiefOfStaffTurn);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [input, setInput] = useState("");
-  const [busy, setBusy] = useState(false);
+  const queryClient = useQueryClient();
+  const scope = { countryCode: office.countryCode, ministryId: office.ministry.id };
+  const priorities = useMemo(
+    () => computeWeeklyDecisions(office, 5).map((d) => `${d.tag}: ${d.title}`.slice(0, 200)),
+    [office],
+  );
+
+  const fetchOpen = useServerFn(getOpenDirective);
+  const fetchDirective = useServerFn(getDirective);
+  const issue = useServerFn(issueDirective);
+  const answer = useServerFn(answerDirectiveClarification);
+  const edit = useServerFn(editDirectivePlan);
+  const revise = useServerFn(reviseDirectivePlan);
+  const confirm = useServerFn(confirmDirectivePlan);
+  const cancel = useServerFn(cancelDirective);
+  const transcribe = useServerFn(transcribeAudio);
+
+  const [directiveId, setDirectiveId] = useState<string | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  const [text, setText] = useState("");
+  const [clip, setClip] = useState<RecordedClip | null>(null);
+  const [transcript, setTranscript] = useState<string | null>(null);
+  const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [voiceSeconds, setVoiceSeconds] = useState<number | null>(null);
-  const [delegating, setDelegating] = useState(false);
+  const [heard, setHeard] = useState<string | null>(null);
+  const [promptBlocked, setPromptBlocked] = useState(false);
+  const rec = useVoiceRecorder();
+  const recording = rec.state === "recording";
 
-  const appendCaption = useCallback((role: "user" | "assistant", delta: string) => {
-    setMessages((prev) => {
-      const last = prev[prev.length - 1];
-      if (last && last.role === role && last.id.startsWith("voice-")) {
-        return [...prev.slice(0, -1), { ...last, text: last.text + delta }];
-      }
-      return [...prev, { id: `voice-${Date.now()}-${Math.random()}`, role, text: delta }];
-    });
-  }, []);
-
-  const voice = useLiveVoice({
-    getStartPayload: async () => {
-      const { data } = await supabase.auth.getSession();
-      return {
-        office: {
-          countryCode: office.countryCode,
-          ministryId: office.ministry.id,
-          ministryName: office.ministry.name,
-          ministerName: office.ministry.ministerName ?? null,
-          urgentCount,
-          accessToken: data.session?.access_token ?? "",
-        },
-      };
-    },
-    onEvent: (event: LiveEvent) => {
-      if (event.type === "session.input_transcript.delta" && typeof event["delta"] === "string") {
-        appendCaption("user", event["delta"]);
-      } else if (event.type === "session.output_transcript.delta" && typeof event["delta"] === "string") {
-        appendCaption("assistant", event["delta"]);
-      } else if (event.type === "app.delegation.pending") {
-        setDelegating(true);
-      } else if (event.type === "app.office.steps") {
-        setDelegating(false);
-        onTasksChanged();
-      } else if (
-        (event.type === "session.usage.updated" || event.type === "session.closed") &&
-        typeof event.usage?.seconds === "number"
-      ) {
-        setVoiceSeconds(Math.max(15, Math.round(event.usage.seconds)));
-      } else if (event.type === "app.closed") {
-        setDelegating(false);
-      }
-    },
+  const open = useQuery({
+    queryKey: ["office-directive-open", scope.countryCode, scope.ministryId],
+    queryFn: () => fetchOpen({ data: scope }),
+    staleTime: 60_000,
   });
+  const activeId = directiveId ?? (dismissed ? null : (open.data?.directiveId ?? null));
 
-  const sendTyped = async (promptText: string) => {
-    const trimmed = promptText.trim();
-    if (!trimmed || busy) return;
-    setError(null);
-    setInput("");
-    const userMsg: ChatMessage = { id: `u-${Date.now()}`, role: "user", text: trimmed };
-    setMessages((prev) => [...prev, userMsg]);
-    setBusy(true);
-    try {
-      const history = messages.slice(-8).map((m) => ({ role: m.role, text: m.text }));
-      const result = await runTurn({
-        data: {
-          countryCode: office.countryCode,
-          ministryId: office.ministry.id,
-          ministryName: office.ministry.name,
-          ministerName: office.ministry.ministerName ?? null,
-          prompt: trimmed,
-          history,
-        },
-      });
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
-          role: "assistant",
-          text: result.reply,
-          steps: result.steps,
-          citations: result.citations,
-        },
-      ]);
-      if (result.steps.length > 0) onTasksChanged();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Could not reach Chief of Staff.");
-    } finally {
-      setBusy(false);
+  const detail = useQuery({
+    queryKey: ["office-directive", activeId],
+    queryFn: () => fetchDirective({ data: { directiveId: activeId as string } }),
+    enabled: Boolean(activeId),
+  });
+  const directive = detail.data?.directive ?? null;
+  const tasks = (detail.data?.tasks ?? []) as DirectiveTaskView[];
+  const status = directive?.status ?? null;
+  const positionOf = useMemo(() => new Map(tasks.map((t) => [t.task_key, t.position])), [tasks]);
+
+  useEffect(() => () => stopCue(), []);
+
+  /** Beep, then the spoken prompt for voice directives. Runs only when a plan has just been drafted. */
+  const announcePlan = async (spoken: boolean) => {
+    await playBeep();
+    if (spoken) setPromptBlocked(!(await playSpoken(confirmPrompt.url)));
+  };
+
+  const refresh = async (id: string, announce: boolean) => {
+    setDirectiveId(id);
+    setDismissed(false);
+    const fresh = await queryClient.fetchQuery({
+      queryKey: ["office-directive", id],
+      queryFn: () => fetchDirective({ data: { directiveId: id } }),
+      staleTime: 0,
+    });
+    void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
+    if (announce && fresh.directive.status === "awaiting_confirmation") {
+      void announcePlan(fresh.directive.input_mode === "voice");
     }
   };
 
-  const handledRequest = useRef<number | null>(null);
-  useEffect(() => {
-    if (!initialRequest || handledRequest.current === initialRequest.id) return;
-    handledRequest.current = initialRequest.id;
-    if (initialRequest.voice) {
-      void voice.start();
-    } else if (initialRequest.prompt) {
-      void sendTyped(initialRequest.prompt);
+  const run = async (label: string, fn: () => Promise<void>) => {
+    if (working) return;
+    setError(null);
+    setWorking(label);
+    try {
+      await fn();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That did not go through. Please try again.");
+    } finally {
+      setWorking(null);
     }
+  };
+
+  const sendDirective = (raw: string) =>
+    run("Drafting your task plan…", async () => {
+      const directiveText = raw.trim();
+      if (directiveText.length < 3) return;
+      const viaVoice = clip !== null && transcript !== null;
+      const audioPath = viaVoice && clip ? await uploadRecording(clip, scope.countryCode, scope.ministryId) : undefined;
+      const res = await issue({
+        data: {
+          ...scope,
+          directive: directiveText,
+          inputMode: viaVoice ? "voice" : "keyboard",
+          ...(viaVoice && transcript ? { transcript } : {}),
+          ...(audioPath ? { audioPath } : {}),
+          priorities,
+        },
+      });
+      setText("");
+      setClip(null);
+      setTranscript(null);
+      await refresh(res.directiveId, true);
+    });
+
+  const applyEdit = (planEdit: PlanEdit) =>
+    run("Updating the plan…", async () => {
+      if (!activeId) return;
+      const res = await edit({ data: { directiveId: activeId, edit: planEdit } });
+      if (!res.ok) setError(res.error);
+      await refresh(activeId, false);
+    });
+
+  const proceed = (via: "keyboard" | "voice") =>
+    run("Approving…", async () => {
+      if (!activeId) return;
+      stopCue();
+      await confirm({ data: { directiveId: activeId, via } });
+      await refresh(activeId, false);
+    });
+
+  const cancelNow = () =>
+    run("Cancelling…", async () => {
+      if (!activeId) return;
+      stopCue();
+      const kept = directive?.directive_text ?? "";
+      await cancel({ data: { directiveId: activeId } });
+      setDirectiveId(null);
+      setDismissed(true);
+      if (status === "plan_failed") setText(kept);
+      void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
+    });
+
+  const reviseNow = (note: string) =>
+    run("Redrafting the plan…", async () => {
+      if (!activeId) return;
+      stopCue();
+      await revise({ data: { directiveId: activeId, note, priorities } });
+      setText("");
+      await refresh(activeId, true);
+    });
+
+  /** A typed or spoken command at the confirmation gate. A spoken change is shown for review, never run unseen. */
+  const handleCommand = (raw: string, via: "keyboard" | "voice") => {
+    const cmd = parseConfirmationCommand(raw, tasks.length);
+    if (cmd.kind === "proceed") return void proceed(via);
+    if (cmd.kind === "cancel") return void cancelNow();
+    if (cmd.kind === "remove" || cmd.kind === "move") {
+      const target = tasks.find((t) => t.position === cmd.position);
+      if (!target) return;
+      setText("");
+      return void applyEdit(
+        cmd.kind === "remove"
+          ? { op: "remove", taskKey: target.task_key }
+          : { op: "move", taskKey: target.task_key, toPosition: cmd.toPosition },
+      );
+    }
+    if (via === "voice") return setText(cmd.note);
+    return void reviseNow(cmd.note);
+  };
+
+  const submit = () => {
+    const value = text.trim();
+    if (!value) return;
+    if (status === "awaiting_confirmation") return handleCommand(value, "keyboard");
+    if (status === "needs_clarification" && activeId) {
+      return void run("Drafting your task plan…", async () => {
+        await answer({ data: { directiveId: activeId, answer: value, priorities } });
+        setText("");
+        await refresh(activeId, true);
+      });
+    }
+    return void sendDirective(value);
+  };
+
+  const toggleMic = async () => {
+    if (working) return;
+    setError(null);
+    if (!recording) {
+      stopCue();
+      setHeard(null);
+      await rec.start();
+      return;
+    }
+    const recorded = await rec.stop();
+    if (!recorded) return;
+    await run("Transcribing…", async () => {
+      const res = await transcribe({ data: { base64: recorded.base64, mimeType: recorded.mime } });
+      const said = res.text.trim();
+      if (!said) throw new Error("Nothing was heard. Please try again.");
+      if (status === "awaiting_confirmation") {
+        setHeard(said);
+        // Defer so the busy flag clears before the command runs.
+        window.setTimeout(() => handleCommand(said, "voice"), 0);
+      } else {
+        setText(said);
+        if (!status || status === "running") {
+          setClip(recorded);
+          setTranscript(said);
+        }
+      }
+    });
+  };
+
+  useEffect(() => {
+    if (!initialRequest || lastHandledRequestId === initialRequest.id) return;
+    lastHandledRequestId = initialRequest.id;
+    if (initialRequest.voice) void rec.start();
+    else if (initialRequest.prompt) setText(initialRequest.prompt);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRequest]);
 
-  const isCallActive = voice.status === "connecting" || voice.status === "connected";
+  const composing = !activeId || status === "running";
+  const atGate = status === "awaiting_confirmation";
+  const placeholder = atGate
+    ? "“Yes, proceed”, “remove task 3”, “move task 4 up”, or describe a change…"
+    : status === "needs_clarification"
+      ? "Your answer…"
+      : "Give a directive — what you need analysed, drafted and filed…";
+  const sendLabel = atGate ? "Send" : status === "needs_clarification" ? "Answer" : "Issue directive";
 
   return (
-    <div className="office-panel flex flex-col rounded-lg border border-line-200 bg-paper-0 p-4">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-gold-500">
-            <Sparkles size={12} /> Chief of Staff Agent
-          </div>
-          <h2 className="mt-0.5 text-base font-semibold text-ink-950">
-            {office.ministry.name}
-          </h2>
+    <div className="office-panel flex flex-col gap-3 rounded-lg border border-line-200 bg-paper-0 p-4">
+      <div>
+        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-gold-500">
+          <Sparkles size={12} /> Chief of Staff
         </div>
-
-        <div className="flex items-center gap-2">
-          {isCallActive ? (
-            <>
-              <button
-                type="button"
-                onClick={() => voice.setMuted(!voice.muted)}
-                className="btn-secondary gap-1.5 px-2.5 py-1.5 text-xs"
-              >
-                {voice.muted ? <MicOff size={13} /> : <Mic size={13} />}
-                {voice.muted ? "Unmute" : "Mute"}
-              </button>
-              <button
-                type="button"
-                onClick={voice.stop}
-                className="btn-primary gap-1.5 px-3 py-1.5 text-xs"
-              >
-                <PhoneOff size={13} /> End call
-              </button>
-            </>
-          ) : (
-            <button
-              type="button"
-              onClick={voice.start}
-              className="btn-accent gap-1.5 px-3.5 py-1.5 text-xs"
-            >
-              <Mic size={13} /> Talk
-            </button>
-          )}
-        </div>
+        <h2 className="mt-0.5 text-base font-semibold text-ink-950">{office.ministry.name}</h2>
       </div>
 
-      <audio ref={voice.audioRef} className="sr-only" />
-
-      {(isCallActive || voice.playbackBlocked || voice.error || voiceSeconds !== null) && (
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded border border-line-200 bg-paper-50 px-3 py-2 text-xs">
-          <div className="flex items-center gap-2 text-ink-700">
-            <span className="font-mono text-[10px] uppercase tracking-[0.16em]">
-              {voice.status === "connecting"
-                ? "Connecting voice…"
-                : voice.status === "connected"
-                  ? delegating
-                    ? "Deploying Chambers…"
-                    : "Live · Listening"
-                  : `Voice ${voice.status}`}
-            </span>
-            {voiceSeconds !== null && (
-              <span className="font-mono text-[10px] text-ink-400">· {voiceSeconds}s</span>
-            )}
+      {!activeId && (
+        <div className="rounded border border-line-200 bg-paper-50 p-3 text-xs text-ink-700">
+          <p className="font-medium text-ink-950">
+            Good day, Minister.{" "}
+            {urgentCount > 0
+              ? `${urgentCount} priority item${urgentCount === 1 ? "" : "s"} need your attention today.`
+              : "Your ministry board is clear."}
+          </p>
+          <p className="mt-1 text-ink-600">
+            Type or speak one directive. I will set out the tasks and their order, and nothing runs until you approve.
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-1.5">
+            {EXAMPLES.map((q) => (
+              <button
+                key={q}
+                type="button"
+                onClick={() => setText(q)}
+                className="rounded-full border border-line-200 bg-paper-0 px-2.5 py-1 text-left text-[11px] text-ink-700 transition-colors hover:border-gold-500 hover:text-ink-950"
+              >
+                {q}
+              </button>
+            ))}
           </div>
-          {voice.playbackBlocked && (
-            <button
-              type="button"
-              onClick={voice.resumePlayback}
-              className="btn-secondary gap-1 px-2 py-1 text-[10px]"
-            >
-              <Volume2 size={12} /> Enable audio
-            </button>
-          )}
-          {voice.error && <span className="text-signal-red">{voice.error}</span>}
         </div>
       )}
 
-      <div className="mb-3 max-h-[260px] flex-1 space-y-2.5 overflow-y-auto pr-1">
-        {messages.length === 0 ? (
-          <div className="rounded border border-line-200 bg-paper-50 p-3 text-xs text-ink-700">
-            <p className="font-medium text-ink-950">
-              Good day, Minister.{" "}
-              {urgentCount > 0
-                ? `${urgentCount} priority item${urgentCount === 1 ? "" : "s"} need your attention today.`
-                : "Your ministry board is clear."}
-            </p>
-            <p className="mt-1 text-ink-600">
-              Press <strong>Talk</strong> for a live spoken brief, or type a request to deploy Chambers 01–10.
-            </p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {QUICK_PROMPTS.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => void sendTyped(q)}
-                  className="rounded-full border border-line-200 bg-paper-0 px-2.5 py-1 text-[11px] text-ink-700 transition-colors hover:border-gold-500 hover:text-ink-950"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
+      {directive && (
+        <div className="rounded border border-line-200 bg-paper-100 p-3">
+          <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">
+            Your directive · {directive.input_mode === "voice" ? "spoken" : "typed"}
           </div>
-        ) : (
-          messages.map((m) => (
-            <div
-              key={m.id}
-              className={`rounded p-2.5 text-xs ${
-                m.role === "user"
-                  ? "ml-6 border border-line-200 bg-paper-100 text-ink-950"
-                  : "mr-4 border border-line-200 bg-paper-50 text-ink-800"
-              }`}
+          <p className="mt-1 whitespace-pre-wrap text-sm text-ink-950">{directive.directive_text}</p>
+        </div>
+      )}
+
+      {status === "needs_clarification" && (
+        <div role="status" className="rounded border border-gold-500 bg-paper-50 p-3 text-sm text-ink-950">
+          <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">One question before I plan</div>
+          <p className="mt-1">{directive?.clarifying_question}</p>
+        </div>
+      )}
+
+      {status === "plan_failed" && (
+        <div role="alert" className="rounded border border-signal-red bg-paper-50 p-3 text-sm text-ink-950">
+          <p>{directive?.error_message ?? "The plan could not be drafted. Nothing was run."}</p>
+          <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary mt-2 px-3 py-1.5 text-xs">
+            Edit and try again
+          </button>
+        </div>
+      )}
+
+      {atGate && (
+        <div role="status" className="flex items-start justify-between gap-3 rounded border border-gold-500 bg-paper-50 p-3">
+          <p className="text-sm font-medium text-ink-950">{CONFIRMATION_PROMPT}</p>
+          {(promptBlocked || directive?.input_mode === "voice") && (
+            <button
+              type="button"
+              onClick={() => void playSpoken(confirmPrompt.url).then((ok) => setPromptBlocked(!ok))}
+              className="btn-ghost shrink-0 gap-1 px-2 py-1 text-[11px]"
             >
-              <div className="mb-1 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-400">
-                {m.role === "user" ? "Minister" : "Chief of Staff"}
-              </div>
-              <p className="whitespace-pre-wrap">{m.text}</p>
-              {m.steps && m.steps.length > 0 && (
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {m.steps.map((s, idx) => (
-                    <span
-                      key={`${s.tool}-${idx}`}
-                      className="rounded bg-paper-0 px-2 py-0.5 font-mono text-[10px] text-ink-700"
-                    >
-                      Ch {s.chamber} · {s.title} ({s.status.replace("_", " ")})
-                    </span>
-                  ))}
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
+              <Volume2 size={12} /> Hear it
+            </button>
+          )}
+        </div>
+      )}
 
-      {error && <p className="mb-2 text-xs text-signal-red">{error}</p>}
+      {status === "running" && (
+        <div role="status" className="rounded border border-line-200 bg-paper-50 p-3 text-sm text-ink-950">
+          <p className="font-medium">Plan approved. {tasks.length} tasks are queued in this order.</p>
+          <p className="mt-1 text-xs text-ink-600">
+            Running the tasks is the next part of this build, so nothing has been produced or filed yet.
+          </p>
+          <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary mt-2 px-3 py-1.5 text-xs">
+            Cancel directive
+          </button>
+        </div>
+      )}
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          void sendTyped(input);
-        }}
-        className="flex items-center gap-2"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask, brief, or deploy a Chamber…"
-          className="min-w-0 flex-1 rounded border border-line-200 bg-paper-50 px-3 py-2 text-xs text-ink-950 placeholder:text-ink-400 focus:border-gold-500 focus:outline-none"
-        />
-        <button
-          type="submit"
-          disabled={busy || !input.trim()}
-          className="btn-primary gap-1.5 px-3 py-2 text-xs"
+      {tasks.length > 0 && (atGate || status === "running") && (
+        <ol aria-label="Task plan" className="space-y-2">
+          {tasks.map((task) => (
+            <DirectiveTaskCard
+              key={task.id}
+              task={task}
+              total={tasks.length}
+              needs={task.depends_on.map((k) => positionOf.get(k)).filter((n): n is number => typeof n === "number").sort((a, b) => a - b)}
+              editable={atGate}
+              busy={Boolean(working)}
+              showStatus={status === "running"}
+              onMove={(toPosition) => applyEdit({ op: "move", taskKey: task.task_key, toPosition })}
+              onRemove={() => applyEdit({ op: "remove", taskKey: task.task_key })}
+              onReword={(title, description) => applyEdit({ op: "reword", taskKey: task.task_key, title, description })}
+            />
+          ))}
+        </ol>
+      )}
+
+      {atGate && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => proceed("keyboard")} disabled={Boolean(working)} className="btn-accent px-4 py-2 text-xs">
+            Yes, proceed
+          </button>
+          <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary px-4 py-2 text-xs">
+            Cancel
+          </button>
+        </div>
+      )}
+
+      {working && (
+        <p role="status" className="flex items-center gap-2 text-xs text-ink-700">
+          <Loader2 size={13} className="animate-spin" /> {working}
+        </p>
+      )}
+      {heard && atGate && <p className="text-xs text-ink-600">Heard: “{heard}”</p>}
+      {(error || rec.error) && (
+        <p role="alert" className="text-xs text-signal-red">
+          {error ?? rec.error}
+        </p>
+      )}
+
+      {status !== "plan_failed" && status !== "planning" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+          className="space-y-2"
         >
-          {busy ? <Loader2 size={13} className="animate-spin" /> : <Send size={13} />}
-          Send
-        </button>
-      </form>
+          {composing && status === "running" && (
+            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">New directive</p>
+          )}
+          <textarea
+            aria-label={atGate ? "Command or change" : status === "needs_clarification" ? "Your answer" : "Directive"}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+            rows={atGate ? 2 : 3}
+            placeholder={placeholder}
+            className="w-full rounded border border-line-200 bg-paper-50 px-3 py-2 text-sm text-ink-950 placeholder:text-ink-400 focus:border-gold-500 focus:outline-hidden"
+          />
+          {composing && transcript !== null && (
+            <p className="text-[11px] text-ink-500">Transcribed from your recording — correct anything before you send.</p>
+          )}
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => void toggleMic()}
+              disabled={Boolean(working)}
+              aria-pressed={recording}
+              className={`${recording ? "btn-primary" : "btn-secondary"} gap-1.5 px-3 py-2 text-xs`}
+            >
+              {recording ? <Square size={12} fill="currentColor" /> : <Mic size={13} />}
+              {recording ? "Stop and transcribe" : "Tap to talk"}
+            </button>
+            <button type="submit" disabled={Boolean(working) || !text.trim()} className="btn-primary gap-1.5 px-3 py-2 text-xs">
+              <Send size={13} /> {sendLabel}
+            </button>
+          </div>
+        </form>
+      )}
     </div>
   );
 }

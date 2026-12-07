@@ -7,6 +7,8 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+import { applyPlanEdit, type PlanEdit } from "./plan-edit";
+
 const prioritiesSchema = z.array(z.string().max(200)).max(8).optional();
 
 /** Store a directive verbatim, then plan it. Returns the directive id; read state with getDirective. */
@@ -39,6 +41,10 @@ export const issueDirective = createServerFn({ method: "POST" })
     const { supabase, userId } = context;
     const code = data.countryCode.toUpperCase();
     const userRole = await resolveUserRole(supabase, userId, code, data.ministryId);
+    // A recording may only be attached from the speaker's own folder for this ministry.
+    if (data.audioPath && !data.audioPath.startsWith(`${code}/${data.ministryId}/${userId}/`)) {
+      throw new Error("That recording does not belong to this directive.");
+    }
     const { data: row, error } = await supabase
       .from("office_directives")
       .insert({
@@ -125,4 +131,210 @@ export const getDirective = createServerFn({ method: "GET" })
       outputs: outputs.data ?? [],
       events: events.data ?? [],
     };
+  });
+
+const OPEN_STATUSES = ["planning", "needs_clarification", "awaiting_confirmation", "running", "plan_failed"] as const;
+
+/** The signed-in user's most recent unfinished directive for a ministry, so a reload restores it. */
+export const getOpenDirective = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { countryCode: string; ministryId: string }) =>
+    z.object({ countryCode: z.string().min(2).max(8), ministryId: z.string().uuid() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: row } = await context.supabase
+      .from("office_directives")
+      .select("id")
+      .eq("country_code", data.countryCode.toUpperCase())
+      .eq("ministry_id", data.ministryId)
+      .eq("created_by", context.userId)
+      .in("status", [...OPEN_STATUSES])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    return { directiveId: row?.id ?? null };
+  });
+
+const editSchema = z.discriminatedUnion("op", [
+  z.object({ op: z.literal("remove"), taskKey: z.string().max(8) }),
+  z.object({ op: z.literal("move"), taskKey: z.string().max(8), toPosition: z.number().int().min(1).max(20) }),
+  z.object({ op: z.literal("reword"), taskKey: z.string().max(8), title: z.string().max(200), description: z.string().max(800) }),
+]);
+
+/** Remove, reorder or reword one task of a drafted plan. Only possible before the plan is approved. */
+export const editDirectivePlan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { directiveId: string; edit: PlanEdit }) =>
+    z.object({ directiveId: z.string().uuid(), edit: editSchema }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { logDirectiveEvent } = await import("./planner.server");
+    const { supabase, userId } = context;
+    const { data: d } = await supabase
+      .from("office_directives")
+      .select("id, country_code, ministry_id, status")
+      .eq("id", data.directiveId)
+      .maybeSingle();
+    if (!d || d.status !== "awaiting_confirmation") return { ok: false as const, error: "This plan can no longer be changed." };
+    const { data: plan } = await supabase
+      .from("office_directive_plans")
+      .select("id")
+      .eq("directive_id", d.id)
+      .eq("status", "draft")
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!plan) return { ok: false as const, error: "This plan can no longer be changed." };
+    const { data: tasks } = await supabase
+      .from("office_directive_tasks")
+      .select("id, task_key, title, description, stage, depends_on, position")
+      .eq("plan_id", plan.id)
+      .order("position");
+    const before = tasks ?? [];
+    const result = applyPlanEdit(before, data.edit);
+    if (!result.ok) return { ok: false as const, error: result.error };
+
+    const keep = new Set(result.tasks.map((t) => t.id));
+    for (const gone of before.filter((t) => !keep.has(t.id))) {
+      const { error } = await supabase.from("office_directive_tasks").delete().eq("id", gone.id);
+      if (error) throw new Error("The task could not be removed.");
+    }
+    for (const [i, t] of result.tasks.entries()) {
+      const was = before.find((b) => b.id === t.id);
+      const position = i + 1;
+      const changed =
+        !was ||
+        was.position !== position ||
+        was.title !== t.title ||
+        was.description !== t.description ||
+        was.depends_on.join() !== t.depends_on.join();
+      if (!changed) continue;
+      const { error } = await supabase
+        .from("office_directive_tasks")
+        .update({ position, title: t.title, description: t.description, depends_on: t.depends_on })
+        .eq("id", t.id);
+      if (error) throw new Error("The plan could not be updated.");
+    }
+    await logDirectiveEvent(supabase, {
+      directiveId: d.id,
+      countryCode: d.country_code,
+      ministryId: d.ministry_id,
+      actorId: userId,
+      type: "plan_edited",
+      detail: { op: data.edit.op, task: data.edit.taskKey, ...(data.edit.op === "move" ? { to: data.edit.toPosition } : {}) },
+    });
+    return { ok: true as const };
+  });
+
+/** Ask the planner to redraft the plan with a change. The earlier draft is kept as a superseded version. */
+export const reviseDirectivePlan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { directiveId: string; note: string; priorities?: string[] }) =>
+    z.object({ directiveId: z.string().uuid(), note: z.string().trim().min(2).max(2000), priorities: prioritiesSchema }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { planAndSave, logDirectiveEvent } = await import("./planner.server");
+    const { supabase, userId } = context;
+    const { data: d } = await supabase
+      .from("office_directives")
+      .update({ status: "planning" })
+      .eq("id", data.directiveId)
+      .eq("status", "awaiting_confirmation")
+      .select("id, country_code, ministry_id")
+      .maybeSingle();
+    if (!d) throw new Error("This plan can no longer be changed.");
+    const { data: plan } = await supabase
+      .from("office_directive_plans")
+      .select("id")
+      .eq("directive_id", d.id)
+      .eq("status", "draft")
+      .order("version", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const { data: tasks } = plan
+      ? await supabase.from("office_directive_tasks").select("position, title").eq("plan_id", plan.id).order("position")
+      : { data: [] };
+    const current = (tasks ?? []).map((t) => `${t.position}. ${t.title}`).join("\n");
+    await logDirectiveEvent(supabase, {
+      directiveId: d.id,
+      countryCode: d.country_code,
+      ministryId: d.ministry_id,
+      actorId: userId,
+      type: "plan_revision_requested",
+      detail: { note: data.note },
+    });
+    await planAndSave({
+      supabase,
+      userId,
+      directiveId: d.id,
+      priorities: data.priorities ?? [],
+      revision: `The plan you drafted was:\n${current}\nRequested change: ${data.note}`,
+    });
+    return { directiveId: d.id };
+  });
+
+/** Approve the drafted plan. This is the only step that releases tasks to run. */
+export const confirmDirectivePlan = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { directiveId: string; via?: "keyboard" | "voice" }) =>
+    z.object({ directiveId: z.string().uuid(), via: z.enum(["keyboard", "voice"]).optional() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { logDirectiveEvent } = await import("./planner.server");
+    const { supabase, userId } = context;
+    const { data: d } = await supabase
+      .from("office_directives")
+      .update({ status: "running" })
+      .eq("id", data.directiveId)
+      .eq("status", "awaiting_confirmation")
+      .select("id, country_code, ministry_id")
+      .maybeSingle();
+    if (!d) throw new Error("This plan is not waiting for approval.");
+    const { data: plan } = await supabase
+      .from("office_directive_plans")
+      .update({ status: "approved", approved_by: userId, approved_at: new Date().toISOString() })
+      .eq("directive_id", d.id)
+      .eq("status", "draft")
+      .select("id, version")
+      .maybeSingle();
+    if (!plan) {
+      await supabase.from("office_directives").update({ status: "awaiting_confirmation" }).eq("id", d.id);
+      throw new Error("There is no drafted plan to approve.");
+    }
+    await logDirectiveEvent(supabase, {
+      directiveId: d.id,
+      countryCode: d.country_code,
+      ministryId: d.ministry_id,
+      actorId: userId,
+      type: "plan_approved",
+      detail: { plan_id: plan.id, version: plan.version, via: data.via ?? "keyboard" },
+    });
+    return { directiveId: d.id };
+  });
+
+/** Cancel a directive. Tasks that have not started are cancelled with it. */
+export const cancelDirective = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { directiveId: string }) => z.object({ directiveId: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { logDirectiveEvent } = await import("./planner.server");
+    const { supabase, userId } = context;
+    const { data: d } = await supabase
+      .from("office_directives")
+      .update({ status: "cancelled" })
+      .eq("id", data.directiveId)
+      .in("status", [...OPEN_STATUSES])
+      .select("id, country_code, ministry_id")
+      .maybeSingle();
+    if (!d) throw new Error("This directive has already finished.");
+    await supabase.from("office_directive_plans").update({ status: "cancelled" }).eq("directive_id", d.id).in("status", ["draft", "approved"]);
+    await supabase.from("office_directive_tasks").update({ status: "cancelled" }).eq("directive_id", d.id).eq("status", "queued");
+    await logDirectiveEvent(supabase, {
+      directiveId: d.id,
+      countryCode: d.country_code,
+      ministryId: d.ministry_id,
+      actorId: userId,
+      type: "directive_cancelled",
+    });
+    return { directiveId: d.id };
   });

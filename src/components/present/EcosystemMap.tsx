@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowDown, ArrowUpRight, Pause } from "lucide-react";
 import { PhoneSheet } from "./PhoneSheet";
 import secondBrainHatch from "@/assets/second-brain-hatch.png";
+import ministerDeskDashboard from "@/assets/minister-desk-dashboard.png.asset.json";
 import { VideoPlayIcon } from "@/components/media/VideoPlayIcon";
 import { PortfolioFan } from "@/components/present/PortfolioFan";
 import {
@@ -170,12 +171,12 @@ function buildEdgePath(edge: EcosystemEdge): string {
     const sx = from.x + from.w * 0.55;
     const sy = from.y + from.h;
     const ex = to.x;
-    const ey = tcy;
+    const ey = to.y + Math.min(to.h / 2, 51);
     return `M ${sx} ${sy} C ${sx} ${ey}, ${ex - 64} ${ey}, ${ex} ${ey}`;
   }
   if (edge.id === "desk-egov") {
     const sx = from.x;
-    const sy = fcy + 20;
+    const sy = from.y + Math.min(from.h / 2, 51) + 20;
     const ex = to.x + to.w * 0.35;
     const ey = to.y + to.h;
     return `M ${sx} ${sy} C ${ex} ${sy}, ${ex} ${ey + 70}, ${ex} ${ey}`;
@@ -184,7 +185,7 @@ function buildEdgePath(edge: EcosystemEdge): string {
     const sx = from.x + from.w * 0.45;
     const sy = from.y + from.h;
     const ex = to.x + to.w;
-    const ey = tcy;
+    const ey = to.y + Math.min(to.h / 2, 51);
     return `M ${sx} ${sy} C ${sx} ${ey}, ${ex + 64} ${ey}, ${ex} ${ey}`;
   }
 
@@ -471,6 +472,7 @@ export function EcosystemMap({
               const hasItems = (group.items?.length ?? 0) > 0;
               const isEmphasis = Boolean(group.emphasis);
               const isBrain = group.id === "brain";
+              const isDesk = group.id === "desk";
               return (
                 <div
                   key={group.id}
@@ -501,7 +503,7 @@ export function EcosystemMap({
                   className={`absolute flex cursor-pointer flex-col rounded-xl border text-left shadow-xs focus-visible:outline-2 focus-visible:outline-gold-500 ${
                     isEmphasis ? "bg-line-100 px-4 py-3" : "bg-paper-0 px-3.5 py-2.5"
                   } ${
-                    hasItems ? "justify-start overflow-hidden" : "justify-center"
+                    hasItems || isDesk ? "justify-start overflow-hidden" : "justify-center"
                   } ${
                     isSelected
                       ? "border-gold-500 shadow-sm ring-1 ring-gold-500/40"
@@ -551,6 +553,15 @@ export function EcosystemMap({
                         {group.subtitle}
                       </p>
                     </>
+                  )}
+                  {isDesk && (
+                    <img
+                      src={ministerDeskDashboard.url}
+                      alt="The Minister’s Desk dashboard: items to sign, this week’s diary, outgoing campaigns, portfolio numbers and the comms centre"
+                      loading="lazy"
+                      decoding="async"
+                      className="mt-2.5 min-h-0 w-full flex-1 rounded-md border border-line-200 object-cover object-top"
+                    />
                   )}
                   {group.id === "activation" ? (
                     <div data-tour-anchor="wiring-activation-reach">

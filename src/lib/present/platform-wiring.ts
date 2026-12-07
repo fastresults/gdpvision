@@ -1011,7 +1011,7 @@ export interface EcosystemWalkStep {
   focusKinds?: readonly EcosystemEdgeKind[];
 }
 
-export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1244 } as const;
+export const ECOSYSTEM_VIEWBOX = { w: 1200, h: 1482 } as const;
 
 export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
   {
@@ -1117,10 +1117,10 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
     whyItMatters:
       "Brings Chamber briefs, live portfolio numbers, e-government bottlenecks and event commitments into one daily decision screen.",
     drillNodeId: "desk",
-    x: 445,
+    x: 396,
     y: 952,
-    w: 310,
-    h: 102,
+    w: 400,
+    h: 340,
     icon: "desk",
   },
   {
@@ -1131,7 +1131,7 @@ export const ECOSYSTEM_GROUPS: readonly EcosystemGroup[] = [
       "Ensures every public release, campaign and investor answer is two-official verified and consistent — with results flowing back in.",
     drillNodeId: "comms",
     x: 430,
-    y: 1100,
+    y: 1338,
     w: 340,
     h: 110,
     icon: "comms",

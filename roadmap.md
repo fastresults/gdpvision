@@ -1,5 +1,8 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+## Homepage unlock flicker
+- [x] Remove the measured blank/fade gap while loading the unlocked homepage; frame-by-frame unlock verification, scrolling, and all seven password tests pass. Native form, auth and briefing entry paths have no matching pre-load fade.
+
 ## Mobile-first proposal rebuild
 - [x] Audit the shared deck at phone, tablet and desktop widths.
 - [x] Rebuild shared phone typography, section spacing, cover and personal notes.

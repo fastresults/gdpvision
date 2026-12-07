@@ -12,45 +12,31 @@ export function GateArtwork({ wrongFromForm, onUnlock, onRevealed }: GateArtwork
   const [value, setValue] = useState("");
   const [error, setError] = useState(wrongFromForm);
   const [busy, setBusy] = useState(false);
-  const [revealing, setRevealing] = useState(false);
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (busy || revealing) return;
+    if (busy) return;
     setBusy(true);
-    const ok = await onUnlock(value);
-    setBusy(false);
-    if (ok) {
-      const reduced =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      if (reduced) {
+    try {
+      const ok = await onUnlock(value);
+      if (ok) {
         await onRevealed();
       } else {
-        setRevealing(true);
-        window.setTimeout(() => {
-          void onRevealed();
-        }, 380);
+        setError(true);
+        setValue("");
       }
-    } else {
-      setError(true);
-      setValue("");
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
     <main
-      className={`relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-paper-50 px-4 py-8 transition-opacity duration-500 motion-reduce:transition-none ${
-        revealing ? "opacity-0" : "opacity-100"
-      }`}
+      className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-paper-50 px-4 py-8"
     >
       {/* Full-bleed museum engraving */}
       <picture
         aria-hidden="true"
-        className={`pointer-events-none fixed inset-0 h-full w-full transition-all duration-1000 ease-out motion-reduce:transition-none ${
-          revealing
-            ? "scale-[1.03] opacity-30 brightness-110"
-            : "scale-100 opacity-100"
-        }`}
+        className="pointer-events-none fixed inset-0 h-full w-full"
       >
         <source media="(max-width: 767px)" srcSet={gatePortrait.url} />
         <img
@@ -78,9 +64,7 @@ export function GateArtwork({ wrongFromForm, onUnlock, onRevealed }: GateArtwork
       {/* Keystone password panel */}
       <section
         aria-label="Site access"
-        className={`relative z-10 flex w-full max-w-sm flex-col items-center rounded-xl border border-line-200/90 bg-paper-0/92 px-7 py-8 text-center shadow-sm backdrop-blur-[2px] transition-all duration-700 motion-reduce:transition-none ${
-          revealing ? "scale-95 opacity-0" : "translate-y-0 opacity-100"
-        }`}
+        className="relative z-10 flex w-full max-w-sm flex-col items-center rounded-xl border border-line-200/90 bg-paper-0/92 px-7 py-8 text-center shadow-sm backdrop-blur-[2px]"
       >
         <p className="font-serif text-2xl font-semibold tracking-[0.18em] text-ink-950 uppercase">
           GDPVision

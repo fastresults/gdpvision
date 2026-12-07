@@ -21,6 +21,7 @@ Stack: TanStack Start (React 19, Vite 7) on Cloudflare Workers · Tailwind v4 ·
 - **Illustrations**: monochrome engraved graphite via `<Illustration>`; variants `mark`/`spot`/`aside`/`rule`, one per section, never full-bleed. Exceptions: marketing hero, `/present` closing `plate`, and the homepage password gate (`GateArtwork`). Spec: `docs/illustration-contract.md`.
 - **Header logo**: Wordmark links call `scrollToTop()`.
 - **Home gate**: `/` content renders only after server-checked `SITE_PASSWORD` (session cookie, `site-gate/`); the form also posts natively to `/api/site-unlock` so unlocking never depends on client JS loading.
+- **Home unlock continuity**: Keep the gate opaque until homepage code is loaded and the server-checked loader switches content; whole-page fades create a blank flash between the gate and lazy homepage.
 - **Second brain no-dup**: every ingest/commit path upserts on a normalized key (`docs/map/corpus.md`).
 - **Explain**: derived figures use `<Explain>` + registered rationale, never bare tooltips. Homepage and Brief share `proposedInputForCountry`.
 - **Public tables**: every `CREATE TABLE public.*` has GRANTs + RLS + policies in the same migration.

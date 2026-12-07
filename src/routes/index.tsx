@@ -5,9 +5,9 @@ import { getGateStatus, unlockSite } from "@/lib/site-gate/gate.functions";
 import { GateArtwork } from "@/components/site-gate/GateArtwork";
 import ogImage from "@/assets/gdpvision-og.jpg";
 
-const MarketingHome = lazy(() =>
-  import("@/components/marketing/MarketingHome").then((m) => ({ default: m.MarketingHome })),
-);
+const loadMarketingHome = () =>
+  import("@/components/marketing/MarketingHome").then((m) => ({ default: m.MarketingHome }));
+const MarketingHome = lazy(loadMarketingHome);
 
 const SITE_URL = "https://gdpvision.com";
 const TITLE = "GDPVision — The Economic Growth & Development Engine";
@@ -45,9 +45,7 @@ function HomeGate() {
   if (!unlocked) return <SiteGate />;
   return (
     <Suspense fallback={<div className="min-h-dvh bg-paper-0" />}>
-      <div className="animate-in fade-in duration-500 motion-reduce:animate-none">
-        <MarketingHome />
-      </div>
+      <MarketingHome />
     </Suspense>
   );
 }
@@ -65,6 +63,8 @@ function SiteGate() {
         return res.ok;
       }}
       onRevealed={async () => {
+        // Keep the gate visible until the homepage code is ready to render.
+        await loadMarketingHome();
         await router.invalidate();
       }}
     />

@@ -254,7 +254,7 @@ function AskSection({ code, name }: { code: string; name: string }) {
         blurb="Every answer cites the source, refuses ungrounded claims, and can be pinned as a figure snapshot."
       />
       <div className="rounded border border-line-200 bg-paper-0 p-4 md:p-6">
-        <AskTheLedger countryCode={code} countryName={name} />
+        <AskTheLedger countryCode={code} countryName={name} allowDirectives />
       </div>
     </section>
   );

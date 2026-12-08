@@ -1,6 +1,6 @@
 // @domain office
 // @tables office_directives,office_directive_plans,office_directive_tasks,office_directive_outputs,office_directive_events,ministries,ministry_profiles,ministry_assignments,country_sectors,country_kpis,memory_objects
-// @ui src/components/office/ChiefOfStaffPanel.tsx
+// @ui src/components/office/DirectiveWorkspace.tsx
 
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
@@ -431,4 +431,23 @@ export const retryFailedDirectiveTasks = createServerFn({ method: "POST" })
     const { getRequest } = await import("@tanstack/react-start/server");
     await startDirectiveRun(d.id, new URL(getRequest().url).hostname);
     return { directiveId: d.id };
+  });
+
+/** The ministries in a country the signed-in user may issue directives for (same rule the directive tables enforce). */
+export const listDirectiveMinistries = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { countryCode: string }) => z.object({ countryCode: z.string().min(2).max(8) }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { supabase, userId } = context;
+    const code = data.countryCode.toUpperCase();
+    const { data: rows, error } = await supabase
+      .from("ministries")
+      .select("id, name, slug")
+      .eq("country_code", code)
+      .order("sort_order", { ascending: true });
+    if (error) throw new Error("The ministries could not be loaded.");
+    const checks = await Promise.all(
+      (rows ?? []).map((m) => supabase.rpc("has_ministry_access", { _user_id: userId, _country_code: code, _ministry_id: m.id })),
+    );
+    return { ministries: (rows ?? []).filter((_, i) => checks[i]?.data === true) };
   });

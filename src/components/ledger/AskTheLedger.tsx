@@ -1,7 +1,7 @@
 // Ask-the-Ledger: mobile-first, McKinsey-grade Q&A grounded in the Second Brain.
 // Voice input (mic), clear conversation, copy answers, regenerate, pin to snapshots.
 
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
@@ -47,6 +47,9 @@ const SUGGESTIONS = [
 
 import { usePresentMode } from "@/lib/present-mode";
 
+// Signed-in workspaces only; kept out of the bundle that client-link visitors load.
+const LedgerDirectives = lazy(() => import("./LedgerDirectives"));
+
 export type AskLedgerLink = {
   to: string;
   params?: Record<string, string>;
@@ -64,6 +67,7 @@ export function AskTheLedger({
   allowPin = true,
   ledgerLink,
   presentation = false,
+  allowDirectives = false,
 }: {
   countryCode: string;
   countryName: string;
@@ -80,6 +84,8 @@ export function AskTheLedger({
   allowPin?: boolean;
   ledgerLink?: AskLedgerLink;
   presentation?: boolean;
+  /** Signed-in workspace pages only: adds Directive mode (plan, approve, run). Never set on client links. */
+  allowDirectives?: boolean;
 }) {
   const presentMode = usePresentMode();
   if (presentMode) return null;
@@ -88,6 +94,8 @@ export function AskTheLedger({
   const isMobile = presentation ? presentationPhone : regularMobile;
   const [open, setOpen] = useState(defaultOpen ?? !isMobile);
 
+  const [mode, setMode] = useState<"ask" | "directive">("ask");
+  const directiveMode = allowDirectives && mode === "directive";
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -271,8 +279,41 @@ export function AskTheLedger({
         </div>
       </header>
 
+      {allowDirectives && (
+        <div role="tablist" aria-label="Ask the Ledger mode" className="grid grid-cols-2 border-b border-line-200">
+          {(
+            [
+              ["ask", "Quick answer"],
+              ["directive", "Directive"],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              role="tab"
+              aria-selected={mode === value}
+              onClick={() => setMode(value)}
+              className={`h-10 border-b-2 font-mono text-[10px] uppercase tracking-[0.18em] ${
+                mode === value ? "border-gold-500 text-ink-950" : "border-transparent text-ink-500 hover:text-ink-950"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {directiveMode && (
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
+          <Suspense fallback={<p className="text-xs text-ink-500">Loading…</p>}>
+            <LedgerDirectives countryCode={countryCode} />
+          </Suspense>
+        </div>
+      )}
+
       {/* Body */}
       <div
+        hidden={directiveMode}
         ref={scrollRef}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4"
         aria-live="polite"
@@ -333,6 +374,7 @@ export function AskTheLedger({
           e.preventDefault();
           submit(input);
         }}
+        hidden={directiveMode}
         className="border-t border-line-200 p-3"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >

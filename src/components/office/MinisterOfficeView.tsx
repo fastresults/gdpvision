@@ -1,3 +1,4 @@
+import { primeSound } from "@/lib/office/directives/cues";
 import { useRouter } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -118,10 +119,12 @@ export function MinisterOfficeView({
   const accent = pickMinistryAccent(office.ministry.slug, office.ministry.sectorCodes);
 
   const ask = (prompt: string) => {
+    primeSound();
     setAssistantRequest({ id: Date.now(), prompt });
     setDrawer({ type: "assistant" });
   };
   const talk = () => {
+    primeSound();
     setAssistantRequest({ id: Date.now(), voice: true });
     setDrawer({ type: "assistant" });
   };

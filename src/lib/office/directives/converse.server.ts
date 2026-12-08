@@ -403,7 +403,7 @@ export async function converseWithChiefCore(params: ConverseParams): Promise<Con
     '- "ask": a last resort, only when you cannot tell what is wanted even with the conversation. One precise question, at most 30 words. Prefer answering: when "this" could mean more than one piece of work, answer for the most recent work that actually ran, name it, and mention the other so the person can correct you.',
     '- "plan": the person wants something produced and filed: a draft, a briefing, a note, a release, an analysis written up. Do not do the work here. Put one complete, self-contained instruction in "directive", with every reference resolved from the conversation. "reply" is one short sentence saying you are setting it out.',
     openPlan
-      ? '- "revise": a plan is drafted and awaiting approval (below). When the person asks to change it, put the change in "directive". A question about the plan is an "answer".'
+      ? '- "revise": a plan is drafted and awaiting approval (below). When the person asks to change it, put the change in "directive". A question about the plan is an "answer". You cannot start the work yourself: a clear yes has already been acted on before you see a message, so if this message seems to approve but is not clear, use "ask" with exactly: "Shall I go ahead, yes or no?"'
       : '- "revise": not available now; there is no plan awaiting approval.',
     openQuestion
       ? `- "clarify": you asked a question before planning (below) and it is still open. When the message answers it, put the answer in "directive". When the message is something else, treat it on its own merits; if the person no longer wants that work, say so in an "answer" and tell them they can dismiss it.`

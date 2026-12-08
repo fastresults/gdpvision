@@ -112,6 +112,16 @@ const PROCEED = new Set([
   "ok", "okay", "ok go ahead", "okay go ahead", "sure", "sure go ahead", "carry on", "yes carry on", "yes that is fine",
   "yes thank you", "yes you may", "you may proceed", "yes you may proceed",
 ]);
+/**
+ * A plain spoken yes, however it is dressed: "Yes please, go ahead with that, thank you."
+ * The whole sentence must be nothing but agreement and courtesy; one other word
+ * ("but", "except", "not", a task) and it is not an approval.
+ */
+const AGREE = "(?:yes|yeah|yep|ok|okay|sure|alright|all right|right|fine|good|great|perfect|very well|absolutely|certainly|of course)";
+const ACTION = "(?:go ahead|proceed|do it|do that|do so|carry on|continue|start|begin|get started|go|approved?|confirm(?:ed)?|that is fine|that s fine|thats fine|sounds good|looks good|that works)";
+const COURTESY = "(?:please|then|now|thanks|thank you|chief|with that|with it|with this|with the plan|with the work|as planned|as set out)";
+const PLAIN_YES = new RegExp(`^(?:${AGREE} )*(?:(?:please|you may|you can|let s|lets) )?(?:${AGREE}|${ACTION})(?: (?:${AGREE}|${ACTION}|${COURTESY}))*$`);
+
 const CANCEL = new Set(["cancel", "no", "no cancel", "cancel it", "cancel that", "stop", "abandon", "never mind", "cancel the directive"]);
 
 /**
@@ -122,7 +132,7 @@ const CANCEL = new Set(["cancel", "no", "no cancel", "cancel it", "cancel that",
 export function parseConfirmationCommand(text: string, taskCount: number): ConfirmationCommand {
   const note = text.trim();
   const s = note.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-  if (PROCEED.has(s)) return { kind: "proceed" };
+  if (PROCEED.has(s) || PLAIN_YES.test(s)) return { kind: "proceed" };
   if (CANCEL.has(s)) return { kind: "cancel" };
 
   const inRange = (n: number | null): n is number => n !== null && n >= 1 && n <= taskCount;

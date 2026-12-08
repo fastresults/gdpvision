@@ -13,7 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { DirectiveEventView } from "@/lib/office/directives/audit";
 import { converseWithChief, getChiefConversation } from "@/lib/office/directives/converse.functions";
 import type { ChiefTurnView } from "@/lib/office/directives/converse-rules";
-import { isVoiceMuted, playBell, playSpoken, setVoiceMuted, stopCue } from "@/lib/office/directives/cues";
+import { isVoiceMuted, playBell, playSpoken, primeSound, setVoiceMuted, stopCue, whenQuiet } from "@/lib/office/directives/cues";
 import {
   answerDirectiveTaskQuestion,
   cancelDirective,
@@ -40,7 +40,7 @@ const EXAMPLES = [
 const SILENCE_MS = 1_200;
 const LISTEN_MAX_MS = 30_000;
 /** How long the microphone stays open for a reply after she has spoken. */
-const REPLY_WINDOW_MS = 7_000;
+const REPLY_WINDOW_MS = 12_000;
 const FIRST_WORD_MS = 10_000;
 
 const EXT: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/mpeg": "mp3" };
@@ -122,7 +122,16 @@ export function DirectiveWorkspace({
   const handsFree = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
-  const [promptBlocked, setPromptBlocked] = useState(false);
+  /** Why her last line was not heard, when it was not: the words are on screen and one press replays them. */
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  /** A message typed while she was still on the last one: sent by itself as soon as she is free. */
+  const queued = useRef<string | null>(null);
+  const [queuedText, setQueuedText] = useState<string | null>(null);
+  /** True while a held message is being handled: she finishes what she is saying before the next reply. */
+  const followOn = useRef(false);
+  const hush = () => {
+    if (!followOn.current) stopCue();
+  };
   const [focus, setFocus] = useState<{ taskId: string; n: number } | null>(null);
   const rec = useVoiceRecorder();
   const recording = rec.state === "recording";
@@ -171,9 +180,15 @@ export function DirectiveWorkspace({
     const reopen = () => {
       if (expectReply && handsFree.current) void listenRef.current(true);
     };
-    if (!url || isVoiceMuted()) return reopen();
+    if (isVoiceMuted()) return reopen();
+    await whenQuiet();
+    if (!url) {
+      setVoiceNote("My voice was not available for that reply. It is written above; press Hear it to try again.");
+      return reopen();
+    }
     const played = await playSpoken(url, reopen);
-    setPromptBlocked(!played);
+    setVoiceNote(played ? null : "Your browser held back my voice. Press Hear it on my reply, and I will speak from then on.");
+    if (!played) reopen();
   };
 
   /** Bell first, then her voice saying a line saved with this directive or conversation. Never throws. */
@@ -300,6 +315,14 @@ export function DirectiveWorkspace({
     } finally {
       busy.current = false;
       setWorking(null);
+      // Anything typed meanwhile goes next, with nothing further to press.
+      const next = queued.current;
+      followOn.current = Boolean(next);
+      if (next) {
+        queued.current = null;
+        setQueuedText(null);
+        window.setTimeout(() => dispatchRef.current(next, "keyboard"), 0);
+      }
     }
   };
 
@@ -311,7 +334,7 @@ export function DirectiveWorkspace({
     run("Looking into it…", async () => {
       const message = raw.trim();
       if (!message) return;
-      stopCue();
+      hush();
       setPending(message);
       setText("");
       try {
@@ -355,7 +378,7 @@ export function DirectiveWorkspace({
   const proceed = (via: "keyboard" | "voice") =>
     run("Approving…", async () => {
       if (!activeId) return;
-      stopCue();
+      hush();
       await confirm({ data: { directiveId: activeId, via } });
       await refresh(activeId, false);
       void playSpoken(standbyPrompt.url);
@@ -364,7 +387,7 @@ export function DirectiveWorkspace({
   const cancelNow = () =>
     run("Cancelling…", async () => {
       if (!activeId) return;
-      stopCue();
+      hush();
       const kept = directive?.directive_text ?? "";
       await cancel({ data: { directiveId: activeId } });
       setDirectiveId(null);
@@ -405,12 +428,21 @@ export function DirectiveWorkspace({
   const dispatch = (raw: string, via: "keyboard" | "voice", clip?: RecordedClip | null) => {
     const value = raw.trim();
     if (!value) return;
+    if (busy.current) {
+      // She is still on the last message: hold this one and send it the moment she is free.
+      if (via === "keyboard") {
+        queued.current = value;
+        setQueuedText(value);
+        setText("");
+      }
+      return;
+    }
     handsFree.current = via === "voice";
     if (status === "awaiting_confirmation") return handleCommand(value, via, clip);
     if (waitingTask && activeId) {
       const taskId = waitingTask.id;
       return void run("Continuing with your answer…", async () => {
-        stopCue();
+        hush();
         await answerTask({ data: { directiveId: activeId, taskId, answer: value } });
         setText("");
         await refresh(activeId, false);
@@ -502,6 +534,8 @@ export function DirectiveWorkspace({
   return (
     <div
       data-testid="directive-workspace"
+      onPointerDownCapture={primeSound}
+      onKeyDownCapture={primeSound}
       className={embedded ? "flex flex-col gap-3" : "office-panel flex flex-col gap-3 rounded-lg border border-line-200 bg-paper-0 p-4"}
     >
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
@@ -678,7 +712,6 @@ export function DirectiveWorkspace({
               <p className="mt-1 text-xs text-ink-600">
                 Say or type “yes”, or tell me what to change.{closesAt ? ` If I do not hear from you, this closes at ${closesAt}.` : ""}
               </p>
-              {promptBlocked && <p className="mt-1 text-xs text-ink-600">Your browser held back my voice — press Hear it.</p>}
             </div>
             <button
               type="button"
@@ -780,6 +813,16 @@ export function DirectiveWorkspace({
         </p>
       )}
       {heard && <p className="text-xs text-ink-600">I heard: “{heard}”</p>}
+      {queuedText && (
+        <p role="status" className="text-xs text-ink-600">
+          Next, as soon as I have answered: “{queuedText}”
+        </p>
+      )}
+      {voiceNote && !muted && (
+        <p role="status" data-testid="chief-voice-note" className="text-xs text-ink-700">
+          {voiceNote}
+        </p>
+      )}
       {(error || rec.error) && (
         <p role="alert" className="text-xs text-signal-red">
           {error ?? rec.error}
@@ -834,7 +877,7 @@ export function DirectiveWorkspace({
               {recording ? "I'm done" : "Talk to me"}
             </button>
             {!recording && (
-              <button type="submit" disabled={Boolean(working) || !text.trim()} className="btn-primary gap-1.5 px-3 py-2 text-xs" aria-label="Send">
+              <button type="submit" disabled={!text.trim()} className="btn-primary gap-1.5 px-3 py-2 text-xs" aria-label="Send">
                 <Send size={13} /> Send
               </button>
             )}

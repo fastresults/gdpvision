@@ -86,6 +86,10 @@ export function useVoiceRecorder() {
       const began = performance.now();
       let lastSpeech = 0;
       let lastDrawn = 0;
+      // Room noise (a fan, an air conditioner) is learned as the quietest steady level heard,
+      // so a noisy room still lets her notice when the speaker stops.
+      let smooth = 0;
+      let floor = Number.POSITIVE_INFINITY;
       let ended = false;
       const tick = () => {
         analyser.getByteTimeDomainData(buf);
@@ -103,7 +107,10 @@ export function useVoiceRecorder() {
         }
         if (autoStop && !ended) {
           const now = performance.now();
-          if (level >= SPEECH_LEVEL) lastSpeech = now;
+          smooth = smooth * 0.85 + level * 0.15;
+          if (now - began > 250) floor = Math.min(floor, smooth);
+          const threshold = Math.max(SPEECH_LEVEL, Number.isFinite(floor) ? floor * 2.2 + 0.03 : SPEECH_LEVEL);
+          if (level >= threshold) lastSpeech = now;
           const reason =
             lastSpeech > 0 && (now - lastSpeech >= autoStop.silenceMs || now - began >= autoStop.maxMs)
               ? "spoke"

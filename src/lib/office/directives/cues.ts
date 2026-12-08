@@ -22,6 +22,48 @@ export function setVoiceMuted(muted: boolean): void {
   if (muted) stopCue();
 }
 
+// One lasting player each for her voice and the bell. Some browsers (Safari, iOS) only let a
+// sound start by itself on a player the user has already started once, and her reply arrives
+// long after the key press that asked for it; `primeSound` makes that first start during the press.
+let voiceEl: HTMLAudioElement | null = null;
+let bellEl: HTMLAudioElement | null = null;
+let primed = false;
+const SILENCE = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=";
+
+function players(): { voice: HTMLAudioElement; bell: HTMLAudioElement } {
+  voiceEl ??= new Audio();
+  if (!bellEl) {
+    bellEl = new Audio(bell.url);
+    bellEl.preload = "auto";
+    bellEl.volume = 0.9;
+  }
+  return { voice: voiceEl, bell: bellEl };
+}
+
+/** Call from a click or key press: unlocks her voice and the bell so later replies can be heard without another press. */
+export function primeSound(): void {
+  if (primed || typeof window === "undefined") return;
+  primed = true;
+  try {
+    const { voice, bell: ring } = players();
+    if (!playing) {
+      voice.src = SILENCE;
+      void voice.play().then(() => voice.pause()).catch(() => { primed = false; });
+    }
+    ring.muted = true;
+    void ring
+      .play()
+      .then(() => {
+        ring.pause();
+        ring.currentTime = 0;
+      })
+      .catch(() => { primed = false; })
+      .finally(() => { ring.muted = false; });
+  } catch {
+    primed = false;
+  }
+}
+
 /** The attention bell. Resolves once it has rung enough for speech to follow. Falls back to a tone if the recording cannot play. */
 export function playBell(): Promise<void> {
   return new Promise((resolve) => {
@@ -32,12 +74,13 @@ export function playBell(): Promise<void> {
       resolve();
     };
     try {
-      const audio = new Audio(bell.url);
-      audio.volume = 0.9;
-      audio.onended = finish;
-      audio.onerror = () => void playBeep().then(finish);
+      const { bell: ring } = players();
+      ring.muted = false;
+      ring.currentTime = 0;
+      ring.onended = finish;
+      ring.onerror = () => void playBeep().then(finish);
       window.setTimeout(finish, 1100);
-      audio.play().catch(() => void playBeep().then(finish));
+      ring.play().catch(() => void playBeep().then(finish));
     } catch {
       void playBeep().then(finish);
     }
@@ -45,13 +88,26 @@ export function playBell(): Promise<void> {
 }
 
 const OWNER = "chief-of-staff-cue";
-let current: HTMLAudioElement | null = null;
+/** Counts her spoken lines, so an ended or stopped line never acts for a newer one. */
+let line = 0;
+let playing = false;
+let waiters: Array<() => void> = [];
+function quiet(): void {
+  playing = false;
+  const ws = waiters;
+  waiters = [];
+  for (const w of ws) w();
+}
+
+/** Resolves once she is not speaking: at once when silent, otherwise when her line ends or is stopped. */
+export function whenQuiet(): Promise<void> {
+  return playing ? new Promise((resolve) => waiters.push(resolve)) : Promise.resolve();
+}
 
 export function stopCue(): void {
-  if (current) {
-    current.pause();
-    current = null;
-  }
+  line += 1;
+  if (playing && voiceEl) voiceEl.pause();
+  quiet();
   releasePlayback(OWNER);
 }
 
@@ -93,22 +149,27 @@ export function playBeep(): Promise<void> {
 export async function playSpoken(url: string, onEnded?: () => void): Promise<boolean> {
   stopCue();
   if (isVoiceMuted()) return true;
-  const audio = new Audio(url);
-  current = audio;
+  const { voice } = players();
+  const mine = ++line;
+  playing = true;
   claimPlayback(OWNER, () => {
-    audio.pause();
-    if (current === audio) current = null;
+    if (line !== mine) return;
+    voice.pause();
+    quiet();
   });
-  audio.onended = () => {
-    const wasCurrent = current === audio;
-    if (wasCurrent) current = null;
+  voice.onended = () => {
+    if (line !== mine) return;
+    quiet();
     releasePlayback(OWNER);
-    if (wasCurrent) onEnded?.();
+    onEnded?.();
   };
+  voice.src = url;
   try {
-    await audio.play();
+    await voice.play();
     return true;
   } catch {
+    // Stopped on purpose (a newer line, or the user moved on) is not a refusal by the browser.
+    if (line !== mine) return true;
     stopCue();
     return false;
   }

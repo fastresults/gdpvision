@@ -61,6 +61,15 @@ describe("confirmation commands", () => {
     });
   });
 
+  it("takes a plain yes however it is dressed, and nothing more", () => {
+    for (const yes of ["Yes please, go ahead with that. Thank you.", "Okay, sounds good, go ahead.", "Yeah, do it now", "Sure. Proceed as planned.", "Alright then"]) {
+      expect(parseConfirmationCommand(yes, 5)).toEqual({ kind: "proceed" });
+    }
+    for (const notYes of ["Yes, go ahead but skip the press release", "Do not proceed", "No, go ahead later", "Yes, and add talking points", "Go ahead with task 2 only", "Is it okay to proceed?"]) {
+      expect(parseConfirmationCommand(notYes, 5).kind).not.toBe("proceed");
+    }
+  });
+
   it("reads cancel, remove and move commands, spoken or typed", () => {
     expect(parseConfirmationCommand("Cancel", 5)).toEqual({ kind: "cancel" });
     expect(parseConfirmationCommand("Remove task three.", 5)).toEqual({ kind: "remove", position: 3 });

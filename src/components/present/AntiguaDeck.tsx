@@ -1,5 +1,4 @@
 import { Fragment, useState } from "react";
-import { Link } from "@tanstack/react-router";
 import { chamberByIndex } from "@/lib/chambers";
 import { GDP_EVENTS } from "@/lib/present/events";
 import { chamberDemo } from "@/lib/present/chambers";
@@ -564,9 +563,6 @@ export function AntiguaDeck() {
         </Reveal>
         <Reveal delay={920}>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Link to="/present" className="btn-secondary">
-              Open the full briefing
-            </Link>
             <a href="#cover" className="btn-ghost">
               Start again
             </a>

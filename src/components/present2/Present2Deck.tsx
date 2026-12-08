@@ -288,9 +288,6 @@ export function Present2Deck() {
                   in the Caribbean.
                 </p>
                 <div className="flex flex-wrap gap-3">
-                  <Link to="/present" className="btn-primary">
-                    Open full deck (/present)
-                  </Link>
                   <Link to="/" className="btn-secondary">
                     Return to GDPVision home
                   </Link>

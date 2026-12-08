@@ -243,7 +243,7 @@ function InstanceHome() {
         />
       )}
 
-      <AskTheLedger countryCode={overview.country.code} countryName={overview.country.name} />
+      <AskTheLedger countryCode={overview.country.code} countryName={overview.country.name} allowDirectives />
     </main>
   );
 }

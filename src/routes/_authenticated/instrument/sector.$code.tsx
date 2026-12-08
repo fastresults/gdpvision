@@ -134,6 +134,7 @@ function SectorDetailPage() {
         countryCode={countryCode}
         countryName={data.country.name}
         sectorCode={code}
+        allowDirectives
       />
     </main>
   );

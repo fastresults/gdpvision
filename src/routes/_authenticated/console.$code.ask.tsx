@@ -49,7 +49,7 @@ function AskPage() {
       </div>
 
       {/* Chamber 01 Ask-the-Ledger — full chat interface (front UI + back workflow) */}
-      <AskTheLedger countryCode={code.toUpperCase()} countryName={countryName} defaultOpen />
+      <AskTheLedger countryCode={code.toUpperCase()} countryName={countryName} defaultOpen allowDirectives />
     </div>
   );
 }

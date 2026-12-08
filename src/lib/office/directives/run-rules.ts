@@ -2,7 +2,7 @@
 // which are blocked, when a failure is retried, when the run is finished, and
 // which figures in a draft have no source. No I/O.
 
-export type RunTaskStatus = "queued" | "running" | "complete" | "failed" | "blocked" | "cancelled";
+export type RunTaskStatus = "queued" | "running" | "needs_input" | "complete" | "failed" | "blocked" | "cancelled";
 
 export interface RunTask {
   task_key: string;
@@ -14,7 +14,7 @@ export interface RunTask {
 /** One first run plus two automatic retries. */
 export const MAX_TASK_ATTEMPTS = 3;
 /** One attempt that runs longer than this is stopped and counted as a failed attempt. */
-export const TASK_TIME_LIMIT_MS = 150_000;
+export const TASK_TIME_LIMIT_MS = 170_000;
 /** An attempt still marked running after this long is treated as lost and re-queued. */
 export const STALE_RUNNING_MS = 3 * 60_000;
 /** No task may take longer than this in total, retries included. */
@@ -25,6 +25,10 @@ export const RUN_LIMIT_MS = 30 * 60_000;
 export const DIRECTIVE_OPEN_LIMIT_MS = 35 * 60_000;
 /** One planner call may take this long; planning makes at most two, so it stays inside five minutes. */
 export const PLANNER_CALL_LIMIT_MS = 120_000;
+/** How long the Chief of Staff waits for an answer before continuing without it. The waiting time is not counted against the task. */
+export const QUESTION_WAIT_MS = 3 * 60_000;
+/** At most this many questions are put to the user in one directive, and one per task. */
+export const MAX_QUESTIONS_PER_DIRECTIVE = 3;
 export const TASK_LIMIT_REASON = "Stopped: this task passed the five-minute limit.";
 
 /** Time a task has left of its five minutes, counted from its first start. */

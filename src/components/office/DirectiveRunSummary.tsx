@@ -20,6 +20,7 @@ const typeLabel = (t: string) => TYPE_LABEL[t] ?? t.replace(/_/g, " ");
 /** Shown when a run has ended: what was produced, where it was filed, and what did not finish. */
 export function DirectiveRunSummary({
   complete,
+  summary,
   tasks,
   outputs,
   countryCode,
@@ -29,6 +30,8 @@ export function DirectiveRunSummary({
   onRetry,
 }: {
   complete: boolean;
+  /** Her closing line, as saved with the directive. */
+  summary?: string | null;
   tasks: DirectiveTaskView[];
   outputs: DirectiveOutputView[];
   countryCode: string;
@@ -52,7 +55,7 @@ export function DirectiveRunSummary({
       data-testid="directive-summary"
       className={`rounded border bg-paper-50 p-3 text-sm text-ink-950 ${complete ? "border-line-200" : "border-signal-red"}`}
     >
-      <p className="font-medium">{complete ? "All tasks are complete." : "The run has ended, and some tasks did not finish."}</p>
+      <p className="font-medium">{summary?.trim() || (complete ? "All tasks are complete." : "The run has ended, and some tasks did not finish.")}</p>
       <p className="mt-1 text-xs text-ink-600">
         <span className="font-semibold tabular-nums text-ink-950">{done}</span> of{" "}
         <span className="font-semibold tabular-nums text-ink-950">{tasks.length}</span> tasks completed ·{" "}
@@ -70,7 +73,9 @@ export function DirectiveRunSummary({
                   <p className="truncate text-xs font-semibold text-ink-950">{o.title}</p>
                   <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-ink-500">
                     Task {positionOf.get(o.task_id) ?? "–"} · {typeLabel(o.output_type)}
-                    {gaps > 0 && <span className="text-signal-red"> · {gaps} data gap{gaps === 1 ? "" : "s"}</span>}
+                    {o.qc_status === "checked" && <span className="text-ink-950"> · Checked</span>}
+                    {o.qc_status === "needs_attention" && <span className="text-signal-red"> · Needs your attention</span>}
+                    {gaps > 0 && o.qc_status !== "needs_attention" && <span className="text-signal-red"> · {gaps} data gap{gaps === 1 ? "" : "s"}</span>}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-1.5">

@@ -8938,6 +8938,8 @@ export type Database = {
           missing_data: NonNullable<Json>
           output_type: string
           payload: NonNullable<Json>
+          qc_notes: NonNullable<Json>
+          qc_status: string
           task_id: string
           title: string
         }
@@ -8954,6 +8956,8 @@ export type Database = {
           missing_data?: NonNullable<Json>
           output_type: string
           payload?: NonNullable<Json>
+          qc_notes?: NonNullable<Json>
+          qc_status?: string
           task_id: string
           title: string
         }
@@ -8969,6 +8973,8 @@ export type Database = {
           missing_data?: NonNullable<Json>
           output_type?: string
           payload?: NonNullable<Json>
+          qc_notes?: NonNullable<Json>
+          qc_status?: string
           task_id?: string
           title?: string
         }
@@ -9059,6 +9065,9 @@ export type Database = {
       }
       office_directive_tasks: {
         Row: {
+          answer: string | null
+          answered_at: string | null
+          asked_at: string | null
           attempts: number
           country_code: string
           created_at: string
@@ -9074,6 +9083,9 @@ export type Database = {
           ministry_id: string
           plan_id: string
           position: number
+          question: string | null
+          question_reason: string | null
+          question_unanswered: boolean
           stage: string
           started_at: string | null
           status: string
@@ -9084,6 +9096,9 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          asked_at?: string | null
           attempts?: number
           country_code: string
           created_at?: string
@@ -9099,6 +9114,9 @@ export type Database = {
           ministry_id: string
           plan_id: string
           position: number
+          question?: string | null
+          question_reason?: string | null
+          question_unanswered?: boolean
           stage: string
           started_at?: string | null
           status?: string
@@ -9108,6 +9126,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          answer?: string | null
+          answered_at?: string | null
+          asked_at?: string | null
           attempts?: number
           country_code?: string
           created_at?: string
@@ -9123,6 +9144,9 @@ export type Database = {
           ministry_id?: string
           plan_id?: string
           position?: number
+          question?: string | null
+          question_reason?: string | null
+          question_unanswered?: boolean
           stage?: string
           started_at?: string | null
           status?: string

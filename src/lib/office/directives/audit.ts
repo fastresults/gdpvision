@@ -78,6 +78,18 @@ export function describeDirectiveEvent(event: Pick<DirectiveEventView, "event_ty
       const total = num(d, "total");
       return `Run finished${done !== null && total !== null ? ` — ${done} of ${total} tasks completed` : ""}`;
     }
+    case "task_question_asked":
+      return `${task} paused — question asked${text(d, "question") ? `: “${text(d, "question")}”` : ""}`;
+    case "task_question_answered":
+      return `${task} — question answered${text(d, "answer") ? `: “${text(d, "answer")}”` : ""}; work continued`;
+    case "task_question_timed_out":
+      return `${task} — question not answered in three minutes; work continued without it`;
+    case "task_reviewed": {
+      const n = num(d, "issues");
+      const revised = field(d, "revised") === true;
+      if (text(d, "status") === "checked") return `${task} checked by the Chief of Staff${revised ? " after one correction" : ""}`;
+      return `${task} reviewed — needs your attention${n ? ` (${n} point${n === 1 ? "" : "s"})` : ""}${revised ? ", after one correction" : ""}`;
+    }
     case "task_timed_out":
       return `${task} stopped at the five-minute limit`;
     case "directive_time_limit": {

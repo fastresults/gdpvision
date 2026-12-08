@@ -1,5 +1,12 @@
 # Homepage & Chamber Guided Tour Series (15 Productions)
 
+## Chief of Staff persona
+- [x] Voice (Alicia) and bell chosen; renamed on signed-in pages; one conversation; speaks every line; bell on attention.
+- [x] Character brief in planning, questions and closing summary.
+- [x] Mid-work questions: pause, ask, wait three minutes, continue; quality review with Checked / Needs your attention.
+- [x] Run-through on the National Ledger page: typed directive, question answered, question unanswered, draft sent back once.
+- [ ] Owner to confirm by ear: bell, voice, and a spoken (microphone) directive — cannot be heard or spoken in automated checks.
+
 ## Enterprise map current-visual refresh
 - [x] Capture the current map and Ministry OS fan; remeasure all anchors, labels, and connector paths.
 - [x] Reapply the approved 63 camera beats and mastered soundtrack without changing script, voice, or chapter timing.

@@ -1,6 +1,48 @@
-// Browser-only audio cues for the Chief of Staff confirmation gate: a short
-// beep and the recorded spoken prompt. Both register with the single-audio rule.
+// Browser-only sound for the Chief of Staff: the bell that rings whenever the
+// user is needed, and her spoken lines. Speech registers with the single-audio rule.
+import bell from "@/assets/office/cos-bell.mp3.asset.json";
 import { claimPlayback, releasePlayback } from "@/lib/media/now-playing";
+
+const MUTE_KEY = "chief-of-staff-voice-muted";
+
+/** Muting silences her voice only; the bell and the on-screen text always remain. */
+export function isVoiceMuted(): boolean {
+  try {
+    return window.localStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function setVoiceMuted(muted: boolean): void {
+  try {
+    window.localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+  } catch {
+    // Private browsing: the choice lasts for this page only.
+  }
+  if (muted) stopCue();
+}
+
+/** The attention bell. Resolves once it has rung enough for speech to follow. Falls back to a tone if the recording cannot play. */
+export function playBell(): Promise<void> {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      resolve();
+    };
+    try {
+      const audio = new Audio(bell.url);
+      audio.volume = 0.9;
+      audio.onended = finish;
+      audio.onerror = () => void playBeep().then(finish);
+      window.setTimeout(finish, 1100);
+      audio.play().catch(() => void playBeep().then(finish));
+    } catch {
+      void playBeep().then(finish);
+    }
+  });
+}
 
 const OWNER = "chief-of-staff-cue";
 let current: HTMLAudioElement | null = null;
@@ -46,6 +88,7 @@ export function playBeep(): Promise<void> {
 /** Play a recorded prompt. Resolves false when the browser blocks playback. */
 export async function playSpoken(url: string): Promise<boolean> {
   stopCue();
+  if (isVoiceMuted()) return true;
   const audio = new Audio(url);
   current = audio;
   claimPlayback(OWNER, () => {

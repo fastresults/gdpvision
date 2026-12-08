@@ -1,18 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Mic, Send, Sparkles, Square, Volume2 } from "lucide-react";
+import { BellRing, Loader2, Mic, Send, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import confirmPrompt from "@/assets/office/cos-confirm.mp3.asset.json";
-import standbyPrompt from "@/assets/office/cos-standby.mp3.asset.json";
+import confirmPrompt from "@/assets/office/cos-confirm-alicia.mp3.asset.json";
+import standbyPrompt from "@/assets/office/cos-standby-alicia.mp3.asset.json";
 import { DirectiveAuditTrail, DirectiveRunSummary } from "@/components/office/DirectiveRunSummary";
 import { DirectiveTaskCard, type DirectiveOutputView, type DirectiveTaskView } from "@/components/office/DirectiveTaskCard";
 import { useVoiceRecorder, type RecordedClip } from "@/hooks/useVoiceRecorder";
 import { supabase } from "@/integrations/supabase/client";
 import type { DirectiveEventView } from "@/lib/office/directives/audit";
-import { playBeep, playSpoken, stopCue } from "@/lib/office/directives/cues";
+import { isVoiceMuted, playBell, playSpoken, setVoiceMuted, stopCue } from "@/lib/office/directives/cues";
 import {
   answerDirectiveClarification,
+  answerDirectiveTaskQuestion,
   cancelDirective,
   confirmDirectivePlan,
   editDirectivePlan,
@@ -23,7 +24,9 @@ import {
   reviseDirectivePlan,
 } from "@/lib/office/directives/directives.functions";
 import { parseConfirmationCommand, type PlanEdit } from "@/lib/office/directives/plan-edit";
-import { directiveDeadline } from "@/lib/office/directives/run-rules";
+import { classifyInput } from "@/lib/office/directives/intent";
+import { directiveDeadline, QUESTION_WAIT_MS } from "@/lib/office/directives/run-rules";
+import { speakDirectiveLine } from "@/lib/office/directives/speak.functions";
 import { transcribeAudio } from "@/lib/personas/transcribe.functions";
 
 export const STANDBY_PROMPT = "Stand by for confirmation of task completion.";
@@ -67,6 +70,8 @@ export function DirectiveWorkspace({
   greeting,
   embedded = false,
   initialRequest,
+  onQuickQuestion,
+  onAttention,
 }: {
   countryCode: string;
   ministryId: string;
@@ -81,9 +86,17 @@ export function DirectiveWorkspace({
   embedded?: boolean;
   /** A request handed over from the desk's Ask bar or a tool button; `id` changes per request. */
   initialRequest?: { id: number; prompt?: string; voice?: boolean } | null;
+  /** When given, a plain question is answered straight away by the host instead of becoming a task plan. */
+  onQuickQuestion?: (question: string) => void;
+  /** Told whenever she is waiting on the user (plan to approve, question to answer). */
+  onAttention?: (waiting: boolean) => void;
 }) {
   const queryClient = useQueryClient();
   const scope = { countryCode, ministryId };
+  const answerTask = useServerFn(answerDirectiveTaskQuestion);
+  const speakLine = useServerFn(speakDirectiveLine);
+  const [muted, setMuted] = useState(false);
+  useEffect(() => setMuted(isVoiceMuted()), []);
 
   const fetchOpen = useServerFn(getOpenDirective);
   const fetchDirective = useServerFn(getDirective);
@@ -130,6 +143,20 @@ export function DirectiveWorkspace({
     [detail.data?.outputs],
   );
   const finishedRun = status === "complete" || status === "complete_with_failures";
+  /** The task she has paused to ask about (the earliest, if several). */
+  const waitingTask = status === "running" ? (tasks.find((t) => t.status === "needs_input") ?? null) : null;
+
+  /** Bell first, then her voice saying a line saved with this directive. Never throws. */
+  const ringAndSay = async (id: string, kind: "clarification" | "question" | "summary", taskId?: string) => {
+    await playBell();
+    if (isVoiceMuted()) return;
+    try {
+      const res = await speakLine({ data: { directiveId: id, kind, ...(taskId ? { taskId } : {}) } });
+      if (res.url) setPromptBlocked(!(await playSpoken(res.url)));
+    } catch {
+      // The question is on screen; her voice is an addition, not the only channel.
+    }
+  };
 
   // Live status: the database rings a private per-directive topic when a task or the directive changes.
   useEffect(() => {
@@ -181,14 +208,37 @@ export function DirectiveWorkspace({
   const watched = useRef<{ id: string | null; status: string | null }>({ id: null, status: null });
   useEffect(() => {
     const before = watched.current;
-    if (before.id === activeId && before.status === "running" && finishedRun) void playBeep();
+    if (before.id === activeId && before.status === "running" && finishedRun && activeId) void ringAndSay(activeId, "summary");
     watched.current = { id: activeId, status };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, status, finishedRun]);
 
-  /** Beep, then the spoken prompt for voice directives. Runs only when a plan has just been drafted. */
-  const announcePlan = async (spoken: boolean) => {
-    await playBeep();
-    if (spoken) setPromptBlocked(!(await playSpoken(confirmPrompt.url)));
+  // A question put to the user mid-run: ring and ask aloud, once, and only if it arrived while this panel was watching.
+  const asked = useRef<{ id: string | null; tasks: Set<string> }>({ id: null, tasks: new Set() });
+  useEffect(() => {
+    if (!activeId || !detail.data) return;
+    const waiting = tasks.filter((t) => t.status === "needs_input").map((t) => t.id);
+    if (asked.current.id !== activeId) {
+      // First sight of this directive (a reload, or reopening): what is already waiting is shown, not announced again.
+      asked.current = { id: activeId, tasks: new Set(status === "running" ? waiting : []) };
+      return;
+    }
+    if (status !== "running") return;
+    const fresh = waiting.find((id) => !asked.current.tasks.has(id));
+    for (const id of waiting) asked.current.tasks.add(id);
+    if (fresh && status === "running") void ringAndSay(activeId, "question", fresh);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, detail.data, status]);
+
+  useEffect(() => {
+    onAttention?.(status === "awaiting_confirmation" || status === "needs_clarification" || Boolean(waitingTask));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, waitingTask?.id]);
+
+  /** Bell, then she asks to proceed — for typed and spoken directives alike. Runs only when a plan has just been drafted. */
+  const announcePlan = async () => {
+    await playBell();
+    setPromptBlocked(!(await playSpoken(confirmPrompt.url)));
   };
 
   const refresh = async (id: string, announce: boolean) => {
@@ -200,9 +250,10 @@ export function DirectiveWorkspace({
       staleTime: 0,
     });
     void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
-    if (announce && fresh.directive.status === "awaiting_confirmation") {
-      void announcePlan(fresh.directive.input_mode === "voice");
-    }
+    if (!announce) return;
+    if (fresh.directive.status === "awaiting_confirmation") void announcePlan();
+    else if (fresh.directive.status === "needs_clarification") void ringAndSay(id, "clarification");
+    else if (fresh.directive.status === "plan_failed") void playBell();
   };
 
   const run = async (label: string, fn: () => Promise<void>) => {
@@ -252,10 +303,9 @@ export function DirectiveWorkspace({
     run("Approving…", async () => {
       if (!activeId) return;
       stopCue();
-      const spoken = directive?.input_mode === "voice" || via === "voice";
       await confirm({ data: { directiveId: activeId, via } });
       await refresh(activeId, false);
-      if (spoken) void playSpoken(standbyPrompt.url);
+      void playSpoken(standbyPrompt.url);
     });
 
   const cancelNow = () =>
@@ -309,12 +359,28 @@ export function DirectiveWorkspace({
     const value = text.trim();
     if (!value) return;
     if (status === "awaiting_confirmation") return handleCommand(value, "keyboard");
+    if (waitingTask && activeId) {
+      const taskId = waitingTask.id;
+      return void run("Continuing with your answer…", async () => {
+        stopCue();
+        await answerTask({ data: { directiveId: activeId, taskId, answer: value } });
+        setText("");
+        await refresh(activeId, false);
+      });
+    }
     if (status === "needs_clarification" && activeId) {
       return void run("Drafting your task plan…", async () => {
         await answer({ data: { directiveId: activeId, answer: value, priorities } });
         setText("");
         await refresh(activeId, true);
       });
+    }
+    // A plain question is answered at once; an instruction becomes a task plan.
+    if (onQuickQuestion && classifyInput(value) === "question") {
+      setText("");
+      setClip(null);
+      setTranscript(null);
+      return onQuickQuestion(value);
     }
     return void sendDirective(value);
   };
@@ -356,32 +422,55 @@ export function DirectiveWorkspace({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRequest]);
 
-  const composing = !activeId || status === "running" || finishedRun || status === "cancelled";
+  const composing = !waitingTask && (!activeId || status === "running" || finishedRun || status === "cancelled");
+  const answerBy = waitingTask?.asked_at
+    ? new Date(Date.parse(waitingTask.asked_at) + QUESTION_WAIT_MS).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
+    : null;
   const atGate = status === "awaiting_confirmation";
   const placeholder = atGate
     ? "“Yes, proceed”, “remove task 3”, “move task 4 up”, or describe a change…"
-    : status === "needs_clarification"
+    : status === "needs_clarification" || waitingTask
       ? "Your answer…"
-      : "Give a directive — what you need analysed, drafted and filed…";
-  const sendLabel = atGate ? "Send" : status === "needs_clarification" ? "Answer" : "Issue directive";
+      : onQuickQuestion
+        ? "Ask a question, or tell me what you need analysed, drafted and filed…"
+        : "Give a directive — what you need analysed, drafted and filed…";
+  const sendLabel = atGate ? "Send" : status === "needs_clarification" || waitingTask ? "Answer" : onQuickQuestion ? "Send" : "Issue directive";
 
   return (
     <div
       data-testid="directive-workspace"
       className={embedded ? "flex flex-col gap-3" : "office-panel flex flex-col gap-3 rounded-lg border border-line-200 bg-paper-0 p-4"}
     >
-      <div>
-        <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-gold-500">
-          <Sparkles size={12} /> {eyebrow}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.22em] text-gold-500">
+            <Sparkles size={12} /> {eyebrow}
+          </div>
+          {!embedded && <h2 className="mt-0.5 text-base font-semibold text-ink-950">{ministryName}</h2>}
         </div>
-        <h2 className="mt-0.5 text-base font-semibold text-ink-950">{ministryName}</h2>
+        <div className="flex shrink-0 flex-col items-end gap-0.5">
+          <button
+            type="button"
+            aria-pressed={muted}
+            onClick={() => {
+              setVoiceMuted(!muted);
+              setMuted(!muted);
+            }}
+            className="btn-ghost gap-1 px-2 py-1 text-[11px]"
+          >
+            {muted ? <VolumeX size={12} /> : <Volume2 size={12} />} {muted ? "Voice off" : "Voice on"}
+          </button>
+          <span className="text-[9px] text-ink-500">Voice powered by ElevenLabs</span>
+        </div>
       </div>
 
       {!activeId && (
         <div className="rounded border border-line-200 bg-paper-50 p-3 text-xs text-ink-700">
           {greeting && <p className="mb-1 font-medium text-ink-950">{greeting}</p>}
           <p className="text-ink-600">
-            Type or speak one directive. I will set out the tasks and their order, and nothing runs until you approve.
+            {onQuickQuestion
+              ? "Ask me a question and I will answer from the national record. Give me an instruction and I will set out the tasks, in order. Nothing runs until you approve, I check every draft before it is filed, and if I need something from you, I will ask."
+              : "Type or speak one directive. I will set out the tasks and their order, and nothing runs until you approve. I check every draft before it is filed, and if I need something from you, I will ask."}
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {EXAMPLES.map((q) => (
@@ -409,8 +498,15 @@ export function DirectiveWorkspace({
 
       {status === "needs_clarification" && (
         <div role="status" className="rounded border border-gold-500 bg-paper-50 p-3 text-sm text-ink-950">
-          <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">One question before I plan</div>
+          <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">
+            <BellRing size={11} /> One question before I plan
+          </div>
           <p className="mt-1">{directive?.clarifying_question}</p>
+          {activeId && (
+            <button type="button" onClick={() => void ringAndSay(activeId, "clarification")} className="btn-ghost mt-1 gap-1 px-2 py-1 text-[11px]">
+              <Volume2 size={12} /> Hear it
+            </button>
+          )}
         </div>
       )}
 
@@ -447,8 +543,9 @@ export function DirectiveWorkspace({
           <div>
             <p className="text-sm font-medium text-ink-950">{CONFIRMATION_PROMPT}</p>
             {closesAt && <p className="mt-1 text-xs text-ink-600">Unapproved plans close automatically at {closesAt}.</p>}
+            {promptBlocked && <p className="mt-1 text-xs text-ink-600">Your browser held back the sound — press Hear it.</p>}
           </div>
-          {(promptBlocked || directive?.input_mode === "voice") && (
+          {(
             <button
               type="button"
               onClick={() => void playSpoken(confirmPrompt.url).then((ok) => setPromptBlocked(!ok))}
@@ -457,6 +554,23 @@ export function DirectiveWorkspace({
               <Volume2 size={12} /> Hear it
             </button>
           )}
+        </div>
+      )}
+
+      {waitingTask && activeId && (
+        <div role="alert" data-testid="directive-question" className="rounded border-2 border-gold-500 bg-paper-50 p-3 text-sm text-ink-950">
+          <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-700">
+            <BellRing size={11} /> I need one answer to continue task {waitingTask.position}
+          </div>
+          <p className="mt-1 font-medium">{waitingTask.question}</p>
+          {waitingTask.question_reason && <p className="mt-1 text-xs text-ink-600">{waitingTask.question_reason}</p>}
+          <p className="mt-1 text-xs text-ink-600">
+            Answer below, typed or spoken. The other tasks carry on meanwhile.
+            {answerBy ? ` Without an answer I will continue at ${answerBy} and mark the gap.` : ""}
+          </p>
+          <button type="button" onClick={() => void ringAndSay(activeId, "question", waitingTask.id)} className="btn-ghost mt-1 gap-1 px-2 py-1 text-[11px]">
+            <Volume2 size={12} /> Hear it
+          </button>
         </div>
       )}
 
@@ -479,6 +593,7 @@ export function DirectiveWorkspace({
       {finishedRun && (
         <DirectiveRunSummary
           complete={status === "complete"}
+          summary={directive?.summary ?? null}
           tasks={tasks}
           outputs={(detail.data?.outputs ?? []) as DirectiveOutputView[]}
           countryCode={countryCode}
@@ -545,7 +660,7 @@ export function DirectiveWorkspace({
             <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">New directive</p>
           )}
           <textarea
-            aria-label={atGate ? "Command or change" : status === "needs_clarification" ? "Your answer" : "Directive"}
+            aria-label={atGate ? "Command or change" : status === "needs_clarification" || waitingTask ? "Your answer" : "Directive"}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {

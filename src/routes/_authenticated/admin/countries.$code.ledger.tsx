@@ -249,9 +249,9 @@ function AskSection({ code, name }: { code: string; name: string }) {
   return (
     <section className="space-y-4" data-tour-anchor="ledger-ask">
       <SectionHeading
-        eyebrow="Ask the Ledger"
-        title="Retrieval-only Q&A, grounded in this country's second brain"
-        blurb="Every answer cites the source, refuses ungrounded claims, and can be pinned as a figure snapshot."
+        eyebrow="Chief of Staff"
+        title="Ask a question or give an instruction, grounded in this country's second brain"
+        blurb="She answers from the record with sources, turns instructions into a task plan for your approval, checks every draft before it is filed, and asks when she needs something from you."
       />
       <div className="rounded border border-line-200 bg-paper-0 p-4 md:p-6">
         <AskTheLedger countryCode={code} countryName={name} allowDirectives />

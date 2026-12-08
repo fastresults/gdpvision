@@ -8,7 +8,7 @@ Each of the 7 chambers = a route surface + component tree + server-fn module(s) 
 
 - **Admin route**: `src/routes/_authenticated/admin/countries.$code.ledger.tsx`
 - **Console route**: `src/routes/_authenticated/console.$code.index.tsx` (Study), `console.$code.ask.tsx` (Ask), `console.$code.request.new.tsx` (Send)
-- **Components**: `src/components/ledger/*` — `AskTheLedger`, `AskProgress`, `WhyThisNumberPanel`, `LedgerEnrichments`, `TrustSignals`, `ExpandActions`, `ArtifactPanel`, `StewardTools`, `LedgerDirectives` (Directive mode, shares `office/DirectiveWorkspace`)
+- **Components**: `src/components/ledger/*` — `AskTheLedger`, `AskProgress`, `WhyThisNumberPanel`, `LedgerEnrichments`, `TrustSignals`, `ExpandActions`, `ArtifactPanel`, `StewardTools`, `LedgerDirectives` (Chief of Staff inside the drawer, shares `office/DirectiveWorkspace`)
 - **Server fns**: `src/lib/ledger.functions.ts`, `src/lib/ledger-qa/{diagnose,probes,remediate,backfill,self-heal}.functions.ts`
 - **Tables**: `country_kpis`, `country_kpi_points`, `ledger_probes`, `ledger_remediations`
 - **Related helpers**: `ledger-qa/remediators.ts`, `ledger-qa/capital-flow-acceptance.server.ts`

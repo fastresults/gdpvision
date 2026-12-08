@@ -7,8 +7,11 @@
 import type { Json } from "@/integrations/supabase/types";
 import type { CoreContext } from "@/lib/core-context";
 
+import { addressFor, completionLine } from "./persona";
+import { mechanicalIssues, needsReadThrough, needsReview, qcVerdict, shouldRevise, type QcResult } from "./review-rules";
 import {
   afterFailure,
+  MAX_QUESTIONS_PER_DIRECTIVE,
   attemptLimitMs,
   TASK_LIMIT_REASON,
   taskTimeLeftMs,
@@ -37,6 +40,9 @@ interface TaskRow {
   attempts: number;
   started_at: string | null;
   first_started_at: string | null;
+  question: string | null;
+  answer: string | null;
+  question_unanswered: boolean;
 }
 
 interface Citation {
@@ -72,10 +78,36 @@ interface RunScope {
   ministryName: string;
   ministrySlug: string;
   approverId: string;
+  /** Recorded role of the person who issued the directive; decides how she addresses them. */
+  userRole: string | null;
 }
 
 /** A failure that a retry cannot fix (missing data, lost access). */
 class FinalTaskError extends Error {}
+
+/**
+ * The same task with a note placed ahead of its brief: the user's answer to her
+ * question, or the corrections from her review. Every tool reads the brief, so
+ * every tool sees it.
+ */
+function withNote(task: TaskRow, note: string): TaskRow {
+  const n = note.trim().slice(0, 600);
+  if (!n) return task;
+  const inputs = task.inputs && typeof task.inputs === "object" && !Array.isArray(task.inputs) ? { ...task.inputs } : {};
+  for (const key of ["question", "objective"]) {
+    const v = inputs[key];
+    if (typeof v === "string" && v.trim()) inputs[key] = `${n}\n\n${v}`;
+  }
+  return { ...task, description: `${n} ${task.description}`.trim(), inputs };
+}
+
+/** What the user told her (or did not) when she asked about this task. */
+function answerNote(task: TaskRow): string {
+  if (!task.question) return "";
+  if (task.answer?.trim()) return `The principal was asked: "${task.question}" and answered: "${task.answer.trim()}". Work from that answer.`;
+  if (task.question_unanswered) return `The principal was asked: "${task.question}" and did not answer in time. Proceed without it and state this gap plainly.`;
+  return "";
+}
 
 const input = (task: TaskRow, name: string): string => {
   const v = task.inputs && typeof task.inputs === "object" && !Array.isArray(task.inputs) ? task.inputs[name] : undefined;
@@ -283,7 +315,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(
 async function fileToLibrary(scope: RunScope, task: TaskRow): Promise<ToolOutput> {
   const { data: outputs } = await scope.db
     .from("office_directive_outputs")
-    .select("id, task_id, title, output_type, content_markdown, citations, missing_data, asset_id, created_at")
+    .select("id, task_id, title, output_type, content_markdown, citations, missing_data, asset_id, created_at, qc_status, qc_notes")
     .eq("directive_id", scope.directiveId)
     .neq("output_type", "filing_receipt")
     .order("created_at");
@@ -298,13 +330,22 @@ async function fileToLibrary(scope: RunScope, task: TaskRow): Promise<ToolOutput
     }
     const sources = (Array.isArray(o.citations) ? (o.citations as unknown as Citation[]) : []).map((c) => `- [${c.n}] ${c.title}${c.url ? ` — ${c.url}` : ""}`);
     const gaps = (Array.isArray(o.missing_data) ? o.missing_data : []).filter((m): m is string => typeof m === "string").map((m) => `- ${m}`);
+    const reviewNotes = (Array.isArray(o.qc_notes) ? o.qc_notes : []).filter((m): m is string => typeof m === "string").map((m) => `- ${m}`);
+    const reviewLine =
+      o.qc_status === "checked"
+        ? "_Checked by the Chief of Staff._"
+        : o.qc_status === "needs_attention"
+          ? "_Reviewed by the Chief of Staff: needs your attention. Her points are listed at the end._"
+          : "";
     const markdown = [
       `# ${o.title}`,
       "",
       "_Draft prepared by the Chief of Staff for review. Not approved for publication._",
+      ...(reviewLine ? ["", reviewLine] : []),
       "",
       o.content_markdown ?? "",
       ...(sources.length ? ["", "## Sources", ...sources] : []),
+      ...(reviewNotes.length ? ["", "## Chief of Staff review", ...reviewNotes] : []),
       ...(gaps.length ? ["", "## Data missing", ...gaps] : []),
       "",
     ].join("\n");
@@ -341,7 +382,7 @@ async function fileToLibrary(scope: RunScope, task: TaskRow): Promise<ToolOutput
           size_bytes: bytes.byteLength,
           sha256,
           sensitivity: "internal",
-          tags: ["directive", tag, o.output_type],
+          tags: ["directive", tag, o.output_type, ...(o.qc_status === "checked" ? ["checked"] : o.qc_status === "needs_attention" ? ["needs-attention"] : [])],
           uploaded_by: scope.approverId,
           uploaded_by_name: "Chief of Staff",
           notes: `Drafted for the directive: ${scope.directiveText.slice(0, 220)}`,
@@ -429,7 +470,7 @@ async function log(scope: RunScope, type: string, detail: Record<string, Json>, 
 }
 
 async function loadScope(db: Db, directiveId: string): Promise<{ scope: RunScope; planId: string } | null> {
-  const { data: d } = await db.from("office_directives").select("id, status, directive_text, country_code, ministry_id").eq("id", directiveId).maybeSingle();
+  const { data: d } = await db.from("office_directives").select("id, status, directive_text, country_code, ministry_id, user_role").eq("id", directiveId).maybeSingle();
   if (!d || d.status !== "running") return null;
   const { data: plan } = await db
     .from("office_directive_plans")
@@ -457,11 +498,13 @@ async function loadScope(db: Db, directiveId: string): Promise<{ scope: RunScope
       ministryName: ministry.name,
       ministrySlug: ministry.slug,
       approverId: plan.approved_by,
+      userRole: d.user_role,
     },
   };
 }
 
-const TASK_COLUMNS = "id, task_key, position, title, description, tool, stage, inputs, depends_on, expected_output, status, attempts, started_at, first_started_at";
+const TASK_COLUMNS =
+  "id, task_key, position, title, description, tool, stage, inputs, depends_on, expected_output, status, attempts, started_at, first_started_at, question, answer, question_unanswered";
 
 /**
  * Bring the plan up to date and claim work: re-queue lost tasks, mark blocked
@@ -495,7 +538,15 @@ async function claimReady(scope: RunScope, planId: string, max: number): Promise
 
   if (state.finished && state.outcome) {
     const done = tasks.filter((t) => t.status === "complete").length;
-    const summary = `${done} of ${tasks.length} tasks completed.`;
+    const { data: marks } = await db.from("office_directive_outputs").select("qc_status, output_type").eq("directive_id", scope.directiveId).neq("output_type", "filing_receipt");
+    // Her closing line is built from saved counts only, so it cannot overstate what happened.
+    const summary = completionLine({
+      role: scope.userRole,
+      done,
+      total: tasks.length,
+      checked: (marks ?? []).filter((m) => m.qc_status === "checked").length,
+      attention: (marks ?? []).filter((m) => m.qc_status === "needs_attention").length,
+    });
     const { data: closed } = await db.from("office_directives").update({ status: state.outcome, summary }).eq("id", scope.directiveId).eq("status", "running").select("id").maybeSingle();
     if (closed) await log(scope, "directive_finished", { outcome: state.outcome, completed: done, total: tasks.length });
     return { claimed: [], readyLeft: 0, finished: true };
@@ -550,8 +601,82 @@ async function runClaimedTask(scope: RunScope, planId: string, task: TaskRow): P
 
     const limitMs = attemptLimitMs(task.first_started_at, Date.now());
     if (limitMs < 5_000) throw new FinalTaskError(TASK_LIMIT_REASON);
-    const out = await withTimeLimit(runTool(scope, task, upstream), limitMs);
-    if (!out.markdown.trim()) throw new Error("The task returned an empty result.");
+    const deadline = Date.now() + limitMs;
+    const findings = mergeUpstream(upstream, 6000).text;
+    const brief = { directive: scope.directiveText, title: task.title, description: task.description, findings, address: addressFor(scope.userRole) };
+    const judged = task.stage !== "retrieval" && task.stage !== "filing";
+
+    // She asks before she starts: once per task, and only for what the user alone can settle.
+    if (judged && !task.question) {
+      const { count: asked } = await db.from("office_directive_tasks").select("id", { count: "exact", head: true }).eq("plan_id", planId).not("question", "is", null);
+      if ((asked ?? 0) < MAX_QUESTIONS_PER_DIRECTIVE) {
+        const { findBlockingGap } = await import("./review.server");
+        const gap = await withTimeLimit(findBlockingGap(brief), Math.min(limitMs, 45_000)).catch(() => null);
+        if (gap) {
+          // Asking is not an attempt: the count goes back so the task keeps all its tries.
+          const { data: paused } = await db
+            .from("office_directive_tasks")
+            .update({ status: "needs_input", question: gap.question, question_reason: gap.reason || null, asked_at: new Date().toISOString(), attempts: Math.max(0, task.attempts - 1) })
+            .eq("id", task.id)
+            .eq("status", "running")
+            .eq("attempts", task.attempts)
+            .select("id")
+            .maybeSingle();
+          if (paused) {
+            await log(scope, "task_question_asked", { question: gap.question, reason: gap.reason }, task.id);
+            return;
+          }
+        }
+      }
+    }
+
+    const produce = async (): Promise<{ out: ToolOutput; qc: QcResult; revised: boolean }> => {
+      const working = withNote(task, answerNote(task));
+      let out = await runTool(scope, working, upstream);
+      if (!out.markdown.trim()) throw new Error("The task returned an empty result.");
+      if (!needsReview(task.stage, out.outputType)) return { out, qc: { status: "unchecked", notes: [] }, revised: false };
+
+      const facts = (o: ToolOutput) => ({
+        stage: task.stage,
+        outputType: o.outputType,
+        markdown: o.markdown,
+        citations: o.citations.length,
+        missingData: o.missingData,
+        questionUnanswered: task.question_unanswered,
+      });
+      if (!needsReadThrough(task.stage, out.outputType)) return { out, qc: qcVerdict(mechanicalIssues(facts(out)), [], false), revised: false };
+
+      // Her read-through, against the task as approved and the other drafts of this directive.
+      const { reviewDraft } = await import("./review.server");
+      const { data: others } = await db
+        .from("office_directive_outputs")
+        .select("title, content_markdown")
+        .eq("directive_id", scope.directiveId)
+        .neq("task_id", task.id)
+        .in("output_type", ["press_release", "cabinet_note", "briefing_note", "response_plan", "policy_memo", "exec_brief", "talking_points", "op_ed"]);
+      const otherDrafts = (others ?? []).map((o) => `### ${o.title}\n${(o.content_markdown ?? "").slice(0, 900)}`).join("\n\n");
+      let review = await reviewDraft(brief, out.markdown, otherDrafts);
+      let revised = false;
+      if (review && shouldRevise(review.verdict, false, deadline - Date.now())) {
+        // Sent back once for correction. If the correction fails, her review stands on the first draft.
+        const again = await runTool(scope, withNote(working, `Correct these points from review: ${review.revision_brief || review.issues.join(" ")}`), upstream).catch(() => null);
+        if (again?.markdown.trim()) {
+          out = again;
+          revised = true;
+          review = deadline - Date.now() > 25_000 ? await reviewDraft(brief, out.markdown, otherDrafts) : null;
+        }
+      }
+      const readThrough = review
+        ? review.verdict === "pass"
+          ? []
+          : review.issues.length
+            ? review.issues
+            : ["The draft did not pass my review."]
+        : [revised ? "Corrected once, but my second review could not be completed in time." : "My read-through could not be completed for this draft."];
+      return { out, qc: qcVerdict(mechanicalIssues(facts(out)), readThrough, revised), revised };
+    };
+
+    const { out, qc, revised } = await withTimeLimit(produce(), Math.max(1_000, deadline - Date.now()));
     // If a time limit stopped this task while it worked, its late result is not saved.
     const { data: still } = await db.from("office_directive_tasks").select("status, attempts").eq("id", task.id).maybeSingle();
     if (still?.status !== "running" || still.attempts !== task.attempts) return;
@@ -577,12 +702,15 @@ async function runClaimedTask(scope: RunScope, planId: string, task: TaskRow): P
         payload: out.payload ?? {},
         citations: out.citations as unknown as Json[],
         missing_data: out.missingData,
+        qc_status: qc.status,
+        qc_notes: qc.notes,
       },
       { onConflict: "task_id" },
     );
     if (saveErr) throw new Error("The result could not be saved.");
     await db.from("office_directive_tasks").update({ status: "complete", failure_reason: null, finished_at: new Date().toISOString() }).eq("id", task.id).eq("status", "running");
     await log(scope, "task_completed", { attempt: task.attempts, output_type: out.outputType, missing_data: out.missingData.length }, task.id);
+    if (qc.status !== "unchecked") await log(scope, "task_reviewed", { status: qc.status, issues: qc.notes.length, revised }, task.id);
   } catch (err) {
     console.error("[directives] task failed", task.tool, err);
     const reason = readable(err);

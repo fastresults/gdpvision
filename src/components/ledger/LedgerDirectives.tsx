@@ -1,4 +1,4 @@
-// Directive mode of Ask the Ledger: the same workflow as the Minister's Desk, filed under a chosen ministry.
+// The Chief of Staff inside the Ledger drawer: the same workflow as the Minister's Desk, filed under a chosen ministry.
 
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -9,7 +9,15 @@ import { listDirectiveMinistries } from "@/lib/office/directives/directives.func
 
 const storageKey = (countryCode: string) => `ledger-directive-ministry:${countryCode.toUpperCase()}`;
 
-export default function LedgerDirectives({ countryCode }: { countryCode: string }) {
+export default function LedgerDirectives({
+  countryCode,
+  onQuickQuestion,
+  onAttention,
+}: {
+  countryCode: string;
+  onQuickQuestion: (question: string) => void;
+  onAttention: (waiting: boolean) => void;
+}) {
   const fetchMinistries = useServerFn(listDirectiveMinistries);
   const ministries = useQuery({
     queryKey: ["directive-ministries", countryCode],
@@ -37,7 +45,7 @@ export default function LedgerDirectives({ countryCode }: { countryCode: string 
   if (!active) {
     return (
       <p role="status" className="rounded border border-line-200 bg-paper-50 p-3 text-xs text-ink-700">
-        Directives are filed under a ministry, and you do not have access to a ministry in this country yet.
+        My work is filed under a ministry, and you do not have access to a ministry in this country yet.
       </p>
     );
   }
@@ -67,7 +75,9 @@ export default function LedgerDirectives({ countryCode }: { countryCode: string 
       <DirectiveWorkspace
         key={active.id}
         embedded
-        eyebrow="Directive"
+        eyebrow="Chief of Staff"
+        onQuickQuestion={onQuickQuestion}
+        onAttention={onAttention}
         countryCode={countryCode}
         ministryId={active.id}
         ministryName={active.name}

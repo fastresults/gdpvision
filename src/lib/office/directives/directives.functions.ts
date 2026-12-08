@@ -115,8 +115,13 @@ export const getDirective = createServerFn({ method: "GET" })
     const { supabase } = context;
     // Apply the time limits before reading, so the limits hold whenever anyone looks, even if the minute check is late.
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: limitErr } = await supabaseAdmin.rpc("enforce_directive_limits");
+    const { data: applied, error: limitErr } = await supabaseAdmin.rpc("enforce_directive_limits");
     if (limitErr) console.error("[directives] time limits could not be applied", limitErr);
+    // Local preview has no background runner: when a limit released a waiting task, carry the run on here.
+    if (import.meta.env.DEV && (applied ?? 0) > 0) {
+      const { runDirectiveInline } = await import("./executor.server");
+      void runDirectiveInline(data.directiveId).catch((err) => console.error("[directives] inline run failed", err));
+    }
     const { data: directive } = await supabase.from("office_directives").select("*").eq("id", data.directiveId).maybeSingle();
     if (!directive) throw new Error("Directive not found.");
     const { data: plan } = await supabase
@@ -132,7 +137,7 @@ export const getDirective = createServerFn({ method: "GET" })
         : Promise.resolve({ data: [] }),
       supabase
         .from("office_directive_outputs")
-        .select("id, task_id, title, output_type, content_markdown, citations, missing_data, asset_id, created_at")
+        .select("id, task_id, title, output_type, content_markdown, citations, missing_data, asset_id, created_at, qc_status, qc_notes")
         .eq("directive_id", directive.id),
       supabase.from("office_directive_events").select("id, event_type, detail, actor_id, task_id, created_at").eq("directive_id", directive.id).order("created_at"),
     ]);
@@ -362,7 +367,7 @@ export const cancelDirective = createServerFn({ method: "POST" })
       .from("office_directive_tasks")
       .update({ status: "cancelled", finished_at: new Date().toISOString() })
       .eq("directive_id", d.id)
-      .in("status", ["queued", "running"]);
+      .in("status", ["queued", "running", "needs_input"]);
     await logDirectiveEvent(supabase, {
       directiveId: d.id,
       countryCode: d.country_code,
@@ -450,4 +455,38 @@ export const listDirectiveMinistries = createServerFn({ method: "GET" })
       (rows ?? []).map((m) => supabase.rpc("has_ministry_access", { _user_id: userId, _country_code: code, _ministry_id: m.id })),
     );
     return { ministries: (rows ?? []).filter((_, i) => checks[i]?.data === true) };
+  });
+
+/** Answer the Chief of Staff's question on a paused task; the task goes back in the queue and the run carries on. */
+export const answerDirectiveTaskQuestion = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { directiveId: string; taskId: string; answer: string }) =>
+    z.object({ directiveId: z.string().uuid(), taskId: z.string().uuid(), answer: z.string().trim().min(1).max(2000) }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { logDirectiveEvent } = await import("./planner.server");
+    const { supabase, userId } = context;
+    // The database only releases a waiting task when an answer is given, and stops counting its waiting time.
+    const { data: task } = await supabase
+      .from("office_directive_tasks")
+      .update({ status: "queued", answer: data.answer })
+      .eq("id", data.taskId)
+      .eq("directive_id", data.directiveId)
+      .eq("status", "needs_input")
+      .select("id, country_code, ministry_id")
+      .maybeSingle();
+    if (!task) throw new Error("This task is no longer waiting for an answer.");
+    await logDirectiveEvent(supabase, {
+      directiveId: data.directiveId,
+      countryCode: task.country_code,
+      ministryId: task.ministry_id,
+      actorId: userId,
+      type: "task_question_answered",
+      taskId: task.id,
+      detail: { answer: data.answer.slice(0, 300) },
+    });
+    const { startDirectiveRun } = await import("./executor.server");
+    const { getRequest } = await import("@tanstack/react-start/server");
+    await startDirectiveRun(data.directiveId, new URL(getRequest().url).hostname);
+    return { directiveId: data.directiveId };
   });

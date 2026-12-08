@@ -94,8 +94,10 @@ export function AskTheLedger({
   const isMobile = presentation ? presentationPhone : regularMobile;
   const [open, setOpen] = useState(defaultOpen ?? !isMobile);
 
-  const [mode, setMode] = useState<"ask" | "directive">("ask");
-  const directiveMode = allowDirectives && mode === "directive";
+  // On signed-in workspaces this drawer is the Chief of Staff; visitors keep the question-and-answer Ledger.
+  const name = allowDirectives ? "Chief of Staff" : "Ask the Ledger";
+  const [attention, setAttention] = useState(false);
+  const turnsRef = useRef<HTMLDivElement | null>(null);
   const [input, setInput] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -159,7 +161,7 @@ export function AskTheLedger({
           figureRef: { question: t.question, sector_code: sectorCode ?? null },
           label: t.question.slice(0, 200),
           scope: "personal",
-          note: `Ask-the-Ledger · ${countryName}`,
+          note: `${allowDirectives ? "Chief of Staff" : "Ask-the-Ledger"} · ${countryName}`,
           aiExplanation: t.answer?.answer ?? null,
           citations: (t.answer?.citations ?? []) as unknown as Record<string, unknown>[],
         },
@@ -172,8 +174,18 @@ export function AskTheLedger({
   });
 
   useEffect(() => {
+    if (allowDirectives) {
+      // Her answers sit above the working panel: bring the newest one into view.
+      turnsRef.current?.lastElementChild?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: "smooth" });
-  }, [turns, ask.isPending]);
+  }, [turns, ask.isPending, allowDirectives]);
+
+  // When she needs the user (a plan to approve, a question), the drawer opens itself.
+  useEffect(() => {
+    if (attention) setOpen(true);
+  }, [attention]);
 
   useEffect(() => {
     if (isMobile && !defaultOpen) setOpen(false);
@@ -253,7 +265,7 @@ export function AskTheLedger({
             Second Brain · {countryName}
             {sectorCode && <span className="ml-2 text-ink-500/70">· {sectorCode}</span>}
           </p>
-          <p className="mt-0.5 truncate text-sm font-medium text-ink-950">Ask the Ledger</p>
+          <p className="mt-0.5 truncate text-sm font-medium text-ink-950">{name}</p>
           {ledgerLink && (
             <Link
               to={ledgerLink.to as never}
@@ -279,46 +291,13 @@ export function AskTheLedger({
         </div>
       </header>
 
-      {allowDirectives && (
-        <div role="tablist" aria-label="Ask the Ledger mode" className="grid grid-cols-2 border-b border-line-200">
-          {(
-            [
-              ["ask", "Quick answer"],
-              ["directive", "Directive"],
-            ] as const
-          ).map(([value, label]) => (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={mode === value}
-              onClick={() => setMode(value)}
-              className={`h-10 border-b-2 font-mono text-[10px] uppercase tracking-[0.18em] ${
-                mode === value ? "border-gold-500 text-ink-950" : "border-transparent text-ink-500 hover:text-ink-950"
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {directiveMode && (
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
-          <Suspense fallback={<p className="text-xs text-ink-500">Loading…</p>}>
-            <LedgerDirectives countryCode={countryCode} />
-          </Suspense>
-        </div>
-      )}
-
       {/* Body */}
       <div
-        hidden={directiveMode}
         ref={scrollRef}
         className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4"
         aria-live="polite"
       >
-        {turns.length === 0 && (
+        {turns.length === 0 && !allowDirectives && (
           <div className="space-y-3">
             <p className="text-xs text-ink-500">
               Corpus first, whole-country context second, live web research third.
@@ -337,6 +316,7 @@ export function AskTheLedger({
             </div>
           </div>
         )}
+        <div ref={turnsRef} className="space-y-4 empty:hidden">
         {turns.map((t, i) => {
           const isLast = i === turns.length - 1;
           return (
@@ -366,6 +346,12 @@ export function AskTheLedger({
             />
           );
         })}
+        </div>
+        {allowDirectives && (
+          <Suspense fallback={<p className="text-xs text-ink-500">Loading…</p>}>
+            <LedgerDirectives countryCode={countryCode} onQuickQuestion={submit} onAttention={setAttention} />
+          </Suspense>
+        )}
       </div>
 
       {/* Composer */}
@@ -374,7 +360,7 @@ export function AskTheLedger({
           e.preventDefault();
           submit(input);
         }}
-        hidden={directiveMode}
+        hidden={allowDirectives}
         className="border-t border-line-200 p-3"
         style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
@@ -454,15 +440,16 @@ export function AskTheLedger({
           <button
             onClick={() => setOpen(true)}
             className={`${presentation ? "prs-ask-launcher" : ""} btn-primary fixed right-4 z-40 h-11 gap-2 rounded-full px-4 shadow-lg`}
-            aria-label="Open Ask the Ledger"
+            aria-label={`Open ${name}`}
             style={{ bottom: `calc(1rem + ${MOBILE_BOTTOM_GAP})` }}
           >
             <MessageSquare className="h-5 w-5" />
-            <span className="text-sm font-medium">Ask the Ledger</span>
+            <span className="text-sm font-medium">{name}</span>
+            {attention && <span aria-label="Needs your attention" className="h-2.5 w-2.5 rounded-full bg-gold-500" />}
           </button>
         )}
         {presentation ? (
-          <PhoneSheet open={open} onClose={() => setOpen(false)} title="Ask the Ledger" hideHeader
+          <PhoneSheet open={open} onClose={() => setOpen(false)} title={name} hideHeader
             style={{ bottom: `${keyboardInset}px`, height: `calc(100dvh - ${keyboardInset}px)`, maxHeight: `calc(100dvh - ${keyboardInset}px)`, borderRadius: 0 }}>
             {panel}
           </PhoneSheet>
@@ -490,10 +477,11 @@ export function AskTheLedger({
         <button
           onClick={() => setOpen((v) => !v)}
           className="flex w-10 flex-col items-center justify-center gap-2 border border-line-200 bg-paper-0 py-4 text-[10px] font-mono uppercase tracking-[0.2em] text-ink-500 hover:text-ink-950"
-          aria-label={open ? "Collapse Ask-the-Ledger" : "Expand Ask-the-Ledger"}
+          aria-label={open ? `Collapse ${name}` : `Expand ${name}`}
         >
           <span aria-hidden>{open ? "›" : "‹"}</span>
-          <span className="[writing-mode:vertical-rl] rotate-180">Ask the Ledger</span>
+          {attention && <span aria-label="Needs your attention" data-testid="cos-attention" className="h-2.5 w-2.5 animate-pulse rounded-full bg-gold-500 motion-reduce:animate-none" />}
+          <span className="[writing-mode:vertical-rl] rotate-180">{name}</span>
         </button>
         <div className="flex h-[75vh] w-[26rem] border border-l-0 border-line-200 shadow-2xl">
           {panel}

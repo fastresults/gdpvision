@@ -17,6 +17,11 @@ export interface DirectiveTaskView {
   status: string;
   attempts: number;
   failure_reason: string | null;
+  question?: string | null;
+  question_reason?: string | null;
+  answer?: string | null;
+  asked_at?: string | null;
+  question_unanswered?: boolean;
 }
 
 export interface DirectiveOutputView {
@@ -27,11 +32,19 @@ export interface DirectiveOutputView {
   citations: unknown;
   missing_data: unknown;
   asset_id: string | null;
+  qc_status?: string;
+  qc_notes?: unknown;
+}
+
+/** Her review notes on a draft, as plain sentences. */
+export function qcNotes(output: Pick<DirectiveOutputView, "qc_notes">): string[] {
+  return Array.isArray(output.qc_notes) ? output.qc_notes.filter((m): m is string => typeof m === "string") : [];
 }
 
 const STATUS_TONE: Record<string, string> = {
   queued: "bg-paper-100 text-ink-700",
   running: "bg-gold-500 text-ink-950",
+  needs_input: "bg-gold-500 text-ink-950",
   complete: "bg-ink-950 text-paper-0",
   failed: "bg-signal-red text-paper-0",
   blocked: "bg-paper-100 text-signal-red",
@@ -43,6 +56,7 @@ const TOOL_LABEL = new Map<string, string>(DIRECTIVE_TOOLS.map((t) => [t.id, t.l
 const STATUS_LABEL: Record<string, string> = {
   queued: "Queued",
   running: "Running",
+  needs_input: "Waiting for you",
   complete: "Complete",
   failed: "Failed",
   blocked: "Blocked",
@@ -200,9 +214,25 @@ function TaskResult({ output }: { output: DirectiveOutputView }) {
       ? [{ n: "n" in c && typeof c.n === "number" ? c.n : i + 1, title: c.title, url: "url" in c && typeof c.url === "string" ? c.url : null }]
       : [],
   );
+  const review = qcNotes(output);
   return (
     <div className="mt-2 space-y-2">
-      {missing.length > 0 && (
+      {output.qc_status === "checked" && (
+        <p data-testid="qc-checked" className="inline-flex items-center gap-1 rounded bg-ink-950 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-paper-0">
+          <Check size={10} /> Checked by Chief of Staff
+        </p>
+      )}
+      {output.qc_status === "needs_attention" && (
+        <div data-testid="qc-attention" className="rounded border border-gold-500 bg-paper-50 px-2.5 py-2 text-xs text-ink-950">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-ink-700">Needs your attention · Chief of Staff review</p>
+          <ul className="mt-1 list-disc space-y-0.5 pl-4">
+            {review.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {missing.length > 0 && output.qc_status !== "needs_attention" && (
         <div className="rounded border border-signal-red bg-paper-50 px-2.5 py-2 text-xs text-ink-950">
           <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-signal-red">Data missing</p>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">

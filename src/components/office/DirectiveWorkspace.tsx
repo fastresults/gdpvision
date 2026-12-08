@@ -202,7 +202,8 @@ export function DirectiveWorkspace({
       const res = await speakLine({ data: line });
       await say(res.url, opts.expectReply ?? false);
     } catch {
-      // The words are on screen; her voice is an addition, not the only channel.
+      // The words are on screen. Say why she was not heard, and keep a spoken conversation going.
+      await say(null, opts.expectReply ?? false);
     }
   };
 

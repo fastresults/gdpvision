@@ -38,43 +38,18 @@ export const issueDirective = createServerFn({ method: "POST" })
         .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { planAndSave, resolveUserRole, logDirectiveEvent } = await import("./planner.server");
-    const { supabase, userId } = context;
-    const code = data.countryCode.toUpperCase();
-    const userRole = await resolveUserRole(supabase, userId, code, data.ministryId);
-    // A recording may only be attached from the speaker's own folder for this ministry.
-    if (data.audioPath && !data.audioPath.startsWith(`${code}/${data.ministryId}/${userId}/`)) {
-      throw new Error("That recording does not belong to this directive.");
-    }
-    const { data: row, error } = await supabase
-      .from("office_directives")
-      .insert({
-        country_code: code,
-        ministry_id: data.ministryId,
-        created_by: userId,
-        user_role: userRole,
-        input_mode: data.inputMode ?? "keyboard",
-        directive_text: data.directive,
-        ...(data.transcript ? { transcript: data.transcript } : {}),
-        ...(data.audioPath ? { audio_path: data.audioPath } : {}),
-      })
-      .select("id")
-      .single();
-    if (error || !row) throw new Error("You do not have access to issue directives for this ministry.");
-    await logDirectiveEvent(supabase, {
-      directiveId: row.id,
-      countryCode: code,
+    const { issueDirectiveCore } = await import("./planner.server");
+    return issueDirectiveCore({
+      supabase: context.supabase,
+      userId: context.userId,
+      countryCode: data.countryCode,
       ministryId: data.ministryId,
-      actorId: userId,
-      type: "directive_issued",
-      detail: { role: userRole, input_mode: data.inputMode ?? "keyboard" },
+      directive: data.directive,
+      ...(data.inputMode ? { inputMode: data.inputMode } : {}),
+      ...(data.transcript ? { transcript: data.transcript } : {}),
+      ...(data.audioPath ? { audioPath: data.audioPath } : {}),
+      priorities: data.priorities ?? [],
     });
-    // Start the minute check that closes anything still open at the time limit.
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { error: armErr } = await supabaseAdmin.rpc("arm_directive_sweep");
-    if (armErr) console.error("[directives] time-limit check could not be started", armErr);
-    await planAndSave({ supabase, userId, directiveId: row.id, priorities: data.priorities ?? [] });
-    return { directiveId: row.id };
   });
 
 /** Answer the planner's single clarifying question and plan again. */
@@ -86,25 +61,14 @@ export const answerDirectiveClarification = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { planAndSave, logDirectiveEvent } = await import("./planner.server");
-    const { supabase, userId } = context;
-    const { data: d } = await supabase
-      .from("office_directives")
-      .update({ clarification_answer: data.answer, status: "planning" })
-      .eq("id", data.directiveId)
-      .eq("status", "needs_clarification")
-      .select("id, country_code, ministry_id")
-      .maybeSingle();
-    if (!d) throw new Error("This directive is not waiting for an answer.");
-    await logDirectiveEvent(supabase, {
-      directiveId: d.id,
-      countryCode: d.country_code,
-      ministryId: d.ministry_id,
-      actorId: userId,
-      type: "clarification_answered",
+    const { answerClarificationCore } = await import("./planner.server");
+    return answerClarificationCore({
+      supabase: context.supabase,
+      userId: context.userId,
+      directiveId: data.directiveId,
+      answer: data.answer,
+      priorities: data.priorities ?? [],
     });
-    await planAndSave({ supabase, userId, directiveId: d.id, priorities: data.priorities ?? [] });
-    return { directiveId: d.id };
   });
 
 /** Full saved state of one directive: its latest plan, tasks, outputs and audit trail. */
@@ -260,44 +224,14 @@ export const reviseDirectivePlan = createServerFn({ method: "POST" })
     z.object({ directiveId: z.string().uuid(), note: z.string().trim().min(2).max(2000), priorities: prioritiesSchema }).parse(input),
   )
   .handler(async ({ data, context }) => {
-    const { planAndSave, logDirectiveEvent } = await import("./planner.server");
-    const { supabase, userId } = context;
-    const { data: d } = await supabase
-      .from("office_directives")
-      .update({ status: "planning" })
-      .eq("id", data.directiveId)
-      .eq("status", "awaiting_confirmation")
-      .select("id, country_code, ministry_id")
-      .maybeSingle();
-    if (!d) throw new Error("This plan can no longer be changed.");
-    const { data: plan } = await supabase
-      .from("office_directive_plans")
-      .select("id")
-      .eq("directive_id", d.id)
-      .eq("status", "draft")
-      .order("version", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    const { data: tasks } = plan
-      ? await supabase.from("office_directive_tasks").select("position, title").eq("plan_id", plan.id).order("position")
-      : { data: [] };
-    const current = (tasks ?? []).map((t) => `${t.position}. ${t.title}`).join("\n");
-    await logDirectiveEvent(supabase, {
-      directiveId: d.id,
-      countryCode: d.country_code,
-      ministryId: d.ministry_id,
-      actorId: userId,
-      type: "plan_revision_requested",
-      detail: { note: data.note },
-    });
-    await planAndSave({
-      supabase,
-      userId,
-      directiveId: d.id,
+    const { reviseDirectiveCore } = await import("./planner.server");
+    return reviseDirectiveCore({
+      supabase: context.supabase,
+      userId: context.userId,
+      directiveId: data.directiveId,
+      note: data.note,
       priorities: data.priorities ?? [],
-      revision: `The plan you drafted was:\n${current}\nRequested change: ${data.note}`,
     });
-    return { directiveId: d.id };
   });
 
 /** Approve the drafted plan. This is the only step that releases tasks to run. */

@@ -8866,6 +8866,70 @@ export type Database = {
           },
         ]
       }
+      office_chief_turns: {
+        Row: {
+          body: string
+          country_code: string
+          created_at: string
+          directive_id: string | null
+          id: string
+          input_mode: string
+          kind: string
+          links: NonNullable<Json>
+          ministry_id: string
+          sources: NonNullable<Json>
+          speaker: string
+          spoken_text: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          country_code: string
+          created_at?: string
+          directive_id?: string | null
+          id?: string
+          input_mode?: string
+          kind?: string
+          links?: NonNullable<Json>
+          ministry_id: string
+          sources?: NonNullable<Json>
+          speaker: string
+          spoken_text?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          country_code?: string
+          created_at?: string
+          directive_id?: string | null
+          id?: string
+          input_mode?: string
+          kind?: string
+          links?: NonNullable<Json>
+          ministry_id?: string
+          sources?: NonNullable<Json>
+          speaker?: string
+          spoken_text?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "office_chief_turns_directive_id_fkey"
+            columns: ["directive_id"]
+            isOneToOne: false
+            referencedRelation: "office_directives"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "office_chief_turns_ministry_id_fkey"
+            columns: ["ministry_id"]
+            isOneToOne: false
+            referencedRelation: "ministries"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       office_directive_events: {
         Row: {
           actor_id: string | null

@@ -349,7 +349,7 @@ export function AskTheLedger({
         </div>
         {allowDirectives && (
           <Suspense fallback={<p className="text-xs text-ink-500">Loading…</p>}>
-            <LedgerDirectives countryCode={countryCode} onQuickQuestion={submit} onAttention={setAttention} />
+            <LedgerDirectives countryCode={countryCode} onAttention={setAttention} />
           </Suspense>
         )}
       </div>

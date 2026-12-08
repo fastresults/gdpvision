@@ -1,42 +1,47 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BellRing, Loader2, Mic, Send, Sparkles, Square, Volume2, VolumeX } from "lucide-react";
+import { BellRing, FolderOpen, Loader2, Mic, Send, Sparkles, Volume2, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import confirmPrompt from "@/assets/office/cos-confirm-alicia.mp3.asset.json";
 import standbyPrompt from "@/assets/office/cos-standby-alicia.mp3.asset.json";
+import { CitedMarkdown } from "@/components/citations/CitedMarkdown";
 import { DirectiveAuditTrail, DirectiveRunSummary } from "@/components/office/DirectiveRunSummary";
 import { DirectiveTaskCard, type DirectiveOutputView, type DirectiveTaskView } from "@/components/office/DirectiveTaskCard";
 import { useVoiceRecorder, type RecordedClip } from "@/hooks/useVoiceRecorder";
 import { supabase } from "@/integrations/supabase/client";
 import type { DirectiveEventView } from "@/lib/office/directives/audit";
+import { converseWithChief, getChiefConversation } from "@/lib/office/directives/converse.functions";
+import type { ChiefTurnView } from "@/lib/office/directives/converse-rules";
 import { isVoiceMuted, playBell, playSpoken, setVoiceMuted, stopCue } from "@/lib/office/directives/cues";
 import {
-  answerDirectiveClarification,
   answerDirectiveTaskQuestion,
   cancelDirective,
   confirmDirectivePlan,
   editDirectivePlan,
   getDirective,
   getOpenDirective,
-  issueDirective,
   retryFailedDirectiveTasks,
-  reviseDirectivePlan,
 } from "@/lib/office/directives/directives.functions";
 import { parseConfirmationCommand, type PlanEdit } from "@/lib/office/directives/plan-edit";
-import { classifyInput } from "@/lib/office/directives/intent";
 import { directiveDeadline, QUESTION_WAIT_MS } from "@/lib/office/directives/run-rules";
 import { speakDirectiveLine } from "@/lib/office/directives/speak.functions";
 import { transcribeAudio } from "@/lib/personas/transcribe.functions";
 
 export const STANDBY_PROMPT = "Stand by for confirmation of task completion.";
-export const CONFIRMATION_PROMPT =
-  "Thank you. As I see it, these are your tasks and this is the sequence. Would you like me to proceed?";
+export const CONFIRMATION_PROMPT = "Shall I go ahead?";
 
 const EXAMPLES = [
-  "Analyse our top off-track pledge and draft a Cabinet note on how to recover it",
+  "Which of our indicators most need attention?",
   "Review our latest KPIs and prepare a press release on the results",
 ];
+
+/** Hands-free listening: she takes over once the speaker has been quiet this long. */
+const SILENCE_MS = 1_200;
+const LISTEN_MAX_MS = 30_000;
+/** How long the microphone stays open for a reply after she has spoken. */
+const REPLY_WINDOW_MS = 7_000;
+const FIRST_WORD_MS = 10_000;
 
 const EXT: Record<string, string> = { "audio/webm": "webm", "audio/mp4": "mp4", "audio/mpeg": "mp3" };
 
@@ -57,8 +62,9 @@ async function uploadRecording(clip: RecordedClip, countryCode: string, ministry
 const NO_PRIORITIES: string[] = [];
 
 /**
- * The directive workflow for one ministry: issue, plan, approve, watch the run, read the summary and audit trail.
- * Shared by the Minister's Desk (Chief of Staff) and Ask the Ledger so both behave identically.
+ * The Chief of Staff for one ministry: one conversation. A question or a check is answered by her directly;
+ * real work is set out as a plan, started on the user's go-ahead, watched, summarised and audited.
+ * Shared by the Minister's Desk and the signed-in Ledger drawer so both behave identically.
  */
 export function DirectiveWorkspace({
   countryCode,
@@ -70,7 +76,6 @@ export function DirectiveWorkspace({
   greeting,
   embedded = false,
   initialRequest,
-  onQuickQuestion,
   onAttention,
 }: {
   countryCode: string;
@@ -86,8 +91,6 @@ export function DirectiveWorkspace({
   embedded?: boolean;
   /** A request handed over from the desk's Ask bar or a tool button; `id` changes per request. */
   initialRequest?: { id: number; prompt?: string; voice?: boolean } | null;
-  /** When given, a plain question is answered straight away by the host instead of becoming a task plan. */
-  onQuickQuestion?: (question: string) => void;
   /** Told whenever she is waiting on the user (plan to approve, question to answer). */
   onAttention?: (waiting: boolean) => void;
 }) {
@@ -100,10 +103,9 @@ export function DirectiveWorkspace({
 
   const fetchOpen = useServerFn(getOpenDirective);
   const fetchDirective = useServerFn(getDirective);
-  const issue = useServerFn(issueDirective);
-  const answer = useServerFn(answerDirectiveClarification);
+  const converse = useServerFn(converseWithChief);
+  const fetchTurns = useServerFn(getChiefConversation);
   const edit = useServerFn(editDirectivePlan);
-  const revise = useServerFn(reviseDirectivePlan);
   const confirm = useServerFn(confirmDirectivePlan);
   const cancel = useServerFn(cancelDirective);
   const retry = useServerFn(retryFailedDirectiveTasks);
@@ -112,9 +114,12 @@ export function DirectiveWorkspace({
   const [directiveId, setDirectiveId] = useState<string | null>(null);
   const [dismissed, setDismissed] = useState(false);
   const [text, setText] = useState("");
-  const [clip, setClip] = useState<RecordedClip | null>(null);
-  const [transcript, setTranscript] = useState<string | null>(null);
+  /** What the user just said, shown at once while she looks into it. */
+  const [pending, setPending] = useState<string | null>(null);
   const [working, setWorking] = useState<string | null>(null);
+  const busy = useRef(false);
+  /** True while the conversation is being held by voice: her replies reopen the microphone. */
+  const handsFree = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
   const [promptBlocked, setPromptBlocked] = useState(false);
@@ -128,6 +133,18 @@ export function DirectiveWorkspace({
     staleTime: 60_000,
   });
   const activeId = directiveId ?? (dismissed ? null : (open.data?.directiveId ?? null));
+
+  const turnsKey = useMemo(() => ["office-chief-turns", ministryId], [ministryId]);
+  const conversation = useQuery({
+    queryKey: turnsKey,
+    queryFn: () => fetchTurns({ data: { ministryId } }),
+    staleTime: 60_000,
+  });
+  const turns = conversation.data?.turns ?? [];
+  const threadEnd = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (turns.length || pending) threadEnd.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [turns.length, pending]);
 
   const detail = useQuery({
     queryKey: ["office-directive", activeId],
@@ -146,15 +163,31 @@ export function DirectiveWorkspace({
   /** The task she has paused to ask about (the earliest, if several). */
   const waitingTask = status === "running" ? (tasks.find((t) => t.status === "needs_input") ?? null) : null;
 
-  /** Bell first, then her voice saying a line saved with this directive. Never throws. */
-  const ringAndSay = async (id: string, kind: "clarification" | "question" | "summary", taskId?: string) => {
-    await playBell();
-    if (isVoiceMuted()) return;
+  /**
+   * Her voice. When the conversation is by voice and she expects a reply, the microphone
+   * reopens once she has finished speaking; it never listens while she is speaking.
+   */
+  const say = async (url: string | null, expectReply: boolean) => {
+    const reopen = () => {
+      if (expectReply && handsFree.current) void listenRef.current(true);
+    };
+    if (!url || isVoiceMuted()) return reopen();
+    const played = await playSpoken(url, reopen);
+    setPromptBlocked(!played);
+  };
+
+  /** Bell first, then her voice saying a line saved with this directive or conversation. Never throws. */
+  const ringAndSay = async (
+    line: { kind: "clarification" | "question" | "summary" | "plan"; directiveId: string; taskId?: string } | { kind: "turn"; turnId: string },
+    opts: { bell?: boolean; expectReply?: boolean } = {},
+  ) => {
+    if (opts.bell !== false) await playBell();
+    if (isVoiceMuted()) return void say(null, opts.expectReply ?? false);
     try {
-      const res = await speakLine({ data: { directiveId: id, kind, ...(taskId ? { taskId } : {}) } });
-      if (res.url) setPromptBlocked(!(await playSpoken(res.url)));
+      const res = await speakLine({ data: line });
+      await say(res.url, opts.expectReply ?? false);
     } catch {
-      // The question is on screen; her voice is an addition, not the only channel.
+      // The words are on screen; her voice is an addition, not the only channel.
     }
   };
 
@@ -210,7 +243,7 @@ export function DirectiveWorkspace({
   const watched = useRef<{ id: string | null; status: string | null }>({ id: null, status: null });
   useEffect(() => {
     const before = watched.current;
-    if (before.id === activeId && before.status === "running" && finishedRun && activeId) void ringAndSay(activeId, "summary");
+    if (before.id === activeId && before.status === "running" && finishedRun && activeId) void ringAndSay({ kind: "summary", directiveId: activeId });
     watched.current = { id: activeId, status };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, status, finishedRun]);
@@ -228,7 +261,7 @@ export function DirectiveWorkspace({
     if (status !== "running") return;
     const fresh = waiting.find((id) => !asked.current.tasks.has(id));
     for (const id of waiting) asked.current.tasks.add(id);
-    if (fresh && status === "running") void ringAndSay(activeId, "question", fresh);
+    if (fresh && status === "running") void ringAndSay({ kind: "question", directiveId: activeId, taskId: fresh }, { expectReply: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId, detail.data, status]);
 
@@ -236,12 +269,6 @@ export function DirectiveWorkspace({
     onAttention?.(status === "awaiting_confirmation" || status === "needs_clarification" || Boolean(waitingTask));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, waitingTask?.id]);
-
-  /** Bell, then she asks to proceed — for typed and spoken directives alike. Runs only when a plan has just been drafted. */
-  const announcePlan = async () => {
-    await playBell();
-    setPromptBlocked(!(await playSpoken(confirmPrompt.url)));
-  };
 
   const refresh = async (id: string, announce: boolean) => {
     setDirectiveId(id);
@@ -253,13 +280,14 @@ export function DirectiveWorkspace({
     });
     void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
     if (!announce) return;
-    if (fresh.directive.status === "awaiting_confirmation") void announcePlan();
-    else if (fresh.directive.status === "needs_clarification") void ringAndSay(id, "clarification");
+    if (fresh.directive.status === "awaiting_confirmation") void ringAndSay({ kind: "plan", directiveId: id }, { expectReply: true });
+    else if (fresh.directive.status === "needs_clarification") void ringAndSay({ kind: "clarification", directiveId: id }, { expectReply: true });
     else if (fresh.directive.status === "plan_failed") void playBell();
   };
 
   const run = async (label: string, fn: () => Promise<void>) => {
-    if (working) return;
+    if (busy.current) return;
+    busy.current = true;
     setError(null);
     setWorking(label);
     try {
@@ -270,30 +298,50 @@ export function DirectiveWorkspace({
       void queryClient.invalidateQueries({ queryKey: ["office-directive"] });
       void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
     } finally {
+      busy.current = false;
       setWorking(null);
     }
   };
 
-  const sendDirective = (raw: string) =>
-    run("Drafting your task plan…", async () => {
-      const directiveText = raw.trim();
-      if (directiveText.length < 3) return;
-      const viaVoice = clip !== null && transcript !== null;
-      const audioPath = viaVoice && clip ? await uploadRecording(clip, scope.countryCode, scope.ministryId) : undefined;
-      const res = await issue({
-        data: {
-          ...scope,
-          directive: directiveText,
-          inputMode: viaVoice ? "voice" : "keyboard",
-          ...(viaVoice && transcript ? { transcript } : {}),
-          ...(audioPath ? { audioPath } : {}),
-          priorities,
-        },
-      });
+  /**
+   * Say something to her. She answers a question or a check herself; work comes back as a plan
+   * that waits for the go-ahead; a change to a waiting plan comes back as a redrafted plan.
+   */
+  const talk = (raw: string, via: "keyboard" | "voice", clip?: RecordedClip | null) =>
+    run("Looking into it…", async () => {
+      const message = raw.trim();
+      if (!message) return;
+      stopCue();
+      setPending(message);
       setText("");
-      setClip(null);
-      setTranscript(null);
-      await refresh(res.directiveId, true);
+      try {
+        const audioPath = clip ? await uploadRecording(clip, scope.countryCode, scope.ministryId) : undefined;
+        const res = await converse({
+          data: {
+            ...scope,
+            message,
+            inputMode: via,
+            ...(audioPath ? { audioPath } : {}),
+            priorities,
+            ...(activeId && (status === "awaiting_confirmation" || status === "needs_clarification") ? { activeDirectiveId: activeId } : {}),
+            speak: !isVoiceMuted(),
+          },
+        });
+        queryClient.setQueryData<{ turns: ChiefTurnView[] }>(turnsKey, (old) => ({ turns: [...(old?.turns ?? []), ...res.turns] }));
+        setPending(null);
+        if (res.directiveId) await refresh(res.directiveId, false);
+        // Sound does not hold up the conversation: the next message can be sent while she is still speaking.
+        void (async () => {
+          // The bell rings whenever she needs something from the user.
+          if (res.outcome !== "answer") await playBell();
+          await say(res.speechUrl, true);
+        })();
+      } catch (err) {
+        setText(message);
+        throw err;
+      } finally {
+        setPending(null);
+      }
     });
 
   const applyEdit = (planEdit: PlanEdit) =>
@@ -332,17 +380,11 @@ export function DirectiveWorkspace({
       await refresh(activeId, false);
     });
 
-  const reviseNow = (note: string) =>
-    run("Redrafting the plan…", async () => {
-      if (!activeId) return;
-      stopCue();
-      await revise({ data: { directiveId: activeId, note, priorities } });
-      setText("");
-      await refresh(activeId, true);
-    });
-
-  /** A typed or spoken command at the confirmation gate. A spoken change is shown for review, never run unseen. */
-  const handleCommand = (raw: string, via: "keyboard" | "voice") => {
+  /**
+   * What the user says at the go-ahead. Only an exact yes starts the work; anything else is
+   * taken to her as conversation: a change redrafts the plan (and she asks again), a question is answered.
+   */
+  const handleCommand = (raw: string, via: "keyboard" | "voice", clip?: RecordedClip | null) => {
     const cmd = parseConfirmationCommand(raw, tasks.length);
     if (cmd.kind === "proceed") return void proceed(via);
     if (cmd.kind === "cancel") return void cancelNow();
@@ -356,14 +398,15 @@ export function DirectiveWorkspace({
           : { op: "move", taskKey: target.task_key, toPosition: cmd.toPosition },
       );
     }
-    if (via === "voice") return setText(cmd.note);
-    return void reviseNow(cmd.note);
+    return void talk(cmd.note, via, clip);
   };
 
-  const submit = () => {
-    const value = text.trim();
+  /** Everything the user types or says goes through here; no mode to choose and nothing further to press. */
+  const dispatch = (raw: string, via: "keyboard" | "voice", clip?: RecordedClip | null) => {
+    const value = raw.trim();
     if (!value) return;
-    if (status === "awaiting_confirmation") return handleCommand(value, "keyboard");
+    handsFree.current = via === "voice";
+    if (status === "awaiting_confirmation") return handleCommand(value, via, clip);
     if (waitingTask && activeId) {
       const taskId = waitingTask.id;
       return void run("Continuing with your answer…", async () => {
@@ -373,73 +416,88 @@ export function DirectiveWorkspace({
         await refresh(activeId, false);
       });
     }
-    if (status === "needs_clarification" && activeId) {
-      return void run("Drafting your task plan…", async () => {
-        await answer({ data: { directiveId: activeId, answer: value, priorities } });
-        setText("");
-        await refresh(activeId, true);
-      });
-    }
-    // A plain question is answered at once; an instruction becomes a task plan.
-    if (onQuickQuestion && classifyInput(value) === "question") {
-      setText("");
-      setClip(null);
-      setTranscript(null);
-      return onQuickQuestion(value);
-    }
-    return void sendDirective(value);
+    // Her question before planning is answered in conversation: she can tell an answer from a new question.
+    return void talk(value, via, clip);
   };
+  const dispatchRef = useRef(dispatch);
+  dispatchRef.current = dispatch;
 
-  const toggleMic = async () => {
-    if (working) return;
-    setError(null);
-    if (!recording) {
-      stopCue();
-      setHeard(null);
-      await rec.start();
+  /** The recording has ended (she heard the speaker stop, or the speaker tapped): transcribe and act on it. */
+  const finishListening = async (reason: "spoke" | "silent" | "tapped") => {
+    if (reason === "silent") {
+      // Nothing was said in the reply window: close the microphone quietly.
+      rec.cancel();
       return;
     }
     const recorded = await rec.stop();
-    if (!recorded) return;
-    await run("Transcribing…", async () => {
+    if (!recorded || busy.current) return;
+    busy.current = true;
+    setError(null);
+    setWorking("Listening to what you said…");
+    let said = "";
+    try {
       const res = await transcribe({ data: { base64: recorded.base64, mimeType: recorded.mime } });
-      const said = res.text.trim();
-      if (!said) throw new Error("Nothing was heard. Please try again.");
-      if (status === "awaiting_confirmation") {
-        setHeard(said);
-        // Defer so the busy flag clears before the command runs.
-        window.setTimeout(() => handleCommand(said, "voice"), 0);
-      } else {
-        setText(said);
-        if (composing) {
-          setClip(recorded);
-          setTranscript(said);
-        }
-      }
+      said = res.text.trim();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "I could not hear that. Please say it again.");
+    } finally {
+      busy.current = false;
+      setWorking(null);
+    }
+    if (!said) {
+      setError((prev) => prev ?? "I did not catch that. Please say it again.");
+      return;
+    }
+    setHeard(said);
+    dispatchRef.current(said, "voice", recorded);
+  };
+  const finishRef = useRef(finishListening);
+  finishRef.current = finishListening;
+
+  /** Open the microphone. It closes itself when the speaker stops; `reply` is the short window after she has spoken. */
+  const listen = async (reply: boolean) => {
+    if (busy.current || rec.state === "recording") return;
+    setError(null);
+    stopCue();
+    setHeard(null);
+    await rec.start({
+      silenceMs: SILENCE_MS,
+      maxMs: LISTEN_MAX_MS,
+      noSpeechMs: reply ? REPLY_WINDOW_MS : FIRST_WORD_MS,
+      onStop: (why) => void finishRef.current(why),
     });
+  };
+  const listenRef = useRef(listen);
+  listenRef.current = listen;
+
+  const toggleMic = () => {
+    if (working) return;
+    if (recording) return void finishListening("tapped");
+    handsFree.current = true;
+    void listen(false);
   };
 
   useEffect(() => {
     if (!initialRequest || lastHandledRequestId === initialRequest.id) return;
     lastHandledRequestId = initialRequest.id;
-    if (initialRequest.voice) void rec.start();
-    else if (initialRequest.prompt) setText(initialRequest.prompt);
+    // Asked from the desk: she takes it from here, with nothing further to press.
+    if (initialRequest.voice) {
+      handsFree.current = true;
+      void listen(false);
+    } else if (initialRequest.prompt) dispatch(initialRequest.prompt, "keyboard");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialRequest]);
 
-  const composing = !waitingTask && (!activeId || status === "running" || finishedRun || status === "cancelled");
   const answerBy = waitingTask?.asked_at
     ? new Date(Date.parse(waitingTask.asked_at) + QUESTION_WAIT_MS).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" })
     : null;
   const atGate = status === "awaiting_confirmation";
   const placeholder = atGate
-    ? "“Yes, proceed”, “remove task 3”, “move task 4 up”, or describe a change…"
+    ? "Say yes to go ahead, or tell me what to change…"
     : status === "needs_clarification" || waitingTask
       ? "Your answer…"
-      : onQuickQuestion
-        ? "Ask a question, or tell me what you need analysed, drafted and filed…"
-        : "Give a directive — what you need analysed, drafted and filed…";
-  const sendLabel = atGate ? "Send" : status === "needs_clarification" || waitingTask ? "Answer" : onQuickQuestion ? "Send" : "Issue directive";
+      : "Ask me anything, or tell me what you need done…";
+  const lastPlanTurn = atGate ? [...turns].reverse().find((t) => t.kind === "plan" && t.directive_id === activeId) : undefined;
 
   return (
     <div
@@ -469,20 +527,20 @@ export function DirectiveWorkspace({
         </div>
       </div>
 
-      {!activeId && (
+      {!activeId && turns.length === 0 && !pending && (
         <div className="rounded border border-line-200 bg-paper-50 p-3 text-xs text-ink-700">
           {greeting && <p className="mb-1 font-medium text-ink-950">{greeting}</p>}
           <p className="text-ink-600">
-            {onQuickQuestion
-              ? "Ask me a question and I will answer from the national record. Give me an instruction and I will set out the tasks, in order. Nothing runs until you approve, I check every draft before it is filed, and if I need something from you, I will ask."
-              : "Type or speak one directive. I will set out the tasks and their order, and nothing runs until you approve. I check every draft before it is filed, and if I need something from you, I will ask."}
+            Speak or type. Ask me anything and I will check the record and answer you. When you need work done, I will tell you
+            what I intend to do and start on your word. I check every draft before it is filed, and if I need something from you, I
+            will ask.
           </p>
           <div className="mt-2.5 flex flex-wrap gap-1.5">
             {EXAMPLES.map((q) => (
               <button
                 key={q}
                 type="button"
-                onClick={() => setText(q)}
+                onClick={() => dispatch(q, "keyboard")}
                 className="rounded-full border border-line-200 bg-paper-0 px-2.5 py-1 text-left text-[11px] text-ink-700 transition-colors hover:border-gold-500 hover:text-ink-950"
               >
                 {q}
@@ -492,10 +550,72 @@ export function DirectiveWorkspace({
         </div>
       )}
 
+      {(turns.length > 0 || pending) && (
+        <ol aria-label="Conversation" aria-live="polite" className="space-y-2.5">
+          {turns.map((turn) =>
+            turn.speaker === "user" ? (
+              <li key={turn.id} className="ml-6 rounded border border-line-200 bg-paper-100 px-3 py-2 text-sm text-ink-950">
+                <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">
+                  You · {turn.input_mode === "voice" ? "spoken" : "typed"}
+                </span>
+                <span className="mt-0.5 block whitespace-pre-wrap">{turn.body}</span>
+              </li>
+            ) : (
+              <li
+                key={turn.id}
+                data-testid="chief-turn"
+                data-kind={turn.kind}
+                className={`mr-2 rounded border bg-paper-0 px-3 py-2 ${turn.kind === "answer" ? "border-line-200" : "border-gold-500"}`}
+              >
+                <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-gold-500">
+                  {turn.kind === "answer" ? <Sparkles size={10} /> : <BellRing size={10} />} {eyebrow}
+                </span>
+                <CitedMarkdown source={turn.body} className="workspace-paper mt-1 text-[13px] text-ink-950" />
+                {turn.sources.length > 0 && (
+                  <p className="mt-1.5 text-[11px] text-ink-500">
+                    Checked against: {turn.sources.slice(0, 5).map((s) => s.title).join(" · ")}
+                    {turn.sources.length > 5 ? ` · and ${turn.sources.length - 5} more` : ""}
+                  </p>
+                )}
+                <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                  {turn.links.map((l) => (
+                    <Link
+                      key={l.assetId}
+                      to="/console/$code/office/$ministry/library"
+                      params={{ code: countryCode, ministry: ministrySlug }}
+                      search={{ asset: l.assetId }}
+                      className="btn-secondary gap-1 px-2 py-1 text-[11px]"
+                    >
+                      <FolderOpen size={12} /> {l.label}
+                    </Link>
+                  ))}
+                  {turn.spoken_text && (
+                    <button
+                      type="button"
+                      onClick={() => void ringAndSay({ kind: "turn", turnId: turn.id }, { bell: false })}
+                      className="btn-ghost gap-1 px-2 py-1 text-[11px]"
+                    >
+                      <Volume2 size={12} /> Hear it
+                    </button>
+                  )}
+                </div>
+              </li>
+            ),
+          )}
+          {pending && (
+            <li className="ml-6 rounded border border-line-200 bg-paper-100 px-3 py-2 text-sm text-ink-950">
+              <span className="block font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">You</span>
+              <span className="mt-0.5 block whitespace-pre-wrap">{pending}</span>
+            </li>
+          )}
+        </ol>
+      )}
+      <div ref={threadEnd} />
+
       {directive && (
         <div className="rounded border border-line-200 bg-paper-100 p-3">
           <div className="font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">
-            Your directive · {directive.input_mode === "voice" ? "spoken" : "typed"}
+            The work in hand · {directive.input_mode === "voice" ? "spoken" : "typed"}
           </div>
           <p className="mt-1 whitespace-pre-wrap text-sm text-ink-950">{directive.directive_text}</p>
         </div>
@@ -504,13 +624,18 @@ export function DirectiveWorkspace({
       {status === "needs_clarification" && (
         <div role="status" className="rounded border border-gold-500 bg-paper-50 p-3 text-sm text-ink-950">
           <div className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.18em] text-ink-500">
-            <BellRing size={11} /> One question before I plan
+            <BellRing size={11} /> One question before I start
           </div>
           <p className="mt-1">{directive?.clarifying_question}</p>
           {activeId && (
-            <button type="button" onClick={() => void ringAndSay(activeId, "clarification")} className="btn-ghost mt-1 gap-1 px-2 py-1 text-[11px]">
-              <Volume2 size={12} /> Hear it
-            </button>
+            <div className="mt-1 flex flex-wrap gap-1.5">
+              <button type="button" onClick={() => void ringAndSay({ kind: "clarification", directiveId: activeId }, { bell: false })} className="btn-ghost gap-1 px-2 py-1 text-[11px]">
+                <Volume2 size={12} /> Hear it
+              </button>
+              <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-ghost px-2 py-1 text-[11px]">
+                Never mind
+              </button>
+            </div>
           )}
         </div>
       )}
@@ -526,7 +651,7 @@ export function DirectiveWorkspace({
 
       {status === "planning" && !working && (
         <div role="status" className="rounded border border-line-200 bg-paper-50 p-3 text-sm text-ink-950">
-          <p className="font-medium">Your task plan is being drafted.</p>
+          <p className="font-medium">I am setting out the work.</p>
           <p className="mt-1 text-xs text-ink-600">
             Nothing runs until you approve it.{closesAt ? ` If no plan arrives, this directive closes on its own at ${closesAt}.` : ""}
           </p>
@@ -543,22 +668,36 @@ export function DirectiveWorkspace({
         </div>
       )}
 
-      {atGate && (
-        <div role="status" className="flex items-start justify-between gap-3 rounded border border-gold-500 bg-paper-50 p-3">
-          <div>
-            <p className="text-sm font-medium text-ink-950">{CONFIRMATION_PROMPT}</p>
-            {closesAt && <p className="mt-1 text-xs text-ink-600">Unapproved plans close automatically at {closesAt}.</p>}
-            {promptBlocked && <p className="mt-1 text-xs text-ink-600">Your browser held back the sound — press Hear it.</p>}
-          </div>
-          {(
+      {atGate && activeId && (
+        <div role="status" data-testid="directive-gate" className="rounded border-2 border-gold-500 bg-paper-50 p-3">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="text-sm font-medium text-ink-950">
+                I have set out {tasks.length === 1 ? "one task" : `${tasks.length} tasks`}. {CONFIRMATION_PROMPT}
+              </p>
+              <p className="mt-1 text-xs text-ink-600">
+                Say or type “yes”, or tell me what to change.{closesAt ? ` If I do not hear from you, this closes at ${closesAt}.` : ""}
+              </p>
+              {promptBlocked && <p className="mt-1 text-xs text-ink-600">Your browser held back my voice — press Hear it.</p>}
+            </div>
             <button
               type="button"
-              onClick={() => void playSpoken(confirmPrompt.url).then((ok) => setPromptBlocked(!ok))}
+              onClick={() =>
+                void ringAndSay(lastPlanTurn ? { kind: "turn", turnId: lastPlanTurn.id } : { kind: "plan", directiveId: activeId }, { bell: false })
+              }
               className="btn-ghost shrink-0 gap-1 px-2 py-1 text-[11px]"
             >
               <Volume2 size={12} /> Hear it
             </button>
-          )}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <button type="button" onClick={() => proceed("keyboard")} disabled={Boolean(working)} className="btn-accent px-4 py-2 text-xs">
+              Yes, go ahead
+            </button>
+            <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary px-4 py-2 text-xs">
+              Cancel
+            </button>
+          </div>
         </div>
       )}
 
@@ -573,7 +712,7 @@ export function DirectiveWorkspace({
             Answer below, typed or spoken. The other tasks carry on meanwhile.
             {answerBy ? ` Without an answer I will continue at ${answerBy} and mark the gap.` : ""}
           </p>
-          <button type="button" onClick={() => void ringAndSay(activeId, "question", waitingTask.id)} className="btn-ghost mt-1 gap-1 px-2 py-1 text-[11px]">
+          <button type="button" onClick={() => void ringAndSay({ kind: "question", directiveId: activeId, taskId: waitingTask.id }, { bell: false })} className="btn-ghost mt-1 gap-1 px-2 py-1 text-[11px]">
             <Volume2 size={12} /> Hear it
           </button>
         </div>
@@ -610,35 +749,29 @@ export function DirectiveWorkspace({
       )}
 
       {tasks.length > 0 && (atGate || status === "running" || finishedRun) && (
-        <ol aria-label="Task plan" className="space-y-2">
-          {tasks.map((task) => (
-            <DirectiveTaskCard
-              key={task.id}
-              task={task}
-              total={tasks.length}
-              needs={task.depends_on.map((k) => positionOf.get(k)).filter((n): n is number => typeof n === "number").sort((a, b) => a - b)}
-              editable={atGate}
-              busy={Boolean(working)}
-              showStatus={status === "running" || finishedRun}
-              output={outputByTask.get(task.id) ?? null}
-              {...(focus?.taskId === task.id ? { focusSignal: focus.n } : {})}
-              onMove={(toPosition) => applyEdit({ op: "move", taskKey: task.task_key, toPosition })}
-              onRemove={() => applyEdit({ op: "remove", taskKey: task.task_key })}
-              onReword={(title, description) => applyEdit({ op: "reword", taskKey: task.task_key, title, description })}
-            />
-          ))}
-        </ol>
-      )}
-
-      {atGate && (
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => proceed("keyboard")} disabled={Boolean(working)} className="btn-accent px-4 py-2 text-xs">
-            Yes, proceed
-          </button>
-          <button type="button" onClick={cancelNow} disabled={Boolean(working)} className="btn-secondary px-4 py-2 text-xs">
-            Cancel
-          </button>
-        </div>
+        <details open={!atGate} className="group">
+          <summary className="cursor-pointer select-none font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500 hover:text-ink-950">
+            {atGate ? `Show the plan · ${tasks.length} task${tasks.length === 1 ? "" : "s"} · edit by hand` : `The plan · ${tasks.length} task${tasks.length === 1 ? "" : "s"}`}
+          </summary>
+          <ol aria-label="Task plan" className="mt-2 space-y-2">
+            {tasks.map((task) => (
+              <DirectiveTaskCard
+                key={task.id}
+                task={task}
+                total={tasks.length}
+                needs={task.depends_on.map((k) => positionOf.get(k)).filter((n): n is number => typeof n === "number").sort((a, b) => a - b)}
+                editable={atGate}
+                busy={Boolean(working)}
+                showStatus={status === "running" || finishedRun}
+                output={outputByTask.get(task.id) ?? null}
+                {...(focus?.taskId === task.id ? { focusSignal: focus.n } : {})}
+                onMove={(toPosition) => applyEdit({ op: "move", taskKey: task.task_key, toPosition })}
+                onRemove={() => applyEdit({ op: "remove", taskKey: task.task_key })}
+                onReword={(title, description) => applyEdit({ op: "reword", taskKey: task.task_key, title, description })}
+              />
+            ))}
+          </ol>
+        </details>
       )}
 
       {working && (
@@ -646,7 +779,7 @@ export function DirectiveWorkspace({
           <Loader2 size={13} className="animate-spin" /> {working}
         </p>
       )}
-      {heard && atGate && <p className="text-xs text-ink-600">Heard: “{heard}”</p>}
+      {heard && <p className="text-xs text-ink-600">I heard: “{heard}”</p>}
       {(error || rec.error) && (
         <p role="alert" className="text-xs text-signal-red">
           {error ?? rec.error}
@@ -657,44 +790,54 @@ export function DirectiveWorkspace({
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            submit();
+            dispatch(text, "keyboard");
           }}
           className="space-y-2"
         >
-          {composing && activeId && (
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-ink-500">New directive</p>
-          )}
-          <textarea
-            aria-label={atGate ? "Command or change" : status === "needs_clarification" || waitingTask ? "Your answer" : "Directive"}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                submit();
-              }
-            }}
-            rows={atGate ? 2 : 3}
-            placeholder={placeholder}
-            className="w-full rounded border border-line-200 bg-paper-50 px-3 py-2 text-sm text-ink-950 placeholder:text-ink-400 focus:border-gold-500 focus:outline-hidden"
-          />
-          {composing && transcript !== null && (
-            <p className="text-[11px] text-ink-500">Transcribed from your recording — correct anything before you send.</p>
+          {recording ? (
+            <div role="status" data-testid="chief-listening" className="flex items-center gap-2 rounded border border-gold-500 bg-paper-50 px-3 py-2 text-xs text-ink-950">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal-red opacity-75 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-signal-red" />
+              </span>
+              <span className="font-medium">Listening.</span>
+              <span className="text-ink-600">Just speak — I will take it from here when you stop.</span>
+              <span className="ml-auto h-1.5 w-16 overflow-hidden rounded bg-line-200" aria-hidden>
+                <span className="block h-full bg-gold-500 transition-[width]" style={{ width: `${Math.round(rec.level * 100)}%` }} />
+              </span>
+            </div>
+          ) : (
+            <textarea
+              aria-label={atGate ? "Go ahead or change" : status === "needs_clarification" || waitingTask ? "Your answer" : "Message"}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  dispatch(text, "keyboard");
+                }
+              }}
+              rows={2}
+              placeholder={placeholder}
+              className="w-full rounded border border-line-200 bg-paper-50 px-3 py-2 text-sm text-ink-950 placeholder:text-ink-400 focus:border-gold-500 focus:outline-hidden"
+            />
           )}
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
-              onClick={() => void toggleMic()}
+              onClick={toggleMic}
               disabled={Boolean(working)}
               aria-pressed={recording}
               className={`${recording ? "btn-primary" : "btn-secondary"} gap-1.5 px-3 py-2 text-xs`}
             >
-              {recording ? <Square size={12} fill="currentColor" /> : <Mic size={13} />}
-              {recording ? "Stop and transcribe" : "Tap to talk"}
+              <Mic size={13} />
+              {recording ? "I'm done" : "Talk to me"}
             </button>
-            <button type="submit" disabled={Boolean(working) || !text.trim()} className="btn-primary gap-1.5 px-3 py-2 text-xs">
-              <Send size={13} /> {sendLabel}
-            </button>
+            {!recording && (
+              <button type="submit" disabled={Boolean(working) || !text.trim()} className="btn-primary gap-1.5 px-3 py-2 text-xs" aria-label="Send">
+                <Send size={13} /> Send
+              </button>
+            )}
           </div>
         </form>
       )}

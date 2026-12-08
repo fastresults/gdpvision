@@ -304,3 +304,131 @@ export async function planAndSave(params: {
   }
   await logDirectiveEvent(supabase, { ...scope, type: "plan_ready", detail: { plan_id: plan.id, version: plan.version, tasks: rows.length } });
 }
+
+/**
+ * Store a directive verbatim, then plan it. Shared by the typed/spoken directive
+ * entry and by the Chief of Staff's conversation when she decides a message is work.
+ */
+export async function issueDirectiveCore(params: {
+  supabase: Db;
+  userId: string;
+  countryCode: string;
+  ministryId: string;
+  directive: string;
+  inputMode?: "keyboard" | "voice";
+  transcript?: string;
+  audioPath?: string;
+  priorities?: string[];
+}): Promise<{ directiveId: string }> {
+  const { supabase, userId } = params;
+  const code = params.countryCode.toUpperCase();
+  const userRole = await resolveUserRole(supabase, userId, code, params.ministryId);
+  // A recording may only be attached from the speaker's own folder for this ministry.
+  if (params.audioPath && !params.audioPath.startsWith(`${code}/${params.ministryId}/${userId}/`)) {
+    throw new Error("That recording does not belong to this directive.");
+  }
+  const { data: row, error } = await supabase
+    .from("office_directives")
+    .insert({
+      country_code: code,
+      ministry_id: params.ministryId,
+      created_by: userId,
+      user_role: userRole,
+      input_mode: params.inputMode ?? "keyboard",
+      directive_text: params.directive,
+      ...(params.transcript ? { transcript: params.transcript } : {}),
+      ...(params.audioPath ? { audio_path: params.audioPath } : {}),
+    })
+    .select("id")
+    .single();
+  if (error || !row) throw new Error("You do not have access to issue directives for this ministry.");
+  await logDirectiveEvent(supabase, {
+    directiveId: row.id,
+    countryCode: code,
+    ministryId: params.ministryId,
+    actorId: userId,
+    type: "directive_issued",
+    detail: { role: userRole, input_mode: params.inputMode ?? "keyboard" },
+  });
+  // Start the minute check that closes anything still open at the time limit.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { error: armErr } = await supabaseAdmin.rpc("arm_directive_sweep");
+  if (armErr) console.error("[directives] time-limit check could not be started", armErr);
+  await planAndSave({ supabase, userId, directiveId: row.id, priorities: params.priorities ?? [] });
+  return { directiveId: row.id };
+}
+
+/** Redraft a plan that is awaiting approval with a requested change. Nothing runs; the new plan still needs approval. */
+export async function reviseDirectiveCore(params: {
+  supabase: Db;
+  userId: string;
+  directiveId: string;
+  note: string;
+  priorities?: string[];
+}): Promise<{ directiveId: string }> {
+  const { supabase, userId } = params;
+  const { data: d } = await supabase
+    .from("office_directives")
+    .update({ status: "planning" })
+    .eq("id", params.directiveId)
+    .eq("status", "awaiting_confirmation")
+    .select("id, country_code, ministry_id")
+    .maybeSingle();
+  if (!d) throw new Error("This plan can no longer be changed.");
+  const { data: plan } = await supabase
+    .from("office_directive_plans")
+    .select("id")
+    .eq("directive_id", d.id)
+    .eq("status", "draft")
+    .order("version", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { data: tasks } = plan
+    ? await supabase.from("office_directive_tasks").select("position, title").eq("plan_id", plan.id).order("position")
+    : { data: [] };
+  const current = (tasks ?? []).map((t) => `${t.position}. ${t.title}`).join("\n");
+  await logDirectiveEvent(supabase, {
+    directiveId: d.id,
+    countryCode: d.country_code,
+    ministryId: d.ministry_id,
+    actorId: userId,
+    type: "plan_revision_requested",
+    detail: { note: params.note },
+  });
+  await planAndSave({
+    supabase,
+    userId,
+    directiveId: d.id,
+    priorities: params.priorities ?? [],
+    revision: `The plan you drafted was:\n${current}\nRequested change: ${params.note}`,
+  });
+  return { directiveId: d.id };
+}
+
+/** Record the user's answer to her one question before planning, then plan. */
+export async function answerClarificationCore(params: {
+  supabase: Db;
+  userId: string;
+  directiveId: string;
+  answer: string;
+  priorities?: string[];
+}): Promise<{ directiveId: string }> {
+  const { supabase, userId } = params;
+  const { data: d } = await supabase
+    .from("office_directives")
+    .update({ clarification_answer: params.answer, status: "planning" })
+    .eq("id", params.directiveId)
+    .eq("status", "needs_clarification")
+    .select("id, country_code, ministry_id")
+    .maybeSingle();
+  if (!d) throw new Error("This directive is not waiting for an answer.");
+  await logDirectiveEvent(supabase, {
+    directiveId: d.id,
+    countryCode: d.country_code,
+    ministryId: d.ministry_id,
+    actorId: userId,
+    type: "clarification_answered",
+  });
+  await planAndSave({ supabase, userId, directiveId: d.id, priorities: params.priorities ?? [] });
+  return { directiveId: d.id };
+}

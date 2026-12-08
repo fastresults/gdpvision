@@ -11,11 +11,9 @@ const storageKey = (countryCode: string) => `ledger-directive-ministry:${country
 
 export default function LedgerDirectives({
   countryCode,
-  onQuickQuestion,
   onAttention,
 }: {
   countryCode: string;
-  onQuickQuestion: (question: string) => void;
   onAttention: (waiting: boolean) => void;
 }) {
   const fetchMinistries = useServerFn(listDirectiveMinistries);
@@ -76,7 +74,6 @@ export default function LedgerDirectives({
         key={active.id}
         embedded
         eyebrow="Chief of Staff"
-        onQuickQuestion={onQuickQuestion}
         onAttention={onAttention}
         countryCode={countryCode}
         ministryId={active.id}

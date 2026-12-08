@@ -148,6 +148,13 @@ const tokens = (s: string) => Array.from(new Set(s.toLowerCase().match(/[a-z0-9]
 
 async function searchSecondBrain(scope: RunScope, task: TaskRow): Promise<ToolOutput> {
   const topic = input(task, "topic") || task.title;
+  const found = await searchRecords(scope.db, scope.countryCode, topic);
+  return { title: task.title, outputType: "evidence_pack", ...found };
+}
+
+/** Second Brain records and indicators matching a topic. Shared by the task runner and the Chief of Staff's own look-ups. */
+export async function searchRecords(db: Db, countryCode: string, topic: string): Promise<{ markdown: string; citations: Citation[]; missingData: string[] }> {
+  const scope = { db, countryCode };
   const words = tokens(topic);
   const citations: Citation[] = [];
   const lines: string[] = [];
@@ -191,8 +198,6 @@ async function searchSecondBrain(scope: RunScope, task: TaskRow): Promise<ToolOu
   }
   const missingData = citations.length ? [] : [`No Second Brain records or indicators match "${topic}".`];
   return {
-    title: task.title,
-    outputType: "evidence_pack",
     markdown: citations.length ? lines.join("\n") : `No matching records were found for "${topic}".`,
     citations,
     missingData,

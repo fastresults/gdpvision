@@ -312,8 +312,8 @@ export function MinisterOfficeView({
           initialRequest={assistantRequest}
         />
         <p className="text-xs text-ink-500">
-          One directive becomes a numbered task plan. Nothing runs until you approve it, and anything for publication
-          still needs your sign-off in <strong>Incoming → To sign</strong>.
+          Questions are answered straight away. Work starts on your word, and anything for publication still needs your
+          sign-off in <strong>Incoming → To sign</strong>.
         </p>
       </DeskDrawer>
 

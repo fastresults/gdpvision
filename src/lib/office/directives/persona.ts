@@ -63,3 +63,17 @@ export function questionLine(position: number, question: string, role?: string |
   const address = addressFor(role);
   return `${address ? `${address}, ` : ""}one question on task ${position}. ${question.trim()}`;
 }
+
+/** What she says aloud when a plan is ready: the saved task titles, then the question. Built only from the saved plan. */
+export function planLine(titles: readonly string[], role?: string | null): string {
+  const address = addressFor(role);
+  const shown = titles.slice(0, 5).map((t) => t.trim().replace(/[.;]+$/, ""));
+  const more = titles.length - shown.length;
+  const count = titles.length === 1 ? "one task" : `${spell(titles.length).toLowerCase()} tasks`;
+  return `${address ? `${address}, ` : ""}I have set out ${count}. ${shown.join(". ")}${more > 0 ? `. And ${spell(more).toLowerCase()} more` : ""}. Nothing is published without sign-off. Shall I go ahead?`;
+}
+
+/** The same plan as shown on screen. */
+export function planBody(titles: readonly string[]): string {
+  return `Here is what I will do:\n\n${titles.map((t, i) => `${i + 1}. ${t.trim()}`).join("\n")}\n\nNothing is published without sign-off. Shall I go ahead?`;
+}

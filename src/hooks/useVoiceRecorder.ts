@@ -7,6 +7,21 @@ type State = "idle" | "recording" | "processing" | "error";
 
 export type RecordedClip = { base64: string; mime: string; sizeBytes: number };
 
+/**
+ * Hands-free listening: the recording ends itself. `onStop("spoke")` fires once
+ * the speaker has been quiet for `silenceMs` after speaking (or at `maxMs`);
+ * `onStop("silent")` fires when nothing was said within `noSpeechMs`.
+ */
+export type AutoStop = {
+  silenceMs: number;
+  maxMs: number;
+  noSpeechMs: number;
+  onStop: (reason: "spoke" | "silent") => void;
+};
+
+/** Level above which the microphone is hearing speech rather than room noise. */
+const SPEECH_LEVEL = 0.1;
+
 function pickMime(): string {
   if (typeof MediaRecorder === "undefined") return "audio/webm";
   const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/mpeg"];
@@ -53,7 +68,7 @@ export function useVoiceRecorder() {
 
   useEffect(() => () => cleanup(), [cleanup]);
 
-  const start = useCallback(async () => {
+  const start = useCallback(async (autoStop?: AutoStop) => {
     setError(null);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -68,6 +83,10 @@ export function useVoiceRecorder() {
       analyser.fftSize = 256;
       src.connect(analyser);
       const buf = new Uint8Array(analyser.frequencyBinCount);
+      const began = performance.now();
+      let lastSpeech = 0;
+      let lastDrawn = 0;
+      let ended = false;
       const tick = () => {
         analyser.getByteTimeDomainData(buf);
         let sum = 0;
@@ -75,7 +94,27 @@ export function useVoiceRecorder() {
           const v = (buf[i] - 128) / 128;
           sum += v * v;
         }
-        setLevel(Math.min(1, Math.sqrt(sum / buf.length) * 3));
+        const level = Math.min(1, Math.sqrt(sum / buf.length) * 3);
+        // The meter moves about ten times a second; redrawing on every frame would stall the page around it.
+        const at = performance.now();
+        if (at - lastDrawn >= 100) {
+          lastDrawn = at;
+          setLevel(level);
+        }
+        if (autoStop && !ended) {
+          const now = performance.now();
+          if (level >= SPEECH_LEVEL) lastSpeech = now;
+          const reason =
+            lastSpeech > 0 && (now - lastSpeech >= autoStop.silenceMs || now - began >= autoStop.maxMs)
+              ? "spoke"
+              : lastSpeech === 0 && now - began >= autoStop.noSpeechMs
+                ? "silent"
+                : null;
+          if (reason) {
+            ended = true;
+            autoStop.onStop(reason);
+          }
+        }
         rafRef.current = requestAnimationFrame(tick);
       };
       tick();

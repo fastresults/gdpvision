@@ -85,8 +85,12 @@ export function playBeep(): Promise<void> {
   });
 }
 
-/** Play a recorded prompt. Resolves false when the browser blocks playback. */
-export async function playSpoken(url: string): Promise<boolean> {
+/**
+ * Play a recorded prompt. Resolves false when the browser blocks playback.
+ * `onEnded` fires only when the line was heard to its end (not when it was stopped or muted),
+ * which is the moment the microphone may reopen for a reply.
+ */
+export async function playSpoken(url: string, onEnded?: () => void): Promise<boolean> {
   stopCue();
   if (isVoiceMuted()) return true;
   const audio = new Audio(url);
@@ -96,8 +100,10 @@ export async function playSpoken(url: string): Promise<boolean> {
     if (current === audio) current = null;
   });
   audio.onended = () => {
-    if (current === audio) current = null;
+    const wasCurrent = current === audio;
+    if (wasCurrent) current = null;
     releasePlayback(OWNER);
+    if (wasCurrent) onEnded?.();
   };
   try {
     await audio.play();

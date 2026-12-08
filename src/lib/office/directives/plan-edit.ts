@@ -108,6 +108,9 @@ function toNumber(word: string | undefined): number | null {
 const PROCEED = new Set([
   "yes", "yes proceed", "proceed", "please proceed", "yes please", "yes please proceed", "go ahead",
   "yes go ahead", "confirm", "confirmed", "approved", "approve", "do it", "yes do it", "go",
+  "yes go ahead please", "go ahead please", "please go ahead", "please do", "yes please do", "yes please go ahead",
+  "ok", "okay", "ok go ahead", "okay go ahead", "sure", "sure go ahead", "carry on", "yes carry on", "yes that is fine",
+  "yes thank you", "yes you may", "you may proceed", "yes you may proceed",
 ]);
 const CANCEL = new Set(["cancel", "no", "no cancel", "cancel it", "cancel that", "stop", "abandon", "never mind", "cancel the directive"]);
 

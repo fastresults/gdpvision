@@ -5,7 +5,8 @@
 - [x] Character brief in planning, questions and closing summary.
 - [x] Mid-work questions: pause, ask, wait three minutes, continue; quality review with Checked / Needs your attention.
 - [x] Run-through on the National Ledger page: typed directive, question answered, question unanswered, draft sent back once.
-- [ ] Owner to confirm by ear: bell, voice, and a spoken (microphone) directive — cannot be heard or spoken in automated checks.
+- [x] Answer like a colleague: every message judged in conversation, questions and status checks answered directly and spoken, hands-free microphone, one spoken yes for filing work; verified on the Ledger drawer and the Minister's Desk.
+- [ ] Owner to confirm by ear: bell, her voice, and how hands-free listening behaves with a real microphone and room noise — automated checks used a recorded clip.
 
 ## Enterprise map current-visual refresh
 - [x] Capture the current map and Ministry OS fan; remeasure all anchors, labels, and connector paths.

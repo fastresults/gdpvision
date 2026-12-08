@@ -15,4 +15,9 @@ describe("classifyInput", () => {
   it("treats a statement with no question as a directive", () => {
     expect(classifyInput("The programme ends in two years.")).toBe("directive");
   });
+  it("treats a request to verify finished work as a question, never as new work", () => {
+    expect(classifyInput("I need verification that this has been done.")).toBe("question");
+    expect(classifyInput("Give me an update on the Cabinet note")).toBe("question");
+    expect(classifyInput("Have you filed the briefing note")).toBe("question");
+  });
 });

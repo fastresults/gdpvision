@@ -24,10 +24,10 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: "/vault", label: "The Vault", description: "Where protected national records stay under control." },
     ],
     featured: {
-      to: "/present",
-      eyebrow: "The briefing",
-      title: "See GDPVision in one sitting",
-      body: "The full presentation, with live examples from every Chamber.",
+      to: "/business-case",
+      eyebrow: "The business case",
+      title: "See the value in one sitting",
+      body: "Economic value first, with sources. Full briefings are shared by private link.",
     },
   },
   {

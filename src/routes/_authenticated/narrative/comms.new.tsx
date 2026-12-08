@@ -12,7 +12,8 @@ export const Route = createFileRoute("/_authenticated/narrative/comms/new")({
 });
 
 const KINDS = ["press_release", "op_ed", "briefing", "speech", "social", "memo"] as const;
-const STATES = ["draft", "review", "approved", "released"] as const;
+// A new item starts in draft or review; approval and release are sign-off steps on the saved item.
+const STATES = ["draft", "review"] as const;
 
 function NewComms() {
   const navigate = useNavigate();

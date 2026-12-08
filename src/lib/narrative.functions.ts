@@ -717,7 +717,8 @@ export const duplicateComms = createServerFn({ method: "POST" })
       .from("comms_artifacts")
       .insert({
         scope_key: src.scope_key,
-        strategy_id: src.strategy_id,
+        // A strategy keeps one active draft per channel, so a copy stands alone rather than competing with its source.
+        strategy_id: null,
         signal_id: data.asTemplate ? null : src.signal_id,
         kind: src.kind,
         audience: src.audience,
@@ -895,7 +896,8 @@ export const saveCommsAsTemplate = createServerFn({ method: "POST" })
       .from("comms_artifacts")
       .insert({
         scope_key: src.scope_key,
-        strategy_id: src.strategy_id,
+        // Templates are reusable starting points, not a strategy's active draft.
+        strategy_id: null,
         signal_id: null,
         kind: src.kind,
         audience: src.audience,

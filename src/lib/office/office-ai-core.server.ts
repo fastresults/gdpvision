@@ -88,7 +88,7 @@ export async function runAskMinisterBrain(
   const apiKey = process.env["LOVABLE_API_KEY"] ?? "";
   const provider = createLovableAiGatewayProvider(apiKey);
   const result = await generateText({
-    model: provider("google/gemini-2.5-flash"),
+    model: provider("google/gemini-3.8-flash"),
     system:
       `You are the Second Brain briefing assistant for the ${ministryName} in ${code}. ` +
       `Answer concisely in plain, ministerial language. Cite sources using [1], [2] from the evidence below. ` +
@@ -137,7 +137,7 @@ export async function runGenerateMinisterArtifact(
   const apiKey = process.env["LOVABLE_API_KEY"] ?? "";
   const provider = createLovableAiGatewayProvider(apiKey);
   const result = await generateText({
-    model: provider("google/gemini-2.5-flash"),
+    model: provider("google/gemini-3.8-flash"),
     system:
       `Draft a crisp, structured ${meta.label} for the ${ministryName} (${code}). ` +
       `Use plain executive language, clear headings, and cite evidence [1]..[N] where available. ` +

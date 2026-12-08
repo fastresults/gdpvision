@@ -5,7 +5,8 @@ export interface EnginePillar {
   title: string;
   promise: string;
   bullets: [string, string, string];
-  to: "/record" | "/present" | "/vault" | "/business-case";
+  /** Public pages only: the presentation is reached by private link, never from the public site. */
+  to: "/record" | "/vault" | "/business-case";
   linkLabel: string;
 }
 
@@ -35,8 +36,8 @@ export const ENGINE_PILLARS: EnginePillar[] = [
       "Ministry profiles and delivery tracking",
       "Policy & Leadership Persona Lab",
     ],
-    to: "/present",
-    linkLabel: "See the Chamber briefing",
+    to: "/business-case",
+    linkLabel: "See the business case",
   },
   {
     id: "engine-investment",

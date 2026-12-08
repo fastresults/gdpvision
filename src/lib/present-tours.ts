@@ -30,8 +30,8 @@ export const TOUR_VOICE_PRESETS: readonly TourVoicePreset[] = [
   {
     id: "calm-briefing",
     label: "Steady & clear",
-    model: "openai/gpt-4o-mini-tts",
-    voice: "marin",
+    model: "google/gemini-2.5-pro-tts",
+    voice: "Charon",
     direction: "Steady, articulate, reassuring policy briefing tone at brisk pace.",
   },
 ] as const;

@@ -90,7 +90,7 @@ function EventsLayout() {
           <ul className="space-y-3 font-mono text-[11px] uppercase tracking-[0.14em]">
             <li><Link to="/" className="text-ink-700 transition-colors hover:text-gold-500">GDPVision home</Link></li>
             <li><Link to="/record" className="text-ink-700 transition-colors hover:text-gold-500">The National Record</Link></li>
-            <li><Link to="/present" className="text-ink-700 transition-colors hover:text-gold-500">The briefing</Link></li>
+            <li><Link to="/business-case" className="text-ink-700 transition-colors hover:text-gold-500">The business case</Link></li>
           </ul>
         </div>
       </footer>

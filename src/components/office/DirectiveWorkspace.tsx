@@ -160,7 +160,9 @@ export function DirectiveWorkspace({
 
   // Live status: the database rings a private per-directive topic when a task or the directive changes.
   useEffect(() => {
-    if (!activeId || (status !== "running" && status !== "planning")) return;
+    // Every open state is watched, so a plan approved, cancelled or closed elsewhere never leaves a stale button here.
+    const open = status === "running" || status === "planning" || status === "awaiting_confirmation" || status === "needs_clarification";
+    if (!activeId || !open) return;
     const key = ["office-directive", activeId];
     let timer: number | undefined;
     const refetch = () => {
@@ -179,7 +181,7 @@ export function DirectiveWorkspace({
         joined = true;
       });
     // Safety net if the live connection drops silently.
-    const poll = window.setInterval(refetch, status === "planning" ? 5_000 : 20_000);
+    const poll = window.setInterval(refetch, status === "planning" ? 5_000 : status === "running" ? 20_000 : 15_000);
     return () => {
       window.clearTimeout(timer);
       window.clearInterval(poll);
@@ -264,6 +266,9 @@ export function DirectiveWorkspace({
       await fn();
     } catch (err) {
       setError(err instanceof Error ? err.message : "That did not go through. Please try again.");
+      // The saved state may have moved on (approved, finished or closed elsewhere): show what is true now.
+      void queryClient.invalidateQueries({ queryKey: ["office-directive"] });
+      void queryClient.invalidateQueries({ queryKey: ["office-directive-open"] });
     } finally {
       setWorking(null);
     }
